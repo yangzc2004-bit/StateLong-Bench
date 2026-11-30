@@ -19,7 +19,13 @@ from .schema import (
     TaskEvalResult,
     TaskRubric,
 )
-from .scoring import compute_paired_consistency, compute_task_metrics, summarize_evaluation
+from .scoring import (
+    compute_length_factor,
+    compute_paired_consistency,
+    compute_task_metrics,
+    format_leaderboard_table,
+    summarize_evaluation,
+)
 
 __all__ = [
     "PromptItem",
@@ -40,7 +46,9 @@ __all__ = [
     "evaluate_document",
     "evaluate_predictions",
     "evaluate_paired_predictions",
+    "compute_length_factor",
     "compute_task_metrics",
     "summarize_evaluation",
+    "format_leaderboard_table",
     "compute_paired_consistency",
 ]

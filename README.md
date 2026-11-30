@@ -30,6 +30,7 @@ StateLong evaluates whether a language model or long-form generation framework c
    - Every judge quote is verified verbatim against its cited unit before verdict assignment.
 4. **Five-Label Verdict System**: `pass`, `contradiction`, `missing`, `blocked_anchor` (blocks only branch-dependent checks while fixed checks still grade), and `review` (reported with explicit lower/upper score bounds).
 5. **Multi-Axis Scoring & Full-Document Scan Discipline (Stratified by `16K` and `32K`)**:
+   - **StateLong Score (5-Group Leaderboard, 0–100)**: Per-task score `headline_branch_score × length_factor` (where `length_factor = 1.0` inside the tier review band and decays linearly for short outputs so neither short outputs nor zero-consistency filler can game the score), macro-averaged across the 5 mutually exclusive constraint groups (`G1..G5`), alongside a hard-gate `Strict In-Band` reference score.
    - **Headline Branch Score**: Per-task pass rate on `measurement="branch"` checks (`33` across pilot: `16` @ 16K, `17` @ 32K), macro-averaged per tier.
    - **Required Sites Score**: `passed_sites / 3` per task (all checks at a site must pass), macro-averaged per tier.
    - **Diagnostic Decomposition**: Reports **Anchor Established Rate**, overall & branch-only **Axis `C`** (*State, Definitions, and Symbolic Contracts*), overall & branch-only **Axis `R`** (*Premise Inheritance, Cross-Section Application, and Commitment Closure*), and conditional **`R | valid anchor`** pass rate.

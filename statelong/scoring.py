@@ -4,6 +4,32 @@ from collections import Counter, defaultdict
 from typing import Any, Iterable
 
 from .schema import CheckVerdict, PairedVariantItem, TaskEvalResult
+from .tokenizer import check_length_band
+
+CONSTRAINT_GROUPS: tuple[tuple[str, str, str], ...] = (
+    ("G1", "Def.", "Definition Stability Under Paraphrase"),
+    ("G2", "State", "Persistent Object State and Attributes"),
+    ("G3", "Premise", "Premise Inheritance Across Audiences and Contexts"),
+    ("G4", "Update", "Scoped Updates and Change Isolation"),
+    ("G5", "Closure", "Early Commitments Fulfilled Downstream"),
+)
+
+
+def compute_length_factor(output_tokens: int, length_tier: str) -> float:
+    """Compute multiplicative length factor in [0.0, 1.0] for a length tier's review band.
+
+    - Inside [band_min, band_max]: 1.0 (no penalty).
+    - Below band_min: linear decay `output_tokens / band_min` (prevents short-output gaming).
+    - Above band_max: gentle decay `band_max / output_tokens`.
+    """
+    in_band, (band_min, band_max) = check_length_band(output_tokens, length_tier, {})
+    if output_tokens <= 0:
+        return 0.0
+    if in_band:
+        return 1.0
+    if output_tokens < band_min:
+        return round(max(0.0, output_tokens / band_min), 4)
+    return round(max(0.0, band_max / output_tokens), 4)
 
 
 def compute_task_metrics(result: TaskEvalResult) -> dict[str, Any]:
@@ -39,6 +65,13 @@ def compute_task_metrics(result: TaskEvalResult) -> dict[str, Any]:
     else:
         strict_doc_pass = None
 
+    headline_branch = _pass_rate(branch_v)
+    length_factor = compute_length_factor(result.output_tokens, result.length_tier)
+    statelong_score = round(headline_branch * length_factor, 4) if headline_branch is not None else None
+    strict_in_band_score = (
+        round(headline_branch if result.in_length_band else 0.0, 4) if headline_branch is not None else None
+    )
+
     branch_c_score = _pass_rate(branch_c)
     branch_r_score = _pass_rate(branch_r)
     r_given_valid_anchor = branch_r_score if (result.anchor.is_valid and branch_r_score is not None) else None
@@ -48,8 +81,11 @@ def compute_task_metrics(result: TaskEvalResult) -> dict[str, Any]:
         label_counts.setdefault(lbl, 0)
 
     return {
-        "headline_branch_score": _pass_rate(branch_v),
+        "headline_branch_score": headline_branch,
         "headline_branch_bounds": _bounds(branch_v),
+        "length_factor": length_factor,
+        "statelong_score": statelong_score,
+        "strict_in_band_score": strict_in_band_score,
         "required_sites_score": required_sites_score,
         "required_sites_passed": sites_passed,
         "required_sites_total": len(result.sites),
@@ -113,6 +149,9 @@ def _aggregate_subset(items: list[TaskEvalResult]) -> dict[str, Any]:
     return {
         "count": n,
         "anchor_established_rate": round(sum(1 for r in items if r.anchor.is_valid) / n, 4),
+        "statelong_score": _macro_mean([r.metrics.get("statelong_score") for r in items]),
+        "strict_in_band_score": _macro_mean([r.metrics.get("strict_in_band_score") for r in items]),
+        "mean_length_factor": _macro_mean([r.metrics.get("length_factor") for r in items]),
         "headline_branch_score": _macro_mean([r.metrics.get("headline_branch_score") for r in items]),
         "headline_branch_bounds": {
             "low": _macro_mean(lows),
@@ -142,8 +181,13 @@ def _aggregate_subset(items: list[TaskEvalResult]) -> dict[str, Any]:
     }
 
 
+def _to_pct(val: float | None) -> float | None:
+    return round(val * 100.0, 2) if val is not None else None
+
+
 def summarize_evaluation(results: Iterable[TaskEvalResult]) -> dict[str, Any]:
-    """Summarize StateLong evaluation strictly per rubrics-en.json (per tier, per group, in-band subset, spans)."""
+    """Summarize StateLong evaluation strictly per rubrics-en.json (per tier, per group, in-band subset, spans)
+    plus a 5-group mutually exclusive length-gated leaderboard (`summary['leaderboard']`)."""
     items = list(results)
     if not items:
         return {"count": 0}
@@ -177,6 +221,29 @@ def summarize_evaluation(results: Iterable[TaskEvalResult]) -> dict[str, Any]:
             "by_group": {g: _aggregate_subset(gs) for g, gs in sorted(by_tier_group[tier].items())},
         }
 
+    group_reports = {g: _aggregate_subset(gs) for g, gs in sorted(by_group.items())}
+
+    # 5-group mutually exclusive leaderboard (Plan A: task_score = headline_branch_score * length_factor;
+    # overall = equal-weight macro-mean over the 5 non-overlapping constraint groups).
+    group_scores_raw: dict[str, float | None] = {}
+    group_strict_raw: dict[str, float | None] = {}
+    for code, _short, full_name in CONSTRAINT_GROUPS:
+        g_agg = group_reports.get(full_name)
+        group_scores_raw[code] = g_agg.get("statelong_score") if g_agg else None
+        group_strict_raw[code] = g_agg.get("strict_in_band_score") if g_agg else None
+
+    overall_group_mean = _macro_mean(list(group_scores_raw.values()))
+    overall_strict_group_mean = _macro_mean(list(group_strict_raw.values()))
+
+    leaderboard = {
+        "formula": "task_score = headline_branch_score * length_factor; overall = mean(G1..G5) on 0-100 scale",
+        "groups": {code: _to_pct(val) for code, val in group_scores_raw.items()},
+        "tier_16K": _to_pct(tier_reports["16K"]["full_set"].get("statelong_score")) if "16K" in tier_reports else None,
+        "tier_32K": _to_pct(tier_reports["32K"]["full_set"].get("statelong_score")) if "32K" in tier_reports else None,
+        "overall_statelong_score": _to_pct(overall_group_mean),
+        "strict_in_band_overall": _to_pct(overall_strict_group_mean),
+    }
+
     def _fmt_spans(buckets: dict[str, list[bool]]) -> dict[str, Any]:
         return {
             b: {"checks": len(vals), "pass_rate": round(sum(vals) / len(vals), 4)}
@@ -185,13 +252,48 @@ def summarize_evaluation(results: Iterable[TaskEvalResult]) -> dict[str, Any]:
         }
 
     return {
+        "leaderboard": leaderboard,
         "overall": _aggregate_subset(items),
         "by_tier": tier_reports,
-        "by_group": {g: _aggregate_subset(gs) for g, gs in sorted(by_group.items())},
+        "by_group": group_reports,
         "span_from_source_tokens": _fmt_spans(span_src_buckets),
         "span_from_update_tokens": _fmt_spans(span_upd_buckets),
         "span_from_nearest_restatement_tokens": _fmt_spans(span_nearest_buckets),
     }
+
+
+def format_leaderboard_table(summary: dict[str, Any]) -> str:
+    """Format the 5-group + 16K/32K + Overall StateLong Score as a compact Markdown table."""
+    lb = summary.get("leaderboard")
+    if not isinstance(lb, dict):
+        return ""
+
+    def _cell(v: float | None) -> str:
+        return f"{v:.1f}" if isinstance(v, (int, float)) else "-"
+
+    groups = lb.get("groups", {})
+    headers = [f"{code} ({short})" for code, short, _ in CONSTRAINT_GROUPS] + [
+        "16K",
+        "32K",
+        "StateLong Score (Avg)",
+        "Strict In-Band",
+    ]
+    vals = [
+        _cell(groups.get(code)) for code, _, _ in CONSTRAINT_GROUPS
+    ] + [
+        _cell(lb.get("tier_16K")),
+        _cell(lb.get("tier_32K")),
+        f"**{_cell(lb.get('overall_statelong_score'))}**",
+        _cell(lb.get("strict_in_band_overall")),
+    ]
+    sep = ["---:"] * len(headers)
+    return "\n".join(
+        [
+            "| " + " | ".join(headers) + " |",
+            "| " + " | ".join(sep) + " |",
+            "| " + " | ".join(vals) + " |",
+        ]
+    )
 
 
 def compute_paired_consistency(

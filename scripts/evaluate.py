@@ -14,6 +14,7 @@ from statelong.evaluator import (
     load_rubrics,
 )
 from statelong.judge import OpenAICompatibleJudge
+from statelong.scoring import format_leaderboard_table
 
 
 def load_predictions_jsonl(path: Path) -> dict[str, dict[str, Any]]:
@@ -114,7 +115,11 @@ def main() -> None:
         )
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
-        print(json.dumps(report["summary"], indent=2, ensure_ascii=False))
+        table = format_leaderboard_table(report["summary"])
+        if table:
+            print(table)
+            print()
+        print(json.dumps(report["summary"]["leaderboard"], indent=2, ensure_ascii=False))
 
 
 if __name__ == "__main__":

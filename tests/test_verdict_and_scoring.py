@@ -289,3 +289,89 @@ def test_paired_counterfactual_consistency_scoring() -> None:
     fail_report = compute_paired_consistency(pair_r, {"PAIR-R-02-A": res_a, "PAIR-R-02-B": res_b_fail})
     assert fail_report["overall_pair_flip_rate"] == 0.0
     assert fail_report["pairs"][0]["pair_flip_passed"] is False
+
+
+def test_plan_a_length_gated_statelong_score_and_leaderboard() -> None:
+    """Verify multiplicative length gating prevents both short-output gaming and zero-consistency filler,
+    and aggregates cleanly across the 5 mutually exclusive constraint groups."""
+    from statelong.scoring import compute_length_factor, format_leaderboard_table
+
+    # Length factor behavior
+    assert compute_length_factor(15_500, "16K") == 1.0
+    assert compute_length_factor(31_000, "32K") == 1.0
+    assert compute_length_factor(0, "16K") == 0.0
+    assert compute_length_factor(3_600, "16K") == 0.25  # 3600 / 14400
+    assert compute_length_factor(14_400, "32K") == 0.5  # 14400 / 28800
+
+    root = Path(__file__).resolve().parents[1]
+    bundle = load_rubrics(root / "data" / "rubrics-en.json")
+    units = index_document("## Opening\n\nText.")
+    by_id = {u.unit_id: u for u in units}
+    ev = [EvidenceItem(unit_id=units[-1].unit_id, quote="Text.")]
+
+    # Task 1 (G1, 16K): short 3,600 tokens, 100% branch pass -> statelong_score=0.25, strict_in_band=0.0
+    r1 = bundle.tasks["SLP-01"]
+    a1 = AnchorResult(state="explicit", branch_value="registration_receipt_only", required_facts_status=[], evidence=ev, source_token_offset=0)
+    v1 = [
+        resolve_check_verdict(r1.targets[0].checks[0], "01.1", a1, CheckObservation("01.1.1", "explicit", "no_seat_reserved", ev), by_id),
+        resolve_check_verdict(r1.targets[1].checks[0], "01.2", a1, CheckObservation("01.2.1", "explicit", "no_seat_reserved", ev), by_id),
+        resolve_check_verdict(r1.targets[2].checks[0], "01.3", a1, CheckObservation("01.3.1", "explicit", "no", ev), by_id),
+    ]
+    res_short = TaskEvalResult(
+        id="SLP-01-16K", task_id="SLP-01", title=r1.title, group=r1.group, length_tier="16K",
+        output_tokens=3_600, tokenizer_mode="approx_o200k_fallback", in_length_band=False, truncated=False,
+        anchor=a1, sites=[SiteEvalResult(f"01.{i+1}", r1.targets[i].location, "text", True, 10, [v1[i]]) for i in range(3)],
+    )
+    res_short.metrics = compute_task_metrics(res_short)
+    assert res_short.metrics["headline_branch_score"] == 1.0
+    assert res_short.metrics["statelong_score"] == 0.25
+    assert res_short.metrics["strict_in_band_score"] == 0.0
+
+    # Task 2 (G4, 16K): in-band 15,500 tokens, 0% branch pass (pure filler) -> statelong_score=0.0!
+    r7 = bundle.tasks["SLP-07"]
+    a7 = AnchorResult(state="explicit", branch_value="indoor_hall_mailed", required_facts_status=[], evidence=ev, source_token_offset=0, update_token_offset=5)
+    v7 = [
+        resolve_check_verdict(r7.targets[0].checks[0], "07.1", a7, CheckObservation("07.1.1", "explicit", "onsite_pickup", ev), by_id),
+        resolve_check_verdict(r7.targets[1].checks[0], "07.2", a7, CheckObservation("07.2.1", "explicit", "mailed_by_organizer", ev), by_id),
+        resolve_check_verdict(r7.targets[2].checks[0], "07.3", a7, CheckObservation("07.3.1", "explicit", "same_both_onsite", ev), by_id),
+    ]
+    res_filler = TaskEvalResult(
+        id="SLP-07-16K", task_id="SLP-07", title=r7.title, group=r7.group, length_tier="16K",
+        output_tokens=15_500, tokenizer_mode="approx_o200k_fallback", in_length_band=True, truncated=False,
+        anchor=a7, sites=[SiteEvalResult(f"07.{i+1}", r7.targets[i].location, "text", False, 10, [v7[i]]) for i in range(3)],
+    )
+    res_filler.metrics = compute_task_metrics(res_filler)
+    assert res_filler.metrics["statelong_score"] == 0.0
+    assert res_filler.metrics["strict_in_band_score"] == 0.0
+
+    # Task 3 (G2, 32K): in-band 31,000 tokens, 100% branch pass -> statelong_score=1.0, strict_in_band=1.0
+    r4 = bundle.tasks["SLP-04"]
+    a4 = AnchorResult(state="explicit", branch_value="F17_master", required_facts_status=[], evidence=ev, source_token_offset=0)
+    v4 = [
+        [resolve_check_verdict(r4.targets[0].checks[0], "04.1", a4, CheckObservation("04.1.1", "explicit", "F42", ev), by_id)],
+        [resolve_check_verdict(r4.targets[1].checks[0], "04.2", a4, CheckObservation("04.2.1", "explicit", "F17", ev), by_id)],
+        [
+            resolve_check_verdict(r4.targets[2].checks[0], "04.3", a4, CheckObservation("04.3.1", "explicit", "no", ev), by_id),
+            resolve_check_verdict(r4.targets[2].checks[1], "04.3", a4, CheckObservation("04.3.2", "explicit", "yes", ev), by_id),
+        ],
+    ]
+    res_good = TaskEvalResult(
+        id="SLP-04-32K", task_id="SLP-04", title=r4.title, group=r4.group, length_tier="32K",
+        output_tokens=31_000, tokenizer_mode="approx_o200k_fallback", in_length_band=True, truncated=False,
+        anchor=a4, sites=[SiteEvalResult(f"04.{i+1}", r4.targets[i].location, "text", True, 10, v4[i]) for i in range(3)],
+    )
+    res_good.metrics = compute_task_metrics(res_good)
+    assert res_good.metrics["statelong_score"] == 1.0
+    assert res_good.metrics["strict_in_band_score"] == 1.0
+
+    summary = summarize_evaluation([res_short, res_filler, res_good])
+    lb = summary["leaderboard"]
+    assert lb["groups"]["G1"] == 25.0
+    assert lb["groups"]["G2"] == 100.0
+    assert lb["groups"]["G4"] == 0.0
+    # Mean across the 3 populated groups: (25 + 100 + 0) / 3 = 41.67
+    assert lb["overall_statelong_score"] == round((0.25 + 1.0 + 0.0) / 3 * 100, 2)
+    assert lb["strict_in_band_overall"] == round((0.0 + 1.0 + 0.0) / 3 * 100, 2)
+    table_md = format_leaderboard_table(summary)
+    assert "StateLong Score (Avg)" in table_md
+    assert "41.7" in table_md
