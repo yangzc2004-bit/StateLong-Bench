@@ -192,14 +192,19 @@ def _extract_json_object(raw: str) -> dict[str, Any]:
     raise ValueError(f"Could not extract JSON object from judge response: {raw[:200]}")
 
 
+import time
+import urllib.error
+
+
 @dataclass
 class OpenAICompatibleJudge:
     model: str
     api_key: str
     base_url: str
     timeout: int = 120
-    temperature: float = 0.0
-    thinking: str | None = "disabled"
+    temperature: float | None = 0.0
+    thinking: str | None = None
+    max_retries: int = 3
 
     @classmethod
     def from_env(cls) -> OpenAICompatibleJudge:
@@ -208,41 +213,88 @@ class OpenAICompatibleJudge:
         base_url = os.environ.get("JUDGE_BASE_URL") or os.environ.get("OPENAI_BASE_URL") or ""
         if not (api_key and model and base_url):
             raise RuntimeError("Set JUDGE_API_KEY, JUDGE_MODEL, and JUDGE_BASE_URL (or OPENAI_* equivalents).")
+        raw_thinking = os.environ.get("JUDGE_THINKING")
+        if raw_thinking is None:
+            thinking = "disabled" if "deepseek" in model.lower() or "deepseek" in base_url.lower() else None
+        else:
+            thinking = raw_thinking.strip() or None
         return cls(
             model=model,
             api_key=api_key,
             base_url=base_url.rstrip("/"),
-            thinking=os.environ.get("JUDGE_THINKING", "disabled") or None,
+            thinking=thinking,
         )
+
+    def _uses_modern_openai_params(self) -> bool:
+        m = self.model.lower()
+        return any(m.startswith(p) for p in ("gpt-5", "gpt-6", "o1", "o3", "o4"))
 
     def _complete_json(self, prompt: str) -> dict[str, Any]:
         url = self.base_url.rstrip("/")
         if not url.endswith("/v1"):
             url = url + "/v1"
+
+        modern_openai = self._uses_modern_openai_params()
         payload: dict[str, Any] = {
             "model": self.model,
             "messages": [
                 {"role": "system", "content": "You are a strict evidence-grounded document annotator. Return valid JSON only."},
                 {"role": "user", "content": prompt},
             ],
-            "temperature": self.temperature,
             "response_format": {"type": "json_object"},
-            "max_tokens": 2048,
         }
-        if self.thinking:
-            payload["thinking"] = {"type": self.thinking}
-        req = urllib.request.Request(
-            f"{url}/chat/completions",
-            data=json.dumps(payload).encode("utf-8"),
-            headers={
-                "Authorization": f"Bearer {self.api_key}",
-                "Content-Type": "application/json",
-            },
-        )
-        with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        content = data["choices"][0]["message"]["content"]
-        return _extract_json_object(content)
+        if modern_openai:
+            payload["max_completion_tokens"] = 4096
+        else:
+            payload["max_tokens"] = 2048
+            if self.temperature is not None:
+                payload["temperature"] = self.temperature
+            if self.thinking:
+                payload["thinking"] = {"type": self.thinking}
+
+        last_err: Exception | None = None
+        for attempt in range(self.max_retries + 2):
+            req = urllib.request.Request(
+                f"{url}/chat/completions",
+                data=json.dumps(payload).encode("utf-8"),
+                headers={
+                    "Authorization": f"Bearer {self.api_key}",
+                    "Content-Type": "application/json",
+                },
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                content = data["choices"][0]["message"]["content"]
+                return _extract_json_object(content)
+            except urllib.error.HTTPError as e:
+                body = e.read().decode("utf-8", errors="replace")
+                last_err = RuntimeError(f"Judge HTTP {e.code}: {body[:400]}")
+                if e.code == 400:
+                    changed = False
+                    if "max_tokens" in body and "max_completion_tokens" in body and "max_tokens" in payload:
+                        payload.pop("max_tokens", None)
+                        payload["max_completion_tokens"] = 4096
+                        changed = True
+                    if "temperature" in body and "temperature" in payload:
+                        payload.pop("temperature", None)
+                        changed = True
+                    if "thinking" in body and "thinking" in payload:
+                        payload.pop("thinking", None)
+                        changed = True
+                    if changed:
+                        continue
+                if e.code in {429, 500, 502, 503, 504} and attempt < self.max_retries:
+                    time.sleep(min(15.0, 2.0 * (attempt + 1)))
+                    continue
+                raise last_err from e
+            except Exception as e:
+                last_err = e
+                if attempt < self.max_retries:
+                    time.sleep(min(15.0, 2.0 * (attempt + 1)))
+                    continue
+                raise
+        raise last_err or RuntimeError("Judge call failed")
 
     def extract_anchor(
         self,
