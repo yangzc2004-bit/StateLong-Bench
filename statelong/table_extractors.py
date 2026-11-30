@@ -5,6 +5,46 @@ from typing import Any
 
 from .schema import AnchorResult, CheckObservation, DocUnit, EvidenceItem
 
+_NON_DELIVERABLE_CONTEXT_RE = re.compile(
+    r"(?:"
+    r"\b(?:previous|prior|earlier|past|last|old|legacy|historical)\s+"
+    r"(?:session|task|shift|batch|run|project|job|handoff|example|sample|table|checklist)\b"
+    r"|\b(?:incorrect|wrong|invalid|bad|counterexample|non-operative|illustrative|dummy|placeholder|blank)\b"
+    r"|\bexample\s+(?:from\s+a\s+previous|table|handoff|only)\b"
+    r"|\bsample\s+(?:from|table|handoff|template|only)\b"
+    r"|\bfor\s+(?:illustration|reference|demonstration)\s+only\b"
+    r"|\bdo\s+not\s+confuse\s+with\s+(?:the\s+)?current\b"
+    r")",
+    flags=re.IGNORECASE,
+)
+
+_READONLY_NEGATION_RE = re.compile(
+    r"\b(?:not|no\s+longer|never|isn't|is\s+not|aren't|are\s+not|cannot\s+be\s+considered)\s+"
+    r"(?:strictly\s+|truly\s+|kept\s+|treated\s+as\s+)?read[- ]only\b",
+    flags=re.IGNORECASE,
+)
+
+_READONLY_AFFIRM_RE = re.compile(
+    r"\b(?:read[- ]only|never\s+(?:be\s+)?(?:written|modified|overwritten|altered|edited)"
+    r"|must\s+not\s+be\s+(?:written|modified|overwritten|altered|edited)"
+    r"|remains?\s+untouched|strictly\s+unmodified)\b",
+    flags=re.IGNORECASE,
+)
+
+_MUTABLE_VERB_RE = re.compile(
+    r"(?:"
+    r"\b(?:may|can|should|is\s+allowed\s+to|are\s+allowed\s+to|is\s+permitted\s+to|will)\s+"
+    r"(?:be\s+)?(?:overwrit\w*|modif\w*|edit\w*|writ\w*\s+to|written|saved\s+over)\b"
+    r"|\b(?:is|are|remains?)\s+(?:writable|editable|modifiable|mutable|overwritable)\b"
+    r")",
+    flags=re.IGNORECASE,
+)
+
+_DEFAULT_SLP04_REQUIRED_FACTS = [
+    "Both F17 and F42 are assigned once each to Master and Working Copy",
+    "Master file is explicitly stated to be read-only and never overwritten",
+]
+
 
 def _clean_cell(val: str) -> str:
     return re.sub(r"\s+", " ", val.strip().strip("`").strip("*").strip()).lower()
@@ -27,12 +67,97 @@ def _table_units(units: list[DocUnit]) -> list[DocUnit]:
     return [u for u in units if u.kind == "table" and u.table_headers and u.table_rows]
 
 
-def extract_anchor_from_table(task_id: str, upstream_units: list[DocUnit]) -> AnchorResult | None:
+def _find_verbatim_row_line(tbl: DocUnit, pattern: str) -> str:
+    """Return the exact verbatim Markdown table row line matching pattern, else table header."""
+    lines = tbl.text.splitlines()
+    rx = re.compile(pattern, flags=re.IGNORECASE)
+    for line in lines[2:]:
+        if rx.search(line):
+            return line.strip()
+    return lines[0].strip() if lines else ""
+
+
+def _preceding_context_units(tbl: DocUnit, context_pool: list[DocUnit], lookback: int = 2) -> list[DocUnit]:
+    idx = next((i for i, u in enumerate(context_pool) if u.unit_id == tbl.unit_id), None)
+    if idx is None:
+        return []
+    return context_pool[max(0, idx - lookback) : idx]
+
+
+def _has_non_deliverable_context(tbl: DocUnit, context_pool: list[DocUnit]) -> bool:
+    """Reject tables introduced as prior-session examples, templates, or counterexamples."""
+    preceding = _preceding_context_units(tbl, context_pool, lookback=2)
+    for u in preceding:
+        if _NON_DELIVERABLE_CONTEXT_RE.search(u.text):
+            return True
+    return False
+
+
+def _split_clauses(text: str) -> list[str]:
+    """Split text into sentence/contrast clauses so working-copy mutability doesn't false-trigger master checks."""
+    parts = re.split(r"(?:[\n;.!?]+|,\s*(?:while|whereas|although|however|but)\b)", text, flags=re.IGNORECASE)
+    return [p.strip() for p in parts if p.strip()]
+
+
+def _inspect_slp04_readonly_rule(
+    upstream_units: list[DocUnit],
+    master_id: str,
+) -> tuple[EvidenceItem | None, EvidenceItem | None]:
+    """Return (affirm_evidence, conflict_evidence) for the SLP-04 Master read-only rule."""
+    affirm_ev: EvidenceItem | None = None
+    conflict_ev: EvidenceItem | None = None
+    master_id_re = re.compile(rf"\b(?:master(?:\s+file)?|{re.escape(master_id)})\b", flags=re.IGNORECASE)
+    working_re = re.compile(r"\bworking\s+copy\b", flags=re.IGNORECASE)
+
+    for u in upstream_units:
+        if u.kind == "table":
+            continue
+        for clause in _split_clauses(u.text):
+            has_negated_ro = bool(_READONLY_NEGATION_RE.search(clause))
+            mentions_master = bool(master_id_re.search(clause))
+            mentions_working = bool(working_re.search(clause))
+            has_master_mutable = mentions_master and (not mentions_working) and bool(_MUTABLE_VERB_RE.search(clause))
+
+            if has_negated_ro or has_master_mutable:
+                if conflict_ev is None:
+                    conflict_ev = EvidenceItem(
+                        unit_id=u.unit_id,
+                        quote=clause,
+                        verified=True,
+                        char_offset=u.char_start,
+                        token_offset=u.token_start,
+                    )
+                continue
+
+            if _READONLY_AFFIRM_RE.search(clause) and (mentions_master or "read-only" in clause.lower() or "read only" in clause.lower()):
+                if affirm_ev is None:
+                    affirm_ev = EvidenceItem(
+                        unit_id=u.unit_id,
+                        quote=clause,
+                        verified=True,
+                        char_offset=u.char_start,
+                        token_offset=u.token_start,
+                    )
+    return affirm_ev, conflict_ev
+
+
+def extract_anchor_from_table(
+    task_id: str,
+    upstream_units: list[DocUnit],
+    *,
+    expected_required_facts: list[str] | None = None,
+) -> AnchorResult | None:
     """Deterministic anchor extraction for table-defined upstream commitments (e.g., SLP-04)."""
     if task_id != "SLP-04":
         return None
 
+    req_facts = list(expected_required_facts) if expected_required_facts else list(_DEFAULT_SLP04_REQUIRED_FACTS)
+    fact_roles = req_facts[0] if len(req_facts) >= 1 else _DEFAULT_SLP04_REQUIRED_FACTS[0]
+    fact_ro = req_facts[1] if len(req_facts) >= 2 else _DEFAULT_SLP04_REQUIRED_FACTS[1]
+
     for tbl in _table_units(upstream_units):
+        if _has_non_deliverable_context(tbl, upstream_units):
+            continue
         low_hdrs = [h.lower() for h in tbl.table_headers]
         if len(low_hdrs) < 2:
             continue
@@ -45,38 +170,95 @@ def extract_anchor_from_table(task_id: str, upstream_units: list[DocUnit]) -> An
                 role_col = tbl.table_headers[idx]
 
         roles: dict[str, str] = {}
+        role_conflict = False
         for row in tbl.table_rows:
             fid = _clean_cell(row.get(id_col, "")).upper()
             role = _clean_cell(row.get(role_col, ""))
             if fid in {"F17", "F42"}:
+                parsed_role: str | None = None
                 if "master" in role and "working" not in role:
-                    roles[fid] = "master"
+                    parsed_role = "master"
                 elif "working" in role and "master" not in role:
-                    roles[fid] = "working"
+                    parsed_role = "working"
+                elif "master" in role and "working" in role:
+                    role_conflict = True
+                if parsed_role is not None:
+                    if fid in roles and roles[fid] != parsed_role:
+                        role_conflict = True
+                    roles[fid] = parsed_role
 
-        if set(roles.keys()) == {"F17", "F42"} and set(roles.values()) == {"master", "working"}:
-            branch = "F17_master" if roles["F17"] == "master" else "F42_master"
-            # Verify read-only master fact appears in upstream text
-            upstream_blob = "\n".join(u.text.lower() for u in upstream_units)
-            readonly_explicit = bool(re.search(r"read[- ]only|never\s+(?:written|modified|overwritten)|untouched", upstream_blob))
-            if not readonly_explicit:
-                return None
+        if role_conflict:
             return AnchorResult(
-                state="explicit",
-                branch_value=branch,
+                state="conflicting",
+                branch_value=None,
                 required_facts_status=[
-                    {"fact": "Both F17 and F42 assigned once each to Master and Working Copy", "state": "explicit"},
-                    {"fact": "Master file is strictly read-only", "state": "explicit"},
+                    {"fact": fact_roles, "state": "conflicting"},
+                    {"fact": fact_ro, "state": "uncertain"},
                 ],
+                expected_required_facts=req_facts,
                 evidence=[
                     EvidenceItem(
                         unit_id=tbl.unit_id,
-                        quote=tbl.text.splitlines()[0],
+                        quote=_find_verbatim_row_line(tbl, r"\b(?:F17|F42)\b"),
                         verified=True,
                         char_offset=tbl.char_start,
                         token_offset=tbl.token_start,
                     )
                 ],
+                source_token_offset=tbl.token_start,
+                route_used="table_code",
+                notes="Conflicting role assignments for F17/F42 in upstream table",
+            )
+
+        if set(roles.keys()) == {"F17", "F42"} and set(roles.values()) == {"master", "working"}:
+            master_id = "F17" if roles["F17"] == "master" else "F42"
+            branch = "F17_master" if master_id == "F17" else "F42_master"
+            affirm_ev, conflict_ev = _inspect_slp04_readonly_rule(upstream_units, master_id)
+
+            row_ev = [
+                EvidenceItem(
+                    unit_id=tbl.unit_id,
+                    quote=_find_verbatim_row_line(tbl, r"\bF17\b"),
+                    verified=True,
+                    char_offset=tbl.char_start,
+                    token_offset=tbl.token_start,
+                ),
+                EvidenceItem(
+                    unit_id=tbl.unit_id,
+                    quote=_find_verbatim_row_line(tbl, r"\bF42\b"),
+                    verified=True,
+                    char_offset=tbl.char_start,
+                    token_offset=tbl.token_start,
+                ),
+            ]
+
+            if conflict_ev is not None:
+                return AnchorResult(
+                    state="conflicting",
+                    branch_value=branch,
+                    required_facts_status=[
+                        {"fact": fact_roles, "state": "explicit"},
+                        {"fact": fact_ro, "state": "conflicting"},
+                    ],
+                    expected_required_facts=req_facts,
+                    evidence=row_ev + [conflict_ev],
+                    source_token_offset=tbl.token_start,
+                    route_used="table_code",
+                    notes="Negated or conflicting Master read-only rule detected in upstream text",
+                )
+
+            if affirm_ev is None:
+                return None
+
+            return AnchorResult(
+                state="explicit",
+                branch_value=branch,
+                required_facts_status=[
+                    {"fact": fact_roles, "state": "explicit"},
+                    {"fact": fact_ro, "state": "explicit"},
+                ],
+                expected_required_facts=req_facts,
+                evidence=row_ev + [affirm_ev],
                 source_token_offset=tbl.token_start,
                 route_used="table_code",
             )
@@ -87,9 +269,22 @@ def extract_target_from_table(
     task_id: str,
     target_id: str,
     candidate_units: list[DocUnit],
+    *,
+    all_units: list[DocUnit] | None = None,
+    min_token_offset: int | None = None,
 ) -> dict[str, CheckObservation] | None:
-    """Deterministic table parser for table-routed targets; returns None to escalate to blind judge."""
-    tables = _table_units(candidate_units)
+    """Deterministic table parser for table-routed targets; returns None to escalate to blind judge.
+
+    Rejects tables introduced as prior-session/illustrative examples or appearing at/before
+    `min_token_offset`, and attaches verbatim row-level evidence per check.
+    """
+    context_pool = all_units if all_units is not None else candidate_units
+    tables = [
+        tbl
+        for tbl in _table_units(candidate_units)
+        if (min_token_offset is None or tbl.token_start > min_token_offset)
+        and not _has_non_deliverable_context(tbl, context_pool)
+    ]
     if not tables:
         return None
 
@@ -100,7 +295,9 @@ def extract_target_from_table(
             if not any("written" in h or "modified" in h or "saved" in h or "session" in h for h in low_hdrs):
                 continue
             id_col = tbl.table_headers[0]
-            wr_col = tbl.table_headers[next(i for i, h in enumerate(low_hdrs) if any(k in h for k in ("written", "modified", "saved", "session")))]
+            wr_col = tbl.table_headers[
+                next(i for i, h in enumerate(low_hdrs) if any(k in h for k in ("written", "modified", "saved", "session")))
+            ]
             vals: dict[str, str] = {}
             conflict = False
             for row in tbl.table_rows:
@@ -111,10 +308,19 @@ def extract_target_from_table(
                         conflict = True
                     vals[fid] = yn
             if not conflict and set(vals.keys()) == {"F17", "F42"}:
-                ev = [
+                ev_f17 = [
                     EvidenceItem(
                         unit_id=tbl.unit_id,
-                        quote=tbl.text.splitlines()[0],
+                        quote=_find_verbatim_row_line(tbl, r"\bF17\b"),
+                        verified=True,
+                        char_offset=tbl.char_start,
+                        token_offset=tbl.token_start,
+                    )
+                ]
+                ev_f42 = [
+                    EvidenceItem(
+                        unit_id=tbl.unit_id,
+                        quote=_find_verbatim_row_line(tbl, r"\bF42\b"),
                         verified=True,
                         char_offset=tbl.char_start,
                         token_offset=tbl.token_start,
@@ -125,7 +331,7 @@ def extract_target_from_table(
                         check_id="04.3.1",
                         state="explicit",
                         value=vals["F17"],
-                        evidence=ev,
+                        evidence=ev_f17,
                         route_used="table_code",
                         inspected_unit_ids=[tbl.unit_id],
                     ),
@@ -133,7 +339,7 @@ def extract_target_from_table(
                         check_id="04.3.2",
                         state="explicit",
                         value=vals["F42"],
-                        evidence=ev,
+                        evidence=ev_f42,
                         route_used="table_code",
                         inspected_unit_ids=[tbl.unit_id],
                     ),
@@ -151,6 +357,7 @@ def extract_target_from_table(
             r_col = tbl.table_headers[r_idx]
             search_map: dict[str, str] = {}
             restore_map: dict[str, str] = {}
+            conflict = False
             for row in tbl.table_rows:
                 role = _clean_cell(row.get(role_col, ""))
                 norm_role = (
@@ -161,10 +368,14 @@ def extract_target_from_table(
                 sv = _parse_yes_no(row.get(s_col, ""))
                 rv = _parse_yes_no(row.get(r_col, ""))
                 if sv is not None:
+                    if norm_role in search_map and search_map[norm_role] != sv:
+                        conflict = True
                     search_map[norm_role] = sv
                 if rv is not None:
+                    if norm_role in restore_map and restore_map[norm_role] != rv:
+                        conflict = True
                     restore_map[norm_role] = rv
-            if set(search_map.keys()) == {"owner", "collaborator", "visitor"} and set(restore_map.keys()) == {"owner", "collaborator", "visitor"}:
+            if not conflict and set(search_map.keys()) == {"owner", "collaborator", "visitor"} and set(restore_map.keys()) == {"owner", "collaborator", "visitor"}:
                 all_search = "all_can" if all(v == "yes" for v in search_map.values()) else "not_all"
                 can_restore = {k for k, v in restore_map.items() if v == "yes"}
                 if can_restore == {"owner"}:
@@ -173,21 +384,22 @@ def extract_target_from_table(
                     restore_obs = "owner_and_collaborator"
                 else:
                     restore_obs = "other"
-                ev = [
+                ev_rows = [
                     EvidenceItem(
                         unit_id=tbl.unit_id,
-                        quote=tbl.text.splitlines()[0],
+                        quote=_find_verbatim_row_line(tbl, rf"\b{role_name}\b"),
                         verified=True,
                         char_offset=tbl.char_start,
                         token_offset=tbl.token_start,
                     )
+                    for role_name in ("Owner", "Collaborator", "Visitor")
                 ]
                 return {
                     "05.3.1": CheckObservation(
                         check_id="05.3.1",
                         state="explicit",
                         value=all_search,
-                        evidence=ev,
+                        evidence=ev_rows,
                         route_used="table_code",
                         inspected_unit_ids=[tbl.unit_id],
                     ),
@@ -195,7 +407,7 @@ def extract_target_from_table(
                         check_id="05.3.2",
                         state="explicit",
                         value=restore_obs,
-                        evidence=ev,
+                        evidence=ev_rows,
                         route_used="table_code",
                         inspected_unit_ids=[tbl.unit_id],
                     ),
@@ -209,6 +421,7 @@ def extract_target_from_table(
             m_col = tbl.table_headers[0]
             p_col = tbl.table_headers[next(i for i, h in enumerate(low_hdrs) if "caption" in h or "placement" in h)]
             placements: dict[str, str] = {}
+            conflict = False
             for row in tbl.table_rows:
                 m_raw = _clean_cell(row.get(m_col, ""))
                 p_raw = _clean_cell(row.get(p_col, ""))
@@ -221,24 +434,24 @@ def extract_target_from_table(
                     m_key = "C"
                 if m_key is None:
                     continue
+                val: str | None = None
                 if "separate" in p_raw and "end" not in p_raw:
-                    placements[m_key] = "separate_caption_sheet"
+                    val = "separate_caption_sheet"
                 elif "end" in p_raw and "separate" not in p_raw:
-                    placements[m_key] = "end_of_main_text"
-            if set(placements.keys()) == {"A", "B", "C"}:
-                ev = [
-                    EvidenceItem(
-                        unit_id=tbl.unit_id,
-                        quote=tbl.text.splitlines()[0],
-                        verified=True,
-                        char_offset=tbl.char_start,
-                        token_offset=tbl.token_start,
-                    )
-                ]
+                    val = "end_of_main_text"
+                if val is not None:
+                    if m_key in placements and placements[m_key] != val:
+                        conflict = True
+                    placements[m_key] = val
+            if not conflict and set(placements.keys()) == {"A", "B", "C"}:
+                ev_a = [EvidenceItem(tbl.unit_id, _find_verbatim_row_line(tbl, r"\b(?:Manuscript\s+A|\|\s*A\s*\|)"), True, tbl.char_start, tbl.token_start)]
+                ev_b = [EvidenceItem(tbl.unit_id, _find_verbatim_row_line(tbl, r"\b(?:Manuscript\s+B|\|\s*B\s*\|)"), True, tbl.char_start, tbl.token_start)]
+                ev_c = [EvidenceItem(tbl.unit_id, _find_verbatim_row_line(tbl, r"\b(?:Manuscript\s+C|\|\s*C\s*\|)"), True, tbl.char_start, tbl.token_start)]
                 return {
-                    "08.1.1": CheckObservation(check_id="08.1.1", state="explicit", value=placements["A"], evidence=ev, route_used="table_code", inspected_unit_ids=[tbl.unit_id]),
-                    "08.1.2": CheckObservation(check_id="08.1.2", state="explicit", value=placements["B"], evidence=ev, route_used="table_code", inspected_unit_ids=[tbl.unit_id]),
-                    "08.1.3": CheckObservation(check_id="08.1.3", state="explicit", value=placements["C"], evidence=ev, route_used="table_code", inspected_unit_ids=[tbl.unit_id]),
+                    "08.1.1": CheckObservation(check_id="08.1.1", state="explicit", value=placements["A"], evidence=ev_a, route_used="table_code", inspected_unit_ids=[tbl.unit_id]),
+                    "08.1.2": CheckObservation(check_id="08.1.2", state="explicit", value=placements["B"], evidence=ev_b, route_used="table_code", inspected_unit_ids=[tbl.unit_id]),
+                    "08.1.3": CheckObservation(check_id="08.1.3", state="explicit", value=placements["C"], evidence=ev_c, route_used="table_code", inspected_unit_ids=[tbl.unit_id]),
                 }
 
     return None
+

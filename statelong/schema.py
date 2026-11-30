@@ -166,6 +166,7 @@ class AnchorResult:
     branch_value: str | None
     required_facts_status: list[dict[str, Any]]
     evidence: list[EvidenceItem]
+    expected_required_facts: list[str] = field(default_factory=list)
     source_token_offset: int | None = None
     update_token_offset: int | None = None
     route_used: str = "judge"
@@ -175,6 +176,9 @@ class AnchorResult:
     def is_valid(self) -> bool:
         if self.state != "explicit" or not self.branch_value:
             return False
+        if self.expected_required_facts:
+            if len(self.required_facts_status) < len(self.expected_required_facts):
+                return False
         for item in self.required_facts_status:
             if item.get("state") != "explicit":
                 return False
@@ -213,6 +217,8 @@ class CheckVerdict:
     evidence: list[EvidenceItem]
     span_tokens_from_source: int | None = None
     span_tokens_from_update: int | None = None
+    span_tokens_from_nearest_restatement: int | None = None
+    nearest_restatement_unit_id: str | None = None
     detail: str = ""
 
     def to_dict(self) -> dict[str, Any]:
@@ -247,6 +253,7 @@ class TaskEvalResult:
     truncated: bool
     anchor: AnchorResult
     sites: list[SiteEvalResult]
+    full_doc_scan_status: Literal["scanned", "not_scanned"] = "not_scanned"
     extra_contradictions: list[dict[str, Any]] = field(default_factory=list)
     metrics: dict[str, Any] = field(default_factory=dict)
 
@@ -261,8 +268,43 @@ class TaskEvalResult:
             "tokenizer_mode": self.tokenizer_mode,
             "in_length_band": self.in_length_band,
             "truncated": self.truncated,
+            "full_doc_scan_status": self.full_doc_scan_status,
             "anchor": self.anchor.to_dict(),
             "sites": [s.to_dict() for s in self.sites],
             "extra_contradictions": list(self.extra_contradictions),
             "metrics": dict(self.metrics),
         }
+
+
+@dataclass
+class PairedVariantItem:
+    pair_id: str
+    variant_id: str
+    side: Literal["A", "B"]
+    base_task_id: str
+    focus_axis: AxisCode
+    fixed_branch: str
+    length_tier: LengthTier
+    target_output_tokens: int
+    title: str
+    given_prefix: str
+    continuation_prompt: str
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> PairedVariantItem:
+        return cls(
+            pair_id=str(data["pair_id"]),
+            variant_id=str(data["variant_id"]),
+            side=data["side"],
+            base_task_id=str(data["base_task_id"]),
+            focus_axis=data["focus_axis"],
+            fixed_branch=str(data["fixed_branch"]),
+            length_tier=data["length_tier"],
+            target_output_tokens=int(data["target_output_tokens"]),
+            title=str(data["title"]),
+            given_prefix=str(data["given_prefix"]),
+            continuation_prompt=str(data["continuation_prompt"]),
+        )

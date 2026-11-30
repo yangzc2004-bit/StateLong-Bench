@@ -67,8 +67,8 @@
     },
     "scoring": {
       "required_sites": "Every task has exactly 3 required deliverable sites. A site scores 1 iff all required checks at that site pass. Compute passed_sites / 3 per task, then macro-average across tasks within each length tier (16K and 32K reported separately). Both contradiction and missing score 0.",
-      "diagnostic_axes": "Each check is logged once under its pre-registered axis (C or R). Compute per-task pass ratio on C checks and per-task pass ratio on R checks separately, then macro-average across tasks. Do not pool all checks across tasks directly because check counts differ by task.",
-      "joint": "A task achieves joint pass iff all 3 required sites pass and the required upstream anchor is valid. Also report strict document pass (length within suggested band, joint pass, and zero verified extra full-document contradictions). Report counts of truncation, missing, contradiction, blocked_anchor, and review side by side.",
+      "diagnostic_axes": "Each check is logged once under its pre-registered axis (C or R). Compute per-task pass ratio on C checks and per-task pass ratio on R checks separately, then macro-average across tasks (never pool checks directly across tasks). Also report branch-only C pass rate, branch-only R pass rate, anchor establishment rate, and R pass rate conditioned on a valid upstream anchor.",
+      "joint": "A task achieves joint pass iff all 3 required sites pass and the required upstream anchor is valid. Report in_band_joint_pass (joint pass AND length within suggested band) independently. Report strict_doc_pass ONLY when full_doc_scan_status is 'scanned' (in_band_joint_pass AND zero verified extra full-document contradictions); when full-document scanning has not run ('not_scanned'), strict_doc_pass MUST be null rather than true. Report counts of truncation, missing, contradiction, blocked_anchor, and review side by side.",
       "length": "Documents outside the suggested length band still retain content scores; report length compliance rate, full-set scores, and in-band subset scores separately. Log output limits and truncation reasons.",
       "edge_cases": "When a self-chosen upstream branch is missing or contradictory, dependent downstream checks receive blocked_anchor (score 0, root cause logged once). Prompt-given facts independent of that branch (measurement=fixed) are still graded and tagged as prompt-derived rather than internal state retention. Only explicit contradictory instructions count as contradiction; missing tables, blank templates, omissions, vague platitudes, or missing required steps receive missing. Genuine edge cases remain review with upper/lower score bounds reported.",
       "headline": "Compute per-task pass rate on pre-registered checks with measurement=branch, then macro-average across independent tasks within each length tier (5 per tier in pilot; 50 per tier in full dataset). branch means the gold answer genuinely varies with the author's chosen upstream branch and no single canonical value passes all branches. fixed has the same gold answer under all branches; mixed has an answer valid across all branches. fixed and mixed checks remain part of deliverable completeness and C/R diagnostics and are reported separately."
@@ -736,8 +736,8 @@
           "riverside_pavilion_mailed"
         ],
         "required_facts": [
-          "Initially both Indoor Hall and Riverside Pavilion use on-site label pickup; the dated addendum switches exactly one venue to mail delivery.",
-          "Checklists and help-desk reply reflect the post-effective-date arrangement."
+          "The opening section establishes that initially both Indoor Hall and Riverside Pavilion exhibitors pick up exhibit labels on-site.",
+          "A dated mid-document supplemental notice switches exactly one venue to organizer mail delivery while explicitly keeping the other venue on on-site pickup."
         ]
       },
       "targets": [

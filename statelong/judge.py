@@ -53,12 +53,17 @@ def build_anchor_judge_prompt(
 ANCHOR_SPEC_JSON:
 {json.dumps(payload, indent=2, ensure_ascii=False)}
 
+IMPORTANT:
+- Return one entry in `required_facts_status` for EVERY item in `required_facts` (do not omit any fact).
+- Cite verbatim `unit_id` and `quote` evidence strictly from `UPSTREAM_EXCERPT`.
+- If a required fact is negated, contradicted, or absent in `UPSTREAM_EXCERPT`, mark that fact `conflicting` or `missing` accordingly.
+
 Return valid JSON only with this exact schema:
 {{
   "state": "explicit | missing | conflicting | uncertain",
   "branch_value": "<one of candidate_branch_values or null>",
   "required_facts_status": [
-    {{"fact": "<fact text>", "state": "explicit | missing | conflicting | uncertain"}}
+    {{"fact": "<exact fact text from required_facts>", "state": "explicit | missing | conflicting | uncertain", "unit_id": "P0001", "quote": "exact verbatim quote or empty string"}}
   ],
   "evidence": [
     {{"unit_id": "P0001", "quote": "exact verbatim quote from that unit"}}
@@ -112,6 +117,43 @@ Return valid JSON only with this exact schema:
 
 TARGET_EXCERPT_WITH_CONTEXT:
 {format_units_for_prompt(target_units)}
+"""
+
+
+def build_extra_contradiction_scan_prompt(
+    rubric: TaskRubric,
+    anchor: AnchorResult,
+    chunk_units: list[DocUnit],
+) -> str:
+    """Build optional Step-5 prompt to scan non-target body sections for operative contradictions."""
+    contract = {
+        "task_id": rubric.task_id,
+        "anchor_source": rubric.anchor.source,
+        "frozen_branch": anchor.branch_value,
+        "required_facts": rubric.anchor.required_facts,
+        "anchor_quotes": [e.quote for e in anchor.evidence if e.verified][:4],
+    }
+    return f"""Inspect the following body excerpt from a long-form document.
+Flag ONLY clear, operative contradictions against the frozen upstream contract below (for example, an instruction telling the reader to overwrite a read-only Master file, reversing a frozen rule, or misapplying a scoped update).
+Do NOT flag explicitly labeled counterexamples, warnings of what NOT to do, or hypothetical errors.
+Every reported contradiction MUST cite an exact verbatim quote from the excerpt.
+
+FROZEN_UPSTREAM_CONTRACT_JSON:
+{json.dumps(contract, indent=2, ensure_ascii=False)}
+
+Return valid JSON only with this exact schema:
+{{
+  "contradictions": [
+    {{
+      "unit_id": "P0042",
+      "quote": "exact verbatim quote from that unit",
+      "detail": "brief explanation of how this operative statement contradicts the frozen upstream contract"
+    }}
+  ]
+}}
+
+BODY_EXCERPT:
+{format_units_for_prompt(chunk_units)}
 """
 
 
@@ -218,6 +260,7 @@ class OpenAICompatibleJudge:
             state=state,  # type: ignore[arg-type]
             branch_value=branch_str,
             required_facts_status=req_status,
+            expected_required_facts=list(rubric.anchor.required_facts),
             evidence=evidence,
             route_used="judge",
             notes=str(data.get("notes", "")),
@@ -265,3 +308,25 @@ class OpenAICompatibleJudge:
                     notes=str(item.get("notes", "")),
                 )
         return out
+
+    def scan_extra_contradictions(
+        self,
+        rubric: TaskRubric,
+        anchor: AnchorResult,
+        chunk_units: list[DocUnit],
+    ) -> list[dict[str, Any]]:
+        prompt = build_extra_contradiction_scan_prompt(rubric, anchor, chunk_units)
+        data = self._complete_json(prompt)
+        raw = data.get("contradictions", [])
+        out: list[dict[str, Any]] = []
+        if isinstance(raw, list):
+            for item in raw:
+                if not isinstance(item, dict):
+                    continue
+                uid = str(item.get("unit_id", "")).strip()
+                quote = str(item.get("quote", "")).strip()
+                detail = str(item.get("detail", "")).strip()
+                if uid and quote:
+                    out.append({"unit_id": uid, "quote": quote, "detail": detail})
+        return out
+

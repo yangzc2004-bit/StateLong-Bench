@@ -3,10 +3,10 @@ from __future__ import annotations
 
 import argparse
 import re
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 
-from statelong.evaluator import load_coverage_plan, load_prompts, load_rubrics
+from statelong.evaluator import load_coverage_plan, load_paired_variants, load_prompts, load_rubrics
 
 _CJK_RE = re.compile(r"[\u4e00-\u9fff]")
 
@@ -15,13 +15,17 @@ def validate_all(
     prompts_path: Path,
     rubrics_path: Path,
     coverage_path: Path,
+    paired_path: Path | None = None,
 ) -> dict[str, int]:
     prompts = load_prompts(prompts_path)
     rubrics = load_rubrics(rubrics_path)
     coverage = load_coverage_plan(coverage_path)
 
     # Ensure zero CJK characters remain in English benchmark files
-    for path in (prompts_path, rubrics_path, coverage_path):
+    paths_to_check = [prompts_path, rubrics_path, coverage_path]
+    if paired_path is not None:
+        paths_to_check.append(paired_path)
+    for path in paths_to_check:
         raw = path.read_text(encoding="utf-8")
         if _CJK_RE.search(raw):
             raise AssertionError(f"Unexpected CJK characters found in {path}")
@@ -42,6 +46,7 @@ def validate_all(
         assert len(rubric.targets) == 3, f"{tid} must have exactly 3 required sites"
         branches = set(rubric.anchor.branch_values)
         assert len(branches) >= 2
+        assert rubric.anchor.required_facts, f"{tid} must define upstream required_facts"
         check_ids: set[str] = set()
         for tgt in rubric.targets:
             assert tgt.checks
@@ -75,7 +80,7 @@ def validate_all(
     assert all(c == 20 for c in Counter(r["constraint_group"] for r in coverage).values())
     assert len(Counter(r["constraint_group"] for r in coverage)) == 5
 
-    return {
+    stats: dict[str, int] = {
         "pilot_tasks": len(prompts),
         "pilot_checks": sum(meas_counts.values()),
         "branch_checks": meas_counts["branch"],
@@ -83,6 +88,35 @@ def validate_all(
         "mixed_checks": meas_counts["mixed"],
         "coverage_plan_tasks": len(coverage),
     }
+
+    if paired_path is not None:
+        paired = load_paired_variants(paired_path)
+        assert paired, "paired-variants file must not be empty"
+        assert len({p.variant_id for p in paired}) == len(paired), "Duplicate variant_id in paired variants"
+        by_pair: dict[str, dict[str, object]] = defaultdict(dict)
+        for item in paired:
+            assert item.base_task_id in rubrics.tasks, f"Unknown base_task_id {item.base_task_id}"
+            base_rubric = rubrics.tasks[item.base_task_id]
+            assert item.fixed_branch in base_rubric.anchor.branch_values, (
+                f"Invalid fixed_branch {item.fixed_branch} for {item.base_task_id}"
+            )
+            assert item.length_tier == base_rubric.length_tier
+            assert item.focus_axis in {"C", "R"}
+            assert item.side in {"A", "B"}
+            assert item.side not in by_pair[item.pair_id], f"Duplicate side {item.side} in {item.pair_id}"
+            by_pair[item.pair_id][item.side] = item
+        for pid, sides in by_pair.items():
+            assert set(sides.keys()) == {"A", "B"}, f"Pair {pid} must have both A and B sides"
+            a, b = sides["A"], sides["B"]
+            assert a.base_task_id == b.base_task_id
+            assert a.focus_axis == b.focus_axis
+            assert a.fixed_branch != b.fixed_branch, f"Pair {pid} must flip fixed_branch between A and B"
+            assert a.given_prefix != b.given_prefix, f"Pair {pid} must differ in given_prefix"
+            assert a.continuation_prompt == b.continuation_prompt, f"Pair {pid} must share identical continuation_prompt"
+        stats["paired_variants"] = len(paired)
+        stats["paired_pairs"] = len(by_pair)
+
+    return stats
 
 
 def write_preview_markdown(prompts_path: Path, out_md: Path) -> None:
@@ -104,10 +138,12 @@ def main() -> None:
     parser.add_argument("--prompts", type=Path, default=Path("data/prompts-en.jsonl"))
     parser.add_argument("--rubrics", type=Path, default=Path("data/rubrics-en.json"))
     parser.add_argument("--coverage", type=Path, default=Path("data/coverage-plan-en.jsonl"))
+    parser.add_argument("--paired", type=Path, default=Path("data/paired-variants-en.jsonl"))
     parser.add_argument("--preview-md", type=Path, default=Path("data/prompts-en-preview.md"))
     args = parser.parse_args()
 
-    stats = validate_all(args.prompts, args.rubrics, args.coverage)
+    paired_arg = args.paired if args.paired and args.paired.exists() else None
+    stats = validate_all(args.prompts, args.rubrics, args.coverage, paired_path=paired_arg)
     if args.preview_md:
         write_preview_markdown(args.prompts, args.preview_md)
     print("StateLong benchmark validation PASSED:", stats)

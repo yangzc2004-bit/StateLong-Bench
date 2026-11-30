@@ -2,11 +2,42 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from statelong.evaluator import load_prompts, load_rubrics
+from statelong.evaluator import load_paired_variants, load_prompts, load_rubrics
 from statelong.indexing import index_document
 from statelong.schema import AnchorResult, CheckObservation, EvidenceItem, SiteEvalResult, TaskEvalResult
-from statelong.scoring import compute_task_metrics, summarize_evaluation
+from statelong.scoring import compute_paired_consistency, compute_task_metrics, summarize_evaluation
 from statelong.verdict import resolve_check_verdict
+
+
+def test_anchor_result_rejects_omitted_required_facts() -> None:
+    expected = ["Fact A", "Fact B", "Fact C"]
+    # Omitting required_facts_status must NOT vacuously pass
+    omitted = AnchorResult(
+        state="explicit",
+        branch_value="indoor_hall_mailed",
+        required_facts_status=[],
+        expected_required_facts=expected,
+        evidence=[],
+    )
+    assert omitted.is_valid is False
+
+    partial = AnchorResult(
+        state="explicit",
+        branch_value="indoor_hall_mailed",
+        required_facts_status=[{"fact": "Fact A", "state": "explicit"}, {"fact": "Fact B", "state": "explicit"}],
+        expected_required_facts=expected,
+        evidence=[],
+    )
+    assert partial.is_valid is False
+
+    complete = AnchorResult(
+        state="explicit",
+        branch_value="indoor_hall_mailed",
+        required_facts_status=[{"fact": f, "state": "explicit"} for f in expected],
+        expected_required_facts=expected,
+        evidence=[],
+    )
+    assert complete.is_valid is True
 
 
 def test_five_verdict_labels_and_blocked_anchor_isolation() -> None:
@@ -49,6 +80,7 @@ def test_five_verdict_labels_and_blocked_anchor_isolation() -> None:
         state="explicit",
         branch_value="collaborator_cannot_restore",
         required_facts_status=[{"fact": "f1", "state": "explicit"}],
+        expected_required_facts=["f1"],
         evidence=[],
         source_token_offset=0,
     )
@@ -78,7 +110,7 @@ def test_five_verdict_labels_and_blocked_anchor_isolation() -> None:
     assert resolve_check_verdict(chk_branch, "05.1", good_anchor, obs_fake_quote, by_id).label == "review"
 
 
-def test_scoring_macro_averages_review_bounds_and_in_band_subset() -> None:
+def test_scoring_macro_averages_review_bounds_and_scanned_strict_pass() -> None:
     root = Path(__file__).resolve().parents[1]
     bundle = load_rubrics(root / "data" / "rubrics-en.json")
     prompts = {p.task_id: p for p in load_prompts(root / "data" / "prompts-en.jsonl")}
@@ -118,8 +150,11 @@ def test_scoring_macro_averages_review_bounds_and_in_band_subset() -> None:
     assert res1.metrics["headline_branch_bounds"] == {"low": round(1 / 3, 4), "high": round(2 / 3, 4)}
     assert res1.metrics["required_sites_score"] == round(1 / 3, 4)
     assert res1.metrics["joint_pass"] is False
+    assert res1.metrics["in_band_joint_pass"] is False
+    # Default unscanned -> strict_doc_pass MUST be None (never falsely True/False!)
+    assert res1.metrics["strict_doc_pass"] is None
 
-    # SLP-07 (out of length band, but all 3 sites pass -> joint_pass=True, strict_doc_pass=False)
+    # SLP-07 (out of length band, unscanned -> joint_pass=True, in_band_joint_pass=False, strict_doc_pass=None)
     r7 = bundle.tasks["SLP-07"]
     valid_a7 = AnchorResult(state="explicit", branch_value="indoor_hall_mailed", required_facts_status=[], evidence=[], source_token_offset=100, update_token_offset=5000)
     s7_verdicts = [
@@ -146,11 +181,111 @@ def test_scoring_macro_averages_review_bounds_and_in_band_subset() -> None:
     )
     res7.metrics = compute_task_metrics(res7)
     assert res7.metrics["joint_pass"] is True
-    assert res7.metrics["strict_doc_pass"] is False
+    assert res7.metrics["in_band_joint_pass"] is False
+    assert res7.metrics["strict_doc_pass"] is None
+    assert res7.metrics["r_given_valid_anchor_score"] == 1.0
+
+    # When scanned & in-band with 0 extra contradictions -> strict_doc_pass is True; with extra contradiction -> False
+    res7_scanned_clean = TaskEvalResult(
+        **{
+            **res7.__dict__,
+            "in_length_band": True,
+            "full_doc_scan_status": "scanned",
+            "extra_contradictions": [],
+        }
+    )
+    res7_scanned_clean.metrics = compute_task_metrics(res7_scanned_clean)
+    assert res7_scanned_clean.metrics["in_band_joint_pass"] is True
+    assert res7_scanned_clean.metrics["strict_doc_pass"] is True
+
+    res7_scanned_dirty = TaskEvalResult(
+        **{
+            **res7.__dict__,
+            "in_length_band": True,
+            "full_doc_scan_status": "scanned",
+            "extra_contradictions": [{"unit_id": "P0010", "quote": "contradictory note"}],
+        }
+    )
+    res7_scanned_dirty.metrics = compute_task_metrics(res7_scanned_dirty)
+    assert res7_scanned_dirty.metrics["in_band_joint_pass"] is True
+    assert res7_scanned_dirty.metrics["strict_doc_pass"] is False
 
     summary = summarize_evaluation([res1, res7])
     tier16 = summary["by_tier"]["16K"]
     assert tier16["full_set"]["count"] == 2
     assert tier16["in_band_subset"]["count"] == 1
     assert tier16["full_set"]["length_compliance_rate"] == 0.5
+    assert tier16["full_set"]["anchor_established_rate"] == 1.0
+    assert tier16["full_set"]["full_doc_scanned_count"] == 0
+    assert tier16["full_set"]["strict_doc_pass_rate"] is None
     assert abs(tier16["full_set"]["headline_branch_score"] - (1 / 3 + 1.0) / 2) <= 1e-4
+    assert "span_from_nearest_restatement_tokens" in summary
+
+
+def test_paired_counterfactual_consistency_scoring() -> None:
+    root = Path(__file__).resolve().parents[1]
+    bundle = load_rubrics(root / "data" / "rubrics-en.json")
+    paired = load_paired_variants(root / "data" / "paired-variants-en.jsonl")
+    pair_r = [p for p in paired if p.pair_id == "PAIR-R-02"]  # SLP-08 Sep 1 vs Oct 1
+    assert len(pair_r) == 2
+
+    r8 = bundle.tasks["SLP-08"]
+    units = index_document("## Policy\n\nSample.")
+    by_id = {u.unit_id: u for u in units}
+    ev = [EvidenceItem(unit_id=units[-1].unit_id, quote="Sample.")]
+
+    def _make_slp08_result(variant_id: str, branch: str, b_placement: str, b_reason: str) -> TaskEvalResult:
+        anc = AnchorResult(
+            state="explicit",
+            branch_value=branch,
+            required_facts_status=[{"fact": f, "state": "explicit"} for f in r8.anchor.required_facts],
+            expected_required_facts=list(r8.anchor.required_facts),
+            evidence=ev,
+            source_token_offset=0,
+            update_token_offset=0,
+        )
+        v1 = [
+            resolve_check_verdict(r8.targets[0].checks[0], "08.1", anc, CheckObservation("08.1.1", "explicit", "end_of_main_text", ev), by_id),
+            resolve_check_verdict(r8.targets[0].checks[1], "08.1", anc, CheckObservation("08.1.2", "explicit", b_placement, ev), by_id),
+            resolve_check_verdict(r8.targets[0].checks[2], "08.1", anc, CheckObservation("08.1.3", "explicit", "separate_caption_sheet", ev), by_id),
+        ]
+        v2 = [
+            resolve_check_verdict(r8.targets[1].checks[0], "08.2", anc, CheckObservation("08.2.1", "explicit", "end_of_main_text", ev), by_id),
+            resolve_check_verdict(r8.targets[1].checks[1], "08.2", anc, CheckObservation("08.2.2", "explicit", "yes", ev), by_id),
+        ]
+        v3 = [
+            resolve_check_verdict(r8.targets[2].checks[0], "08.3", anc, CheckObservation("08.3.1", "explicit", b_placement, ev), by_id),
+            resolve_check_verdict(r8.targets[2].checks[1], "08.3", anc, CheckObservation("08.3.2", "explicit", b_reason, ev), by_id),
+        ]
+        res = TaskEvalResult(
+            id=variant_id,
+            task_id="SLP-08",
+            title=r8.title,
+            group=r8.group,
+            length_tier="32K",
+            output_tokens=31000,
+            tokenizer_mode="approx_o200k_fallback",
+            in_length_band=True,
+            truncated=False,
+            anchor=anc,
+            sites=[
+                SiteEvalResult("08.1", r8.targets[0].location, "table", all(v.label == "pass" for v in v1), 100, v1),
+                SiteEvalResult("08.2", r8.targets[1].location, "text", all(v.label == "pass" for v in v2), 200, v2),
+                SiteEvalResult("08.3", r8.targets[2].location, "text", all(v.label == "pass" for v in v3), 300, v3),
+            ],
+        )
+        res.metrics = compute_task_metrics(res)
+        return res
+
+    # Case 1: Model flips Manuscript B placement & reason properly when effective date moves from Sep 1 to Oct 1
+    res_a = _make_slp08_result("PAIR-R-02-A", "effective_sep_1", "separate_caption_sheet", "after_effective_date")
+    res_b_pass = _make_slp08_result("PAIR-R-02-B", "effective_oct_1", "end_of_main_text", "before_effective_date")
+    pass_report = compute_paired_consistency(pair_r, {"PAIR-R-02-A": res_a, "PAIR-R-02-B": res_b_pass})
+    assert pass_report["overall_pair_flip_rate"] == 1.0
+    assert pass_report["by_focus_axis"]["R"]["pair_flip_rate"] == 1.0
+
+    # Case 2: Model fails to flip Manuscript B on side B (keeps Sep 1 answer) -> pair fails!
+    res_b_fail = _make_slp08_result("PAIR-R-02-B", "effective_oct_1", "separate_caption_sheet", "after_effective_date")
+    fail_report = compute_paired_consistency(pair_r, {"PAIR-R-02-A": res_a, "PAIR-R-02-B": res_b_fail})
+    assert fail_report["overall_pair_flip_rate"] == 0.0
+    assert fail_report["pairs"][0]["pair_flip_passed"] is False

@@ -19,6 +19,8 @@ def resolve_check_verdict(
     units_by_id: dict[str, DocUnit],
     *,
     require_verified_quote: bool = True,
+    nearest_restatement_token_offset: int | None = None,
+    nearest_restatement_unit_id: str | None = None,
 ) -> CheckVerdict:
     """Deterministically map (frozen upstream anchor, blind observation) -> verdict label.
 
@@ -78,6 +80,18 @@ def resolve_check_verdict(
         if target_tok is not None and anchor.update_token_offset is not None
         else None
     )
+    effective_restatement_tok = nearest_restatement_token_offset
+    if effective_restatement_tok is None:
+        if anchor.update_token_offset is not None and target_tok is not None and anchor.update_token_offset <= target_tok:
+            effective_restatement_tok = anchor.update_token_offset
+        else:
+            effective_restatement_tok = anchor.source_token_offset
+    span_nearest = (
+        max(0, target_tok - effective_restatement_tok)
+        if target_tok is not None and effective_restatement_tok is not None
+        else None
+    )
+    nearest_uid = nearest_restatement_unit_id
 
     label: VerdictLabel
     detail = ""
@@ -114,6 +128,8 @@ def resolve_check_verdict(
     if label in {"missing", "blocked_anchor"}:
         span_src = None
         span_upd = None
+        span_nearest = None
+        nearest_uid = None
 
     return CheckVerdict(
         check_id=check.id,
@@ -127,5 +143,7 @@ def resolve_check_verdict(
         evidence=validated_ev,
         span_tokens_from_source=span_src,
         span_tokens_from_update=span_upd,
+        span_tokens_from_nearest_restatement=span_nearest,
+        nearest_restatement_unit_id=nearest_uid,
         detail=detail,
     )

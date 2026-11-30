@@ -35,6 +35,11 @@ def main() -> None:
         action="store_true",
         help="Run deterministic table extractors only without calling a blind LLM judge.",
     )
+    parser.add_argument(
+        "--full-doc-scan",
+        action="store_true",
+        help="Run optional Step-5 extra-section contradiction scan so strict_doc_pass is evaluated.",
+    )
     args = parser.parse_args()
 
     prompts = load_prompts(args.prompts)
@@ -42,7 +47,13 @@ def main() -> None:
     predictions = load_predictions_jsonl(args.predictions)
     judge = None if args.table_only else OpenAICompatibleJudge.from_env()
 
-    report = evaluate_predictions(prompts, rubric_bundle, predictions, judge=judge)
+    report = evaluate_predictions(
+        prompts,
+        rubric_bundle,
+        predictions,
+        judge=judge,
+        run_full_doc_scan=args.full_doc_scan,
+    )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(report["summary"], indent=2, ensure_ascii=False))
