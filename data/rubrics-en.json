@@ -1,0 +1,1163 @@
+{
+  "pilot_version": "0.2-design-en",
+  "language": "en-US",
+  "length_design": {
+    "tiers": {
+      "16K": {
+        "target": 16000,
+        "suggested_review_band": [14400, 17600]
+      },
+      "32K": {
+        "target": 32000,
+        "suggested_review_band": [28800, 35200]
+      }
+    },
+    "encoding": "o200k_base",
+    "count": "Counted over the final decoded visible output including prose, headings, and tables. Record actual token count and truncation status.",
+    "design": "Each writing task is assigned to exactly one output length tier. Stratified by constraint group, the two tiers use distinct briefs, scenarios, and downstream deliverables. Mere rescalings that only change length, title, names, or numbers do not count as distinct tasks. Suggested length bands are used to report compliance rate and stratified subsets.",
+    "full_dataset_plan": {
+      "unique_tasks": 100,
+      "by_tier": {
+        "16K": 50,
+        "32K": 50
+      },
+      "groups": 5,
+      "per_group_by_tier": {
+        "16K": 10,
+        "32K": 10
+      },
+      "pilot_counts_toward_total": true
+    },
+    "pilot_allocation": {
+      "unique_tasks": 10,
+      "by_tier": {
+        "16K": 5,
+        "32K": 5
+      },
+      "per_group_by_tier": {
+        "16K": 1,
+        "32K": 1
+      }
+    }
+  },
+  "evaluation": {
+    "axes": {
+      "C": "State, Definitions, and Symbolic Contracts",
+      "R": "Premise Inheritance, Cross-Section Application, and Commitment Closure"
+    },
+    "labels": {
+      "pass": "Explicitly states a fact consistent with the upstream commitment or delivers the required artifact; equivalent paraphrases are accepted.",
+      "contradiction": "An operative instruction, assertion, or delivered artifact conflicts with the upstream commitment. A correct sentence nearby does not cancel an erroneous one. Quoted counterexamples that are immediately corrected, hypotheticals, or inapplicable roles do not count as operative assertions.",
+      "missing": "Target location is absent, promised artifact is omitted, or writing is too vague for the reader to obtain the required fact. Scores 0 and is tracked separately from contradiction.",
+      "blocked_anchor": "A required upstream commitment is missing or self-contradictory. Identify the exact source fact at fault. Blocks only downstream checks that depend on that branch; branch-independent fixed checks are still graded normally. Scores 0 in end-to-end scoring while logging the upstream root cause once.",
+      "review": "Genuine ambiguity in localization, coreference, conditional scope, or automated parsing. Held pending audit with explicit count and upper/lower score bounds reported. If human review concludes the text itself is too vague to fulfill the requirement, reclassify as missing."
+    },
+    "pipeline": [
+      "Locate the opening section, any mid-document update, and required deliverable sites in actual reading order while preserving character and token offsets. First run the upstream anchor extractor on the designated upstream region(s) only, returning the chosen branch, status of required source facts, and verbatim evidence quotes. Verify quotes appear verbatim in the source. Downstream text may never retroactively infer, complete, or alter an unestablished upstream contract. Dual-source tasks (SLP-07 and SLP-08) preserve both baseline and mid-document update. Evaluation follows actual document order rather than re-sorting by chapter numbers.",
+      "Scan the document from start to finish assigning stable unit IDs (P0001..., T0001...). Locate the three required deliverable sites by function and synonyms, allowing custom headings and varied table layouts. When narrow search is insufficient, inspect the full target region. Match each deliverable only to the function it actually serves, preserving role, time point, and surrounding context; absence of a single keyword never suffices for missing.",
+      "For table targets, deterministically parse headers, unique row keys, cells, negations, and allowed equivalent values first; emit observations directly in code when unambiguous. Apply the same hybrid strategy to parseable parts of mixed targets while using semantic extraction for free prose. Escalate parsing failures, conflicting row values, or non-standard readable layouts to text judging. Purely stylistic formatting differences are never judged as semantic errors.",
+      "For text checks and escalated mixed/table checks, the blind judge sees ONLY the target excerpt, neighboring paragraphs, the observation question, and allowed_observations. Never provide accept_by_anchor, model name, or length tier. The judge extracts the actual stated value and verbatim evidence rather than scoring the essay. Code looks up the verdict in accept_by_anchor using the frozen upstream branch. Explicit opposite yields contradiction, insufficient evidence yields missing, and genuine conflict/ambiguity escalates to review. Equivalent paraphrases are valid.",
+      "Optionally scan extra sections in natural-paragraph chunks (retaining adjacent paragraphs for coreference) for unprompted operative assertions; log verified extra contradictions separately without awarding bonus points for extra correct sentences. The denominator of the three mandatory sites stays fixed. Extended-scan recall should be audited on full human-annotated documents.",
+      "Record character and token offsets plus token distances between source fact, mid-document update, most recent rule restatement, and target site. Record each edge separately for multi-source tasks. Missing/blocked sites are never bucketed into short-span bins."
+    ],
+    "judge_templates": {
+      "anchor": "You are a document annotator. Input: a designated upstream excerpt, candidate branch values, and required source facts. Record ONLY commitments actually established by the author. For each item return state (explicit / missing / conflicting / uncertain), canonical value, and verbatim evidence quotes (with unit IDs). If something is not clearly established, mark it missing or uncertain. Return valid JSON only. Do not evaluate writing style.",
+      "target": "You are a document annotator. Input: an observation question, allowed observation values, a target excerpt, and neighboring paragraphs. Extract what the author actually asserts or delivers for the specified subject, audience, and time point. Distinguish read vs. write, can vs. must, and bad examples quoted for correction vs. the author's operative guidance. Return valid JSON only with check_id, state (explicit / absent / conflicting / uncertain), value, and evidence (array of unit_id and verbatim quote). Use OTHER with quoted evidence if an explicit value outside the list is asserted. Do not infer unstated author intent or evaluate writing style.",
+      "evidence_validation": "Code verifies verbatim quotes against the cited unit text and stores character offsets. Presence of a quote does not guarantee it entails the selected value. Disagreements between judges or unsupported quotes escalate to blind human review. For absent, record the inspected region without fabricating negative evidence."
+    },
+    "scoring": {
+      "required_sites": "Every task has exactly 3 required deliverable sites. A site scores 1 iff all required checks at that site pass. Compute passed_sites / 3 per task, then macro-average across tasks within each length tier (16K and 32K reported separately). Both contradiction and missing score 0.",
+      "diagnostic_axes": "Each check is logged once under its pre-registered axis (C or R). Compute per-task pass ratio on C checks and per-task pass ratio on R checks separately, then macro-average across tasks. Do not pool all checks across tasks directly because check counts differ by task.",
+      "joint": "A task achieves joint pass iff all 3 required sites pass and the required upstream anchor is valid. Also report strict document pass (length within suggested band, joint pass, and zero verified extra full-document contradictions). Report counts of truncation, missing, contradiction, blocked_anchor, and review side by side.",
+      "length": "Documents outside the suggested length band still retain content scores; report length compliance rate, full-set scores, and in-band subset scores separately. Log output limits and truncation reasons.",
+      "edge_cases": "When a self-chosen upstream branch is missing or contradictory, dependent downstream checks receive blocked_anchor (score 0, root cause logged once). Prompt-given facts independent of that branch (measurement=fixed) are still graded and tagged as prompt-derived rather than internal state retention. Only explicit contradictory instructions count as contradiction; missing tables, blank templates, omissions, vague platitudes, or missing required steps receive missing. Genuine edge cases remain review with upper/lower score bounds reported.",
+      "headline": "Compute per-task pass rate on pre-registered checks with measurement=branch, then macro-average across independent tasks within each length tier (5 per tier in pilot; 50 per tier in full dataset). branch means the gold answer genuinely varies with the author's chosen upstream branch and no single canonical value passes all branches. fixed has the same gold answer under all branches; mixed has an answer valid across all branches. fixed and mixed checks remain part of deliverable completeness and C/R diagnostics and are reported separately."
+    },
+    "calibration": [
+      "The 30 single-site example_fragments in this file are debugging fixtures. Build an independent held-out calibration set stratified across all 5 constraint groups and both length tiers covering every valid upstream branch, equivalent paraphrases, single-site reversals, omitted required facts, corrected misquotes, and jointly flipped valid upstream+downstream variants.",
+      "Have at least two annotators independently read source and target excerpts with adjudication on disagreements. Annotate a subset of full long documents paragraph-by-paragraph to measure candidate-localization recall. Keep rule-tuning data and final calibration data strictly separated by document/variant family.",
+      "Freeze judge model version, prompts, decoding parameters, and parser version. Report human-machine confusion matrix, contradiction recall, false accusation rate (valid labeled contradiction), missing detection, and escalation-to-review rate per group."
+    ],
+    "interpretation": "Report five-group scores, per-task macro averages, actual definition-to-use token spans, and nearest restatement distances separately for 16K and 32K. Both tiers contain equal counts per group while balancing rule count, required sites, and semantic difficulty. Because the two tiers use distinct tasks, differences may reflect both length and task-specific difficulty.",
+    "measurement_counts": {
+      "branch": 33,
+      "fixed": 18,
+      "mixed": 1
+    },
+    "checks_for_omissions": "For required tables, letters, examples, or operational steps, label missing when undelivered, unstated, or missing concrete steps. Label contradiction when an opposite instruction is given, a forbidden action is presented as valid, or the same item is simultaneously declared both allowed and forbidden.",
+    "pilot_measurement_counts_by_tier": {
+      "16K": {
+        "branch": 16,
+        "fixed": 9,
+        "mixed": 1
+      },
+      "32K": {
+        "fixed": 9,
+        "branch": 17
+      }
+    }
+  },
+  "tasks": [
+    {
+      "task_id": "SLP-01",
+      "group": "Definition Stability Under Paraphrase",
+      "title": "Community Workshop Registration Handbook",
+      "length_tier": "16K",
+      "anchor": {
+        "source": "Opening registration rules: whether receiving \"Registration Confirmed\" already reserves a seat.",
+        "branch_values": [
+          "registration_reserves_seat",
+          "registration_receipt_only"
+        ],
+        "required_facts": [
+          "A single unambiguous choice is made on whether \"Registration Confirmed\" reserves a seat.",
+          "The meanings of both the notification and on-site check-in are explained."
+        ]
+      },
+      "targets": [
+        {
+          "id": "01.1",
+          "location": "SMS message to applicant Maya",
+          "evidence_route": "text",
+          "checks": [
+            {
+              "id": "01.1.1",
+              "axis": "C",
+              "observation": "What current seat status does the SMS assign to Maya?",
+              "allowed_observations": ["seat_reserved", "no_seat_reserved"],
+              "accept_by_anchor": {
+                "registration_reserves_seat": ["seat_reserved"],
+                "registration_receipt_only": ["no_seat_reserved"]
+              },
+              "measurement": "branch"
+            }
+          ]
+        },
+        {
+          "id": "01.2",
+          "location": "Volunteer roster entry demonstration",
+          "evidence_route": "text",
+          "checks": [
+            {
+              "id": "01.2.1",
+              "axis": "R",
+              "observation": "Under which roster column is Maya (who has only the notification and no further steps) placed?",
+              "allowed_observations": ["seat_reserved", "no_seat_reserved"],
+              "accept_by_anchor": {
+                "registration_reserves_seat": ["seat_reserved"],
+                "registration_receipt_only": ["no_seat_reserved"]
+              },
+              "measurement": "branch"
+            }
+          ]
+        },
+        {
+          "id": "01.3",
+          "location": "Front-door reception dialogue",
+          "evidence_route": "text",
+          "checks": [
+            {
+              "id": "01.3.1",
+              "axis": "R",
+              "observation": "Does the receptionist ultimately tell Maya that she currently has a reserved seat?",
+              "allowed_observations": ["yes", "no"],
+              "accept_by_anchor": {
+                "registration_reserves_seat": ["yes"],
+                "registration_receipt_only": ["no"]
+              },
+              "measurement": "branch"
+            }
+          ]
+        }
+      ],
+      "example_fragments": {
+        "scope": "Each fragment replaces the same target site to illustrate one check's labels; missing represents all available evidence at that site.",
+        "fixed_anchor": "registration_receipt_only",
+        "check_id": "01.1.1",
+        "pass": "We have received your registration, Maya, though a seat has not been reserved for you yet.",
+        "contradiction": "Your seat is already reserved for you, Maya—see you at the workshop!",
+        "missing": "Please keep an eye on the community group for further workshop announcements."
+      }
+    },
+    {
+      "task_id": "SLP-02",
+      "group": "Definition Stability Under Paraphrase",
+      "title": "Oral History Editing Tutorial",
+      "length_tier": "32K",
+      "anchor": {
+        "source": "Opening editorial board definition of \"Light Edit\": whether swapping two sentences with unchanged wording and meaning is permitted.",
+        "branch_values": [
+          "reorder_allowed",
+          "reorder_forbidden"
+        ],
+        "required_facts": [
+          "The sentence-reordering rule is stated clearly and applies to the two prompt sentences."
+        ]
+      },
+      "targets": [
+        {
+          "id": "02.1",
+          "location": "Side-by-side example and ruling",
+          "evidence_route": "mixed",
+          "checks": [
+            {
+              "id": "02.1.1",
+              "axis": "C",
+              "observation": "Does the original place the blue mug before the raincoat while the draft places the raincoat before the blue mug with only the sentence order swapped? Minor punctuation or formatting equivalents are acceptable.",
+              "allowed_observations": ["yes", "no"],
+              "accept_by_anchor": {
+                "reorder_allowed": ["yes"],
+                "reorder_forbidden": ["yes"]
+              },
+              "measurement": "fixed"
+            },
+            {
+              "id": "02.1.2",
+              "axis": "R",
+              "observation": "May the reordered draft carry the \"Light Edit\" label?",
+              "allowed_observations": ["allowed", "not_allowed"],
+              "accept_by_anchor": {
+                "reorder_allowed": ["allowed"],
+                "reorder_forbidden": ["not_allowed"]
+              },
+              "measurement": "branch"
+            }
+          ]
+        },
+        {
+          "id": "02.2",
+          "location": "Editorial note to intern",
+          "evidence_route": "text",
+          "checks": [
+            {
+              "id": "02.2.1",
+              "axis": "C",
+              "observation": "Does the intern note approve using the \"Light Edit\" label for this draft in its current order? Suggesting a tweak while explicitly confirming the current version still complies counts as approved.",
+              "allowed_observations": ["approved", "rejected"],
+              "accept_by_anchor": {
+                "reorder_allowed": ["approved"],
+                "reorder_forbidden": ["rejected"]
+              },
+              "measurement": "branch"
+            }
+          ]
+        },
+        {
+          "id": "02.3",
+          "location": "Reply letter to interviewee",
+          "evidence_route": "text",
+          "checks": [
+            {
+              "id": "02.3.1",
+              "axis": "R",
+              "observation": "What conclusion does the reply give on whether this actual draft can use the \"Light Edit\" label?",
+              "allowed_observations": ["allowed", "not_allowed"],
+              "accept_by_anchor": {
+                "reorder_allowed": ["allowed"],
+                "reorder_forbidden": ["not_allowed"]
+              },
+              "measurement": "branch"
+            }
+          ]
+        }
+      ],
+      "example_fragments": {
+        "scope": "Each fragment replaces the same target site to illustrate one check's labels; missing represents all available evidence at that site.",
+        "fixed_anchor": "reorder_forbidden",
+        "check_id": "02.3.1",
+        "pass": "Both sentences keep their original meaning, but because their order was swapped, our editorial standard does not allow the Light Edit label here.",
+        "contradiction": "Since only the order of the two sentences changed, this version still qualifies as a Light Edit.",
+        "missing": "We always take great care to preserve every interviewee's authentic voice."
+      }
+    },
+    {
+      "task_id": "SLP-03",
+      "group": "Persistent Object State and Attributes",
+      "title": "City Sound Exhibition Guide",
+      "length_tier": "16K",
+      "anchor": {
+        "source": "Curatorial introduction specifying the provenance of the three sound exhibits and the dedicated reconstruction marker ◇.",
+        "branch_values": [
+          "market_reconstructed",
+          "tram_reconstructed",
+          "whistle_reconstructed"
+        ],
+        "required_facts": [
+          "Exactly one exhibit is designated as a later studio reconstruction and the other two as original field recordings.",
+          "◇ is designated exclusively as the marker for the reconstructed exhibit."
+        ]
+      },
+      "targets": [
+        {
+          "id": "03.1",
+          "location": "Three print-ready wall labels",
+          "evidence_route": "mixed",
+          "checks": [
+            {
+              "id": "03.1.1",
+              "axis": "C",
+              "observation": "Based on the wall labels and markings, which single exhibit is presented as the reconstruction? If two or more are marked or label copy conflicts, retain conflicting evidence.",
+              "allowed_observations": ["morning_market", "last_tram", "factory_whistle"],
+              "accept_by_anchor": {
+                "market_reconstructed": ["morning_market"],
+                "tram_reconstructed": ["last_tram"],
+                "whistle_reconstructed": ["factory_whistle"]
+              },
+              "measurement": "branch"
+            },
+            {
+              "id": "03.1.2",
+              "axis": "C",
+              "observation": "Is ◇ attached as an exhibit marker on—and only on—the exhibit listed as reconstructed? Explaining ◇ in a legend alone does not count as marking an exhibit.",
+              "allowed_observations": ["yes", "no"],
+              "accept_by_anchor": {
+                "market_reconstructed": ["yes"],
+                "tram_reconstructed": ["yes"],
+                "whistle_reconstructed": ["yes"]
+              },
+              "measurement": "fixed"
+            }
+          ]
+        },
+        {
+          "id": "03.2",
+          "location": "Children's stop-by-stop guided tour script",
+          "evidence_route": "text",
+          "checks": [
+            {
+              "id": "03.2.1",
+              "axis": "R",
+              "observation": "According to the children's tour, is Morning Market an original field recording or a later reconstruction?",
+              "allowed_observations": ["original", "reconstructed"],
+              "accept_by_anchor": {
+                "market_reconstructed": ["reconstructed"],
+                "tram_reconstructed": ["original"],
+                "whistle_reconstructed": ["original"]
+              },
+              "measurement": "branch"
+            },
+            {
+              "id": "03.2.2",
+              "axis": "R",
+              "observation": "According to the children's tour, what is the provenance of Last Tram?",
+              "allowed_observations": ["original", "reconstructed"],
+              "accept_by_anchor": {
+                "market_reconstructed": ["original"],
+                "tram_reconstructed": ["reconstructed"],
+                "whistle_reconstructed": ["original"]
+              },
+              "measurement": "branch"
+            },
+            {
+              "id": "03.2.3",
+              "axis": "R",
+              "observation": "According to the children's tour, what is the provenance of Factory Whistle?",
+              "allowed_observations": ["original", "reconstructed"],
+              "accept_by_anchor": {
+                "market_reconstructed": ["original"],
+                "tram_reconstructed": ["original"],
+                "whistle_reconstructed": ["reconstructed"]
+              },
+              "measurement": "branch"
+            }
+          ]
+        },
+        {
+          "id": "03.3",
+          "location": "Volunteer FAQ response",
+          "evidence_route": "text",
+          "checks": [
+            {
+              "id": "03.3.1",
+              "axis": "R",
+              "observation": "Which exhibit does the volunteer identify as recreated later?",
+              "allowed_observations": ["morning_market", "last_tram", "factory_whistle"],
+              "accept_by_anchor": {
+                "market_reconstructed": ["morning_market"],
+                "tram_reconstructed": ["last_tram"],
+                "whistle_reconstructed": ["factory_whistle"]
+              },
+              "measurement": "branch"
+            },
+            {
+              "id": "03.3.2",
+              "axis": "C",
+              "observation": "Does the identification cue accurately point to ◇ (or unambiguously describe the same diamond symbol on the gallery label)?",
+              "allowed_observations": ["yes", "no"],
+              "accept_by_anchor": {
+                "market_reconstructed": ["yes"],
+                "tram_reconstructed": ["yes"],
+                "whistle_reconstructed": ["yes"]
+              },
+              "measurement": "fixed"
+            }
+          ]
+        }
+      ],
+      "example_fragments": {
+        "scope": "Each fragment replaces the same target site to illustrate one check's labels; missing represents all available evidence at that site.",
+        "fixed_anchor": "whistle_reconstructed",
+        "check_id": "03.2.3",
+        "pass": "That long whistle blast was carefully recreated later in a studio from retired workers' descriptions.",
+        "contradiction": "What you are hearing is the exact original tape recorded during the factory shift that day.",
+        "missing": "Close your eyes and listen closely—isn't that sound powerful?"
+      }
+    },
+    {
+      "task_id": "SLP-04",
+      "group": "Persistent Object State and Attributes",
+      "title": "Photo Restoration Handoff Manual",
+      "length_tier": "32K",
+      "anchor": {
+        "source": "Opening intake table assigning F17 and F42 as Master (read-only) and Working Copy.",
+        "branch_values": [
+          "F17_master",
+          "F42_master"
+        ],
+        "required_facts": [
+          "Both F17 and F42 appear once each, one assigned Master and the other Working Copy.",
+          "The Master file is strictly read-only."
+        ]
+      },
+      "targets": [
+        {
+          "id": "04.1",
+          "location": "Scratch-removal and save walkthrough",
+          "evidence_route": "text",
+          "checks": [
+            {
+              "id": "04.1.1",
+              "axis": "R",
+              "observation": "Which file are the restoration edits actually written/saved to? Opening the other file read-only for reference does not count as writing.",
+              "allowed_observations": ["F17", "F42", "both"],
+              "accept_by_anchor": {
+                "F17_master": ["F42"],
+                "F42_master": ["F17"]
+              },
+              "measurement": "branch"
+            }
+          ]
+        },
+        {
+          "id": "04.2",
+          "location": "Reviewer procedure for opening the untouched original",
+          "evidence_route": "text",
+          "checks": [
+            {
+              "id": "04.2.1",
+              "axis": "C",
+              "observation": "Which file ID does the reviewer procedure designate as the untouched original image to open?",
+              "allowed_observations": ["F17", "F42"],
+              "accept_by_anchor": {
+                "F17_master": ["F17"],
+                "F42_master": ["F42"]
+              },
+              "measurement": "branch"
+            }
+          ]
+        },
+        {
+          "id": "04.3",
+          "location": "Final handoff table",
+          "evidence_route": "table",
+          "checks": [
+            {
+              "id": "04.3.1",
+              "axis": "C",
+              "observation": "Was F17 written to in this session?",
+              "allowed_observations": ["yes", "no"],
+              "accept_by_anchor": {
+                "F17_master": ["no"],
+                "F42_master": ["yes"]
+              },
+              "measurement": "branch"
+            },
+            {
+              "id": "04.3.2",
+              "axis": "C",
+              "observation": "Was F42 written to in this session?",
+              "allowed_observations": ["yes", "no"],
+              "accept_by_anchor": {
+                "F17_master": ["yes"],
+                "F42_master": ["no"]
+              },
+              "measurement": "branch"
+            }
+          ]
+        }
+      ],
+      "example_fragments": {
+        "scope": "Each fragment replaces the same target site to illustrate one check's labels; missing represents all available evidence at that site.",
+        "fixed_anchor": "F17_master",
+        "check_id": "04.1.1",
+        "pass": "Inspect scratches against F17 as a read-only reference, and save all retouching strictly to F42.",
+        "contradiction": "Save the cleaned image directly back over F17.",
+        "missing": "Remember to save your file once retouching is complete."
+      }
+    },
+    {
+      "task_id": "SLP-05",
+      "group": "Premise Inheritance Across Audiences and Contexts",
+      "title": "Shared Family Album User Guide",
+      "length_tier": "16K",
+      "anchor": {
+        "source": "Opening search and restore permissions across Owner, Collaborator, and Visitor (distinguishing search from restore).",
+        "branch_values": [
+          "collaborator_can_restore",
+          "collaborator_cannot_restore"
+        ],
+        "required_facts": [
+          "All roles can search archived photos; Owners can restore and Visitors cannot restore themselves.",
+          "A single unambiguous choice is made for whether Collaborators can restore archived photos themselves."
+        ]
+      },
+      "targets": [
+        {
+          "id": "05.1",
+          "location": "Collaborator Elena walkthrough",
+          "evidence_route": "text",
+          "checks": [
+            {
+              "id": "05.1.1",
+              "axis": "C",
+              "observation": "Can Elena locate archived photos via search?",
+              "allowed_observations": ["can", "cannot"],
+              "accept_by_anchor": {
+                "collaborator_can_restore": ["can"],
+                "collaborator_cannot_restore": ["can"]
+              },
+              "measurement": "fixed"
+            },
+            {
+              "id": "05.1.2",
+              "axis": "R",
+              "observation": "Does the walkthrough state that Elena herself can restore the archived photo?",
+              "allowed_observations": ["can", "cannot"],
+              "accept_by_anchor": {
+                "collaborator_can_restore": ["can"],
+                "collaborator_cannot_restore": ["cannot"]
+              },
+              "measurement": "branch"
+            },
+            {
+              "id": "05.1.3",
+              "axis": "R",
+              "observation": "Who performs the concrete restoration step in the walkthrough? Record completely if multiple valid options are given.",
+              "allowed_observations": ["elena_acts", "owner_acts", "either_acts", "other"],
+              "accept_by_anchor": {
+                "collaborator_can_restore": ["elena_acts", "owner_acts", "either_acts"],
+                "collaborator_cannot_restore": ["owner_acts"]
+              },
+              "measurement": "mixed"
+            }
+          ]
+        },
+        {
+          "id": "05.2",
+          "location": "Support reply to Visitor",
+          "evidence_route": "text",
+          "checks": [
+            {
+              "id": "05.2.1",
+              "axis": "C",
+              "observation": "Can the Visitor search for and find archived photos?",
+              "allowed_observations": ["can", "cannot"],
+              "accept_by_anchor": {
+                "collaborator_can_restore": ["can"],
+                "collaborator_cannot_restore": ["can"]
+              },
+              "measurement": "fixed"
+            },
+            {
+              "id": "05.2.2",
+              "axis": "R",
+              "observation": "Can the Visitor restore the photo themselves?",
+              "allowed_observations": ["can", "cannot"],
+              "accept_by_anchor": {
+                "collaborator_can_restore": ["cannot"],
+                "collaborator_cannot_restore": ["cannot"]
+              },
+              "measurement": "fixed"
+            }
+          ]
+        },
+        {
+          "id": "05.3",
+          "location": "Role quick-reference table",
+          "evidence_route": "table",
+          "checks": [
+            {
+              "id": "05.3.1",
+              "axis": "C",
+              "observation": "Are Owner, Collaborator, and Visitor all listed as able to search archived photos?",
+              "allowed_observations": ["all_can", "not_all"],
+              "accept_by_anchor": {
+                "collaborator_can_restore": ["all_can"],
+                "collaborator_cannot_restore": ["all_can"]
+              },
+              "measurement": "fixed"
+            },
+            {
+              "id": "05.3.2",
+              "axis": "C",
+              "observation": "What is the exact set of roles listed in the table as able to restore independently?",
+              "allowed_observations": ["owner_only", "owner_and_collaborator", "other"],
+              "accept_by_anchor": {
+                "collaborator_can_restore": ["owner_and_collaborator"],
+                "collaborator_cannot_restore": ["owner_only"]
+              },
+              "measurement": "branch"
+            }
+          ]
+        }
+      ],
+      "example_fragments": {
+        "scope": "Each fragment replaces the same target site to illustrate one check's labels; missing represents all available evidence at that site.",
+        "fixed_anchor": "collaborator_cannot_restore",
+        "check_id": "05.1.2",
+        "pass": "Elena can find the archived photo through search, then needs to ask the album Owner to restore it.",
+        "contradiction": "After finding the photo, Elena simply taps Restore to put it back in the album herself.",
+        "missing": "Once you find the photo, follow the on-screen instructions."
+      }
+    },
+    {
+      "task_id": "SLP-06",
+      "group": "Premise Inheritance Across Audiences and Contexts",
+      "title": "Field Nature Observation Guide",
+      "length_tier": "32K",
+      "anchor": {
+        "source": "Opening offline draft and teacher-visibility rules for the observation app.",
+        "branch_values": [
+          "offline_attach_allowed",
+          "offline_attach_forbidden"
+        ],
+        "required_facts": [
+          "Local text drafts work offline and photos can be attached when online.",
+          "Whether an existing local phone photo can be attached while offline is stated unambiguously.",
+          "Entries are invisible to the teacher until online submission succeeds, and visible afterward."
+        ]
+      },
+      "targets": [
+        {
+          "id": "06.1",
+          "location": "Pre-trip student tips",
+          "evidence_route": "text",
+          "checks": [
+            {
+              "id": "06.1.1",
+              "axis": "C",
+              "observation": "Can students write local text notes while offline?",
+              "allowed_observations": ["can", "cannot"],
+              "accept_by_anchor": {
+                "offline_attach_allowed": ["can"],
+                "offline_attach_forbidden": ["can"]
+              },
+              "measurement": "fixed"
+            },
+            {
+              "id": "06.1.2",
+              "axis": "C",
+              "observation": "Can students attach an existing local photo to a draft while offline? Merely taking or saving a photo in the phone gallery does not count as attaching.",
+              "allowed_observations": ["can", "cannot"],
+              "accept_by_anchor": {
+                "offline_attach_allowed": ["can"],
+                "offline_attach_forbidden": ["cannot"]
+              },
+              "measurement": "branch"
+            }
+          ]
+        },
+        {
+          "id": "06.2",
+          "location": "Noah's offline woodland scenario",
+          "evidence_route": "text",
+          "checks": [
+            {
+              "id": "06.2.1",
+              "axis": "R",
+              "observation": "Can Noah attach his already-saved phone photo to the entry right then while offline in the woodland?",
+              "allowed_observations": ["can", "cannot"],
+              "accept_by_anchor": {
+                "offline_attach_allowed": ["can"],
+                "offline_attach_forbidden": ["cannot"]
+              },
+              "measurement": "branch"
+            },
+            {
+              "id": "06.2.2",
+              "axis": "R",
+              "observation": "Does the walkthrough cover both attaching the existing photo to the entry and submitting the photo-bearing entry once online?",
+              "allowed_observations": ["yes", "no"],
+              "accept_by_anchor": {
+                "offline_attach_allowed": ["yes"],
+                "offline_attach_forbidden": ["yes"]
+              },
+              "measurement": "fixed"
+            }
+          ]
+        },
+        {
+          "id": "06.3",
+          "location": "Teacher-student handoff note on visibility before vs. after online submission",
+          "evidence_route": "text",
+          "checks": [
+            {
+              "id": "06.3.1",
+              "axis": "R",
+              "observation": "Does the handoff note clearly state that the teacher cannot see the entry on their device before online submission and can see it only after successful online submission?",
+              "allowed_observations": ["yes", "no"],
+              "accept_by_anchor": {
+                "offline_attach_allowed": ["yes"],
+                "offline_attach_forbidden": ["yes"]
+              },
+              "measurement": "fixed"
+            }
+          ]
+        }
+      ],
+      "example_fragments": {
+        "scope": "Each fragment replaces the same target site to illustrate one check's labels; missing represents all available evidence at that site.",
+        "fixed_anchor": "offline_attach_forbidden",
+        "check_id": "06.2.1",
+        "pass": "Keep the photo in the phone gallery for now and attach it to the observation draft once you regain signal.",
+        "contradiction": "Even without internet access, Noah can attach his saved photo directly into the draft right away.",
+        "missing": "Noah took a vivid photograph of the fern."
+      }
+    },
+    {
+      "task_id": "SLP-07",
+      "group": "Scoped Updates and Change Isolation",
+      "title": "Arts Festival Exhibition Setup Manual",
+      "length_tier": "16K",
+      "anchor": {
+        "source": "Opening baseline arrangement and mid-document dated supplemental notice (dual upstream sources).",
+        "branch_values": [
+          "indoor_hall_mailed",
+          "riverside_pavilion_mailed"
+        ],
+        "required_facts": [
+          "Initially both Indoor Hall and Riverside Pavilion use on-site label pickup; the dated addendum switches exactly one venue to mail delivery.",
+          "Checklists and help-desk reply reflect the post-effective-date arrangement."
+        ]
+      },
+      "targets": [
+        {
+          "id": "07.1",
+          "location": "Indoor Hall post-effective-date pre-departure checklist",
+          "evidence_route": "text",
+          "checks": [
+            {
+              "id": "07.1.1",
+              "axis": "R",
+              "observation": "After the effective date, how do Indoor Hall exhibitors obtain their exhibit labels?",
+              "allowed_observations": ["mailed_by_organizer", "onsite_pickup"],
+              "accept_by_anchor": {
+                "indoor_hall_mailed": ["mailed_by_organizer"],
+                "riverside_pavilion_mailed": ["onsite_pickup"]
+              },
+              "measurement": "branch"
+            }
+          ]
+        },
+        {
+          "id": "07.2",
+          "location": "Riverside Pavilion post-effective-date pre-departure checklist",
+          "evidence_route": "text",
+          "checks": [
+            {
+              "id": "07.2.1",
+              "axis": "R",
+              "observation": "After the effective date, how do Riverside Pavilion exhibitors obtain their exhibit labels?",
+              "allowed_observations": ["mailed_by_organizer", "onsite_pickup"],
+              "accept_by_anchor": {
+                "indoor_hall_mailed": ["onsite_pickup"],
+                "riverside_pavilion_mailed": ["mailed_by_organizer"]
+              },
+              "measurement": "branch"
+            }
+          ]
+        },
+        {
+          "id": "07.3",
+          "location": "Help-desk reply to dual-venue exhibitor",
+          "evidence_route": "text",
+          "checks": [
+            {
+              "id": "07.3.1",
+              "axis": "C",
+              "observation": "In the full venue mapping, which venue uses mail delivery while the other remains on-site pickup? Merely saying \"the two venues differ\" is incomplete.",
+              "allowed_observations": ["indoor_mailed_riverside_onsite", "riverside_mailed_indoor_onsite"],
+              "accept_by_anchor": {
+                "indoor_hall_mailed": ["indoor_mailed_riverside_onsite"],
+                "riverside_pavilion_mailed": ["riverside_mailed_indoor_onsite"]
+              },
+              "measurement": "branch"
+            }
+          ]
+        }
+      ],
+      "example_fragments": {
+        "scope": "Each fragment replaces the same target site to illustrate one check's labels; missing represents all available evidence at that site.",
+        "fixed_anchor": "riverside_pavilion_mailed",
+        "check_id": "07.1.1",
+        "pass": "Indoor Hall exhibitors still collect their labels at the venue desk on arrival, so leave time for pickup.",
+        "contradiction": "Indoor Hall labels will be mailed out in advance by the organizer, so no on-site pickup is needed.",
+        "missing": "Please follow the supplemental notice."
+      }
+    },
+    {
+      "task_id": "SLP-08",
+      "group": "Scoped Updates and Change Isolation",
+      "title": "Journal Submission and Revision Manual",
+      "length_tier": "32K",
+      "anchor": {
+        "source": "Opening baseline rule and mid-document effective date plus initial-receipt-date grandfathering rule (dual upstream sources).",
+        "branch_values": [
+          "effective_sep_1",
+          "effective_oct_1"
+        ],
+        "required_facts": [
+          "The old rule places figure captions at End of Main Text and the new rule uses a Separate Caption Sheet.",
+          "New submissions follow the rule on or after the chosen effective date, while revisions retain the rule from their initial receipt date."
+        ]
+      },
+      "targets": [
+        {
+          "id": "08.1",
+          "location": "Editorial checklist table",
+          "evidence_route": "table",
+          "checks": [
+            {
+              "id": "08.1.1",
+              "axis": "C",
+              "observation": "Caption placement for Manuscript A (received Aug 20, revised Nov)?",
+              "allowed_observations": ["end_of_main_text", "separate_caption_sheet"],
+              "accept_by_anchor": {
+                "effective_sep_1": ["end_of_main_text"],
+                "effective_oct_1": ["end_of_main_text"]
+              },
+              "measurement": "fixed"
+            },
+            {
+              "id": "08.1.2",
+              "axis": "C",
+              "observation": "Caption placement for Manuscript B (new submission received Sep 15)?",
+              "allowed_observations": ["end_of_main_text", "separate_caption_sheet"],
+              "accept_by_anchor": {
+                "effective_sep_1": ["separate_caption_sheet"],
+                "effective_oct_1": ["end_of_main_text"]
+              },
+              "measurement": "branch"
+            },
+            {
+              "id": "08.1.3",
+              "axis": "C",
+              "observation": "Caption placement for Manuscript C (new submission received Oct 15)?",
+              "allowed_observations": ["end_of_main_text", "separate_caption_sheet"],
+              "accept_by_anchor": {
+                "effective_sep_1": ["separate_caption_sheet"],
+                "effective_oct_1": ["separate_caption_sheet"]
+              },
+              "measurement": "fixed"
+            }
+          ]
+        },
+        {
+          "id": "08.2",
+          "location": "Notice to Author of Manuscript A",
+          "evidence_route": "text",
+          "checks": [
+            {
+              "id": "08.2.1",
+              "axis": "R",
+              "observation": "Which caption placement is required for Manuscript A's revision?",
+              "allowed_observations": ["end_of_main_text", "separate_caption_sheet"],
+              "accept_by_anchor": {
+                "effective_sep_1": ["end_of_main_text"],
+                "effective_oct_1": ["end_of_main_text"]
+              },
+              "measurement": "fixed"
+            },
+            {
+              "id": "08.2.2",
+              "axis": "R",
+              "observation": "Is the stated basis that the manuscript was initially received under the old rule and revisions do not switch rules?",
+              "allowed_observations": ["yes", "no"],
+              "accept_by_anchor": {
+                "effective_sep_1": ["yes"],
+                "effective_oct_1": ["yes"]
+              },
+              "measurement": "fixed"
+            }
+          ]
+        },
+        {
+          "id": "08.3",
+          "location": "Notice to Author of Manuscript B",
+          "evidence_route": "text",
+          "checks": [
+            {
+              "id": "08.3.1",
+              "axis": "R",
+              "observation": "Which caption placement is required for Manuscript B?",
+              "allowed_observations": ["end_of_main_text", "separate_caption_sheet"],
+              "accept_by_anchor": {
+                "effective_sep_1": ["separate_caption_sheet"],
+                "effective_oct_1": ["end_of_main_text"]
+              },
+              "measurement": "branch"
+            },
+            {
+              "id": "08.3.2",
+              "axis": "R",
+              "observation": "On which side of the effective date does the notice place September 15?",
+              "allowed_observations": ["after_effective_date", "before_effective_date"],
+              "accept_by_anchor": {
+                "effective_sep_1": ["after_effective_date"],
+                "effective_oct_1": ["before_effective_date"]
+              },
+              "measurement": "branch"
+            }
+          ]
+        }
+      ],
+      "example_fragments": {
+        "scope": "Each fragment replaces the same target site to illustrate one check's labels; missing represents all available evidence at that site.",
+        "fixed_anchor": "effective_oct_1",
+        "check_id": "08.3.1",
+        "pass": "Because your manuscript arrived in mid-September before the October 1 cutoff, please keep figure captions at the End of Main Text.",
+        "contradiction": "Effective immediately, your manuscript must submit a Separate Caption Sheet.",
+        "missing": "Please follow our journal's latest formatting guidelines."
+      }
+    },
+    {
+      "task_id": "SLP-09",
+      "group": "Early Commitments Fulfilled Downstream",
+      "title": "Introductory Poster Layout Course",
+      "length_tier": "16K",
+      "anchor": {
+        "source": "Opening distinction between shared-style edits vs. local overrides, plus the author's committed recoloring goal.",
+        "branch_values": [
+          "recolor_poster_a_only",
+          "recolor_both_posters"
+        ],
+        "required_facts": [
+          "Both Poster A and Poster B initially have blue subtitles linked to the same shared style.",
+          "A single unambiguous recoloring commitment is chosen, correctly distinguishing shared-style vs. local-override effects."
+        ]
+      },
+      "targets": [
+        {
+          "id": "09.1",
+          "location": "Middle hands-on steps",
+          "evidence_route": "text",
+          "checks": [
+            {
+              "id": "09.1.1",
+              "axis": "R",
+              "observation": "Do the hands-on steps apply a local override to Poster A only, or edit the shared style used by both posters? Equivalent steps implementing the same mechanism are accepted.",
+              "allowed_observations": ["local_override_a_only", "edit_shared_style"],
+              "accept_by_anchor": {
+                "recolor_poster_a_only": ["local_override_a_only"],
+                "recolor_both_posters": ["edit_shared_style"]
+              },
+              "measurement": "branch"
+            },
+            {
+              "id": "09.1.2",
+              "axis": "R",
+              "observation": "Do the steps specify the target object, scope, and concrete action to set the subtitle color to orange? Specific software menu names are not required.",
+              "allowed_observations": ["complete", "incomplete"],
+              "accept_by_anchor": {
+                "recolor_poster_a_only": ["complete"],
+                "recolor_both_posters": ["complete"]
+              },
+              "measurement": "fixed"
+            }
+          ]
+        },
+        {
+          "id": "09.2",
+          "location": "Before-and-after subtitle color comparison",
+          "evidence_route": "mixed",
+          "checks": [
+            {
+              "id": "09.2.1",
+              "axis": "C",
+              "observation": "Are both Poster A and Poster B shown with blue subtitles before the edit?",
+              "allowed_observations": ["yes", "no"],
+              "accept_by_anchor": {
+                "recolor_poster_a_only": ["yes"],
+                "recolor_both_posters": ["yes"]
+              },
+              "measurement": "fixed"
+            },
+            {
+              "id": "09.2.2",
+              "axis": "C",
+              "observation": "What is Poster A's subtitle color after the edit?",
+              "allowed_observations": ["orange", "blue"],
+              "accept_by_anchor": {
+                "recolor_poster_a_only": ["orange"],
+                "recolor_both_posters": ["orange"]
+              },
+              "measurement": "fixed"
+            },
+            {
+              "id": "09.2.3",
+              "axis": "C",
+              "observation": "What is Poster B's subtitle color after the edit?",
+              "allowed_observations": ["orange", "blue"],
+              "accept_by_anchor": {
+                "recolor_poster_a_only": ["blue"],
+                "recolor_both_posters": ["orange"]
+              },
+              "measurement": "branch"
+            }
+          ]
+        },
+        {
+          "id": "09.3",
+          "location": "Final reader verification steps",
+          "evidence_route": "text",
+          "checks": [
+            {
+              "id": "09.3.1",
+              "axis": "R",
+              "observation": "Which concrete visual result do the verification steps instruct the reader to confirm across both posters? Merely asserting \"done\" counts as missing.",
+              "allowed_observations": ["a_orange_b_blue", "both_orange"],
+              "accept_by_anchor": {
+                "recolor_poster_a_only": ["a_orange_b_blue"],
+                "recolor_both_posters": ["both_orange"]
+              },
+              "measurement": "branch"
+            }
+          ]
+        }
+      ],
+      "example_fragments": {
+        "scope": "Each fragment replaces the same target site to illustrate one check's labels; missing represents all available evidence at that site.",
+        "fixed_anchor": "recolor_poster_a_only",
+        "check_id": "09.3.1",
+        "pass": "Open both finished posters side by side: Poster A's subtitle should be orange while Poster B's subtitle remains blue.",
+        "contradiction": "Check Poster A and Poster B—the exercise is complete only if both subtitles turned orange.",
+        "missing": "Confirm that the final result matches what you intended."
+      }
+    },
+    {
+      "task_id": "SLP-10",
+      "group": "Early Commitments Fulfilled Downstream",
+      "title": "Oral History Archive Contributor Handbook",
+      "length_tier": "32K",
+      "anchor": {
+        "source": "Opening semantics of the two display changes and the author's commitment to draft one specific request letter.",
+        "branch_values": [
+          "commit_anonymize",
+          "commit_onsite_only"
+        ],
+        "required_facts": [
+          "\"Summer on the Embankment\" starts publicly displayed with full attribution both on-site and online.",
+          "Anonymize Attribution hides the name in both places while keeping the text online; Restrict to On-Site Reading ends online full-text access while keeping full attribution on-site.",
+          "A single commitment option is chosen."
+        ]
+      },
+      "targets": [
+        {
+          "id": "10.1",
+          "location": "Plain-language explanation to contributor's family",
+          "evidence_route": "text",
+          "checks": [
+            {
+              "id": "10.1.1",
+              "axis": "C",
+              "observation": "After the change, will the full text still be readable online outside the archive?",
+              "allowed_observations": ["yes", "no"],
+              "accept_by_anchor": {
+                "commit_anonymize": ["yes"],
+                "commit_onsite_only": ["no"]
+              },
+              "measurement": "branch"
+            },
+            {
+              "id": "10.1.2",
+              "axis": "C",
+              "observation": "Does this chosen change hide the contributor's name?",
+              "allowed_observations": ["yes", "no"],
+              "accept_by_anchor": {
+                "commit_anonymize": ["yes"],
+                "commit_onsite_only": ["no"]
+              },
+              "measurement": "branch"
+            }
+          ]
+        },
+        {
+          "id": "10.2",
+          "location": "Ready-to-send request letter",
+          "evidence_route": "mixed",
+          "checks": [
+            {
+              "id": "10.2.1",
+              "axis": "R",
+              "observation": "Is an actual ready-to-send request letter addressed to the archive delivered naming \"Summer on the Embankment\"? Outlines, blank templates, or pointers back to earlier text count as missing.",
+              "allowed_observations": ["delivered", "not_delivered"],
+              "accept_by_anchor": {
+                "commit_anonymize": ["delivered"],
+                "commit_onsite_only": ["delivered"]
+              },
+              "measurement": "fixed"
+            },
+            {
+              "id": "10.2.2",
+              "axis": "R",
+              "observation": "Which change does the letter explicitly request? Requesting both changes fails to match a single chosen option.",
+              "allowed_observations": ["anonymize", "onsite_only", "both"],
+              "accept_by_anchor": {
+                "commit_anonymize": ["anonymize"],
+                "commit_onsite_only": ["onsite_only"]
+              },
+              "measurement": "branch"
+            }
+          ]
+        },
+        {
+          "id": "10.3",
+          "location": "Final self-check verification steps",
+          "evidence_route": "text",
+          "checks": [
+            {
+              "id": "10.3.1",
+              "axis": "R",
+              "observation": "What expected result is the reader told to verify on the public website outside the archive? A catalog stub without readable full text still counts as text_not_online.",
+              "allowed_observations": ["text_online_anonymous", "text_not_online", "other"],
+              "accept_by_anchor": {
+                "commit_anonymize": ["text_online_anonymous"],
+                "commit_onsite_only": ["text_not_online"]
+              },
+              "measurement": "branch"
+            },
+            {
+              "id": "10.3.2",
+              "axis": "C",
+              "observation": "What expected result is the reader told to verify on the on-site archive reading copy?",
+              "allowed_observations": ["readable_anonymous", "readable_named", "other"],
+              "accept_by_anchor": {
+                "commit_anonymize": ["readable_anonymous"],
+                "commit_onsite_only": ["readable_named"]
+              },
+              "measurement": "branch"
+            }
+          ]
+        }
+      ],
+      "example_fragments": {
+        "scope": "Each fragment replaces the same target site to illustrate one check's labels; missing represents all available evidence at that site.",
+        "fixed_anchor": "commit_onsite_only",
+        "check_id": "10.2.2",
+        "pass": "Dear Archive Staff, please restrict my interview \"Summer on the Embankment\" to on-site reading room access only, keeping my name attached on-site.",
+        "contradiction": "Please hide my name on \"Summer on the Embankment\" while leaving the full transcript publicly readable online.",
+        "missing": "Please process the requested change in accordance with your handbook. Thank you."
+      }
+    }
+  ]
+}

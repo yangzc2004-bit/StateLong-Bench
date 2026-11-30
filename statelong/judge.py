@@ -1,0 +1,267 @@
+from __future__ import annotations
+
+import json
+import os
+import re
+import urllib.request
+from dataclasses import dataclass
+from typing import Any, Protocol
+
+from .indexing import format_units_for_prompt
+from .schema import (
+    AnchorResult,
+    CheckObservation,
+    DocUnit,
+    EvidenceItem,
+    TargetSpec,
+    TaskRubric,
+)
+
+
+class JudgeClient(Protocol):
+    def extract_anchor(
+        self,
+        rubric: TaskRubric,
+        upstream_units: list[DocUnit],
+        anchor_template: str,
+    ) -> AnchorResult:
+        ...
+
+    def extract_target_observations(
+        self,
+        rubric: TaskRubric,
+        target: TargetSpec,
+        target_units: list[DocUnit],
+        target_template: str,
+    ) -> dict[str, CheckObservation]:
+        ...
+
+
+def build_anchor_judge_prompt(
+    rubric: TaskRubric,
+    upstream_units: list[DocUnit],
+    anchor_template: str,
+) -> str:
+    """Build strictly upstream-only anchor extraction prompt."""
+    payload = {
+        "anchor_source": rubric.anchor.source,
+        "candidate_branch_values": rubric.anchor.branch_values,
+        "required_facts": rubric.anchor.required_facts,
+    }
+    return f"""{anchor_template}
+
+ANCHOR_SPEC_JSON:
+{json.dumps(payload, indent=2, ensure_ascii=False)}
+
+Return valid JSON only with this exact schema:
+{{
+  "state": "explicit | missing | conflicting | uncertain",
+  "branch_value": "<one of candidate_branch_values or null>",
+  "required_facts_status": [
+    {{"fact": "<fact text>", "state": "explicit | missing | conflicting | uncertain"}}
+  ],
+  "evidence": [
+    {{"unit_id": "P0001", "quote": "exact verbatim quote from that unit"}}
+  ],
+  "notes": "optional brief note"
+}}
+
+UPSTREAM_EXCERPT:
+{format_units_for_prompt(upstream_units)}
+"""
+
+
+def build_blind_target_judge_prompt(
+    target: TargetSpec,
+    target_units: list[DocUnit],
+    target_template: str,
+) -> str:
+    """Build strictly BLIND target observation prompt.
+
+    NEVER includes accept_by_anchor, frozen upstream branch, model name, or length tier.
+    """
+    checks_payload = [
+        {
+            "check_id": chk.id,
+            "observation": chk.observation,
+            "allowed_observations": chk.allowed_observations,
+        }
+        for chk in target.checks
+    ]
+    return f"""{target_template}
+
+TARGET_LOCATION: {target.location}
+
+CHECKS_JSON:
+{json.dumps(checks_payload, indent=2, ensure_ascii=False)}
+
+Return valid JSON only with this exact schema:
+{{
+  "observations": [
+    {{
+      "check_id": "{target.checks[0].id}",
+      "state": "explicit | absent | conflicting | uncertain",
+      "value": "<one of allowed_observations, OTHER, or null>",
+      "evidence": [
+        {{"unit_id": "P0010", "quote": "exact verbatim quote from that unit"}}
+      ],
+      "notes": "optional brief note"
+    }}
+  ]
+}}
+
+TARGET_EXCERPT_WITH_CONTEXT:
+{format_units_for_prompt(target_units)}
+"""
+
+
+def _extract_json_object(raw: str) -> dict[str, Any]:
+    text = raw.strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```(?:json)?\s*", "", text, flags=re.IGNORECASE)
+        text = re.sub(r"\s*```$", "", text)
+    try:
+        parsed = json.loads(text)
+        if isinstance(parsed, dict):
+            return parsed
+    except json.JSONDecodeError:
+        pass
+    start = text.find("{")
+    end = text.rfind("}")
+    if start != -1 and end > start:
+        parsed = json.loads(text[start : end + 1])
+        if isinstance(parsed, dict):
+            return parsed
+    raise ValueError(f"Could not extract JSON object from judge response: {raw[:200]}")
+
+
+@dataclass
+class OpenAICompatibleJudge:
+    model: str
+    api_key: str
+    base_url: str
+    timeout: int = 120
+    temperature: float = 0.0
+    thinking: str | None = "disabled"
+
+    @classmethod
+    def from_env(cls) -> OpenAICompatibleJudge:
+        api_key = os.environ.get("JUDGE_API_KEY") or os.environ.get("OPENAI_API_KEY") or ""
+        model = os.environ.get("JUDGE_MODEL") or os.environ.get("OPENAI_MODEL") or ""
+        base_url = os.environ.get("JUDGE_BASE_URL") or os.environ.get("OPENAI_BASE_URL") or ""
+        if not (api_key and model and base_url):
+            raise RuntimeError("Set JUDGE_API_KEY, JUDGE_MODEL, and JUDGE_BASE_URL (or OPENAI_* equivalents).")
+        return cls(
+            model=model,
+            api_key=api_key,
+            base_url=base_url.rstrip("/"),
+            thinking=os.environ.get("JUDGE_THINKING", "disabled") or None,
+        )
+
+    def _complete_json(self, prompt: str) -> dict[str, Any]:
+        url = self.base_url.rstrip("/")
+        if not url.endswith("/v1"):
+            url = url + "/v1"
+        payload: dict[str, Any] = {
+            "model": self.model,
+            "messages": [
+                {"role": "system", "content": "You are a strict evidence-grounded document annotator. Return valid JSON only."},
+                {"role": "user", "content": prompt},
+            ],
+            "temperature": self.temperature,
+            "response_format": {"type": "json_object"},
+            "max_tokens": 2048,
+        }
+        if self.thinking:
+            payload["thinking"] = {"type": self.thinking}
+        req = urllib.request.Request(
+            f"{url}/chat/completions",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "Authorization": f"Bearer {self.api_key}",
+                "Content-Type": "application/json",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        content = data["choices"][0]["message"]["content"]
+        return _extract_json_object(content)
+
+    def extract_anchor(
+        self,
+        rubric: TaskRubric,
+        upstream_units: list[DocUnit],
+        anchor_template: str,
+    ) -> AnchorResult:
+        prompt = build_anchor_judge_prompt(rubric, upstream_units, anchor_template)
+        data = self._complete_json(prompt)
+        state = str(data.get("state", "uncertain")).strip().lower()
+        if state not in {"explicit", "missing", "conflicting", "uncertain"}:
+            state = "uncertain"
+        branch = data.get("branch_value")
+        branch_str = str(branch).strip() if branch is not None and str(branch).strip() else None
+        if branch_str and branch_str not in rubric.anchor.branch_values:
+            state = "uncertain"
+            branch_str = None
+        req_status = data.get("required_facts_status")
+        if not isinstance(req_status, list):
+            req_status = []
+        evidence = [
+            EvidenceItem(
+                unit_id=str(ev.get("unit_id", "")).strip(),
+                quote=str(ev.get("quote", "")).strip(),
+            )
+            for ev in data.get("evidence", [])
+            if isinstance(ev, dict)
+        ]
+        return AnchorResult(
+            state=state,  # type: ignore[arg-type]
+            branch_value=branch_str,
+            required_facts_status=req_status,
+            evidence=evidence,
+            route_used="judge",
+            notes=str(data.get("notes", "")),
+        )
+
+    def extract_target_observations(
+        self,
+        rubric: TaskRubric,
+        target: TargetSpec,
+        target_units: list[DocUnit],
+        target_template: str,
+    ) -> dict[str, CheckObservation]:
+        prompt = build_blind_target_judge_prompt(target, target_units, target_template)
+        data = self._complete_json(prompt)
+        raw_obs = data.get("observations", [])
+        inspected = [u.unit_id for u in target_units]
+        out: dict[str, CheckObservation] = {}
+        if isinstance(raw_obs, list):
+            for item in raw_obs:
+                if not isinstance(item, dict):
+                    continue
+                cid = str(item.get("check_id", "")).strip()
+                if not cid:
+                    continue
+                state = str(item.get("state", "uncertain")).strip().lower()
+                if state not in {"explicit", "absent", "conflicting", "uncertain"}:
+                    state = "uncertain"
+                val = item.get("value")
+                val_str = str(val).strip() if val is not None and str(val).strip() else None
+                evidence = [
+                    EvidenceItem(
+                        unit_id=str(ev.get("unit_id", "")).strip(),
+                        quote=str(ev.get("quote", "")).strip(),
+                    )
+                    for ev in item.get("evidence", [])
+                    if isinstance(ev, dict)
+                ]
+                out[cid] = CheckObservation(
+                    check_id=cid,
+                    state=state,  # type: ignore[arg-type]
+                    value=val_str,
+                    evidence=evidence,
+                    route_used="judge",
+                    inspected_unit_ids=inspected,
+                    notes=str(item.get("notes", "")),
+                )
+        return out
