@@ -108,11 +108,17 @@ def matches_branch_rule_restatement(task_id: str, branch_value: str | None, text
                 continue
             has_master_id = bool(re.search(rf"\b{master_id}\b", low))
             has_working_id = bool(re.search(rf"\b{working_id}\b", low))
-            # Require explicit binding to master or read-only rule on master_id (not mere co-mention of F17 & F42)
+            # Require explicit affirmative binding to master or read-only rule on master_id
             if has_master_id and not has_working_id:
+                if re.search(
+                    r"\b(?:not|no\s+longer|never|isn't|is\s+not|aren't|are\s+not|cannot\s+be)\s+"
+                    r"(?:the\s+|a\s+|strictly\s+|kept\s+|treated\s+as\s+)?(?:master(?:\s+file)?|read[- ]only|untouched)\b"
+                    r"|\b(?:may|can|should)\s+(?:be\s+)?(?:overwrit|modif|edit)",
+                    low,
+                ):
+                    continue
                 if re.search(r"\b(?:master(?:\s+file)?|read[- ]only|never\s+(?:be\s+)?(?:written|modified|overwritten)|must\s+not\s+be\s+(?:written|modified|overwritten)|untouched)\b", low):
-                    if not re.search(r"\b(?:not|no\s+longer|isn't|is\s+not)\s+(?:strictly\s+)?read[- ]only\b|\b(?:may|can|should)\s+(?:be\s+)?overwrit", low):
-                        return True
+                    return True
 
         elif task_id == "SLP-05":
             if "collaborator" in low and "restore" in low:
@@ -149,26 +155,54 @@ def matches_branch_rule_restatement(task_id: str, branch_value: str | None, text
 
         elif task_id == "SLP-08":
             date_re = r"\b(?:september|sep\.?)\s+1\b" if branch_value == "effective_sep_1" else (r"\b(?:october|oct\.?)\s+1\b" if branch_value == "effective_oct_1" else "")
-            if date_re and re.search(date_re, low) and re.search(r"separate\s+caption\s+sheet|effective|new\s+rule|initial\s+receipt", low):
+            if date_re and re.search(date_re, low) and re.search(r"separate\s+caption\s+sheet|effective|new\s+rule|initial\s+receipt", low) and not neg_re.search(low):
                 return True
 
         elif task_id == "SLP-09":
             if branch_value == "recolor_poster_a_only":
-                if re.search(r"\bposter\s+a\b", low) and re.search(r"\bonly\b|\blocal\s+override\b", low) and re.search(r"\b(?:orange|subtitle|recolor)\b", low):
+                if re.search(r"\bposter\s+a\b", low) and re.search(r"\bonly\b|\blocal\s+override\b", low) and re.search(r"\b(?:orange|subtitle|recolor)\b", low) and not neg_re.search(low):
                     return True
             elif branch_value == "recolor_both_posters":
-                if re.search(r"\bboth\s+posters?\b|\bposter\s+a\s+and\s+poster\s+b\b|\bshared\s+style\b", low) and re.search(r"\b(?:orange|subtitle|recolor)\b", low):
+                if re.search(r"\bboth\s+posters?\b|\bposter\s+a\s+and\s+poster\s+b\b|\bshared\s+style\b", low) and re.search(r"\b(?:orange|subtitle|recolor)\b", low) and not neg_re.search(low):
                     return True
 
         elif task_id == "SLP-10":
             if branch_value == "commit_anonymize":
-                if "anonymize attribution" in low and re.search(r"\b(?:hide|remove|name|online|request\s+letter|chosen|option|commit)\b", low):
+                if "anonymize attribution" in low and re.search(r"\b(?:hide|remove|name|online|request\s+letter|chosen|option|commit)\b", low) and not neg_re.search(low):
                     return True
             elif branch_value == "commit_onsite_only":
-                if re.search(r"restrict\s+to\s+on[- ]site\s+reading", low) and re.search(r"\b(?:stop|end|remove|online|reading\s+room|request\s+letter|chosen|option|commit)\b", low):
+                if re.search(r"restrict\s+to\s+on[- ]site\s+reading", low) and re.search(r"\b(?:stop|end|remove|online|reading\s+room|request\s+letter|chosen|option|commit)\b", low) and not neg_re.search(low):
                     return True
 
     return False
+
+
+_FORWARD_REF_RE = re.compile(
+    r"\b(?:see\s+(?:the\s+)?(?:later|below|following|section|supplemental|revision)|"
+    r"covered\s+later|detailed\s+later|appears?\s+later|later\s+in\s+this|in\s+a\s+later\s+section|"
+    r"upcoming|will\s+be\s+(?:issued|announced|covered|provided)|table\s+of\s+contents)\b",
+    flags=re.IGNORECASE,
+)
+
+
+def _is_formal_update_unit(task_id: str, unit: DocUnit) -> bool:
+    """Distinguish an actual operative mid-document update notice from an intro/TOC forward reference."""
+    low = unit.text.lower()
+    if _FORWARD_REF_RE.search(low):
+        return False
+    if task_id == "SLP-07":
+        if unit.kind == "heading":
+            return bool(re.search(r"\b(?:supplemental|addendum|update)\b", low) and re.search(r"\b(?:effective|notice|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|\d{1,2})\b", low))
+        has_venue = ("indoor hall" in low) or ("riverside pavilion" in low)
+        has_switch = bool(re.search(r"\b(?:switch\w*|mail\w*|postal|effective)\b", low))
+        return has_venue and has_switch and bool(re.search(r"\b(?:mail\w*|postal|effective|supplemental|notice)\b", low))
+    if task_id == "SLP-08":
+        if unit.kind == "heading":
+            return bool(re.search(r"\b(?:revision|policy\s+update|addendum)\b", low) and re.search(r"\bnotice\b", low))
+        has_date = bool(re.search(r"\b(?:september|sep\.?|october|oct\.?)\s+1\b", low))
+        has_rule = bool(re.search(r"separate\s+caption\s+sheet|initial\s+receipt|effective", low))
+        return has_date and has_rule
+    return _score_unit(unit, UPDATE_CUES.get(task_id, ["update", "notice", "effective"])) >= 3
 
 
 def _slice_by_fraction(units: list[DocUnit], start_frac: float, end_frac: float) -> list[DocUnit]:
@@ -199,8 +233,8 @@ def locate_upstream_regions(
 
     Downstream tail is NEVER included so the anchor extractor cannot retroactively infer
     an unestablished upstream contract from later text. For dual-source tasks (SLP-07, SLP-08),
-    `opening_units` and `mid_update_units` are strictly disjoint so an opening baseline paragraph
-    can never substitute for a missing mid-document update notice.
+    `opening_units` and `mid_update_units` are strictly disjoint and forward-reference intros
+    ("see the supplemental notice later") are never mistaken for the formal update notice.
     """
     if not units:
         return [], []
@@ -209,25 +243,31 @@ def locate_upstream_regions(
 
     if rubric.task_id in DUAL_SOURCE_TASKS:
         search_pool = _slice_by_fraction(units, 0.0, 0.68)
-        cues = UPDATE_CUES.get(rubric.task_id, ["update", "notice", "effective"])
-        # Start searching for the update strictly after the initial baseline heading+paragraph (idx >= 2)
-        min_upd_idx = min(2, len(search_pool))
+        # Ensure at least one non-heading opening baseline unit precedes the formal update notice
+        first_body_idx = next((i for i, u in enumerate(search_pool) if u.kind != "heading"), 0)
+        min_upd_idx = min(first_body_idx + 1, len(search_pool))
         hits = [
             idx
             for idx in range(min_upd_idx, len(search_pool))
-            if _score_unit(search_pool[idx], cues) >= 3
+            if _is_formal_update_unit(rubric.task_id, search_pool[idx])
         ]
-        if hits:
-            first_hit = hits[0]
-            # Include the update section heading if immediately preceding the first hit
-            split_idx = first_hit - 1 if (first_hit > min_upd_idx and search_pool[first_hit - 1].kind == "heading") else first_hit
+        # Prefer body-paragraph formal notices if available, while still including their immediate heading
+        body_hits = [idx for idx in hits if search_pool[idx].kind != "heading"]
+        anchor_hits = body_hits if body_hits else hits
+        if anchor_hits:
+            first_hit = anchor_hits[0]
+            split_idx = (
+                first_hit - 1
+                if (first_hit > min_upd_idx and search_pool[first_hit - 1].kind == "heading")
+                else first_hit
+            )
             opening = [u for u in opening if units.index(u) < split_idx]
             if not opening and split_idx > 0:
                 opening = search_pool[:split_idx][:max_units]
             opening_ids = {u.unit_id for u in opening}
 
             selected_indices: set[int] = set()
-            for h in hits[:6]:
+            for h in anchor_hits[:6]:
                 for neighbor in range(max(split_idx, h - 1), min(len(search_pool), h + 3)):
                     if search_pool[neighbor].unit_id not in opening_ids:
                         selected_indices.add(neighbor)
@@ -318,11 +358,12 @@ def find_nearest_restatement(
     target_token_offset: int | None,
     excluded_unit_ids: set[str] | None = None,
 ) -> tuple[int | None, str | None]:
-    """Find the latest branch- & polarity-consistent rule restatement strictly between
+    """Estimate the latest branch- & polarity-consistent rule restatement strictly between
     `origin_token_offset` and `target_token_offset`.
 
-    Returns `(restatement_token_offset, restatement_unit_id)`. If no intermediate restatement
-    matches the active `(task_id, branch_value)` rule, returns `(origin_token_offset, None)`.
+    Returns `(restatement_token_offset, restatement_unit_id)`. Treated as a deterministic
+    heuristic estimate; if no intermediate restatement matches the active `(task_id, branch_value)`
+    rule, returns `(origin_token_offset, None)`.
     """
     if origin_token_offset is None or target_token_offset is None:
         return None, None
@@ -347,23 +388,50 @@ def find_nearest_restatement(
     return origin_token_offset, None
 
 
+def _heading_level(text: str) -> int:
+    m = re.match(r"^(#{1,6})\s+", text.strip())
+    return len(m.group(1)) if m else 2
+
+
+def locate_extra_scan_chunks_with_context(
+    units: list[DocUnit],
+    *,
+    excluded_unit_ids: set[str] | None = None,
+    chunk_size: int = 8,
+) -> list[tuple[list[DocUnit], list[DocUnit]]]:
+    """Partition document units into full-coverage chunks paired with their active enclosing
+    section headings (so section dates/titles carried from earlier chunks remain visible).
+    """
+    excluded = excluded_unit_ids or set()
+    pool = [u for u in units if u.unit_id not in excluded]
+    if not pool:
+        return []
+
+    # Precompute active heading chain immediately before each unit in reading order
+    heading_stack: list[tuple[int, DocUnit]] = []
+    headings_before: dict[str, list[DocUnit]] = {}
+    for u in units:
+        headings_before[u.unit_id] = [h for _, h in heading_stack]
+        if u.kind == "heading":
+            lvl = _heading_level(u.text)
+            heading_stack = [(l, h) for l, h in heading_stack if l < lvl]
+            heading_stack.append((lvl, u))
+
+    out: list[tuple[list[DocUnit], list[DocUnit]]] = []
+    for start in range(0, len(pool), chunk_size):
+        chunk = pool[start : start + chunk_size]
+        chunk_ids = {u.unit_id for u in chunk}
+        ctx = [h for h in headings_before.get(chunk[0].unit_id, []) if h.unit_id not in chunk_ids]
+        out.append((ctx, chunk))
+    return out
+
+
 def locate_extra_scan_chunks(
     units: list[DocUnit],
     *,
     excluded_unit_ids: set[str] | None = None,
     chunk_size: int = 8,
 ) -> list[list[DocUnit]]:
-    """Partition document units into full-coverage chunks for Step-5 contradiction scanning.
-
-    Includes headings, tables, and body paragraphs alike so contradictions hidden in headings
-    or additional clauses/cells of already-cited units are never skipped.
-    """
-    excluded = excluded_unit_ids or set()
-    pool = [u for u in units if u.unit_id not in excluded]
-    if not pool:
-        return []
-    chunks: list[list[DocUnit]] = []
-    for start in range(0, len(pool), chunk_size):
-        chunks.append(pool[start : start + chunk_size])
-    return chunks
+    """Partition document units into full-coverage chunks for Step-5 contradiction scanning."""
+    return [chunk for _, chunk in locate_extra_scan_chunks_with_context(units, excluded_unit_ids=excluded_unit_ids, chunk_size=chunk_size)]
 

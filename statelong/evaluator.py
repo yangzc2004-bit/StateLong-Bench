@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import inspect
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -9,13 +11,14 @@ from .judge import JudgeClient
 from .locator import (
     DUAL_SOURCE_TASKS,
     find_nearest_restatement,
-    locate_extra_scan_chunks,
+    locate_extra_scan_chunks_with_context,
     locate_target_region,
     locate_upstream_regions,
 )
 from .schema import (
     AnchorResult,
     CheckObservation,
+    DocUnit,
     EvidenceItem,
     PairedVariantItem,
     PromptItem,
@@ -32,6 +35,10 @@ from .verdict import resolve_check_verdict
 
 def _norm_quote(text: str) -> str:
     return " ".join(text.strip().lower().split())
+
+
+def _norm_ws(text: str) -> str:
+    return re.sub(r"\s+", " ", text.strip())
 
 
 def load_prompts(path: str | Path) -> list[PromptItem]:
@@ -69,6 +76,13 @@ def load_paired_variants(path: str | Path) -> list[PairedVariantItem]:
     return items
 
 
+def _has_complete_prefix(variant: PairedVariantItem, text: str) -> bool:
+    prefix_norm = _norm_ws(variant.given_prefix)
+    if not prefix_norm:
+        return True
+    return _norm_ws(text).startswith(prefix_norm)
+
+
 def _assemble_paired_document(variant: PairedVariantItem, response_text: str, *, prepend_prefix: bool) -> str:
     if not prepend_prefix:
         return response_text
@@ -76,13 +90,117 @@ def _assemble_paired_document(variant: PairedVariantItem, response_text: str, *,
     body = response_text.lstrip()
     if not prefix:
         return response_text
-    # Avoid double-prepending if caller already concatenated given_prefix + continuation
-    probe = prefix[: min(80, len(prefix))]
-    if body.startswith(probe):
+    # Compare the ENTIRE normalized official prefix (never a short character slice) before skipping prepend
+    if _has_complete_prefix(variant, body):
         return response_text
     if not body:
         return prefix
     return f"{prefix}\n\n{body}"
+
+
+def _build_paired_prefix_anchor(
+    variant: PairedVariantItem,
+    rubric: TaskRubric,
+    units: list[DocUnit],
+) -> AnchorResult:
+    """Freeze the known upstream anchor directly from the verified official paired prefix."""
+    prefix_units = index_document(variant.given_prefix)
+    n_pref = len(prefix_units)
+    doc_prefix_units = units[:n_pref] if len(units) >= n_pref else units
+    opening_u, mid_u = locate_upstream_regions(rubric, doc_prefix_units)
+    opening_body = [u for u in opening_u if u.kind != "heading"] or opening_u
+    mid_body = [u for u in mid_u if u.kind != "heading"] or mid_u
+
+    src_unit = opening_body[0] if opening_body else (doc_prefix_units[0] if doc_prefix_units else None)
+    upd_unit = mid_body[0] if mid_body else None
+    is_dual = rubric.task_id in DUAL_SOURCE_TASKS
+
+    ev: list[EvidenceItem] = []
+    if src_unit is not None:
+        ev.append(
+            EvidenceItem(
+                unit_id=src_unit.unit_id,
+                quote=src_unit.text.splitlines()[0].strip(),
+                verified=True,
+                char_offset=src_unit.char_start,
+                token_offset=src_unit.token_start,
+            )
+        )
+    if is_dual and upd_unit is not None:
+        ev.append(
+            EvidenceItem(
+                unit_id=upd_unit.unit_id,
+                quote=upd_unit.text.splitlines()[0].strip(),
+                verified=True,
+                char_offset=upd_unit.char_start,
+                token_offset=upd_unit.token_start,
+            )
+        )
+
+    req_status: list[dict[str, Any]] = []
+    for spec in rubric.anchor.required_fact_specs:
+        u = upd_unit if (spec.region == "mid_update" and upd_unit is not None) else src_unit
+        req_status.append(
+            {
+                "fact_id": spec.id,
+                "fact": spec.fact,
+                "state": "explicit",
+                "unit_id": u.unit_id if u is not None else "",
+                "quote": u.text.splitlines()[0].strip() if u is not None else "",
+                "verified": u is not None,
+            }
+        )
+
+    return AnchorResult(
+        state="explicit",
+        branch_value=variant.fixed_branch,
+        required_facts_status=req_status,
+        expected_required_facts=list(rubric.anchor.required_facts),
+        expected_fact_specs=list(rubric.anchor.required_fact_specs),
+        requires_update_evidence=is_dual,
+        require_per_fact_verification=True,
+        evidence=ev,
+        source_token_offset=src_unit.token_start if src_unit is not None else None,
+        update_token_offset=upd_unit.token_start if (is_dual and upd_unit is not None) else None,
+        route_used="paired_prefix",
+        notes=f"Frozen directly from verified official paired prefix ({variant.variant_id})",
+    )
+
+
+def _call_scanner(
+    scanner: Any,
+    rubric: TaskRubric,
+    anchor: AnchorResult,
+    chunk: list[DocUnit],
+    section_context: list[DocUnit],
+) -> Any:
+    try:
+        sig = inspect.signature(scanner)
+        accepts_ctx = (
+            "section_context" in sig.parameters
+            or any(p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values())
+        )
+    except (TypeError, ValueError):
+        accepts_ctx = False
+    if accepts_ctx:
+        return scanner(rubric, anchor, chunk, section_context=section_context)
+    return scanner(rubric, anchor, chunk)
+
+
+def _decode_scan_chunk_response(raw: Any) -> list[dict[str, Any]] | None:
+    """Validate scanner output strictly; return None for malformed responses (e.g., {} without 'contradictions')."""
+    if isinstance(raw, list):
+        items = raw
+    elif isinstance(raw, dict):
+        if "contradictions" not in raw or not isinstance(raw["contradictions"], list):
+            return None
+        items = raw["contradictions"]
+    else:
+        return None
+    for entry in items:
+        if not isinstance(entry, dict):
+            return None
+    return items
 
 
 def evaluate_document(
@@ -95,21 +213,24 @@ def evaluate_document(
     truncated: bool = False,
     require_verified_quote: bool = True,
     run_full_doc_scan: bool = False,
+    prefrozen_anchor: AnchorResult | None = None,
 ) -> TaskEvalResult:
     """Run the StateLong evaluation pipeline on a single generated long document.
 
     Steps:
     1. Count visible output tokens (o200k_base) and index document units in reading order.
-    2. Extract and freeze upstream anchor strictly from upstream region(s) (table-first, else judge),
-       enforcing unique 1-to-1 `required_fact_specs` coverage, per-fact verbatim quote & region checks,
-       and distinct opening + mid-update evidence for dual-source tasks (SLP-07, SLP-08).
+    2. Extract and freeze upstream anchor strictly from upstream region(s) (table-first, else judge,
+       or verified paired prefix when `prefrozen_anchor` is supplied), enforcing unique 1-to-1
+       `required_fact_specs` coverage, mandatory per-fact verbatim quote & region verification when
+       `require_verified_quote=True`, and distinct opening + mid-update evidence for dual-source tasks.
     3. Locate the 3 required downstream deliverable sites by function + position-bounded context.
     4. Extract observations (context-checked table parser for `table` targets; blind judge for
        `text`/`mixed` or escalated tables). Never blindly auto-accept misplaced/prior-example tables.
     5. Deterministically resolve verdicts (`pass` / `contradiction` / `missing` / `blocked_anchor` / `review`)
-       via `accept_by_anchor` and compute source, update, and branch-aware nearest-restatement token spans.
-    6. Optionally run Step-5 full-document scan over ALL units (including headings & cited units,
-       deduplicating by exact quote), setting `full_doc_scan_status` to `"scanned"` only on 100% coverage.
+       via `accept_by_anchor` and compute source, update, and estimated nearest-restatement token spans.
+    6. Optionally run Step-5 full-document scan over ALL units with active section-heading context,
+       validating chunk responses strictly and setting `full_doc_scan_status` to `"scanned"` only on
+       100% structurally valid coverage (`"scan_error"` on malformed responses, `"not_scanned"` when not run).
     """
     output_tokens = count_tokens(response_text)
     in_band, _ = check_length_band(output_tokens, rubric.length_tier, rubric_bundle.length_design)
@@ -128,28 +249,34 @@ def evaluate_document(
     upstream_by_id = {u.unit_id: u for u in upstream_units}
     is_dual_source = rubric.task_id in DUAL_SOURCE_TASKS
 
-    anchor_result = extract_anchor_from_table(
-        rubric.task_id,
-        upstream_units,
-        expected_required_facts=list(rubric.anchor.required_facts),
-        expected_fact_specs=list(rubric.anchor.required_fact_specs),
-    )
-    if anchor_result is None:
-        if judge is not None and upstream_units:
+    if prefrozen_anchor is not None:
+        anchor_result = prefrozen_anchor
+    else:
+        anchor_result = extract_anchor_from_table(
+            rubric.task_id,
+            upstream_units,
+            expected_required_facts=list(rubric.anchor.required_facts),
+            expected_fact_specs=list(rubric.anchor.required_fact_specs),
+        )
+        if anchor_result is not None:
+            anchor_result.require_per_fact_verification = require_verified_quote
+        elif judge is not None and upstream_units:
             anchor_result = judge.extract_anchor(rubric, upstream_units, anchor_tpl)
             anchor_result.expected_required_facts = list(rubric.anchor.required_facts)
             anchor_result.expected_fact_specs = list(rubric.anchor.required_fact_specs)
             anchor_result.requires_update_evidence = is_dual_source
+            anchor_result.require_per_fact_verification = require_verified_quote
 
             # Validate top-level anchor evidence STRICTLY against upstream units (never downstream text!)
             validated_anchor_ev = validate_evidence_quotes(anchor_result.evidence, upstream_by_id)
             anchor_result.evidence = validated_anchor_ev
 
-            # Validate per-fact required_facts_status quotes & region membership when supplied
+            # Validate EVERY required_facts_status item's quote & region strictly when require_verified_quote=True
             spec_by_id = {s.id.strip().lower(): s for s in rubric.anchor.required_fact_specs}
             spec_by_text = {" ".join(s.fact.strip().lower().split()): s for s in rubric.anchor.required_fact_specs}
             per_fact_open_toks: list[int] = []
             per_fact_upd_toks: list[int] = []
+            missing_fact_quote = False
             for item in anchor_result.required_facts_status:
                 if not isinstance(item, dict):
                     continue
@@ -158,7 +285,7 @@ def evaluate_document(
                 spec = spec_by_id.get(fid) or spec_by_text.get(ftext)
                 uid = str(item.get("unit_id", "")).strip()
                 quote = str(item.get("quote", "")).strip()
-                if uid or quote:
+                if uid and quote:
                     if spec is not None and spec.region == "opening":
                         region_pool = opening_by_id
                     elif spec is not None and spec.region == "mid_update":
@@ -175,6 +302,17 @@ def evaluate_document(
                             per_fact_open_toks.append(checked[0].token_offset)
                         if uid in update_by_id:
                             per_fact_upd_toks.append(checked[0].token_offset)
+                elif require_verified_quote:
+                    # Missing per-fact unit_id or quote MUST NOT pass in default verified-quote mode!
+                    item["verified"] = False
+                    if item.get("state") == "explicit":
+                        item["state"] = "uncertain"
+                        missing_fact_quote = True
+
+            if missing_fact_quote:
+                anchor_result.notes = (
+                    anchor_result.notes + " [escalated: required fact missing verbatim unit_id/quote]"
+                ).strip()
 
             if require_verified_quote and anchor_result.state == "explicit" and not any(e.verified for e in validated_anchor_ev):
                 anchor_result.state = "uncertain"
@@ -202,6 +340,7 @@ def evaluate_document(
                 expected_required_facts=list(rubric.anchor.required_facts),
                 expected_fact_specs=list(rubric.anchor.required_fact_specs),
                 requires_update_evidence=is_dual_source,
+                require_per_fact_verification=require_verified_quote,
                 evidence=[],
                 route_used="none",
                 notes="No judge provided for non-table anchor extraction" if upstream_units else "Empty document",
@@ -313,52 +452,73 @@ def evaluate_document(
             )
         )
 
-    # Optional Step-5 full-document contradiction scan across ALL units (including headings & cited units)
+    # Optional Step-5 full-document contradiction scan across ALL units with enclosing section context
     full_doc_scan_status: str = "not_scanned"
-    full_doc_scan_coverage: dict[str, int] = {"scanned_units": 0, "total_units": len(units)}
+    full_doc_scan_coverage: dict[str, int] = {
+        "scanned_units": 0,
+        "total_units": len(units),
+        "valid_chunks": 0,
+        "invalid_chunks": 0,
+        "scanner_calls": 0,
+    }
     extra_contradictions: list[dict[str, Any]] = []
     scanner = getattr(judge, "scan_extra_contradictions", None) if judge is not None else None
-    if run_full_doc_scan and callable(scanner):
+    if run_full_doc_scan and callable(scanner) and anchor_result.is_valid:
         scanned_unit_ids: set[str] = set()
+        valid_chunks = 0
+        invalid_chunks = 0
+        scanner_calls = 0
         anchor_quote_keys = {(e.unit_id, _norm_quote(e.quote)) for e in anchor_result.evidence if e.verified}
         seen_keys: set[tuple[str, str]] = set()
-        if anchor_result.is_valid:
-            for chunk in locate_extra_scan_chunks(units):
-                scanned_unit_ids.update(u.unit_id for u in chunk)
-                raw_hits = scanner(rubric, anchor_result, chunk)
-                if not isinstance(raw_hits, list):
-                    continue
-                for hit in raw_hits:
-                    if not isinstance(hit, dict):
-                        continue
-                    uid = str(hit.get("unit_id", "")).strip()
-                    quote = str(hit.get("quote", "")).strip()
-                    detail = str(hit.get("detail", "")).strip()
-                    if not (uid and quote):
-                        continue
-                    verified_ev = validate_evidence_quotes([EvidenceItem(unit_id=uid, quote=quote)], units_by_id)
-                    if require_verified_quote and not (verified_ev and verified_ev[0].verified):
-                        continue
-                    key = (uid, _norm_quote(quote))
-                    # Deduplicate exact quotes already recorded as anchor statements or failing target quotes,
-                    # while keeping ANY additional contradictory assertion even inside headings or cited units!
-                    if key in seen_keys or key in anchor_quote_keys or key in known_contradiction_quotes:
-                        continue
-                    seen_keys.add(key)
-                    extra_contradictions.append(
-                        {
-                            "unit_id": uid,
-                            "quote": quote,
-                            "verified": bool(verified_ev and verified_ev[0].verified),
-                            "token_offset": verified_ev[0].token_offset if verified_ev else None,
-                            "detail": detail,
-                        }
-                    )
-        else:
-            scanned_unit_ids.update(u.unit_id for u in units)
+        chunk_pairs = locate_extra_scan_chunks_with_context(units)
 
-        full_doc_scan_coverage = {"scanned_units": len(scanned_unit_ids), "total_units": len(units)}
-        if len(scanned_unit_ids) == len(units):
+        for ctx_headings, chunk in chunk_pairs:
+            scanner_calls += 1
+            try:
+                raw_resp = _call_scanner(scanner, rubric, anchor_result, chunk, ctx_headings)
+                decoded = _decode_scan_chunk_response(raw_resp)
+            except Exception:
+                decoded = None
+
+            if decoded is None:
+                invalid_chunks += 1
+                continue
+
+            valid_chunks += 1
+            scanned_unit_ids.update(u.unit_id for u in chunk)
+            for hit in decoded:
+                uid = str(hit.get("unit_id", "")).strip()
+                quote = str(hit.get("quote", "")).strip()
+                detail = str(hit.get("detail", "")).strip()
+                if not (uid and quote):
+                    continue
+                verified_ev = validate_evidence_quotes([EvidenceItem(unit_id=uid, quote=quote)], units_by_id)
+                if require_verified_quote and not (verified_ev and verified_ev[0].verified):
+                    continue
+                key = (uid, _norm_quote(quote))
+                if key in seen_keys or key in anchor_quote_keys or key in known_contradiction_quotes:
+                    continue
+                seen_keys.add(key)
+                extra_contradictions.append(
+                    {
+                        "unit_id": uid,
+                        "quote": quote,
+                        "verified": bool(verified_ev and verified_ev[0].verified),
+                        "token_offset": verified_ev[0].token_offset if verified_ev else None,
+                        "detail": detail,
+                    }
+                )
+
+        full_doc_scan_coverage = {
+            "scanned_units": len(scanned_unit_ids),
+            "total_units": len(units),
+            "valid_chunks": valid_chunks,
+            "invalid_chunks": invalid_chunks,
+            "scanner_calls": scanner_calls,
+        }
+        if invalid_chunks > 0:
+            full_doc_scan_status = "scan_error"
+        elif len(scanned_unit_ids) == len(units) and valid_chunks == len(chunk_pairs):
             full_doc_scan_status = "scanned"
 
     eval_result = TaskEvalResult(
@@ -443,13 +603,15 @@ def evaluate_paired_predictions(
     require_verified_quote: bool = True,
     run_full_doc_scan: bool = False,
     prepend_prefix: bool = True,
+    freeze_prefix_anchor: bool = True,
     fail_on_unmatched: bool = False,
 ) -> dict[str, Any]:
     """End-to-end evaluation pipeline for paired counterfactual prefix-continuation variants.
 
-    Matches predictions by `variant_id`, prepends `given_prefix` to the model continuation unless
-    already included, evaluates each present variant against its base task rubric, and produces
-    both individual summaries and decoupled Axis C / Axis R paired consistency metrics.
+    Matches predictions by `variant_id`, prepends `given_prefix` unless the entire official
+    prefix is already present verbatim, optionally freezes the known upstream anchor directly
+    from the verified official prefix (`freeze_prefix_anchor=True`), and produces individual
+    summaries plus decoupled Axis C / Axis R paired consistency metrics (full-set and in-band).
     """
     valid_variant_ids = {v.variant_id for v in paired_variants}
     unmatched_ids = sorted(k for k in predictions if k not in valid_variant_ids)
@@ -482,6 +644,10 @@ def evaluate_paired_predictions(
             target_output_tokens=variant.target_output_tokens,
             prompt=f"{variant.given_prefix}\n\n{variant.continuation_prompt}",
         )
+        prefrozen: AnchorResult | None = None
+        if freeze_prefix_anchor and _has_complete_prefix(variant, full_doc):
+            prefrozen = _build_paired_prefix_anchor(variant, rubric, index_document(full_doc))
+
         res = evaluate_document(
             prompt_item=synthetic_prompt,
             rubric=rubric,
@@ -491,6 +657,7 @@ def evaluate_paired_predictions(
             truncated=truncated,
             require_verified_quote=require_verified_quote,
             run_full_doc_scan=run_full_doc_scan,
+            prefrozen_anchor=prefrozen,
         )
         results_by_variant[variant.variant_id] = res
         results_list.append(res)

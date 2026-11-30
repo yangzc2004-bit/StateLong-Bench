@@ -68,6 +68,11 @@ def main() -> None:
         help="In paired-variants mode, do not automatically prepend given_prefix to each continuation.",
     )
     parser.add_argument(
+        "--no-freeze-prefix-anchor",
+        action="store_true",
+        help="In paired-variants mode, extract the upstream anchor from text instead of freezing the verified official prefix.",
+    )
+    parser.add_argument(
         "--allow-unmatched",
         action="store_true",
         help="Allow predictions containing IDs not present in the target prompts/variants file.",
@@ -91,6 +96,7 @@ def main() -> None:
             judge=judge,
             run_full_doc_scan=args.full_doc_scan,
             prepend_prefix=not args.no_prepend_prefix,
+            freeze_prefix_anchor=not args.no_freeze_prefix_anchor,
             fail_on_unmatched=not args.allow_unmatched,
         )
         args.out.parent.mkdir(parents=True, exist_ok=True)

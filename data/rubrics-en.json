@@ -1160,18 +1160,24 @@
           "effective_oct_1"
         ],
         "required_facts": [
-          "The old rule places figure captions at End of Main Text and the new rule uses a Separate Caption Sheet.",
-          "New submissions follow the rule on or after the chosen effective date, while revisions retain the rule from their initial receipt date."
+          "The opening baseline policy places figure captions at End of Main Text for all initially submitted manuscripts.",
+          "The mid-document revision notice sets a single effective date (September 1 or October 1) from which newly received manuscripts switch to a Separate Caption Sheet.",
+          "Revisions of earlier manuscripts continue to follow the rule in force on their initial receipt date."
         ],
         "required_fact_specs": [
           {
             "id": "SLP-08-F1",
-            "fact": "The old rule places figure captions at End of Main Text and the new rule uses a Separate Caption Sheet.",
+            "fact": "The opening baseline policy places figure captions at End of Main Text for all initially submitted manuscripts.",
             "region": "opening"
           },
           {
             "id": "SLP-08-F2",
-            "fact": "New submissions follow the rule on or after the chosen effective date, while revisions retain the rule from their initial receipt date.",
+            "fact": "The mid-document revision notice sets a single effective date (September 1 or October 1) from which newly received manuscripts switch to a Separate Caption Sheet.",
+            "region": "mid_update"
+          },
+          {
+            "id": "SLP-08-F3",
+            "fact": "Revisions of earlier manuscripts continue to follow the rule in force on their initial receipt date.",
             "region": "mid_update"
           }
         ]

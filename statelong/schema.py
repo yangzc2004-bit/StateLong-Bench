@@ -196,6 +196,7 @@ class AnchorResult:
     expected_required_facts: list[str] = field(default_factory=list)
     expected_fact_specs: list[RequiredFactSpec] = field(default_factory=list)
     requires_update_evidence: bool = False
+    require_per_fact_verification: bool = False
     source_token_offset: int | None = None
     update_token_offset: int | None = None
     route_used: str = "judge"
@@ -209,11 +210,13 @@ class AnchorResult:
             if self.source_token_offset is None or self.update_token_offset is None:
                 return False
 
-        # Every reported required-fact status item must be explicit and not failed quote verification
+        # Every reported required-fact status item must be explicit and pass quote verification
         for item in self.required_facts_status:
             if item.get("state") != "explicit":
                 return False
             if item.get("verified") is False:
+                return False
+            if self.require_per_fact_verification and item.get("verified") is not True:
                 return False
 
         # Enforce unique 1-to-1 coverage of every expected required fact (rejects omitted or duplicated facts)
@@ -234,6 +237,8 @@ class AnchorResult:
                     item_id = str(item.get("fact_id") or item.get("id") or "").strip().lower()
                     item_text = _norm_fact_text(str(item.get("fact", "")))
                     if (item_id and item_id == exp_id) or (item_text and item_text == exp_text):
+                        if self.require_per_fact_verification and item.get("verified") is not True:
+                            return False
                         matched_idx = idx
                         break
                 if matched_idx is None:
@@ -311,7 +316,7 @@ class TaskEvalResult:
     truncated: bool
     anchor: AnchorResult
     sites: list[SiteEvalResult]
-    full_doc_scan_status: Literal["scanned", "not_scanned"] = "not_scanned"
+    full_doc_scan_status: Literal["scanned", "not_scanned", "scan_error"] = "not_scanned"
     full_doc_scan_coverage: dict[str, int] = field(default_factory=dict)
     extra_contradictions: list[dict[str, Any]] = field(default_factory=list)
     metrics: dict[str, Any] = field(default_factory=dict)

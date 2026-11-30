@@ -229,14 +229,35 @@ def test_regression_slp07_upstream_only_anchor_and_omitted_fact_rejection() -> N
             assert "Help Desk Reply" not in upstream_text
             u_open = next(u for u in upstream_units if "both Indoor Hall and Riverside Pavilion" in u.text)
             u_upd = next(u for u in upstream_units if "Effective June 10, Indoor Hall" in u.text)
-            req_status = [] if self.omit_facts else [{"fact": f, "state": "explicit"} for f in rubric.anchor.required_facts]
+            q_open = "exhibitors at both Indoor Hall and Riverside Pavilion pick up their exhibit labels on-site"
+            q_upd = "Effective June 10, Indoor Hall exhibitors switch to organizer mail delivery"
+            req_status = (
+                []
+                if self.omit_facts
+                else [
+                    {
+                        "fact_id": "SLP-07-F1",
+                        "fact": rubric.anchor.required_facts[0],
+                        "state": "explicit",
+                        "unit_id": u_open.unit_id,
+                        "quote": q_open,
+                    },
+                    {
+                        "fact_id": "SLP-07-F2",
+                        "fact": rubric.anchor.required_facts[1],
+                        "state": "explicit",
+                        "unit_id": u_upd.unit_id,
+                        "quote": q_upd,
+                    },
+                ]
+            )
             return AnchorResult(
                 state="explicit",
                 branch_value="indoor_hall_mailed",
                 required_facts_status=req_status,
                 evidence=[
-                    EvidenceItem(u_open.unit_id, "exhibitors at both Indoor Hall and Riverside Pavilion pick up their exhibit labels on-site"),
-                    EvidenceItem(u_upd.unit_id, "Effective June 10, Indoor Hall exhibitors switch to organizer mail delivery"),
+                    EvidenceItem(u_open.unit_id, q_open),
+                    EvidenceItem(u_upd.unit_id, q_upd),
                 ],
                 route_used="judge",
             )

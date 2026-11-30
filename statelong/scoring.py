@@ -242,6 +242,7 @@ def compute_paired_consistency(
                 "variant_B": item_b.variant_id,
                 "completed": False,
                 "missing_sides": missing_sides,
+                "both_in_length_band": False,
                 "focus_flip_checks": list(item_a.focus_flip_checks),
                 "focus_invariant_checks": list(item_a.focus_invariant_checks),
                 "anchor_A_matched": False,
@@ -249,7 +250,9 @@ def compute_paired_consistency(
                 "focus_flip_ok": False,
                 "focus_invariant_ok": False,
                 "focus_axis_passed": False,
+                "in_band_focus_axis_passed": False,
                 "strict_all_checks_passed": False,
+                "in_band_strict_all_checks_passed": False,
                 "pair_flip_passed": False,
             }
             pair_details.append(rec)
@@ -262,6 +265,7 @@ def compute_paired_consistency(
 
         anchor_a_ok = res_a.anchor.is_valid and (res_a.anchor.branch_value == item_a.fixed_branch)
         anchor_b_ok = res_b.anchor.is_valid and (res_b.anchor.branch_value == item_b.fixed_branch)
+        both_in_band = bool(res_a.in_length_band and res_b.in_length_band)
 
         if item_a.focus_flip_checks or item_a.focus_invariant_checks:
             flip_ids = list(item_a.focus_flip_checks)
@@ -300,6 +304,9 @@ def compute_paired_consistency(
             "variant_B": item_b.variant_id,
             "completed": True,
             "missing_sides": [],
+            "both_in_length_band": both_in_band,
+            "output_tokens_A": res_a.output_tokens,
+            "output_tokens_B": res_b.output_tokens,
             "focus_flip_checks": flip_ids,
             "focus_invariant_checks": inv_ids,
             "anchor_A_matched": anchor_a_ok,
@@ -307,10 +314,12 @@ def compute_paired_consistency(
             "focus_flip_ok": focus_flip_ok,
             "focus_invariant_ok": focus_invariant_ok,
             "focus_axis_passed": focus_axis_passed,
+            "in_band_focus_axis_passed": focus_axis_passed and both_in_band,
             "branch_score_A": branch_a_score,
             "branch_score_B": branch_b_score,
             "fixed_invariance_ok": all_fixed_ok,
             "strict_all_checks_passed": strict_all_passed,
+            "in_band_strict_all_checks_passed": strict_all_passed and both_in_band,
             "pair_flip_passed": focus_axis_passed,
         }
         pair_details.append(rec)
@@ -321,16 +330,24 @@ def compute_paired_consistency(
         comp = [r for r in recs if r["completed"]]
         comp_n = len(comp)
         miss_n = exp_n - comp_n
+        in_band_comp = [r for r in comp if r["both_in_length_band"]]
         focus_pass = sum(1 for r in comp if r["focus_axis_passed"])
         strict_pass = sum(1 for r in comp if r["strict_all_checks_passed"])
+        in_band_focus_pass = sum(1 for r in comp if r["in_band_focus_axis_passed"])
+        in_band_strict_pass = sum(1 for r in comp if r["in_band_strict_all_checks_passed"])
         return {
             "expected_pairs": exp_n,
             "completed_pairs": comp_n,
             "missing_pairs": miss_n,
+            "in_band_completed_pairs": len(in_band_comp),
             "focus_axis_pair_rate_over_expected": round(focus_pass / exp_n, 4) if exp_n else None,
             "focus_axis_pair_rate_over_completed": round(focus_pass / comp_n, 4) if comp_n else None,
+            "in_band_focus_axis_pair_rate_over_expected": round(in_band_focus_pass / exp_n, 4) if exp_n else None,
+            "in_band_focus_axis_pair_rate_over_completed": round(in_band_focus_pass / comp_n, 4) if comp_n else None,
             "strict_pair_pass_rate_over_expected": round(strict_pass / exp_n, 4) if exp_n else None,
             "strict_pair_pass_rate_over_completed": round(strict_pass / comp_n, 4) if comp_n else None,
+            "in_band_strict_pair_pass_rate_over_expected": round(in_band_strict_pass / exp_n, 4) if exp_n else None,
+            "in_band_strict_pair_pass_rate_over_completed": round(in_band_strict_pass / comp_n, 4) if comp_n else None,
             "pair_flip_rate": round(focus_pass / exp_n, 4) if exp_n else None,
         }
 

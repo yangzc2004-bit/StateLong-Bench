@@ -95,6 +95,29 @@ def _parse_caption_placement(raw: str) -> str | None:
     return None
 
 
+_ROLE_DISQUALIFY_RE = re.compile(
+    r"\b(?:not|no|never|neither|nor|non[- ]|isn't|aren't|except|instead\s+of|rather\s+than|"
+    r"former|previous|old|pending|tbd|unknown|unclear|unassigned|n/?a|without)\b",
+    flags=re.IGNORECASE,
+)
+
+
+def _parse_file_role(raw: str) -> str | None:
+    """Parse unambiguous affirmative SLP-04 file role ('master' or 'working'); return None to escalate."""
+    val = _clean_cell(raw)
+    if not val or _ROLE_DISQUALIFY_RE.search(val):
+        return None
+    is_master = bool(re.search(r"\bmaster\b", val))
+    is_working = bool(re.search(r"\bworking\b", val))
+    if is_master and is_working:
+        return "conflict"
+    if is_master:
+        return "master"
+    if is_working:
+        return "working"
+    return None
+
+
 def _table_units(units: list[DocUnit]) -> list[DocUnit]:
     return [u for u in units if u.kind == "table" and u.table_headers and u.table_rows]
 
@@ -224,16 +247,11 @@ def extract_anchor_from_table(
         role_conflict = False
         for row in tbl.table_rows:
             fid = _clean_cell(row.get(id_col, "")).upper()
-            role = _clean_cell(row.get(role_col, ""))
             if fid in {"F17", "F42"}:
-                parsed_role: str | None = None
-                if "master" in role and "working" not in role:
-                    parsed_role = "master"
-                elif "working" in role and "master" not in role:
-                    parsed_role = "working"
-                elif "master" in role and "working" in role:
+                parsed_role = _parse_file_role(row.get(role_col, ""))
+                if parsed_role == "conflict":
                     role_conflict = True
-                if parsed_role is not None:
+                elif parsed_role in {"master", "working"}:
                     if fid in roles and roles[fid] != parsed_role:
                         role_conflict = True
                     roles[fid] = parsed_role

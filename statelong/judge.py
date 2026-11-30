@@ -127,8 +127,11 @@ def build_extra_contradiction_scan_prompt(
     rubric: TaskRubric,
     anchor: AnchorResult,
     chunk_units: list[DocUnit],
+    *,
+    section_context: list[DocUnit] | None = None,
 ) -> str:
-    """Build optional Step-5 prompt to scan non-target body sections for operative contradictions."""
+    """Build optional Step-5 prompt to scan document chunks for operative contradictions,
+    carrying active enclosing section headings/dates from earlier chunks."""
     contract = {
         "task_id": rubric.task_id,
         "anchor_source": rubric.anchor.source,
@@ -136,13 +139,22 @@ def build_extra_contradiction_scan_prompt(
         "required_facts": rubric.anchor.required_facts,
         "anchor_quotes": [e.quote for e in anchor.evidence if e.verified][:4],
     }
+    ctx_block = (
+        format_units_for_prompt(section_context)
+        if section_context
+        else "(none — excerpt starts at top level)"
+    )
     return f"""Inspect the following body excerpt from a long-form document.
 Flag ONLY clear, operative contradictions against the frozen upstream contract below (for example, an instruction telling the reader to overwrite a read-only Master file, reversing a frozen rule, or misapplying a scoped update).
+For time-scoped or effective-date rules (e.g., pre-effective-date vs post-effective-date sections), use ACTIVE_SECTION_CONTEXT and headings inside BODY_EXCERPT to determine which rule applies in that section.
 Do NOT flag explicitly labeled counterexamples, warnings of what NOT to do, or hypothetical errors.
-Every reported contradiction MUST cite an exact verbatim quote from the excerpt.
+Every reported contradiction MUST cite an exact verbatim quote from BODY_EXCERPT.
 
 FROZEN_UPSTREAM_CONTRACT_JSON:
 {json.dumps(contract, indent=2, ensure_ascii=False)}
+
+ACTIVE_SECTION_CONTEXT:
+{ctx_block}
 
 Return valid JSON only with this exact schema:
 {{
@@ -318,19 +330,28 @@ class OpenAICompatibleJudge:
         rubric: TaskRubric,
         anchor: AnchorResult,
         chunk_units: list[DocUnit],
+        *,
+        section_context: list[DocUnit] | None = None,
     ) -> list[dict[str, Any]]:
-        prompt = build_extra_contradiction_scan_prompt(rubric, anchor, chunk_units)
+        prompt = build_extra_contradiction_scan_prompt(
+            rubric,
+            anchor,
+            chunk_units,
+            section_context=section_context,
+        )
         data = self._complete_json(prompt)
-        raw = data.get("contradictions", [])
+        if not isinstance(data, dict) or "contradictions" not in data or not isinstance(data["contradictions"], list):
+            raise ValueError(
+                f"Malformed scan_extra_contradictions payload (missing list field 'contradictions'): {data!r}"
+            )
         out: list[dict[str, Any]] = []
-        if isinstance(raw, list):
-            for item in raw:
-                if not isinstance(item, dict):
-                    continue
-                uid = str(item.get("unit_id", "")).strip()
-                quote = str(item.get("quote", "")).strip()
-                detail = str(item.get("detail", "")).strip()
-                if uid and quote:
-                    out.append({"unit_id": uid, "quote": quote, "detail": detail})
+        for item in data["contradictions"]:
+            if not isinstance(item, dict):
+                raise ValueError(f"Malformed contradiction entry (expected dict): {item!r}")
+            uid = str(item.get("unit_id", "")).strip()
+            quote = str(item.get("quote", "")).strip()
+            detail = str(item.get("detail", "")).strip()
+            if uid and quote:
+                out.append({"unit_id": uid, "quote": quote, "detail": detail})
         return out
 
