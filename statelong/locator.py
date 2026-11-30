@@ -185,17 +185,35 @@ _FORWARD_REF_RE = re.compile(
 )
 
 
+OPENING_CUES: dict[str, list[str]] = {
+    "SLP-01": ["registration confirmed", "seat", "reserve", "check-in", "receipt"],
+    "SLP-02": ["light edit", "swap", "order", "sentence", "permitted", "allowed", "forbidden"],
+    "SLP-03": ["◇", "reconstruct", "recreat", "morning market", "last tram", "factory whistle", "field recording"],
+    "SLP-04": ["f17", "f42", "master", "working copy", "read-only", "overwritten"],
+    "SLP-05": ["archived", "restore", "search", "owner", "collaborator", "visitor"],
+    "SLP-06": ["offline", "attach", "photo", "draft", "submit", "teacher", "sync"],
+    "SLP-07": ["indoor hall", "riverside pavilion", "on-site", "onsite", "label", "baseline", "initially"],
+    "SLP-08": ["end of main text", "caption", "initially", "baseline", "old rule", "manuscript"],
+    "SLP-09": ["poster a", "poster b", "shared style", "local override", "orange", "blue", "subtitle", "commit", "goal"],
+    "SLP-10": ["summer on the embankment", "anonymize attribution", "restrict to on-site", "reading room", "public", "promise", "letter", "commit"],
+}
+
+
 def _is_formal_update_unit(task_id: str, unit: DocUnit) -> bool:
-    """Distinguish an actual operative mid-document update notice from an intro/TOC forward reference."""
+    """Distinguish an actual operative mid-document update notice from an intro/TOC forward reference
+    or an opening baseline comparison/schedule table."""
     low = unit.text.lower()
     if _FORWARD_REF_RE.search(low):
         return False
+    if unit.kind == "table":
+        return False
     if task_id == "SLP-07":
         if unit.kind == "heading":
-            return bool(re.search(r"\b(?:supplemental|addendum|update)\b", low) and re.search(r"\b(?:effective|notice|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|\d{1,2})\b", low))
+            return bool(re.search(r"\b(?:supplemental|addendum|update)\b", low) and re.search(r"\b(?:effective|notice|label|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|\d{1,2})\b", low))
+        has_mail_switch = bool(re.search(r"\b(?:mail(?:ed|ing)?|postal|organizer\s+mail)\b", low))
         has_venue = ("indoor hall" in low) or ("riverside pavilion" in low)
-        has_switch = bool(re.search(r"\b(?:switch\w*|mail\w*|postal|effective)\b", low))
-        return has_venue and has_switch and bool(re.search(r"\b(?:mail\w*|postal|effective|supplemental|notice)\b", low))
+        has_notice_effective = ("supplemental notice" in low or "addendum" in low) and ("effective" in low)
+        return (has_venue and has_mail_switch) or has_notice_effective
     if task_id == "SLP-08":
         if unit.kind == "heading":
             return bool(re.search(r"\b(?:revision|policy\s+update|addendum)\b", low) and re.search(r"\bnotice\b", low))
@@ -223,26 +241,71 @@ def _score_unit(unit: DocUnit, cues: list[str]) -> int:
     return score
 
 
+def _select_opening_units(
+    task_id: str,
+    pool: list[DocUnit],
+    *,
+    max_units: int,
+    max_tokens: int = 4500,
+) -> list[DocUnit]:
+    """Select opening units fairly across both short-paragraph (bullet-heavy) and long-paragraph docs.
+
+    Keeps the entire opening pool when it fits within `max_tokens` (so short-paragraph docs with
+    many units in the first 25% are never prematurely truncated). For larger pools, prioritizes
+    units matching `OPENING_CUES` with +/-2 neighbors plus opening context.
+    """
+    if not pool:
+        return []
+    total_toks = sum(max(1, u.token_end - u.token_start) for u in pool)
+    if total_toks <= max_tokens and len(pool) <= max(max_units, 64):
+        return pool
+
+    cues = OPENING_CUES.get(task_id, [])
+    scored: list[tuple[int, int]] = []
+    for idx, u in enumerate(pool):
+        sc = _score_unit(u, cues)
+        if task_id == "SLP-04" and u.kind == "table" and sc > 0:
+            sc += 4
+        scored.append((idx, sc))
+
+    top_hits = [idx for idx, sc in sorted(scored, key=lambda x: (-x[1], x[0])) if sc >= 2][:10]
+    selected: set[int] = set(range(min(6, len(pool))))
+    for h in top_hits:
+        for nb in range(max(0, h - 2), min(len(pool), h + 3)):
+            selected.add(nb)
+
+    chosen: list[DocUnit] = []
+    tok_acc = 0
+    for idx in sorted(selected):
+        u = pool[idx]
+        utok = max(1, u.token_end - u.token_start)
+        if chosen and (tok_acc + utok > max_tokens or len(chosen) >= max(max_units, 48)):
+            break
+        chosen.append(u)
+        tok_acc += utok
+    return chosen
+
+
 def locate_upstream_regions(
     rubric: TaskRubric,
     units: list[DocUnit],
     *,
-    max_units: int = 24,
+    max_units: int = 36,
 ) -> tuple[list[DocUnit], list[DocUnit]]:
     """Return strictly disjoint (opening_units, mid_update_units) in reading order.
 
     Downstream tail is NEVER included so the anchor extractor cannot retroactively infer
-    an unestablished upstream contract from later text. For dual-source tasks (SLP-07, SLP-08),
-    `opening_units` and `mid_update_units` are strictly disjoint and forward-reference intros
-    ("see the supplemental notice later") are never mistaken for the formal update notice.
+    an unestablished upstream contract from later text. Uses token-aware cue selection within
+    the opening 28% so short-paragraph/bullet-heavy documents are never unfairly truncated at
+    an arbitrary small paragraph count.
     """
     if not units:
         return [], []
-    opening = _slice_by_fraction(units, 0.0, 0.25)[:max_units]
+    opening_pool = _slice_by_fraction(units, 0.0, 0.28)
     mid_update: list[DocUnit] = []
 
     if rubric.task_id in DUAL_SOURCE_TASKS:
-        search_pool = _slice_by_fraction(units, 0.0, 0.68)
+        search_pool = _slice_by_fraction(units, 0.0, 0.72)
         # Ensure at least one non-heading opening baseline unit precedes the formal update notice
         first_body_idx = next((i for i, u in enumerate(search_pool) if u.kind != "heading"), 0)
         min_upd_idx = min(first_body_idx + 1, len(search_pool))
@@ -261,21 +324,25 @@ def locate_upstream_regions(
                 if (first_hit > min_upd_idx and search_pool[first_hit - 1].kind == "heading")
                 else first_hit
             )
-            opening = [u for u in opening if units.index(u) < split_idx]
-            if not opening and split_idx > 0:
-                opening = search_pool[:split_idx][:max_units]
+            opening_before_split = [u for u in opening_pool if units.index(u) < split_idx]
+            if not opening_before_split and split_idx > 0:
+                opening_before_split = search_pool[:split_idx]
+            opening = _select_opening_units(rubric.task_id, opening_before_split, max_units=max_units)
             opening_ids = {u.unit_id for u in opening}
 
             selected_indices: set[int] = set()
-            for h in anchor_hits[:6]:
-                for neighbor in range(max(split_idx, h - 1), min(len(search_pool), h + 3)):
+            for h in anchor_hits[:8]:
+                for neighbor in range(max(split_idx, h - 2), min(len(search_pool), h + 4)):
                     if search_pool[neighbor].unit_id not in opening_ids:
                         selected_indices.add(neighbor)
             mid_update = [search_pool[i] for i in sorted(selected_indices)][:max_units]
         else:
+            opening = _select_opening_units(rubric.task_id, opening_pool, max_units=max_units)
             opening_ids = {u.unit_id for u in opening}
-            mid_region = [u for u in _slice_by_fraction(units, 0.25, 0.68) if u.unit_id not in opening_ids]
+            mid_region = [u for u in _slice_by_fraction(units, 0.28, 0.72) if u.unit_id not in opening_ids]
             mid_update = mid_region[:max_units]
+    else:
+        opening = _select_opening_units(rubric.task_id, opening_pool, max_units=max_units)
 
     return opening, mid_update
 
