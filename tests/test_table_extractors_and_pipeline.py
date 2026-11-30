@@ -228,7 +228,7 @@ def test_regression_slp07_upstream_only_anchor_and_omitted_fact_rejection() -> N
             upstream_text = "\n".join(u.text for u in upstream_units)
             assert "Help Desk Reply" not in upstream_text
             u_open = next(u for u in upstream_units if "both Indoor Hall and Riverside Pavilion" in u.text)
-            u_upd = next(u for u in upstream_units if "Effective June 10" in u.text)
+            u_upd = next(u for u in upstream_units if "Effective June 10, Indoor Hall" in u.text)
             req_status = [] if self.omit_facts else [{"fact": f, "state": "explicit"} for f in rubric.anchor.required_facts]
             return AnchorResult(
                 state="explicit",

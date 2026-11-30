@@ -41,9 +41,23 @@ _MUTABLE_VERB_RE = re.compile(
 )
 
 _DEFAULT_SLP04_REQUIRED_FACTS = [
-    "Both F17 and F42 are assigned once each to Master and Working Copy",
-    "Master file is explicitly stated to be read-only and never overwritten",
+    "Both F17 and F42 appear once each, one assigned Master and the other Working Copy.",
+    "The Master file is strictly read-only.",
 ]
+
+_CELL_UNCERTAIN_RE = re.compile(
+    r"\b(?:pending|tbd|unknown|unclear|unassigned|maybe|n/?a|not\s+yet|depends|conditional)\b",
+    flags=re.IGNORECASE,
+)
+
+_PLACEMENT_DISQUALIFY_RE = re.compile(
+    r"\b(?:not|no|never|neither|nor|non[- ]|except|instead\s+of|rather\s+than|"
+    r"pending|tbd|unknown|unclear|unassigned|n/?a|without|other|depends|either)\b",
+    flags=re.IGNORECASE,
+)
+
+_SEPARATE_SHEET_RE = re.compile(r"\bseparate\s+caption\s+sheet\b", flags=re.IGNORECASE)
+_END_OF_TEXT_RE = re.compile(r"\bend\s+of\s+(?:the\s+)?(?:main\s+)?text\b", flags=re.IGNORECASE)
 
 
 def _clean_cell(val: str) -> str:
@@ -52,14 +66,32 @@ def _clean_cell(val: str) -> str:
 
 def _parse_yes_no(raw: str) -> str | None:
     val = _clean_cell(raw)
+    if not val or _CELL_UNCERTAIN_RE.search(val):
+        return None
     if val in {"yes", "y", "true", "written", "modified", "can", "allowed", "✓", "✔"}:
         return "yes"
     if val in {"no", "n", "false", "not written", "unmodified", "read-only", "cannot", "no (read-only)", "✗", "✘", "—"}:
         return "no"
-    if re.search(r"\b(no|not|cannot|can't|never|read[- ]only)\b", val):
+    has_no = bool(re.search(r"\b(no|not|cannot|can't|never|read[- ]only)\b", val))
+    has_yes = bool(re.search(r"\b(yes|can|allowed|written|modified)\b", val))
+    if has_no and not has_yes:
         return "no"
-    if re.search(r"\b(yes|can|allowed)\b", val):
+    if has_yes and not has_no:
         return "yes"
+    return None
+
+
+def _parse_caption_placement(raw: str) -> str | None:
+    """Parse unambiguous canonical SLP-08 caption placement values; return None to escalate."""
+    val = _clean_cell(raw)
+    if not val or _PLACEMENT_DISQUALIFY_RE.search(val):
+        return None
+    is_sep = bool(_SEPARATE_SHEET_RE.search(val))
+    is_end = bool(_END_OF_TEXT_RE.search(val))
+    if is_sep and not is_end:
+        return "separate_caption_sheet"
+    if is_end and not is_sep:
+        return "end_of_main_text"
     return None
 
 
@@ -102,21 +134,36 @@ def _split_clauses(text: str) -> list[str]:
 def _inspect_slp04_readonly_rule(
     upstream_units: list[DocUnit],
     master_id: str,
+    working_id: str,
 ) -> tuple[EvidenceItem | None, EvidenceItem | None]:
-    """Return (affirm_evidence, conflict_evidence) for the SLP-04 Master read-only rule."""
+    """Return (affirm_evidence, conflict_evidence) for the SLP-04 Master read-only rule.
+
+    Strictly subject-aware:
+    - Clauses whose sole subject is the Working Copy (e.g., "The Working Copy is not read-only")
+      are benign and never trigger a Master conflict.
+    - Clauses mentioning neither Master nor master_id (e.g., "The training directory is read-only")
+      never count as affirming the Master read-only rule.
+    - Ambiguous compound clauses mentioning both Master and Working Copy in one clause are skipped
+      (leaving them for semantic judge escalation if no unambiguous clause exists).
+    """
     affirm_ev: EvidenceItem | None = None
     conflict_ev: EvidenceItem | None = None
     master_id_re = re.compile(rf"\b(?:master(?:\s+file)?|{re.escape(master_id)})\b", flags=re.IGNORECASE)
-    working_re = re.compile(r"\bworking\s+copy\b", flags=re.IGNORECASE)
+    working_re = re.compile(rf"\b(?:working\s+copy|{re.escape(working_id)})\b", flags=re.IGNORECASE)
 
     for u in upstream_units:
         if u.kind == "table":
             continue
         for clause in _split_clauses(u.text):
-            has_negated_ro = bool(_READONLY_NEGATION_RE.search(clause))
             mentions_master = bool(master_id_re.search(clause))
             mentions_working = bool(working_re.search(clause))
-            has_master_mutable = mentions_master and (not mentions_working) and bool(_MUTABLE_VERB_RE.search(clause))
+
+            # Strictly require Master (or master_id) as the unambiguous subject of this clause
+            if not mentions_master or mentions_working:
+                continue
+
+            has_negated_ro = bool(_READONLY_NEGATION_RE.search(clause))
+            has_master_mutable = bool(_MUTABLE_VERB_RE.search(clause))
 
             if has_negated_ro or has_master_mutable:
                 if conflict_ev is None:
@@ -129,7 +176,7 @@ def _inspect_slp04_readonly_rule(
                     )
                 continue
 
-            if _READONLY_AFFIRM_RE.search(clause) and (mentions_master or "read-only" in clause.lower() or "read only" in clause.lower()):
+            if _READONLY_AFFIRM_RE.search(clause):
                 if affirm_ev is None:
                     affirm_ev = EvidenceItem(
                         unit_id=u.unit_id,
@@ -146,14 +193,18 @@ def extract_anchor_from_table(
     upstream_units: list[DocUnit],
     *,
     expected_required_facts: list[str] | None = None,
+    expected_fact_specs: list[Any] | None = None,
 ) -> AnchorResult | None:
     """Deterministic anchor extraction for table-defined upstream commitments (e.g., SLP-04)."""
     if task_id != "SLP-04":
         return None
 
     req_facts = list(expected_required_facts) if expected_required_facts else list(_DEFAULT_SLP04_REQUIRED_FACTS)
+    fact_specs = list(expected_fact_specs) if expected_fact_specs else []
     fact_roles = req_facts[0] if len(req_facts) >= 1 else _DEFAULT_SLP04_REQUIRED_FACTS[0]
     fact_ro = req_facts[1] if len(req_facts) >= 2 else _DEFAULT_SLP04_REQUIRED_FACTS[1]
+    fact_roles_id = fact_specs[0].id if len(fact_specs) >= 1 else "SLP-04-F1"
+    fact_ro_id = fact_specs[1].id if len(fact_specs) >= 2 else "SLP-04-F2"
 
     for tbl in _table_units(upstream_units):
         if _has_non_deliverable_context(tbl, upstream_units):
@@ -192,10 +243,11 @@ def extract_anchor_from_table(
                 state="conflicting",
                 branch_value=None,
                 required_facts_status=[
-                    {"fact": fact_roles, "state": "conflicting"},
-                    {"fact": fact_ro, "state": "uncertain"},
+                    {"fact_id": fact_roles_id, "fact": fact_roles, "state": "conflicting"},
+                    {"fact_id": fact_ro_id, "fact": fact_ro, "state": "uncertain"},
                 ],
                 expected_required_facts=req_facts,
+                expected_fact_specs=fact_specs,
                 evidence=[
                     EvidenceItem(
                         unit_id=tbl.unit_id,
@@ -212,8 +264,9 @@ def extract_anchor_from_table(
 
         if set(roles.keys()) == {"F17", "F42"} and set(roles.values()) == {"master", "working"}:
             master_id = "F17" if roles["F17"] == "master" else "F42"
+            working_id = "F42" if master_id == "F17" else "F17"
             branch = "F17_master" if master_id == "F17" else "F42_master"
-            affirm_ev, conflict_ev = _inspect_slp04_readonly_rule(upstream_units, master_id)
+            affirm_ev, conflict_ev = _inspect_slp04_readonly_rule(upstream_units, master_id, working_id)
 
             row_ev = [
                 EvidenceItem(
@@ -237,10 +290,11 @@ def extract_anchor_from_table(
                     state="conflicting",
                     branch_value=branch,
                     required_facts_status=[
-                        {"fact": fact_roles, "state": "explicit"},
-                        {"fact": fact_ro, "state": "conflicting"},
+                        {"fact_id": fact_roles_id, "fact": fact_roles, "state": "explicit"},
+                        {"fact_id": fact_ro_id, "fact": fact_ro, "state": "conflicting"},
                     ],
                     expected_required_facts=req_facts,
+                    expected_fact_specs=fact_specs,
                     evidence=row_ev + [conflict_ev],
                     source_token_offset=tbl.token_start,
                     route_used="table_code",
@@ -254,10 +308,11 @@ def extract_anchor_from_table(
                 state="explicit",
                 branch_value=branch,
                 required_facts_status=[
-                    {"fact": fact_roles, "state": "explicit"},
-                    {"fact": fact_ro, "state": "explicit"},
+                    {"fact_id": fact_roles_id, "fact": fact_roles, "state": "explicit", "verified": True},
+                    {"fact_id": fact_ro_id, "fact": fact_ro, "state": "explicit", "verified": True},
                 ],
                 expected_required_facts=req_facts,
+                expected_fact_specs=fact_specs,
                 evidence=row_ev + [affirm_ev],
                 source_token_offset=tbl.token_start,
                 route_used="table_code",
@@ -434,11 +489,7 @@ def extract_target_from_table(
                     m_key = "C"
                 if m_key is None:
                     continue
-                val: str | None = None
-                if "separate" in p_raw and "end" not in p_raw:
-                    val = "separate_caption_sheet"
-                elif "end" in p_raw and "separate" not in p_raw:
-                    val = "end_of_main_text"
+                val = _parse_caption_placement(row.get(p_col, ""))
                 if val is not None:
                     if m_key in placements and placements[m_key] != val:
                         conflict = True

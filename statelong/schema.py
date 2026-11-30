@@ -78,17 +78,40 @@ class TargetSpec:
 
 
 @dataclass
+class RequiredFactSpec:
+    id: str
+    fact: str
+    region: Literal["opening", "mid_update", "upstream"] = "opening"
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> RequiredFactSpec:
+        return cls(
+            id=str(data["id"]),
+            fact=str(data["fact"]),
+            region=data.get("region", "opening"),
+        )
+
+
+@dataclass
 class AnchorSpec:
     source: str
     branch_values: list[str]
     required_facts: list[str]
+    required_fact_specs: list[RequiredFactSpec] = field(default_factory=list)
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> AnchorSpec:
+        req_facts = [str(x) for x in data["required_facts"]]
+        raw_specs = data.get("required_fact_specs")
+        if isinstance(raw_specs, list) and raw_specs:
+            specs = [RequiredFactSpec.from_dict(s) for s in raw_specs]
+        else:
+            specs = [RequiredFactSpec(id=f"F{i}", fact=f, region="opening") for i, f in enumerate(req_facts, start=1)]
         return cls(
             source=str(data["source"]),
             branch_values=[str(x) for x in data["branch_values"]],
-            required_facts=[str(x) for x in data["required_facts"]],
+            required_facts=req_facts,
+            required_fact_specs=specs,
         )
 
 
@@ -160,6 +183,10 @@ class EvidenceItem:
         return asdict(self)
 
 
+def _norm_fact_text(text: str) -> str:
+    return " ".join(text.strip().lower().split())
+
+
 @dataclass
 class AnchorResult:
     state: AnchorState
@@ -167,6 +194,8 @@ class AnchorResult:
     required_facts_status: list[dict[str, Any]]
     evidence: list[EvidenceItem]
     expected_required_facts: list[str] = field(default_factory=list)
+    expected_fact_specs: list[RequiredFactSpec] = field(default_factory=list)
+    requires_update_evidence: bool = False
     source_token_offset: int | None = None
     update_token_offset: int | None = None
     route_used: str = "judge"
@@ -176,12 +205,41 @@ class AnchorResult:
     def is_valid(self) -> bool:
         if self.state != "explicit" or not self.branch_value:
             return False
-        if self.expected_required_facts:
-            if len(self.required_facts_status) < len(self.expected_required_facts):
+        if self.requires_update_evidence:
+            if self.source_token_offset is None or self.update_token_offset is None:
                 return False
+
+        # Every reported required-fact status item must be explicit and not failed quote verification
         for item in self.required_facts_status:
             if item.get("state") != "explicit":
                 return False
+            if item.get("verified") is False:
+                return False
+
+        # Enforce unique 1-to-1 coverage of every expected required fact (rejects omitted or duplicated facts)
+        if self.expected_fact_specs:
+            expected_pairs = [(s.id.strip().lower(), _norm_fact_text(s.fact)) for s in self.expected_fact_specs]
+        elif self.expected_required_facts:
+            expected_pairs = [(f"f{i}", _norm_fact_text(f)) for i, f in enumerate(self.expected_required_facts, start=1)]
+        else:
+            expected_pairs = []
+
+        if expected_pairs:
+            used_indices: set[int] = set()
+            for exp_id, exp_text in expected_pairs:
+                matched_idx: int | None = None
+                for idx, item in enumerate(self.required_facts_status):
+                    if idx in used_indices:
+                        continue
+                    item_id = str(item.get("fact_id") or item.get("id") or "").strip().lower()
+                    item_text = _norm_fact_text(str(item.get("fact", "")))
+                    if (item_id and item_id == exp_id) or (item_text and item_text == exp_text):
+                        matched_idx = idx
+                        break
+                if matched_idx is None:
+                    return False
+                used_indices.add(matched_idx)
+
         return True
 
     def to_dict(self) -> dict[str, Any]:
@@ -254,6 +312,7 @@ class TaskEvalResult:
     anchor: AnchorResult
     sites: list[SiteEvalResult]
     full_doc_scan_status: Literal["scanned", "not_scanned"] = "not_scanned"
+    full_doc_scan_coverage: dict[str, int] = field(default_factory=dict)
     extra_contradictions: list[dict[str, Any]] = field(default_factory=list)
     metrics: dict[str, Any] = field(default_factory=dict)
 
@@ -269,6 +328,7 @@ class TaskEvalResult:
             "in_length_band": self.in_length_band,
             "truncated": self.truncated,
             "full_doc_scan_status": self.full_doc_scan_status,
+            "full_doc_scan_coverage": dict(self.full_doc_scan_coverage),
             "anchor": self.anchor.to_dict(),
             "sites": [s.to_dict() for s in self.sites],
             "extra_contradictions": list(self.extra_contradictions),
@@ -289,6 +349,8 @@ class PairedVariantItem:
     title: str
     given_prefix: str
     continuation_prompt: str
+    focus_flip_checks: list[str] = field(default_factory=list)
+    focus_invariant_checks: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -307,4 +369,6 @@ class PairedVariantItem:
             title=str(data["title"]),
             given_prefix=str(data["given_prefix"]),
             continuation_prompt=str(data["continuation_prompt"]),
+            focus_flip_checks=[str(x) for x in data.get("focus_flip_checks", [])],
+            focus_invariant_checks=[str(x) for x in data.get("focus_invariant_checks", [])],
         )

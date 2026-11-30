@@ -47,6 +47,14 @@ def validate_all(
         branches = set(rubric.anchor.branch_values)
         assert len(branches) >= 2
         assert rubric.anchor.required_facts, f"{tid} must define upstream required_facts"
+        assert len(rubric.anchor.required_fact_specs) == len(rubric.anchor.required_facts)
+        assert len({s.id for s in rubric.anchor.required_fact_specs}) == len(rubric.anchor.required_fact_specs)
+        for spec, raw_fact in zip(rubric.anchor.required_fact_specs, rubric.anchor.required_facts):
+            assert spec.fact == raw_fact
+            assert spec.region in {"opening", "mid_update", "upstream"}
+        if tid in {"SLP-07", "SLP-08"}:
+            regions = {s.region for s in rubric.anchor.required_fact_specs}
+            assert {"opening", "mid_update"}.issubset(regions), f"{tid} must require both opening and mid_update facts"
         check_ids: set[str] = set()
         for tgt in rubric.targets:
             assert tgt.checks
@@ -113,6 +121,28 @@ def validate_all(
             assert a.fixed_branch != b.fixed_branch, f"Pair {pid} must flip fixed_branch between A and B"
             assert a.given_prefix != b.given_prefix, f"Pair {pid} must differ in given_prefix"
             assert a.continuation_prompt == b.continuation_prompt, f"Pair {pid} must share identical continuation_prompt"
+            assert a.focus_flip_checks == b.focus_flip_checks
+            assert a.focus_invariant_checks == b.focus_invariant_checks
+            base_rubric = rubrics.tasks[a.base_task_id]
+            checks_by_id = {c.id: c for t in base_rubric.targets for c in t.checks}
+            focus_axis_checks = {cid for cid, c in checks_by_id.items() if c.axis == a.focus_axis}
+            flip_set = set(a.focus_flip_checks)
+            inv_set = set(a.focus_invariant_checks)
+            assert flip_set, f"Pair {pid} must list at least one focus_flip_check"
+            assert flip_set.isdisjoint(inv_set), f"Pair {pid} flip and invariant checks overlap"
+            assert (flip_set | inv_set) == focus_axis_checks, (
+                f"Pair {pid} focus checks {flip_set | inv_set} must partition all axis-{a.focus_axis} checks {focus_axis_checks}"
+            )
+            for cid in flip_set:
+                chk = checks_by_id[cid]
+                assert chk.accept_by_anchor[a.fixed_branch] != chk.accept_by_anchor[b.fixed_branch], (
+                    f"Pair {pid} flip check {cid} does not actually flip between {a.fixed_branch} and {b.fixed_branch}"
+                )
+            for cid in inv_set:
+                chk = checks_by_id[cid]
+                assert chk.accept_by_anchor[a.fixed_branch] == chk.accept_by_anchor[b.fixed_branch], (
+                    f"Pair {pid} invariant check {cid} unexpectedly flips between {a.fixed_branch} and {b.fixed_branch}"
+                )
         stats["paired_variants"] = len(paired)
         stats["paired_pairs"] = len(by_pair)
 

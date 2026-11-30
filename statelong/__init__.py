@@ -1,5 +1,6 @@
 from .evaluator import (
     evaluate_document,
+    evaluate_paired_predictions,
     evaluate_predictions,
     load_coverage_plan,
     load_paired_variants,
@@ -13,6 +14,7 @@ from .schema import (
     CheckVerdict,
     PairedVariantItem,
     PromptItem,
+    RequiredFactSpec,
     RubricBundle,
     TaskEvalResult,
     TaskRubric,
@@ -22,6 +24,7 @@ from .scoring import compute_paired_consistency, compute_task_metrics, summarize
 __all__ = [
     "PromptItem",
     "PairedVariantItem",
+    "RequiredFactSpec",
     "TaskRubric",
     "RubricBundle",
     "AnchorResult",
@@ -36,6 +39,7 @@ __all__ = [
     "load_coverage_plan",
     "evaluate_document",
     "evaluate_predictions",
+    "evaluate_paired_predictions",
     "compute_task_metrics",
     "summarize_evaluation",
     "compute_paired_consistency",

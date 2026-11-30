@@ -200,15 +200,22 @@ def compute_paired_consistency(
 ) -> dict[str, Any]:
     """Evaluate paired counterfactual A/B prefix-continuation variants separating Axis C vs Axis R.
 
-    A pair passes only when BOTH sides preserve their fixed upstream branch, flip all branch-dependent
-    checks accurately under the counterfactual premise, and preserve any fixed invariant checks.
+    Reports BOTH:
+    - `focus_axis_passed`: anchor matches fixed_branch on both sides AND all `focus_flip_checks` +
+      `focus_invariant_checks` on the pair's `focus_axis` pass on both sides (strictly isolated from
+      errors on the non-focus axis).
+    - `strict_all_checks_passed`: all branch and fixed checks across BOTH axes pass on both sides.
+
+    Missing pairs are NEVER dropped from the expected denominator: both `*_over_expected` and
+    `*_over_completed` rates are reported alongside `expected_pairs`, `completed_pairs`, and `missing_pairs`.
     """
     grouped: dict[str, dict[str, PairedVariantItem]] = defaultdict(dict)
     for item in paired_items:
         grouped[item.pair_id][item.side] = item
 
     pair_details: list[dict[str, Any]] = []
-    by_axis: dict[str, list[bool]] = defaultdict(list)
+    missing_variant_ids: list[str] = []
+    by_axis_records: dict[str, list[dict[str, Any]]] = defaultdict(list)
 
     for pair_id, sides in sorted(grouped.items()):
         if "A" not in sides or "B" not in sides:
@@ -216,50 +223,126 @@ def compute_paired_consistency(
         item_a, item_b = sides["A"], sides["B"]
         res_a = results_by_variant_id.get(item_a.variant_id)
         res_b = results_by_variant_id.get(item_b.variant_id)
-        if res_a is None or res_b is None:
-            continue
 
-        anchor_a_ok = res_a.anchor.is_valid and (res_a.anchor.branch_value == item_a.fixed_branch)
-        anchor_b_ok = res_b.anchor.is_valid and (res_b.anchor.branch_value == item_b.fixed_branch)
+        missing_sides: list[str] = []
+        if res_a is None:
+            missing_sides.append("A")
+            missing_variant_ids.append(item_a.variant_id)
+        if res_b is None:
+            missing_sides.append("B")
+            missing_variant_ids.append(item_b.variant_id)
 
-        branch_a_score = res_a.metrics.get("headline_branch_score")
-        branch_b_score = res_b.metrics.get("headline_branch_score")
-        both_branch_ok = (branch_a_score == 1.0) and (branch_b_score == 1.0)
-
-        fixed_a = res_a.metrics.get("fixed_pass_rate")
-        fixed_b = res_b.metrics.get("fixed_pass_rate")
-        fixed_ok = (fixed_a in {None, 1.0}) and (fixed_b in {None, 1.0})
-
-        pair_passed = anchor_a_ok and anchor_b_ok and both_branch_ok and fixed_ok
-        by_axis[item_a.focus_axis].append(pair_passed)
-
-        pair_details.append(
-            {
+        if missing_sides:
+            rec = {
                 "pair_id": pair_id,
                 "base_task_id": item_a.base_task_id,
                 "focus_axis": item_a.focus_axis,
                 "length_tier": item_a.length_tier,
                 "variant_A": item_a.variant_id,
                 "variant_B": item_b.variant_id,
-                "anchor_A_matched": anchor_a_ok,
-                "anchor_B_matched": anchor_b_ok,
-                "branch_score_A": branch_a_score,
-                "branch_score_B": branch_b_score,
-                "fixed_invariance_ok": fixed_ok,
-                "pair_flip_passed": pair_passed,
+                "completed": False,
+                "missing_sides": missing_sides,
+                "focus_flip_checks": list(item_a.focus_flip_checks),
+                "focus_invariant_checks": list(item_a.focus_invariant_checks),
+                "anchor_A_matched": False,
+                "anchor_B_matched": False,
+                "focus_flip_ok": False,
+                "focus_invariant_ok": False,
+                "focus_axis_passed": False,
+                "strict_all_checks_passed": False,
+                "pair_flip_passed": False,
             }
-        )
+            pair_details.append(rec)
+            by_axis_records[item_a.focus_axis].append(rec)
+            continue
 
-    total = len(pair_details)
+        assert res_a is not None and res_b is not None
+        verdicts_a = {v.check_id: v for s in res_a.sites for v in s.verdicts}
+        verdicts_b = {v.check_id: v for s in res_b.sites for v in s.verdicts}
+
+        anchor_a_ok = res_a.anchor.is_valid and (res_a.anchor.branch_value == item_a.fixed_branch)
+        anchor_b_ok = res_b.anchor.is_valid and (res_b.anchor.branch_value == item_b.fixed_branch)
+
+        if item_a.focus_flip_checks or item_a.focus_invariant_checks:
+            flip_ids = list(item_a.focus_flip_checks)
+            inv_ids = list(item_a.focus_invariant_checks)
+        else:
+            focus_verdicts = [v for v in verdicts_a.values() if v.axis == item_a.focus_axis]
+            flip_ids = [v.check_id for v in focus_verdicts if v.measurement == "branch"]
+            inv_ids = [v.check_id for v in focus_verdicts if v.measurement == "fixed"]
+
+        focus_flip_ok = bool(flip_ids) and all(
+            (cid in verdicts_a and verdicts_a[cid].label == "pass")
+            and (cid in verdicts_b and verdicts_b[cid].label == "pass")
+            for cid in flip_ids
+        )
+        focus_invariant_ok = all(
+            (cid in verdicts_a and verdicts_a[cid].label == "pass")
+            and (cid in verdicts_b and verdicts_b[cid].label == "pass")
+            for cid in inv_ids
+        )
+        focus_axis_passed = anchor_a_ok and anchor_b_ok and focus_flip_ok and focus_invariant_ok
+
+        branch_a_score = res_a.metrics.get("headline_branch_score")
+        branch_b_score = res_b.metrics.get("headline_branch_score")
+        both_branch_ok = (branch_a_score == 1.0) and (branch_b_score == 1.0)
+        fixed_a = res_a.metrics.get("fixed_pass_rate")
+        fixed_b = res_b.metrics.get("fixed_pass_rate")
+        all_fixed_ok = (fixed_a in {None, 1.0}) and (fixed_b in {None, 1.0})
+        strict_all_passed = anchor_a_ok and anchor_b_ok and both_branch_ok and all_fixed_ok
+
+        rec = {
+            "pair_id": pair_id,
+            "base_task_id": item_a.base_task_id,
+            "focus_axis": item_a.focus_axis,
+            "length_tier": item_a.length_tier,
+            "variant_A": item_a.variant_id,
+            "variant_B": item_b.variant_id,
+            "completed": True,
+            "missing_sides": [],
+            "focus_flip_checks": flip_ids,
+            "focus_invariant_checks": inv_ids,
+            "anchor_A_matched": anchor_a_ok,
+            "anchor_B_matched": anchor_b_ok,
+            "focus_flip_ok": focus_flip_ok,
+            "focus_invariant_ok": focus_invariant_ok,
+            "focus_axis_passed": focus_axis_passed,
+            "branch_score_A": branch_a_score,
+            "branch_score_B": branch_b_score,
+            "fixed_invariance_ok": all_fixed_ok,
+            "strict_all_checks_passed": strict_all_passed,
+            "pair_flip_passed": focus_axis_passed,
+        }
+        pair_details.append(rec)
+        by_axis_records[item_a.focus_axis].append(rec)
+
+    def _agg_records(recs: list[dict[str, Any]]) -> dict[str, Any]:
+        exp_n = len(recs)
+        comp = [r for r in recs if r["completed"]]
+        comp_n = len(comp)
+        miss_n = exp_n - comp_n
+        focus_pass = sum(1 for r in comp if r["focus_axis_passed"])
+        strict_pass = sum(1 for r in comp if r["strict_all_checks_passed"])
+        return {
+            "expected_pairs": exp_n,
+            "completed_pairs": comp_n,
+            "missing_pairs": miss_n,
+            "focus_axis_pair_rate_over_expected": round(focus_pass / exp_n, 4) if exp_n else None,
+            "focus_axis_pair_rate_over_completed": round(focus_pass / comp_n, 4) if comp_n else None,
+            "strict_pair_pass_rate_over_expected": round(strict_pass / exp_n, 4) if exp_n else None,
+            "strict_pair_pass_rate_over_completed": round(strict_pass / comp_n, 4) if comp_n else None,
+            "pair_flip_rate": round(focus_pass / exp_n, 4) if exp_n else None,
+        }
+
+    overall = _agg_records(pair_details)
     return {
-        "pairs_evaluated": total,
-        "overall_pair_flip_rate": round(sum(1 for p in pair_details if p["pair_flip_passed"]) / total, 4) if total else None,
+        **overall,
+        "pairs_evaluated": overall["completed_pairs"],
+        "overall_pair_flip_rate": overall["focus_axis_pair_rate_over_expected"],
+        "missing_variant_ids": sorted(missing_variant_ids),
         "by_focus_axis": {
-            axis: {
-                "pairs": len(vals),
-                "pair_flip_rate": round(sum(vals) / len(vals), 4),
-            }
-            for axis, vals in sorted(by_axis.items())
+            axis: _agg_records(recs)
+            for axis, recs in sorted(by_axis_records.items())
         },
         "pairs": pair_details,
     }

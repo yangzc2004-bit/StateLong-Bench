@@ -76,7 +76,7 @@ PYTHONPATH=. python3 scripts/validate_rubrics.py
 # Run unit & regression tests
 PYTHONPATH=. pytest -v
 
-# Evaluate model outputs ({"id": "SLP-01-16K", "response": "..."} per JSONL line)
+# Evaluate pilot outputs ({"id": "SLP-01-16K", "response": "..."} per JSONL line)
 export JUDGE_API_KEY="your-key"
 export JUDGE_BASE_URL="https://api.deepseek.com/v1"
 export JUDGE_MODEL="deepseek-flash"
@@ -86,4 +86,11 @@ PYTHONPATH=. python3 scripts/evaluate.py \
   --predictions path/to/predictions.jsonl \
   --full-doc-scan \
   --out results/eval_report.json
+
+# Evaluate paired counterfactual prefix-continuation outputs ({"variant_id": "PAIR-C-01-A", "response": "..."} per line)
+PYTHONPATH=. python3 scripts/evaluate.py \
+  --paired-variants data/paired-variants-en.jsonl \
+  --rubrics data/rubrics-en.json \
+  --predictions path/to/paired_predictions.jsonl \
+  --out results/paired_eval_report.json
 ```

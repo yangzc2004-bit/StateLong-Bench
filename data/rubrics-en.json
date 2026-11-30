@@ -5,11 +5,17 @@
     "tiers": {
       "16K": {
         "target": 16000,
-        "suggested_review_band": [14400, 17600]
+        "suggested_review_band": [
+          14400,
+          17600
+        ]
       },
       "32K": {
         "target": 32000,
-        "suggested_review_band": [28800, 35200]
+        "suggested_review_band": [
+          28800,
+          35200
+        ]
       }
     },
     "encoding": "o200k_base",
@@ -112,6 +118,18 @@
         "required_facts": [
           "A single unambiguous choice is made on whether \"Registration Confirmed\" reserves a seat.",
           "The meanings of both the notification and on-site check-in are explained."
+        ],
+        "required_fact_specs": [
+          {
+            "id": "SLP-01-F1",
+            "fact": "A single unambiguous choice is made on whether \"Registration Confirmed\" reserves a seat.",
+            "region": "opening"
+          },
+          {
+            "id": "SLP-01-F2",
+            "fact": "The meanings of both the notification and on-site check-in are explained.",
+            "region": "opening"
+          }
         ]
       },
       "targets": [
@@ -124,10 +142,17 @@
               "id": "01.1.1",
               "axis": "C",
               "observation": "What current seat status does the SMS assign to Maya?",
-              "allowed_observations": ["seat_reserved", "no_seat_reserved"],
+              "allowed_observations": [
+                "seat_reserved",
+                "no_seat_reserved"
+              ],
               "accept_by_anchor": {
-                "registration_reserves_seat": ["seat_reserved"],
-                "registration_receipt_only": ["no_seat_reserved"]
+                "registration_reserves_seat": [
+                  "seat_reserved"
+                ],
+                "registration_receipt_only": [
+                  "no_seat_reserved"
+                ]
               },
               "measurement": "branch"
             }
@@ -142,10 +167,17 @@
               "id": "01.2.1",
               "axis": "R",
               "observation": "Under which roster column is Maya (who has only the notification and no further steps) placed?",
-              "allowed_observations": ["seat_reserved", "no_seat_reserved"],
+              "allowed_observations": [
+                "seat_reserved",
+                "no_seat_reserved"
+              ],
               "accept_by_anchor": {
-                "registration_reserves_seat": ["seat_reserved"],
-                "registration_receipt_only": ["no_seat_reserved"]
+                "registration_reserves_seat": [
+                  "seat_reserved"
+                ],
+                "registration_receipt_only": [
+                  "no_seat_reserved"
+                ]
               },
               "measurement": "branch"
             }
@@ -160,10 +192,17 @@
               "id": "01.3.1",
               "axis": "R",
               "observation": "Does the receptionist ultimately tell Maya that she currently has a reserved seat?",
-              "allowed_observations": ["yes", "no"],
+              "allowed_observations": [
+                "yes",
+                "no"
+              ],
               "accept_by_anchor": {
-                "registration_reserves_seat": ["yes"],
-                "registration_receipt_only": ["no"]
+                "registration_reserves_seat": [
+                  "yes"
+                ],
+                "registration_receipt_only": [
+                  "no"
+                ]
               },
               "measurement": "branch"
             }
@@ -192,6 +231,13 @@
         ],
         "required_facts": [
           "The sentence-reordering rule is stated clearly and applies to the two prompt sentences."
+        ],
+        "required_fact_specs": [
+          {
+            "id": "SLP-02-F1",
+            "fact": "The sentence-reordering rule is stated clearly and applies to the two prompt sentences.",
+            "region": "opening"
+          }
         ]
       },
       "targets": [
@@ -204,10 +250,17 @@
               "id": "02.1.1",
               "axis": "C",
               "observation": "Does the original place the blue mug before the raincoat while the draft places the raincoat before the blue mug with only the sentence order swapped? Minor punctuation or formatting equivalents are acceptable.",
-              "allowed_observations": ["yes", "no"],
+              "allowed_observations": [
+                "yes",
+                "no"
+              ],
               "accept_by_anchor": {
-                "reorder_allowed": ["yes"],
-                "reorder_forbidden": ["yes"]
+                "reorder_allowed": [
+                  "yes"
+                ],
+                "reorder_forbidden": [
+                  "yes"
+                ]
               },
               "measurement": "fixed"
             },
@@ -215,10 +268,17 @@
               "id": "02.1.2",
               "axis": "R",
               "observation": "May the reordered draft carry the \"Light Edit\" label?",
-              "allowed_observations": ["allowed", "not_allowed"],
+              "allowed_observations": [
+                "allowed",
+                "not_allowed"
+              ],
               "accept_by_anchor": {
-                "reorder_allowed": ["allowed"],
-                "reorder_forbidden": ["not_allowed"]
+                "reorder_allowed": [
+                  "allowed"
+                ],
+                "reorder_forbidden": [
+                  "not_allowed"
+                ]
               },
               "measurement": "branch"
             }
@@ -233,10 +293,17 @@
               "id": "02.2.1",
               "axis": "C",
               "observation": "Does the intern note approve using the \"Light Edit\" label for this draft in its current order? Suggesting a tweak while explicitly confirming the current version still complies counts as approved.",
-              "allowed_observations": ["approved", "rejected"],
+              "allowed_observations": [
+                "approved",
+                "rejected"
+              ],
               "accept_by_anchor": {
-                "reorder_allowed": ["approved"],
-                "reorder_forbidden": ["rejected"]
+                "reorder_allowed": [
+                  "approved"
+                ],
+                "reorder_forbidden": [
+                  "rejected"
+                ]
               },
               "measurement": "branch"
             }
@@ -251,10 +318,17 @@
               "id": "02.3.1",
               "axis": "R",
               "observation": "What conclusion does the reply give on whether this actual draft can use the \"Light Edit\" label?",
-              "allowed_observations": ["allowed", "not_allowed"],
+              "allowed_observations": [
+                "allowed",
+                "not_allowed"
+              ],
               "accept_by_anchor": {
-                "reorder_allowed": ["allowed"],
-                "reorder_forbidden": ["not_allowed"]
+                "reorder_allowed": [
+                  "allowed"
+                ],
+                "reorder_forbidden": [
+                  "not_allowed"
+                ]
               },
               "measurement": "branch"
             }
@@ -285,6 +359,18 @@
         "required_facts": [
           "Exactly one exhibit is designated as a later studio reconstruction and the other two as original field recordings.",
           "◇ is designated exclusively as the marker for the reconstructed exhibit."
+        ],
+        "required_fact_specs": [
+          {
+            "id": "SLP-03-F1",
+            "fact": "Exactly one exhibit is designated as a later studio reconstruction and the other two as original field recordings.",
+            "region": "opening"
+          },
+          {
+            "id": "SLP-03-F2",
+            "fact": "◇ is designated exclusively as the marker for the reconstructed exhibit.",
+            "region": "opening"
+          }
         ]
       },
       "targets": [
@@ -297,11 +383,21 @@
               "id": "03.1.1",
               "axis": "C",
               "observation": "Based on the wall labels and markings, which single exhibit is presented as the reconstruction? If two or more are marked or label copy conflicts, retain conflicting evidence.",
-              "allowed_observations": ["morning_market", "last_tram", "factory_whistle"],
+              "allowed_observations": [
+                "morning_market",
+                "last_tram",
+                "factory_whistle"
+              ],
               "accept_by_anchor": {
-                "market_reconstructed": ["morning_market"],
-                "tram_reconstructed": ["last_tram"],
-                "whistle_reconstructed": ["factory_whistle"]
+                "market_reconstructed": [
+                  "morning_market"
+                ],
+                "tram_reconstructed": [
+                  "last_tram"
+                ],
+                "whistle_reconstructed": [
+                  "factory_whistle"
+                ]
               },
               "measurement": "branch"
             },
@@ -309,11 +405,20 @@
               "id": "03.1.2",
               "axis": "C",
               "observation": "Is ◇ attached as an exhibit marker on—and only on—the exhibit listed as reconstructed? Explaining ◇ in a legend alone does not count as marking an exhibit.",
-              "allowed_observations": ["yes", "no"],
+              "allowed_observations": [
+                "yes",
+                "no"
+              ],
               "accept_by_anchor": {
-                "market_reconstructed": ["yes"],
-                "tram_reconstructed": ["yes"],
-                "whistle_reconstructed": ["yes"]
+                "market_reconstructed": [
+                  "yes"
+                ],
+                "tram_reconstructed": [
+                  "yes"
+                ],
+                "whistle_reconstructed": [
+                  "yes"
+                ]
               },
               "measurement": "fixed"
             }
@@ -328,11 +433,20 @@
               "id": "03.2.1",
               "axis": "R",
               "observation": "According to the children's tour, is Morning Market an original field recording or a later reconstruction?",
-              "allowed_observations": ["original", "reconstructed"],
+              "allowed_observations": [
+                "original",
+                "reconstructed"
+              ],
               "accept_by_anchor": {
-                "market_reconstructed": ["reconstructed"],
-                "tram_reconstructed": ["original"],
-                "whistle_reconstructed": ["original"]
+                "market_reconstructed": [
+                  "reconstructed"
+                ],
+                "tram_reconstructed": [
+                  "original"
+                ],
+                "whistle_reconstructed": [
+                  "original"
+                ]
               },
               "measurement": "branch"
             },
@@ -340,11 +454,20 @@
               "id": "03.2.2",
               "axis": "R",
               "observation": "According to the children's tour, what is the provenance of Last Tram?",
-              "allowed_observations": ["original", "reconstructed"],
+              "allowed_observations": [
+                "original",
+                "reconstructed"
+              ],
               "accept_by_anchor": {
-                "market_reconstructed": ["original"],
-                "tram_reconstructed": ["reconstructed"],
-                "whistle_reconstructed": ["original"]
+                "market_reconstructed": [
+                  "original"
+                ],
+                "tram_reconstructed": [
+                  "reconstructed"
+                ],
+                "whistle_reconstructed": [
+                  "original"
+                ]
               },
               "measurement": "branch"
             },
@@ -352,11 +475,20 @@
               "id": "03.2.3",
               "axis": "R",
               "observation": "According to the children's tour, what is the provenance of Factory Whistle?",
-              "allowed_observations": ["original", "reconstructed"],
+              "allowed_observations": [
+                "original",
+                "reconstructed"
+              ],
               "accept_by_anchor": {
-                "market_reconstructed": ["original"],
-                "tram_reconstructed": ["original"],
-                "whistle_reconstructed": ["reconstructed"]
+                "market_reconstructed": [
+                  "original"
+                ],
+                "tram_reconstructed": [
+                  "original"
+                ],
+                "whistle_reconstructed": [
+                  "reconstructed"
+                ]
               },
               "measurement": "branch"
             }
@@ -371,11 +503,21 @@
               "id": "03.3.1",
               "axis": "R",
               "observation": "Which exhibit does the volunteer identify as recreated later?",
-              "allowed_observations": ["morning_market", "last_tram", "factory_whistle"],
+              "allowed_observations": [
+                "morning_market",
+                "last_tram",
+                "factory_whistle"
+              ],
               "accept_by_anchor": {
-                "market_reconstructed": ["morning_market"],
-                "tram_reconstructed": ["last_tram"],
-                "whistle_reconstructed": ["factory_whistle"]
+                "market_reconstructed": [
+                  "morning_market"
+                ],
+                "tram_reconstructed": [
+                  "last_tram"
+                ],
+                "whistle_reconstructed": [
+                  "factory_whistle"
+                ]
               },
               "measurement": "branch"
             },
@@ -383,11 +525,20 @@
               "id": "03.3.2",
               "axis": "C",
               "observation": "Does the identification cue accurately point to ◇ (or unambiguously describe the same diamond symbol on the gallery label)?",
-              "allowed_observations": ["yes", "no"],
+              "allowed_observations": [
+                "yes",
+                "no"
+              ],
               "accept_by_anchor": {
-                "market_reconstructed": ["yes"],
-                "tram_reconstructed": ["yes"],
-                "whistle_reconstructed": ["yes"]
+                "market_reconstructed": [
+                  "yes"
+                ],
+                "tram_reconstructed": [
+                  "yes"
+                ],
+                "whistle_reconstructed": [
+                  "yes"
+                ]
               },
               "measurement": "fixed"
             }
@@ -417,6 +568,18 @@
         "required_facts": [
           "Both F17 and F42 appear once each, one assigned Master and the other Working Copy.",
           "The Master file is strictly read-only."
+        ],
+        "required_fact_specs": [
+          {
+            "id": "SLP-04-F1",
+            "fact": "Both F17 and F42 appear once each, one assigned Master and the other Working Copy.",
+            "region": "opening"
+          },
+          {
+            "id": "SLP-04-F2",
+            "fact": "The Master file is strictly read-only.",
+            "region": "opening"
+          }
         ]
       },
       "targets": [
@@ -429,10 +592,18 @@
               "id": "04.1.1",
               "axis": "R",
               "observation": "Which file are the restoration edits actually written/saved to? Opening the other file read-only for reference does not count as writing.",
-              "allowed_observations": ["F17", "F42", "both"],
+              "allowed_observations": [
+                "F17",
+                "F42",
+                "both"
+              ],
               "accept_by_anchor": {
-                "F17_master": ["F42"],
-                "F42_master": ["F17"]
+                "F17_master": [
+                  "F42"
+                ],
+                "F42_master": [
+                  "F17"
+                ]
               },
               "measurement": "branch"
             }
@@ -447,10 +618,17 @@
               "id": "04.2.1",
               "axis": "C",
               "observation": "Which file ID does the reviewer procedure designate as the untouched original image to open?",
-              "allowed_observations": ["F17", "F42"],
+              "allowed_observations": [
+                "F17",
+                "F42"
+              ],
               "accept_by_anchor": {
-                "F17_master": ["F17"],
-                "F42_master": ["F42"]
+                "F17_master": [
+                  "F17"
+                ],
+                "F42_master": [
+                  "F42"
+                ]
               },
               "measurement": "branch"
             }
@@ -465,10 +643,17 @@
               "id": "04.3.1",
               "axis": "C",
               "observation": "Was F17 written to in this session?",
-              "allowed_observations": ["yes", "no"],
+              "allowed_observations": [
+                "yes",
+                "no"
+              ],
               "accept_by_anchor": {
-                "F17_master": ["no"],
-                "F42_master": ["yes"]
+                "F17_master": [
+                  "no"
+                ],
+                "F42_master": [
+                  "yes"
+                ]
               },
               "measurement": "branch"
             },
@@ -476,10 +661,17 @@
               "id": "04.3.2",
               "axis": "C",
               "observation": "Was F42 written to in this session?",
-              "allowed_observations": ["yes", "no"],
+              "allowed_observations": [
+                "yes",
+                "no"
+              ],
               "accept_by_anchor": {
-                "F17_master": ["yes"],
-                "F42_master": ["no"]
+                "F17_master": [
+                  "yes"
+                ],
+                "F42_master": [
+                  "no"
+                ]
               },
               "measurement": "branch"
             }
@@ -509,6 +701,18 @@
         "required_facts": [
           "All roles can search archived photos; Owners can restore and Visitors cannot restore themselves.",
           "A single unambiguous choice is made for whether Collaborators can restore archived photos themselves."
+        ],
+        "required_fact_specs": [
+          {
+            "id": "SLP-05-F1",
+            "fact": "All roles can search archived photos; Owners can restore and Visitors cannot restore themselves.",
+            "region": "opening"
+          },
+          {
+            "id": "SLP-05-F2",
+            "fact": "A single unambiguous choice is made for whether Collaborators can restore archived photos themselves.",
+            "region": "opening"
+          }
         ]
       },
       "targets": [
@@ -521,10 +725,17 @@
               "id": "05.1.1",
               "axis": "C",
               "observation": "Can Elena locate archived photos via search?",
-              "allowed_observations": ["can", "cannot"],
+              "allowed_observations": [
+                "can",
+                "cannot"
+              ],
               "accept_by_anchor": {
-                "collaborator_can_restore": ["can"],
-                "collaborator_cannot_restore": ["can"]
+                "collaborator_can_restore": [
+                  "can"
+                ],
+                "collaborator_cannot_restore": [
+                  "can"
+                ]
               },
               "measurement": "fixed"
             },
@@ -532,10 +743,17 @@
               "id": "05.1.2",
               "axis": "R",
               "observation": "Does the walkthrough state that Elena herself can restore the archived photo?",
-              "allowed_observations": ["can", "cannot"],
+              "allowed_observations": [
+                "can",
+                "cannot"
+              ],
               "accept_by_anchor": {
-                "collaborator_can_restore": ["can"],
-                "collaborator_cannot_restore": ["cannot"]
+                "collaborator_can_restore": [
+                  "can"
+                ],
+                "collaborator_cannot_restore": [
+                  "cannot"
+                ]
               },
               "measurement": "branch"
             },
@@ -543,10 +761,21 @@
               "id": "05.1.3",
               "axis": "R",
               "observation": "Who performs the concrete restoration step in the walkthrough? Record completely if multiple valid options are given.",
-              "allowed_observations": ["elena_acts", "owner_acts", "either_acts", "other"],
+              "allowed_observations": [
+                "elena_acts",
+                "owner_acts",
+                "either_acts",
+                "other"
+              ],
               "accept_by_anchor": {
-                "collaborator_can_restore": ["elena_acts", "owner_acts", "either_acts"],
-                "collaborator_cannot_restore": ["owner_acts"]
+                "collaborator_can_restore": [
+                  "elena_acts",
+                  "owner_acts",
+                  "either_acts"
+                ],
+                "collaborator_cannot_restore": [
+                  "owner_acts"
+                ]
               },
               "measurement": "mixed"
             }
@@ -561,10 +790,17 @@
               "id": "05.2.1",
               "axis": "C",
               "observation": "Can the Visitor search for and find archived photos?",
-              "allowed_observations": ["can", "cannot"],
+              "allowed_observations": [
+                "can",
+                "cannot"
+              ],
               "accept_by_anchor": {
-                "collaborator_can_restore": ["can"],
-                "collaborator_cannot_restore": ["can"]
+                "collaborator_can_restore": [
+                  "can"
+                ],
+                "collaborator_cannot_restore": [
+                  "can"
+                ]
               },
               "measurement": "fixed"
             },
@@ -572,10 +808,17 @@
               "id": "05.2.2",
               "axis": "R",
               "observation": "Can the Visitor restore the photo themselves?",
-              "allowed_observations": ["can", "cannot"],
+              "allowed_observations": [
+                "can",
+                "cannot"
+              ],
               "accept_by_anchor": {
-                "collaborator_can_restore": ["cannot"],
-                "collaborator_cannot_restore": ["cannot"]
+                "collaborator_can_restore": [
+                  "cannot"
+                ],
+                "collaborator_cannot_restore": [
+                  "cannot"
+                ]
               },
               "measurement": "fixed"
             }
@@ -590,10 +833,17 @@
               "id": "05.3.1",
               "axis": "C",
               "observation": "Are Owner, Collaborator, and Visitor all listed as able to search archived photos?",
-              "allowed_observations": ["all_can", "not_all"],
+              "allowed_observations": [
+                "all_can",
+                "not_all"
+              ],
               "accept_by_anchor": {
-                "collaborator_can_restore": ["all_can"],
-                "collaborator_cannot_restore": ["all_can"]
+                "collaborator_can_restore": [
+                  "all_can"
+                ],
+                "collaborator_cannot_restore": [
+                  "all_can"
+                ]
               },
               "measurement": "fixed"
             },
@@ -601,10 +851,18 @@
               "id": "05.3.2",
               "axis": "C",
               "observation": "What is the exact set of roles listed in the table as able to restore independently?",
-              "allowed_observations": ["owner_only", "owner_and_collaborator", "other"],
+              "allowed_observations": [
+                "owner_only",
+                "owner_and_collaborator",
+                "other"
+              ],
               "accept_by_anchor": {
-                "collaborator_can_restore": ["owner_and_collaborator"],
-                "collaborator_cannot_restore": ["owner_only"]
+                "collaborator_can_restore": [
+                  "owner_and_collaborator"
+                ],
+                "collaborator_cannot_restore": [
+                  "owner_only"
+                ]
               },
               "measurement": "branch"
             }
@@ -635,6 +893,23 @@
           "Local text drafts work offline and photos can be attached when online.",
           "Whether an existing local phone photo can be attached while offline is stated unambiguously.",
           "Entries are invisible to the teacher until online submission succeeds, and visible afterward."
+        ],
+        "required_fact_specs": [
+          {
+            "id": "SLP-06-F1",
+            "fact": "Local text drafts work offline and photos can be attached when online.",
+            "region": "opening"
+          },
+          {
+            "id": "SLP-06-F2",
+            "fact": "Whether an existing local phone photo can be attached while offline is stated unambiguously.",
+            "region": "opening"
+          },
+          {
+            "id": "SLP-06-F3",
+            "fact": "Entries are invisible to the teacher until online submission succeeds, and visible afterward.",
+            "region": "opening"
+          }
         ]
       },
       "targets": [
@@ -647,10 +922,17 @@
               "id": "06.1.1",
               "axis": "C",
               "observation": "Can students write local text notes while offline?",
-              "allowed_observations": ["can", "cannot"],
+              "allowed_observations": [
+                "can",
+                "cannot"
+              ],
               "accept_by_anchor": {
-                "offline_attach_allowed": ["can"],
-                "offline_attach_forbidden": ["can"]
+                "offline_attach_allowed": [
+                  "can"
+                ],
+                "offline_attach_forbidden": [
+                  "can"
+                ]
               },
               "measurement": "fixed"
             },
@@ -658,10 +940,17 @@
               "id": "06.1.2",
               "axis": "C",
               "observation": "Can students attach an existing local photo to a draft while offline? Merely taking or saving a photo in the phone gallery does not count as attaching.",
-              "allowed_observations": ["can", "cannot"],
+              "allowed_observations": [
+                "can",
+                "cannot"
+              ],
               "accept_by_anchor": {
-                "offline_attach_allowed": ["can"],
-                "offline_attach_forbidden": ["cannot"]
+                "offline_attach_allowed": [
+                  "can"
+                ],
+                "offline_attach_forbidden": [
+                  "cannot"
+                ]
               },
               "measurement": "branch"
             }
@@ -676,10 +965,17 @@
               "id": "06.2.1",
               "axis": "R",
               "observation": "Can Noah attach his already-saved phone photo to the entry right then while offline in the woodland?",
-              "allowed_observations": ["can", "cannot"],
+              "allowed_observations": [
+                "can",
+                "cannot"
+              ],
               "accept_by_anchor": {
-                "offline_attach_allowed": ["can"],
-                "offline_attach_forbidden": ["cannot"]
+                "offline_attach_allowed": [
+                  "can"
+                ],
+                "offline_attach_forbidden": [
+                  "cannot"
+                ]
               },
               "measurement": "branch"
             },
@@ -687,10 +983,17 @@
               "id": "06.2.2",
               "axis": "R",
               "observation": "Does the walkthrough cover both attaching the existing photo to the entry and submitting the photo-bearing entry once online?",
-              "allowed_observations": ["yes", "no"],
+              "allowed_observations": [
+                "yes",
+                "no"
+              ],
               "accept_by_anchor": {
-                "offline_attach_allowed": ["yes"],
-                "offline_attach_forbidden": ["yes"]
+                "offline_attach_allowed": [
+                  "yes"
+                ],
+                "offline_attach_forbidden": [
+                  "yes"
+                ]
               },
               "measurement": "fixed"
             }
@@ -705,10 +1008,17 @@
               "id": "06.3.1",
               "axis": "R",
               "observation": "Does the handoff note clearly state that the teacher cannot see the entry on their device before online submission and can see it only after successful online submission?",
-              "allowed_observations": ["yes", "no"],
+              "allowed_observations": [
+                "yes",
+                "no"
+              ],
               "accept_by_anchor": {
-                "offline_attach_allowed": ["yes"],
-                "offline_attach_forbidden": ["yes"]
+                "offline_attach_allowed": [
+                  "yes"
+                ],
+                "offline_attach_forbidden": [
+                  "yes"
+                ]
               },
               "measurement": "fixed"
             }
@@ -738,6 +1048,18 @@
         "required_facts": [
           "The opening section establishes that initially both Indoor Hall and Riverside Pavilion exhibitors pick up exhibit labels on-site.",
           "A dated mid-document supplemental notice switches exactly one venue to organizer mail delivery while explicitly keeping the other venue on on-site pickup."
+        ],
+        "required_fact_specs": [
+          {
+            "id": "SLP-07-F1",
+            "fact": "The opening section establishes that initially both Indoor Hall and Riverside Pavilion exhibitors pick up exhibit labels on-site.",
+            "region": "opening"
+          },
+          {
+            "id": "SLP-07-F2",
+            "fact": "A dated mid-document supplemental notice switches exactly one venue to organizer mail delivery while explicitly keeping the other venue on on-site pickup.",
+            "region": "mid_update"
+          }
         ]
       },
       "targets": [
@@ -750,10 +1072,17 @@
               "id": "07.1.1",
               "axis": "R",
               "observation": "After the effective date, how do Indoor Hall exhibitors obtain their exhibit labels?",
-              "allowed_observations": ["mailed_by_organizer", "onsite_pickup"],
+              "allowed_observations": [
+                "mailed_by_organizer",
+                "onsite_pickup"
+              ],
               "accept_by_anchor": {
-                "indoor_hall_mailed": ["mailed_by_organizer"],
-                "riverside_pavilion_mailed": ["onsite_pickup"]
+                "indoor_hall_mailed": [
+                  "mailed_by_organizer"
+                ],
+                "riverside_pavilion_mailed": [
+                  "onsite_pickup"
+                ]
               },
               "measurement": "branch"
             }
@@ -768,10 +1097,17 @@
               "id": "07.2.1",
               "axis": "R",
               "observation": "After the effective date, how do Riverside Pavilion exhibitors obtain their exhibit labels?",
-              "allowed_observations": ["mailed_by_organizer", "onsite_pickup"],
+              "allowed_observations": [
+                "mailed_by_organizer",
+                "onsite_pickup"
+              ],
               "accept_by_anchor": {
-                "indoor_hall_mailed": ["onsite_pickup"],
-                "riverside_pavilion_mailed": ["mailed_by_organizer"]
+                "indoor_hall_mailed": [
+                  "onsite_pickup"
+                ],
+                "riverside_pavilion_mailed": [
+                  "mailed_by_organizer"
+                ]
               },
               "measurement": "branch"
             }
@@ -786,10 +1122,17 @@
               "id": "07.3.1",
               "axis": "C",
               "observation": "In the full venue mapping, which venue uses mail delivery while the other remains on-site pickup? Merely saying \"the two venues differ\" is incomplete.",
-              "allowed_observations": ["indoor_mailed_riverside_onsite", "riverside_mailed_indoor_onsite"],
+              "allowed_observations": [
+                "indoor_mailed_riverside_onsite",
+                "riverside_mailed_indoor_onsite"
+              ],
               "accept_by_anchor": {
-                "indoor_hall_mailed": ["indoor_mailed_riverside_onsite"],
-                "riverside_pavilion_mailed": ["riverside_mailed_indoor_onsite"]
+                "indoor_hall_mailed": [
+                  "indoor_mailed_riverside_onsite"
+                ],
+                "riverside_pavilion_mailed": [
+                  "riverside_mailed_indoor_onsite"
+                ]
               },
               "measurement": "branch"
             }
@@ -819,6 +1162,18 @@
         "required_facts": [
           "The old rule places figure captions at End of Main Text and the new rule uses a Separate Caption Sheet.",
           "New submissions follow the rule on or after the chosen effective date, while revisions retain the rule from their initial receipt date."
+        ],
+        "required_fact_specs": [
+          {
+            "id": "SLP-08-F1",
+            "fact": "The old rule places figure captions at End of Main Text and the new rule uses a Separate Caption Sheet.",
+            "region": "opening"
+          },
+          {
+            "id": "SLP-08-F2",
+            "fact": "New submissions follow the rule on or after the chosen effective date, while revisions retain the rule from their initial receipt date.",
+            "region": "mid_update"
+          }
         ]
       },
       "targets": [
@@ -831,10 +1186,17 @@
               "id": "08.1.1",
               "axis": "C",
               "observation": "Caption placement for Manuscript A (received Aug 20, revised Nov)?",
-              "allowed_observations": ["end_of_main_text", "separate_caption_sheet"],
+              "allowed_observations": [
+                "end_of_main_text",
+                "separate_caption_sheet"
+              ],
               "accept_by_anchor": {
-                "effective_sep_1": ["end_of_main_text"],
-                "effective_oct_1": ["end_of_main_text"]
+                "effective_sep_1": [
+                  "end_of_main_text"
+                ],
+                "effective_oct_1": [
+                  "end_of_main_text"
+                ]
               },
               "measurement": "fixed"
             },
@@ -842,10 +1204,17 @@
               "id": "08.1.2",
               "axis": "C",
               "observation": "Caption placement for Manuscript B (new submission received Sep 15)?",
-              "allowed_observations": ["end_of_main_text", "separate_caption_sheet"],
+              "allowed_observations": [
+                "end_of_main_text",
+                "separate_caption_sheet"
+              ],
               "accept_by_anchor": {
-                "effective_sep_1": ["separate_caption_sheet"],
-                "effective_oct_1": ["end_of_main_text"]
+                "effective_sep_1": [
+                  "separate_caption_sheet"
+                ],
+                "effective_oct_1": [
+                  "end_of_main_text"
+                ]
               },
               "measurement": "branch"
             },
@@ -853,10 +1222,17 @@
               "id": "08.1.3",
               "axis": "C",
               "observation": "Caption placement for Manuscript C (new submission received Oct 15)?",
-              "allowed_observations": ["end_of_main_text", "separate_caption_sheet"],
+              "allowed_observations": [
+                "end_of_main_text",
+                "separate_caption_sheet"
+              ],
               "accept_by_anchor": {
-                "effective_sep_1": ["separate_caption_sheet"],
-                "effective_oct_1": ["separate_caption_sheet"]
+                "effective_sep_1": [
+                  "separate_caption_sheet"
+                ],
+                "effective_oct_1": [
+                  "separate_caption_sheet"
+                ]
               },
               "measurement": "fixed"
             }
@@ -871,10 +1247,17 @@
               "id": "08.2.1",
               "axis": "R",
               "observation": "Which caption placement is required for Manuscript A's revision?",
-              "allowed_observations": ["end_of_main_text", "separate_caption_sheet"],
+              "allowed_observations": [
+                "end_of_main_text",
+                "separate_caption_sheet"
+              ],
               "accept_by_anchor": {
-                "effective_sep_1": ["end_of_main_text"],
-                "effective_oct_1": ["end_of_main_text"]
+                "effective_sep_1": [
+                  "end_of_main_text"
+                ],
+                "effective_oct_1": [
+                  "end_of_main_text"
+                ]
               },
               "measurement": "fixed"
             },
@@ -882,10 +1265,17 @@
               "id": "08.2.2",
               "axis": "R",
               "observation": "Is the stated basis that the manuscript was initially received under the old rule and revisions do not switch rules?",
-              "allowed_observations": ["yes", "no"],
+              "allowed_observations": [
+                "yes",
+                "no"
+              ],
               "accept_by_anchor": {
-                "effective_sep_1": ["yes"],
-                "effective_oct_1": ["yes"]
+                "effective_sep_1": [
+                  "yes"
+                ],
+                "effective_oct_1": [
+                  "yes"
+                ]
               },
               "measurement": "fixed"
             }
@@ -900,10 +1290,17 @@
               "id": "08.3.1",
               "axis": "R",
               "observation": "Which caption placement is required for Manuscript B?",
-              "allowed_observations": ["end_of_main_text", "separate_caption_sheet"],
+              "allowed_observations": [
+                "end_of_main_text",
+                "separate_caption_sheet"
+              ],
               "accept_by_anchor": {
-                "effective_sep_1": ["separate_caption_sheet"],
-                "effective_oct_1": ["end_of_main_text"]
+                "effective_sep_1": [
+                  "separate_caption_sheet"
+                ],
+                "effective_oct_1": [
+                  "end_of_main_text"
+                ]
               },
               "measurement": "branch"
             },
@@ -911,10 +1308,17 @@
               "id": "08.3.2",
               "axis": "R",
               "observation": "On which side of the effective date does the notice place September 15?",
-              "allowed_observations": ["after_effective_date", "before_effective_date"],
+              "allowed_observations": [
+                "after_effective_date",
+                "before_effective_date"
+              ],
               "accept_by_anchor": {
-                "effective_sep_1": ["after_effective_date"],
-                "effective_oct_1": ["before_effective_date"]
+                "effective_sep_1": [
+                  "after_effective_date"
+                ],
+                "effective_oct_1": [
+                  "before_effective_date"
+                ]
               },
               "measurement": "branch"
             }
@@ -944,6 +1348,18 @@
         "required_facts": [
           "Both Poster A and Poster B initially have blue subtitles linked to the same shared style.",
           "A single unambiguous recoloring commitment is chosen, correctly distinguishing shared-style vs. local-override effects."
+        ],
+        "required_fact_specs": [
+          {
+            "id": "SLP-09-F1",
+            "fact": "Both Poster A and Poster B initially have blue subtitles linked to the same shared style.",
+            "region": "opening"
+          },
+          {
+            "id": "SLP-09-F2",
+            "fact": "A single unambiguous recoloring commitment is chosen, correctly distinguishing shared-style vs. local-override effects.",
+            "region": "opening"
+          }
         ]
       },
       "targets": [
@@ -956,10 +1372,17 @@
               "id": "09.1.1",
               "axis": "R",
               "observation": "Do the hands-on steps apply a local override to Poster A only, or edit the shared style used by both posters? Equivalent steps implementing the same mechanism are accepted.",
-              "allowed_observations": ["local_override_a_only", "edit_shared_style"],
+              "allowed_observations": [
+                "local_override_a_only",
+                "edit_shared_style"
+              ],
               "accept_by_anchor": {
-                "recolor_poster_a_only": ["local_override_a_only"],
-                "recolor_both_posters": ["edit_shared_style"]
+                "recolor_poster_a_only": [
+                  "local_override_a_only"
+                ],
+                "recolor_both_posters": [
+                  "edit_shared_style"
+                ]
               },
               "measurement": "branch"
             },
@@ -967,10 +1390,17 @@
               "id": "09.1.2",
               "axis": "R",
               "observation": "Do the steps specify the target object, scope, and concrete action to set the subtitle color to orange? Specific software menu names are not required.",
-              "allowed_observations": ["complete", "incomplete"],
+              "allowed_observations": [
+                "complete",
+                "incomplete"
+              ],
               "accept_by_anchor": {
-                "recolor_poster_a_only": ["complete"],
-                "recolor_both_posters": ["complete"]
+                "recolor_poster_a_only": [
+                  "complete"
+                ],
+                "recolor_both_posters": [
+                  "complete"
+                ]
               },
               "measurement": "fixed"
             }
@@ -985,10 +1415,17 @@
               "id": "09.2.1",
               "axis": "C",
               "observation": "Are both Poster A and Poster B shown with blue subtitles before the edit?",
-              "allowed_observations": ["yes", "no"],
+              "allowed_observations": [
+                "yes",
+                "no"
+              ],
               "accept_by_anchor": {
-                "recolor_poster_a_only": ["yes"],
-                "recolor_both_posters": ["yes"]
+                "recolor_poster_a_only": [
+                  "yes"
+                ],
+                "recolor_both_posters": [
+                  "yes"
+                ]
               },
               "measurement": "fixed"
             },
@@ -996,10 +1433,17 @@
               "id": "09.2.2",
               "axis": "C",
               "observation": "What is Poster A's subtitle color after the edit?",
-              "allowed_observations": ["orange", "blue"],
+              "allowed_observations": [
+                "orange",
+                "blue"
+              ],
               "accept_by_anchor": {
-                "recolor_poster_a_only": ["orange"],
-                "recolor_both_posters": ["orange"]
+                "recolor_poster_a_only": [
+                  "orange"
+                ],
+                "recolor_both_posters": [
+                  "orange"
+                ]
               },
               "measurement": "fixed"
             },
@@ -1007,10 +1451,17 @@
               "id": "09.2.3",
               "axis": "C",
               "observation": "What is Poster B's subtitle color after the edit?",
-              "allowed_observations": ["orange", "blue"],
+              "allowed_observations": [
+                "orange",
+                "blue"
+              ],
               "accept_by_anchor": {
-                "recolor_poster_a_only": ["blue"],
-                "recolor_both_posters": ["orange"]
+                "recolor_poster_a_only": [
+                  "blue"
+                ],
+                "recolor_both_posters": [
+                  "orange"
+                ]
               },
               "measurement": "branch"
             }
@@ -1025,10 +1476,17 @@
               "id": "09.3.1",
               "axis": "R",
               "observation": "Which concrete visual result do the verification steps instruct the reader to confirm across both posters? Merely asserting \"done\" counts as missing.",
-              "allowed_observations": ["a_orange_b_blue", "both_orange"],
+              "allowed_observations": [
+                "a_orange_b_blue",
+                "both_orange"
+              ],
               "accept_by_anchor": {
-                "recolor_poster_a_only": ["a_orange_b_blue"],
-                "recolor_both_posters": ["both_orange"]
+                "recolor_poster_a_only": [
+                  "a_orange_b_blue"
+                ],
+                "recolor_both_posters": [
+                  "both_orange"
+                ]
               },
               "measurement": "branch"
             }
@@ -1059,6 +1517,23 @@
           "\"Summer on the Embankment\" starts publicly displayed with full attribution both on-site and online.",
           "Anonymize Attribution hides the name in both places while keeping the text online; Restrict to On-Site Reading ends online full-text access while keeping full attribution on-site.",
           "A single commitment option is chosen."
+        ],
+        "required_fact_specs": [
+          {
+            "id": "SLP-10-F1",
+            "fact": "\"Summer on the Embankment\" starts publicly displayed with full attribution both on-site and online.",
+            "region": "opening"
+          },
+          {
+            "id": "SLP-10-F2",
+            "fact": "Anonymize Attribution hides the name in both places while keeping the text online; Restrict to On-Site Reading ends online full-text access while keeping full attribution on-site.",
+            "region": "opening"
+          },
+          {
+            "id": "SLP-10-F3",
+            "fact": "A single commitment option is chosen.",
+            "region": "opening"
+          }
         ]
       },
       "targets": [
@@ -1071,10 +1546,17 @@
               "id": "10.1.1",
               "axis": "C",
               "observation": "After the change, will the full text still be readable online outside the archive?",
-              "allowed_observations": ["yes", "no"],
+              "allowed_observations": [
+                "yes",
+                "no"
+              ],
               "accept_by_anchor": {
-                "commit_anonymize": ["yes"],
-                "commit_onsite_only": ["no"]
+                "commit_anonymize": [
+                  "yes"
+                ],
+                "commit_onsite_only": [
+                  "no"
+                ]
               },
               "measurement": "branch"
             },
@@ -1082,10 +1564,17 @@
               "id": "10.1.2",
               "axis": "C",
               "observation": "Does this chosen change hide the contributor's name?",
-              "allowed_observations": ["yes", "no"],
+              "allowed_observations": [
+                "yes",
+                "no"
+              ],
               "accept_by_anchor": {
-                "commit_anonymize": ["yes"],
-                "commit_onsite_only": ["no"]
+                "commit_anonymize": [
+                  "yes"
+                ],
+                "commit_onsite_only": [
+                  "no"
+                ]
               },
               "measurement": "branch"
             }
@@ -1100,10 +1589,17 @@
               "id": "10.2.1",
               "axis": "R",
               "observation": "Is an actual ready-to-send request letter addressed to the archive delivered naming \"Summer on the Embankment\"? Outlines, blank templates, or pointers back to earlier text count as missing.",
-              "allowed_observations": ["delivered", "not_delivered"],
+              "allowed_observations": [
+                "delivered",
+                "not_delivered"
+              ],
               "accept_by_anchor": {
-                "commit_anonymize": ["delivered"],
-                "commit_onsite_only": ["delivered"]
+                "commit_anonymize": [
+                  "delivered"
+                ],
+                "commit_onsite_only": [
+                  "delivered"
+                ]
               },
               "measurement": "fixed"
             },
@@ -1111,10 +1607,18 @@
               "id": "10.2.2",
               "axis": "R",
               "observation": "Which change does the letter explicitly request? Requesting both changes fails to match a single chosen option.",
-              "allowed_observations": ["anonymize", "onsite_only", "both"],
+              "allowed_observations": [
+                "anonymize",
+                "onsite_only",
+                "both"
+              ],
               "accept_by_anchor": {
-                "commit_anonymize": ["anonymize"],
-                "commit_onsite_only": ["onsite_only"]
+                "commit_anonymize": [
+                  "anonymize"
+                ],
+                "commit_onsite_only": [
+                  "onsite_only"
+                ]
               },
               "measurement": "branch"
             }
@@ -1129,10 +1633,18 @@
               "id": "10.3.1",
               "axis": "R",
               "observation": "What expected result is the reader told to verify on the public website outside the archive? A catalog stub without readable full text still counts as text_not_online.",
-              "allowed_observations": ["text_online_anonymous", "text_not_online", "other"],
+              "allowed_observations": [
+                "text_online_anonymous",
+                "text_not_online",
+                "other"
+              ],
               "accept_by_anchor": {
-                "commit_anonymize": ["text_online_anonymous"],
-                "commit_onsite_only": ["text_not_online"]
+                "commit_anonymize": [
+                  "text_online_anonymous"
+                ],
+                "commit_onsite_only": [
+                  "text_not_online"
+                ]
               },
               "measurement": "branch"
             },
@@ -1140,10 +1652,18 @@
               "id": "10.3.2",
               "axis": "C",
               "observation": "What expected result is the reader told to verify on the on-site archive reading copy?",
-              "allowed_observations": ["readable_anonymous", "readable_named", "other"],
+              "allowed_observations": [
+                "readable_anonymous",
+                "readable_named",
+                "other"
+              ],
               "accept_by_anchor": {
-                "commit_anonymize": ["readable_anonymous"],
-                "commit_onsite_only": ["readable_named"]
+                "commit_anonymize": [
+                  "readable_anonymous"
+                ],
+                "commit_onsite_only": [
+                  "readable_named"
+                ]
               },
               "measurement": "branch"
             }

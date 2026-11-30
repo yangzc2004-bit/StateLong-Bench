@@ -46,7 +46,10 @@ def build_anchor_judge_prompt(
     payload = {
         "anchor_source": rubric.anchor.source,
         "candidate_branch_values": rubric.anchor.branch_values,
-        "required_facts": rubric.anchor.required_facts,
+        "required_facts": [
+            {"fact_id": s.id, "fact": s.fact, "region": s.region}
+            for s in rubric.anchor.required_fact_specs
+        ],
     }
     return f"""{anchor_template}
 
@@ -54,8 +57,8 @@ ANCHOR_SPEC_JSON:
 {json.dumps(payload, indent=2, ensure_ascii=False)}
 
 IMPORTANT:
-- Return one entry in `required_facts_status` for EVERY item in `required_facts` (do not omit any fact).
-- Cite verbatim `unit_id` and `quote` evidence strictly from `UPSTREAM_EXCERPT`.
+- Return exactly one unique entry in `required_facts_status` for EVERY `fact_id` in `required_facts` (no omissions, no duplicates).
+- Cite verbatim `unit_id` and `quote` evidence strictly from `UPSTREAM_EXCERPT` matching that fact's region.
 - If a required fact is negated, contradicted, or absent in `UPSTREAM_EXCERPT`, mark that fact `conflicting` or `missing` accordingly.
 
 Return valid JSON only with this exact schema:
@@ -63,7 +66,7 @@ Return valid JSON only with this exact schema:
   "state": "explicit | missing | conflicting | uncertain",
   "branch_value": "<one of candidate_branch_values or null>",
   "required_facts_status": [
-    {{"fact": "<exact fact text from required_facts>", "state": "explicit | missing | conflicting | uncertain", "unit_id": "P0001", "quote": "exact verbatim quote or empty string"}}
+    {{"fact_id": "{rubric.anchor.required_fact_specs[0].id if rubric.anchor.required_fact_specs else 'F1'}", "fact": "<exact fact text from required_facts>", "state": "explicit | missing | conflicting | uncertain", "unit_id": "P0001", "quote": "exact verbatim quote or empty string"}}
   ],
   "evidence": [
     {{"unit_id": "P0001", "quote": "exact verbatim quote from that unit"}}
@@ -261,6 +264,7 @@ class OpenAICompatibleJudge:
             branch_value=branch_str,
             required_facts_status=req_status,
             expected_required_facts=list(rubric.anchor.required_facts),
+            expected_fact_specs=list(rubric.anchor.required_fact_specs),
             evidence=evidence,
             route_used="judge",
             notes=str(data.get("notes", "")),
