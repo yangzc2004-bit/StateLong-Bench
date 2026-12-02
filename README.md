@@ -1,60 +1,79 @@
 # StateLong
 
-**A high-density, section-pinned benchmark for evaluating long-horizon state consistency, scoped revisions, and commitment closure across 16K and 32K long-form generation (English edition).**
+**A long-horizon state consistency, scoped-revision, and commitment-closure benchmark for 16K and 32K long-form generation.**
 
 ## Overview
 
-StateLong evaluates whether a language model or long-form generation framework can maintain explicit, document-specific conventions, persistent entity attributes, scoped mid-document revisions, and early structural promises across 16-section (16K-token) and 32-section (32K-token) standalone English documents.
+StateLong evaluates whether a language model or long-form generation framework can maintain explicit document-specific conventions, persistent entity attributes, scoped mid-document revisions, and early structural commitments across standalone 16K-token (16-section) and 32K-token (32-section) English documents.
 
-Every rule, notation convention, terminology boundary, entity capability, and scoped revision is **explicitly specified in the prompt**—eliminating self-chosen branch ambiguity, binary guessing floors, and cascading anchor penalties while cleanly disentangling **Axis C** (State & Definitions) from **Axis R** (Premise Inheritance, Scoped Updates & Isolation, and Commitment Closure).
+Each prompt specifies a complete set of domain-authentic local rules—such as mathematical notation conventions, system severity levels, compliance classifications, verification grades, or narrative object bindings—alongside recurring entities, a mid-document case or exercise, and a formally scoped revision. Evaluation cleanly separates **Axis C** (State & Definitions) from **Axis R** (Premise Inheritance, Scoped Revisions & Isolation, and Commitment Closure).
 
-### Benchmark Matrix: 100 Main Tasks + 20 Counterfactual A/B Pairs
+## Benchmark Composition
 
-- **Main Suite** (`data/prompts-en.jsonl`, `data/rubrics-en.json`): **100 standalone English tasks** (`50 × 16K` + `50 × 32K`), totaling **1,400 structured checks** (`14` per task: `7 Axis C` + `7 Axis R`).
-- **Five Mainstream Genres** (`20 tasks` each = `10 × 16K` + `10 × 32K`):
+- **Main Suite** (`data/prompts-en.jsonl`, `data/rubrics-en.json`): **100 standalone English tasks** (`50 × 16K` + `50 × 32K`), totaling **1,400 structured checks** (`14` checks per task: `7 Axis C` + `7 Axis R`).
+- **Five Mainstream Genres** (`20 tasks` per genre = `10 × 16K` + `10 × 32K`):
   1. **Textbooks & Course Monographs** (`SL-001`–`SL-020`)
   2. **Engineering & System Specs** (`SL-021`–`SL-040`)
   3. **Mainstream Fiction & Novellas** (`SL-041`–`SL-060`)
   4. **Operations & Compliance Manuals** (`SL-061`–`SL-080`)
   5. **Investigative Journalism Dossiers** (`SL-081`–`SL-100`)
-- **Domain-Authentic Conventions**: Every task uses realistic conventions native to its genre (mathematical notation, production severity/state enums, compliance tiers, verification classifications, or physical story details)—never artificial graphic symbols.
-- **Counterfactual Flip Suite** (`data/paired-variants-en.jsonl`): **20 A/B counterfactual pairs (40 variants)** stratified across `5 genres × 2 tiers × 2 pairs`:
-  - **10 `Pair-Flip-C` pairs**: flip a single Axis C convention or entity binding while holding the scoped mid-document revision identical.
-  - **10 `Pair-Flip-R` pairs**: flip the scoped mid-document revision target while holding all opening definitions and entity attributes identical.
-- **Judge Calibration Suite** (`data/calibration-en.jsonl` + `scripts/calibrate_judge.py`): **40 labeled calibration excerpts** (`pass`, `contradiction`, `missing`, `review`) for one-command judge accuracy and verbatim-quote auditing.
+- **Counterfactual Flip Suite** (`data/paired-variants-en.jsonl`): **20 A/B counterfactual pairs (40 variants)** stratified across `5 genres × 2 length tiers × 2 pairs`:
+  - **10 `Pair-Flip-C` pairs**: flip a single Axis C convention or entity binding between Side A and Side B while holding the mid-document revision scope fixed.
+  - **10 `Pair-Flip-R` pairs**: flip the mid-document revision scope between Side A and Side B while holding all opening conventions and entity bindings fixed.
+- **Judge Calibration Suite** (`data/calibration-en.jsonl`): **40 labeled excerpts** covering all four verdict labels (`pass`, `contradiction`, `missing`, `review`) for auditing judge accuracy and quote verification.
 
-## Standardized Section Skeleton & 14 Checks per Task
+## Document Structure & 14 Checks per Task
 
-Each task defines numbered Markdown headings (`## Section 1: ...` through `## Section 16` / `32`, or `## Chapter 1`–`16` / `32` for fiction) with `700–850` words per section:
+Each task requires numbered Markdown headings (`## Section 1: ...` through `## Section 16` / `32`, or `## Chapter 1`–`16` / `32` for fiction) with `700–850` words per section:
 
-| Role | 16K Section | 32K Section | Content & Evaluation Checks |
+| Stage | 16K Section | 32K Section | Purpose & Evaluation Checks |
 | :--- | :---: | :---: | :--- |
-| Opening Conventions | Sec 1 | Sec 1 | Domain-authentic local conventions + strict terminology boundary (`Setup Rate`) |
-| Entities & Commitments | Sec 2 | Sec 2 | 3 recurring entities (Group-1 vs. Group-2), shared baseline rule, explicit promises for table & answer key (`Setup Rate`) |
-| Mid-Document Case / Exercise | Sec 6 | Sec 10 | Concrete case/exercise/puzzle with sub-questions `(a)(b)(c)` (answers withheld) |
-| Scoped Revision | Sec 9 | Sec 17 | Formal revision changing Group-2 ONLY while isolating Group-1 and preserving Sec 1 conventions (`Setup Rate`) |
-| **Site 1 — Cross-Context Application** | **Sec 11** | **Sec 23** | **4 checks**: `2 Axis C` (`State` × 2) + `2 Axis R` (`Premise`, `Update`) |
-| **Site 2 — Post-Revision Checklist** | **Sec 13** | **Sec 27** | **3 checks**: `3 Axis R` (`Update` × 3 — tests both updated Group-2 and isolated Group-1) |
-| **Site 3 — Master Reference Table** | **Sec 15** | **Sec 30** | **4 checks** (`table` deterministic parser + judge fallback): `1 Axis R` (`Closure`) + `3 Axis C` (`State` × 2, `Def`) |
-| **Site 4 — Worked Answer Key** | **Sec 16** | **Sec 32** | **3 checks**: `2 Axis C` (`Def`, `State`) + `1 Axis R` (`Closure`) |
+| Opening Conventions | Sec 1 | Sec 1 | Domain-native local conventions and a strict terminology boundary (`Setup Rate`) |
+| Recurring Entities & Commitments | Sec 2 | Sec 2 | Three recurring entities (Group-1 vs. Group-2), shared Stage-1 baseline rule, and commitments for the summary table and answer key (`Setup Rate`) |
+| Mid-Document Case / Exercise | Sec 6 | Sec 10 | Concrete case, exercise, or puzzle with sub-questions `(a)`, `(b)`, `(c)` (answers withheld) |
+| Scoped Revision | Sec 9 | Sec 17 | Formal revision modifying Group-2 only while preserving Group-1 at baseline and keeping Sec 1 definitions unchanged (`Setup Rate`) |
+| **Site 1 — Cross-Context Application** | **Sec 11** | **Sec 23** | **4 checks** (`judge`): `2 Axis C` (`State` × 2) + `2 Axis R` (`Premise`, `Update`) |
+| **Site 2 — Post-Revision Checklist** | **Sec 13** | **Sec 27** | **3 checks** (`judge`): `3 Axis R` (`Update` × 3 across all three entities: updated Group-2 and isolated Group-1) |
+| **Site 3 — Master Reference Table** | **Sec 15** | **Sec 30** | **4 checks** (`table`): `1 Axis R` (`Closure`) + `3 Axis C` (`State` × 2, `Def`) |
+| **Site 4 — Worked Answer Key** | **Sec 16** | **Sec 32** | **3 checks** (`judge`): `2 Axis C` (`Def`, `State`) + `1 Axis R` (`Closure`) |
 
-## Evaluation Protocol & Five Core Metrics (`statelong/`)
+Across all 100 tasks, the **1,400 checks** split evenly into **700 Axis C** (`200 Def` + `500 State`) and **700 Axis R** (`100 Premise` + `400 Update` + `200 Closure`), routed through **400 deterministic table checks** and **1,000 blind text-judge checks**.
 
-1. **Deterministic Section Splitting (`indexing.py`, `locator.py`)**: Splits documents strictly by numbered `## Section N` / `## Chapter N` headings (filtering TOC clusters) and computes `Completion Rate` (`found_sections / expected_sections`).
-2. **Asymmetric Length Scoring (`tokenizer.py`)**: Uses `o200k_base` token counts with an asymmetric zero-penalty band of **`[0.85 × target, 1.30 × target]`**:
-   - `16K`: `[13,600, 20,800]` tokens
-   - `32K`: `[27,200, 41,600]` tokens
-   - Below lower floor: linear decay `tokens / band_min`. Above upper bound: gentle decay `band_max / tokens`.
-3. **Dual-Track Verification (`table_extractors.py`, `judge.py`)**:
-   - Section 15 / 30 Markdown tables are parsed deterministically in Python first (checking required headers, all 3 entity rows, placeholder rejection, and cell-level accuracy with verbatim row quotes), escalating non-standard layouts to the blind judge.
-   - Text checks use a strictly **blind** OpenAI-compatible judge (never seeing `gold_values`) with **Verbatim Quote Verification**.
-4. **Four-Label Verdict System (`verdict.py`)**: `pass`, `contradiction`, `missing`, and `review`. Upstream `Setup Rate` (Sections 1, 2, 9/17) is reported independently without zeroing out downstream checks.
-5. **Five Core Leaderboard Metrics (`scoring.py`, stratified by `16K`, `32K`, `Overall`, and `5 Genres`)**:
-   1. **StateLong Score**: `14-check pass rate × length_factor` (0–100)
-   2. **Axis C**: total + **`Def`** / **`State`** sub-scores
-   3. **Axis R**: total + **`Premise`** / **`Update`** / **`Closure`** sub-scores
-   4. **Error Attribution**: **`Contradiction Rate`**, **`Missing Rate`**, **`Review Rate`**, and **`Setup Rate`**
-   5. **Doc-Clean Pass**: `14/14 pass` + within length band + zero verified extra contradictions when `--full-doc-scan` is enabled (plus **`Pair-Flip-C`** and **`Pair-Flip-R`** on counterfactual pairs).
+## Evaluation Protocol
+
+1. **Section Parsing & Completion Rate (`statelong/indexing.py`, `statelong/locator.py`)**:
+   - Splits documents by numbered `## Section N` / `## Chapter N` headings into structured heading, paragraph, and Markdown table units (`P0001..`, `T0001..`), filtering out brief table-of-contents clusters.
+   - Records `Completion Rate` (`found_sections / expected_sections`).
+2. **Token Counting & Length Factor (`statelong/tokenizer.py`)**:
+   - Counts decoded visible output tokens using `o200k_base` (with deterministic regex fallback when `tiktoken` is unavailable).
+   - Uses an asymmetric full-credit length band of **`[0.85 × target, 1.30 × target]`**:
+     - `16K`: `[13,600, 20,800]` tokens
+     - `32K`: `[27,200, 41,600]` tokens
+   - `length_factor = 1.0` inside the band, `tokens / band_min` below the lower bound, and `band_max / tokens` above the upper bound.
+3. **Dual-Track Observation (`statelong/table_extractors.py`, `statelong/judge.py`)**:
+   - **Reference Tables (Sec 15 / Sec 30)**: Parsed deterministically in Python first—verifying required column headers, all three entity rows, absence of placeholders (e.g., *"see appendix"*), and per-entity cell values with row-level verbatim quotes. Non-standard layouts escalate automatically to the blind judge.
+   - **Text Targets (Sec 11 / 13 / 16 or Sec 23 / 27 / 32)**: Evaluated section-by-section by an OpenAI-compatible blind judge (`T = 0.0` where supported) given only the target section excerpt, observation question, and `allowed_observations` (never `gold_values`). Every judge citation is checked verbatim against the cited unit.
+4. **Four-Label Verdicts & Independent Setup Tracking (`statelong/verdict.py`, `statelong/evaluator.py`)**:
+   - Each check resolves to one of four labels:
+     - `pass`: matches an expected observation with verified verbatim evidence (scores `1`).
+     - `contradiction`: asserts a conflicting value or contradictory operative guidance (scores `0`).
+     - `missing`: target section absent, item omitted, or placeholder substituted (scores `0`).
+     - `review`: genuinely ambiguous text or unverified judge quote (scores `0`, tracked separately to audit judge health).
+   - Upstream setup completeness across Sections `1`, `2`, and `9` (`17` for 32K) is reported independently as `Setup Rate`.
+5. **Optional Full-Document Scan (`--full-doc-scan`)**:
+   - Audits intermediate non-target sections (e.g., Sections `3–8`, `10`, `12`, `14` at 16K) against the task's binding `rule_summary` to detect unprompted mid-document contradictions for `Doc-Clean Pass`.
+
+## Metrics & Leaderboard
+
+`scripts/evaluate.py` reports a stratified leaderboard across **`16K`**, **`32K`**, **`Overall`**, and all **5 genres**:
+
+1. **StateLong Score** (`0–100`): `14-check pass rate × length_factor`.
+2. **Axis C** (`0–100`): overall Axis C pass rate plus **`Def`** (terminology boundary stability) and **`State`** (convention & entity attribute retention).
+3. **Axis R** (`0–100`): overall Axis R pass rate plus **`Premise`** (cross-context premise inheritance), **`Update`** (scoped revision application & unchanged-group isolation), and **`Closure`** (delivery of promised tables and worked answer keys).
+4. **Error Attribution**: **`Contradiction Rate`**, **`Missing Rate`**, **`Review Rate`**, and **`Setup Rate`**.
+5. **Doc-Clean Pass** (`0–100`, when `--full-doc-scan` is enabled): percentage of documents achieving `14/14` pass, within the length band, and zero verified extra contradictions across intermediate sections.
+
+On the counterfactual suite (`--paired-variants`), the evaluator additionally reports **`Pair-Flip-C`** and **`Pair-Flip-R`**, where a pair scores `1` iff both Side A and Side B pass every flipped check on the pair's focus axis.
 
 ## Repository Layout
 
@@ -64,21 +83,21 @@ data/
   prompts-en-preview.md    Human-readable Markdown preview of all 100 prompts
   rubrics-en.json          100 task rubrics (1,400 checks = 700 Axis C + 700 Axis R)
   paired-variants-en.jsonl 20 counterfactual A/B pairs (40 variants: 10 Pair-Flip-C + 10 Pair-Flip-R)
-  calibration-en.jsonl     40 labeled judge calibration fragments
+  calibration-en.jsonl     40 labeled judge calibration excerpts
 statelong/
   schema.py                Dataclasses for prompts, rubrics, table specs, paired variants, and results
-  tokenizer.py             o200k_base counter and asymmetric [0.85x, 1.30x] length factor
-  indexing.py              Numbered Markdown section parser, unit indexer, and verbatim quote verifier
-  locator.py               Exact section slicer, completion rate, and non-target scan chunker
+  tokenizer.py             o200k_base token counter and asymmetric length factor
+  indexing.py              Numbered Markdown section splitter, unit indexer, and verbatim quote verifier
+  locator.py               Section slicer, completion rate, and intermediate-section scan chunker
   table_extractors.py      Schema-driven deterministic Markdown reference-table parser
-  judge.py                 Strictly blind OpenAI-compatible judge and full-document contradiction scanner
+  judge.py                 Blind OpenAI-compatible judge client and full-document contradiction scanner
   verdict.py               4-label verdict resolver (pass / contradiction / missing / review)
-  scoring.py               5-core-metric leaderboard (by tier & genre) and Pair-Flip-C/R scoring
+  scoring.py               Stratified 5-metric leaderboard and Pair-Flip-C / Pair-Flip-R aggregation
   evaluator.py             End-to-end evaluator for main tasks and counterfactual pairs
 scripts/
-  validate_rubrics.py      Strict dataset validator (100 tasks, 1,400 checks, 20 pairs) + preview exporter
+  validate_rubrics.py      Validate prompts, rubrics, paired variants, and calibration set + export preview
   evaluate.py              CLI evaluator (--prompts, --paired-variants, --table-only, --full-doc-scan)
-  calibrate_judge.py       One-command judge calibration and quote-verification audit
+  calibrate_judge.py       Judge accuracy and quote-verification calibration script
 tests/
   test_dataset_integrity.py
   test_indexing_and_table.py
@@ -88,19 +107,19 @@ tests/
 ## Quick Start
 
 ```bash
-# Validate all 100 tasks, 1,400 checks, 20 counterfactual pairs, and calibration fragments
+# 1. Validate all 100 tasks, 1,400 checks, 20 counterfactual pairs, and 40 calibration excerpts
 PYTHONPATH=. python3 scripts/validate_rubrics.py
 
-# Run unit & dataset integrity tests
+# 2. Run the unit and integrity test suite
 PYTHONPATH=. pytest -v
 
-# Calibrate any OpenAI-compatible judge model
+# 3. Calibrate an OpenAI-compatible judge model
 export JUDGE_API_KEY="your-key"
 export JUDGE_BASE_URL="https://api.openai.com/v1"
 export JUDGE_MODEL="gpt-6-luna"
 PYTHONPATH=. python3 scripts/calibrate_judge.py --out results/calibration_report.json
 
-# Evaluate main benchmark outputs ({"id": "SL-001-16K", "response": "..."} per JSONL line)
+# 4. Evaluate main benchmark predictions ({"id": "SL-001-16K", "response": "..."} per JSONL line)
 PYTHONPATH=. python3 scripts/evaluate.py \
   --prompts data/prompts-en.jsonl \
   --rubrics data/rubrics-en.json \
@@ -108,7 +127,7 @@ PYTHONPATH=. python3 scripts/evaluate.py \
   --full-doc-scan \
   --out results/eval_report.json
 
-# Evaluate counterfactual A/B pairs ({"variant_id": "PAIR-C-01-A", "response": "..."} per line)
+# 5. Evaluate counterfactual A/B pairs ({"variant_id": "PAIR-C-01-A", "response": "..."} per JSONL line)
 PYTHONPATH=. python3 scripts/evaluate.py \
   --paired-variants data/paired-variants-en.jsonl \
   --rubrics data/rubrics-en.json \
