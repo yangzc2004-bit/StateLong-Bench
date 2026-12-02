@@ -1,54 +1,34 @@
 from .evaluator import (
+    apply_paired_overrides,
     evaluate_document,
     evaluate_paired_predictions,
     evaluate_predictions,
-    load_coverage_plan,
     load_paired_variants,
     load_prompts,
     load_rubrics,
 )
-from .judge import JudgeClient, OpenAICompatibleJudge
-from .schema import (
-    AnchorResult,
-    CheckObservation,
-    CheckVerdict,
-    PairedVariantItem,
-    PromptItem,
-    RequiredFactSpec,
-    RubricBundle,
-    TaskEvalResult,
-    TaskRubric,
-)
-from .scoring import (
-    compute_length_factor,
-    compute_paired_consistency,
-    compute_task_metrics,
-    format_leaderboard_table,
-    summarize_evaluation,
-)
+from .indexing import index_document, parse_document_sections, validate_evidence_quotes
+from .judge import OpenAICompatibleJudge
+from .scoring import compute_paired_flip_metrics, format_leaderboard_table, summarize_evaluation
+from .tokenizer import TOKENIZER_MODE, check_length_band, compute_length_factor, count_tokens
 
 __all__ = [
-    "PromptItem",
-    "PairedVariantItem",
-    "RequiredFactSpec",
-    "TaskRubric",
-    "RubricBundle",
-    "AnchorResult",
-    "CheckObservation",
-    "CheckVerdict",
-    "TaskEvalResult",
-    "JudgeClient",
+    "TOKENIZER_MODE",
     "OpenAICompatibleJudge",
-    "load_prompts",
-    "load_paired_variants",
-    "load_rubrics",
-    "load_coverage_plan",
-    "evaluate_document",
-    "evaluate_predictions",
-    "evaluate_paired_predictions",
+    "apply_paired_overrides",
+    "check_length_band",
     "compute_length_factor",
-    "compute_task_metrics",
-    "summarize_evaluation",
+    "compute_paired_flip_metrics",
+    "count_tokens",
+    "evaluate_document",
+    "evaluate_paired_predictions",
+    "evaluate_predictions",
     "format_leaderboard_table",
-    "compute_paired_consistency",
+    "index_document",
+    "load_paired_variants",
+    "load_prompts",
+    "load_rubrics",
+    "parse_document_sections",
+    "summarize_evaluation",
+    "validate_evidence_quotes",
 ]

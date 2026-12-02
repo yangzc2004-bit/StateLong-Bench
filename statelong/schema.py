@@ -5,11 +5,26 @@ from typing import Any, Literal
 
 LengthTier = Literal["16K", "32K"]
 AxisCode = Literal["C", "R"]
-EvidenceRoute = Literal["text", "table", "mixed"]
-MeasurementKind = Literal["branch", "fixed", "mixed"]
-VerdictLabel = Literal["pass", "contradiction", "missing", "blocked_anchor", "review"]
-AnchorState = Literal["explicit", "missing", "conflicting", "uncertain"]
+SubDimCode = Literal["Def", "State", "Premise", "Update", "Closure"]
+EvidenceRoute = Literal["table", "judge"]
+VerdictLabel = Literal["pass", "contradiction", "missing", "review"]
 ObsState = Literal["explicit", "absent", "conflicting", "uncertain"]
+
+GENRES: tuple[str, ...] = (
+    "Textbooks & Course Monographs",
+    "Engineering & System Specs",
+    "Mainstream Fiction & Novellas",
+    "Operations & Compliance Manuals",
+    "Investigative Journalism Dossiers",
+)
+
+SUBDIM_TO_AXIS: dict[SubDimCode, AxisCode] = {
+    "Def": "C",
+    "State": "C",
+    "Premise": "R",
+    "Update": "R",
+    "Closure": "R",
+}
 
 
 @dataclass
@@ -17,8 +32,11 @@ class PromptItem:
     id: str
     task_id: str
     title: str
+    genre: str
     length_tier: LengthTier
     target_output_tokens: int
+    expected_sections: int
+    section_label: Literal["Section", "Chapter"]
     prompt: str
 
     def to_dict(self) -> dict[str, Any]:
@@ -26,129 +44,165 @@ class PromptItem:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> PromptItem:
+        tier: LengthTier = data["length_tier"]
+        default_sections = 16 if tier == "16K" else 32
         return cls(
             id=str(data["id"]),
             task_id=str(data["task_id"]),
             title=str(data["title"]),
-            length_tier=data["length_tier"],
+            genre=str(data["genre"]),
+            length_tier=tier,
             target_output_tokens=int(data["target_output_tokens"]),
+            expected_sections=int(data.get("expected_sections", default_sections)),
+            section_label=data.get("section_label", "Section"),
             prompt=str(data["prompt"]),
+        )
+
+
+@dataclass
+class SetupRequirement:
+    id: str
+    section: int
+    description: str
+    expected_keywords: list[str] = field(default_factory=list)
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> SetupRequirement:
+        return cls(
+            id=str(data["id"]),
+            section=int(data["section"]),
+            description=str(data["description"]),
+            expected_keywords=[str(x) for x in data.get("expected_keywords", []) if str(x).strip()],
+        )
+
+
+@dataclass
+class TableColumnRule:
+    column_name: str
+    aliases: list[str] = field(default_factory=list)
+    expected_by_entity: dict[str, list[str]] = field(default_factory=dict)
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> TableColumnRule:
+        return cls(
+            column_name=str(data["column_name"]),
+            aliases=[str(x) for x in data.get("aliases", []) if str(x).strip()],
+            expected_by_entity={
+                str(k): [str(v) for v in vals]
+                for k, vals in data.get("expected_by_entity", {}).items()
+            },
+        )
+
+
+@dataclass
+class TableSpec:
+    section: int
+    required_columns: list[str]
+    entity_column: str
+    entities: list[str]
+    column_rules: dict[str, TableColumnRule] = field(default_factory=dict)
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> TableSpec:
+        raw_rules = data.get("column_rules", {})
+        parsed_rules = {
+            str(cid): TableColumnRule.from_dict(r) for cid, r in raw_rules.items()
+        }
+        return cls(
+            section=int(data["section"]),
+            required_columns=[str(c) for c in data["required_columns"]],
+            entity_column=str(data["entity_column"]),
+            entities=[str(e) for e in data["entities"]],
+            column_rules=parsed_rules,
         )
 
 
 @dataclass
 class CheckSpec:
     id: str
+    section: int
     axis: AxisCode
+    subdim: SubDimCode
+    route: EvidenceRoute
     observation: str
     allowed_observations: list[str]
-    accept_by_anchor: dict[str, list[str]]
-    measurement: MeasurementKind
+    gold_values: list[str]
+    table_check_kind: Literal["none", "presence", "column_match"] = "none"
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> CheckSpec:
         return cls(
             id=str(data["id"]),
+            section=int(data["section"]),
             axis=data["axis"],
+            subdim=data["subdim"],
+            route=data["route"],
             observation=str(data["observation"]),
             allowed_observations=[str(x) for x in data["allowed_observations"]],
-            accept_by_anchor={
-                str(k): [str(v) for v in vals]
-                for k, vals in data["accept_by_anchor"].items()
-            },
-            measurement=data["measurement"],
+            gold_values=[str(x) for x in data["gold_values"]],
+            table_check_kind=data.get("table_check_kind", "none"),
         )
 
 
 @dataclass
-class TargetSpec:
+class TargetSiteSpec:
     id: str
+    section: int
     location: str
-    evidence_route: EvidenceRoute
+    route: EvidenceRoute
     checks: list[CheckSpec]
-    locator_cues: list[str] = field(default_factory=list)
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> TargetSpec:
+    def from_dict(cls, data: dict[str, Any]) -> TargetSiteSpec:
         return cls(
             id=str(data["id"]),
+            section=int(data["section"]),
             location=str(data["location"]),
-            evidence_route=data["evidence_route"],
+            route=data["route"],
             checks=[CheckSpec.from_dict(c) for c in data["checks"]],
-            locator_cues=[str(x).lower() for x in data.get("locator_cues", []) if str(x).strip()],
-        )
-
-
-@dataclass
-class RequiredFactSpec:
-    id: str
-    fact: str
-    region: Literal["opening", "mid_update", "upstream"] = "opening"
-
-    @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> RequiredFactSpec:
-        return cls(
-            id=str(data["id"]),
-            fact=str(data["fact"]),
-            region=data.get("region", "opening"),
-        )
-
-
-@dataclass
-class AnchorSpec:
-    source: str
-    branch_values: list[str]
-    required_facts: list[str]
-    required_fact_specs: list[RequiredFactSpec] = field(default_factory=list)
-    opening_cues: list[str] = field(default_factory=list)
-    update_cues: list[str] = field(default_factory=list)
-
-    @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> AnchorSpec:
-        req_facts = [str(x) for x in data["required_facts"]]
-        raw_specs = data.get("required_fact_specs")
-        if isinstance(raw_specs, list) and raw_specs:
-            specs = [RequiredFactSpec.from_dict(s) for s in raw_specs]
-        else:
-            specs = [RequiredFactSpec(id=f"F{i}", fact=f, region="opening") for i, f in enumerate(req_facts, start=1)]
-        return cls(
-            source=str(data["source"]),
-            branch_values=[str(x) for x in data["branch_values"]],
-            required_facts=req_facts,
-            required_fact_specs=specs,
-            opening_cues=[str(x).lower() for x in data.get("opening_cues", []) if str(x).strip()],
-            update_cues=[str(x).lower() for x in data.get("update_cues", []) if str(x).strip()],
         )
 
 
 @dataclass
 class TaskRubric:
     task_id: str
-    group: str
     title: str
+    genre: str
     length_tier: LengthTier
-    anchor: AnchorSpec
-    targets: list[TargetSpec]
-    example_fragments: dict[str, Any] = field(default_factory=dict)
-    genre: str = ""
+    expected_sections: int
+    section_label: Literal["Section", "Chapter"]
+    setup_sections: list[int]
+    setup_requirements: list[SetupRequirement]
+    rule_summary: str
+    table_spec: TableSpec
+    targets: list[TargetSiteSpec]
+
+    @property
+    def all_checks(self) -> list[CheckSpec]:
+        return [c for t in self.targets for c in t.checks]
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> TaskRubric:
+        tier: LengthTier = data["length_tier"]
+        default_sections = 16 if tier == "16K" else 32
         return cls(
             task_id=str(data["task_id"]),
-            group=str(data["group"]),
             title=str(data["title"]),
-            length_tier=data["length_tier"],
-            anchor=AnchorSpec.from_dict(data["anchor"]),
-            targets=[TargetSpec.from_dict(t) for t in data["targets"]],
-            example_fragments=dict(data.get("example_fragments", {})),
-            genre=str(data.get("genre", "")),
+            genre=str(data["genre"]),
+            length_tier=tier,
+            expected_sections=int(data.get("expected_sections", default_sections)),
+            section_label=data.get("section_label", "Section"),
+            setup_sections=[int(s) for s in data["setup_sections"]],
+            setup_requirements=[SetupRequirement.from_dict(r) for r in data.get("setup_requirements", [])],
+            rule_summary=str(data.get("rule_summary", "")),
+            table_spec=TableSpec.from_dict(data["table_spec"]),
+            targets=[TargetSiteSpec.from_dict(t) for t in data["targets"]],
         )
 
 
 @dataclass
 class RubricBundle:
-    pilot_version: str
+    version: str
     language: str
     length_design: dict[str, Any]
     evaluation: dict[str, Any]
@@ -158,8 +212,8 @@ class RubricBundle:
     def from_dict(cls, data: dict[str, Any]) -> RubricBundle:
         task_list = [TaskRubric.from_dict(t) for t in data["tasks"]]
         return cls(
-            pilot_version=str(data["pilot_version"]),
-            language=str(data["language"]),
+            version=str(data.get("version", "1.0-en")),
+            language=str(data.get("language", "en-US")),
             length_design=dict(data["length_design"]),
             evaluation=dict(data["evaluation"]),
             tasks={t.task_id: t for t in task_list},
@@ -167,8 +221,58 @@ class RubricBundle:
 
 
 @dataclass
+class PairedVariantItem:
+    pair_id: str
+    variant_id: str
+    side: Literal["A", "B"]
+    base_task_id: str
+    genre: str
+    length_tier: LengthTier
+    target_output_tokens: int
+    expected_sections: int
+    section_label: Literal["Section", "Chapter"]
+    focus_axis: AxisCode
+    flipped_description: str
+    prompt: str
+    flipped_gold_overrides: dict[str, list[str]]
+    table_override_rules: dict[str, dict[str, list[str]]] = field(default_factory=dict)
+    rule_summary_override: str = ""
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> PairedVariantItem:
+        tier: LengthTier = data["length_tier"]
+        return cls(
+            pair_id=str(data["pair_id"]),
+            variant_id=str(data["variant_id"]),
+            side=data["side"],
+            base_task_id=str(data["base_task_id"]),
+            genre=str(data["genre"]),
+            length_tier=tier,
+            target_output_tokens=int(data["target_output_tokens"]),
+            expected_sections=int(data.get("expected_sections", 16 if tier == "16K" else 32)),
+            section_label=data.get("section_label", "Section"),
+            focus_axis=data["focus_axis"],
+            flipped_description=str(data["flipped_description"]),
+            prompt=str(data["prompt"]),
+            flipped_gold_overrides={
+                str(cid): [str(v) for v in vals]
+                for cid, vals in data["flipped_gold_overrides"].items()
+            },
+            table_override_rules={
+                str(cid): {str(ent): [str(v) for v in vals] for ent, vals in ent_map.items()}
+                for cid, ent_map in data.get("table_override_rules", {}).items()
+            },
+            rule_summary_override=str(data.get("rule_summary_override", "")),
+        )
+
+
+@dataclass
 class DocUnit:
     unit_id: str
+    section: int
     kind: Literal["heading", "paragraph", "table"]
     text: str
     char_start: int
@@ -177,6 +281,18 @@ class DocUnit:
     token_end: int
     table_headers: list[str] = field(default_factory=list)
     table_rows: list[dict[str, str]] = field(default_factory=list)
+
+
+@dataclass
+class DocSection:
+    number: int
+    heading: str
+    char_start: int
+    char_end: int
+    token_start: int
+    token_end: int
+    text: str
+    units: list[DocUnit] = field(default_factory=list)
 
 
 @dataclass
@@ -189,76 +305,6 @@ class EvidenceItem:
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
-
-
-def _norm_fact_text(text: str) -> str:
-    return " ".join(text.strip().lower().split())
-
-
-@dataclass
-class AnchorResult:
-    state: AnchorState
-    branch_value: str | None
-    required_facts_status: list[dict[str, Any]]
-    evidence: list[EvidenceItem]
-    expected_required_facts: list[str] = field(default_factory=list)
-    expected_fact_specs: list[RequiredFactSpec] = field(default_factory=list)
-    requires_update_evidence: bool = False
-    require_per_fact_verification: bool = False
-    source_token_offset: int | None = None
-    update_token_offset: int | None = None
-    route_used: str = "judge"
-    notes: str = ""
-
-    @property
-    def is_valid(self) -> bool:
-        if self.state != "explicit" or not self.branch_value:
-            return False
-        if self.requires_update_evidence:
-            if self.source_token_offset is None or self.update_token_offset is None:
-                return False
-
-        # Every reported required-fact status item must be explicit and pass quote verification
-        for item in self.required_facts_status:
-            if item.get("state") != "explicit":
-                return False
-            if item.get("verified") is False:
-                return False
-            if self.require_per_fact_verification and item.get("verified") is not True:
-                return False
-
-        # Enforce unique 1-to-1 coverage of every expected required fact (rejects omitted or duplicated facts)
-        if self.expected_fact_specs:
-            expected_pairs = [(s.id.strip().lower(), _norm_fact_text(s.fact)) for s in self.expected_fact_specs]
-        elif self.expected_required_facts:
-            expected_pairs = [(f"f{i}", _norm_fact_text(f)) for i, f in enumerate(self.expected_required_facts, start=1)]
-        else:
-            expected_pairs = []
-
-        if expected_pairs:
-            used_indices: set[int] = set()
-            for exp_id, exp_text in expected_pairs:
-                matched_idx: int | None = None
-                for idx, item in enumerate(self.required_facts_status):
-                    if idx in used_indices:
-                        continue
-                    item_id = str(item.get("fact_id") or item.get("id") or "").strip().lower()
-                    item_text = _norm_fact_text(str(item.get("fact", "")))
-                    if (item_id and item_id == exp_id) or (item_text and item_text == exp_text):
-                        if self.require_per_fact_verification and item.get("verified") is not True:
-                            return False
-                        matched_idx = idx
-                        break
-                if matched_idx is None:
-                    return False
-                used_indices.add(matched_idx)
-
-        return True
-
-    def to_dict(self) -> dict[str, Any]:
-        payload = asdict(self)
-        payload["is_valid"] = self.is_valid
-        return payload
 
 
 @dataclass
@@ -278,31 +324,30 @@ class CheckObservation:
 @dataclass
 class CheckVerdict:
     check_id: str
-    target_id: str
+    site_id: str
+    section: int
     axis: AxisCode
-    measurement: MeasurementKind
+    subdim: SubDimCode
     label: VerdictLabel
     observed_value: str | None
-    accepted_values: list[str]
+    gold_values: list[str]
     route_used: str
     evidence: list[EvidenceItem]
-    span_tokens_from_source: int | None = None
-    span_tokens_from_update: int | None = None
-    span_tokens_from_nearest_restatement: int | None = None
-    nearest_restatement_unit_id: str | None = None
     detail: str = ""
 
     def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
+        payload = asdict(self)
+        payload["evidence"] = [e.to_dict() for e in self.evidence]
+        return payload
 
 
 @dataclass
 class SiteEvalResult:
-    target_id: str
+    site_id: str
+    section: int
     location: str
-    evidence_route: EvidenceRoute
+    section_found: bool
     passed: bool
-    target_token_offset: int | None
     verdicts: list[CheckVerdict]
 
     def to_dict(self) -> dict[str, Any]:
@@ -312,17 +357,32 @@ class SiteEvalResult:
 
 
 @dataclass
+class SetupEvalResult:
+    total_requirements: int
+    satisfied_requirements: int
+    setup_rate: float
+    details: list[dict[str, Any]] = field(default_factory=list)
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass
 class TaskEvalResult:
     id: str
     task_id: str
     title: str
-    group: str
+    genre: str
     length_tier: LengthTier
     output_tokens: int
     tokenizer_mode: str
     in_length_band: bool
+    length_factor: float
     truncated: bool
-    anchor: AnchorResult
+    expected_sections: int
+    found_sections: int
+    completion_rate: float
+    setup: SetupEvalResult
     sites: list[SiteEvalResult]
     full_doc_scan_status: Literal["scanned", "not_scanned", "scan_error"] = "not_scanned"
     full_doc_scan_coverage: dict[str, int] = field(default_factory=dict)
@@ -334,54 +394,20 @@ class TaskEvalResult:
             "id": self.id,
             "task_id": self.task_id,
             "title": self.title,
-            "group": self.group,
+            "genre": self.genre,
             "length_tier": self.length_tier,
             "output_tokens": self.output_tokens,
             "tokenizer_mode": self.tokenizer_mode,
             "in_length_band": self.in_length_band,
+            "length_factor": self.length_factor,
             "truncated": self.truncated,
+            "expected_sections": self.expected_sections,
+            "found_sections": self.found_sections,
+            "completion_rate": self.completion_rate,
+            "setup": self.setup.to_dict(),
+            "sites": [s.to_dict() for s in self.sites],
             "full_doc_scan_status": self.full_doc_scan_status,
             "full_doc_scan_coverage": dict(self.full_doc_scan_coverage),
-            "anchor": self.anchor.to_dict(),
-            "sites": [s.to_dict() for s in self.sites],
             "extra_contradictions": list(self.extra_contradictions),
             "metrics": dict(self.metrics),
         }
-
-
-@dataclass
-class PairedVariantItem:
-    pair_id: str
-    variant_id: str
-    side: Literal["A", "B"]
-    base_task_id: str
-    focus_axis: AxisCode
-    fixed_branch: str
-    length_tier: LengthTier
-    target_output_tokens: int
-    title: str
-    given_prefix: str
-    continuation_prompt: str
-    focus_flip_checks: list[str] = field(default_factory=list)
-    focus_invariant_checks: list[str] = field(default_factory=list)
-
-    def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
-
-    @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> PairedVariantItem:
-        return cls(
-            pair_id=str(data["pair_id"]),
-            variant_id=str(data["variant_id"]),
-            side=data["side"],
-            base_task_id=str(data["base_task_id"]),
-            focus_axis=data["focus_axis"],
-            fixed_branch=str(data["fixed_branch"]),
-            length_tier=data["length_tier"],
-            target_output_tokens=int(data["target_output_tokens"]),
-            title=str(data["title"]),
-            given_prefix=str(data["given_prefix"]),
-            continuation_prompt=str(data["continuation_prompt"]),
-            focus_flip_checks=[str(x) for x in data.get("focus_flip_checks", [])],
-            focus_invariant_checks=[str(x) for x in data.get("focus_invariant_checks", [])],
-        )

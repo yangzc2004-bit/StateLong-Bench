@@ -1,43 +1,58 @@
 from __future__ import annotations
 
 import re
-from typing import Any
 
-_TOKEN_CHUNK_RE = re.compile(r"[A-Za-z0-9]+|[^\sA-Za-z0-9]")
+from .schema import LengthTier
 
 try:
-    import tiktoken  # type: ignore[import-not-found]
+    import tiktoken  # type: ignore
 
     _ENC = tiktoken.get_encoding("o200k_base")
-    TOKENIZER_MODE = "o200k_base"
-except Exception:
+    TOKENIZER_MODE = "tiktoken:o200k_base"
+except Exception:  # pragma: no cover
     _ENC = None
-    TOKENIZER_MODE = "approx_o200k_fallback"
+    TOKENIZER_MODE = "heuristic_o200k_approx"
+
+_APPROX_TOKEN_RE = re.compile(r"[A-Za-z0-9]+(?:'[A-Za-z0-9]+)?|[^\sA-Za-z0-9]")
+
+# Asymmetric length bands: [0.85 * target, 1.30 * target]
+# Strict lower floor to prevent short-output gaming; generous upper band to avoid penalizing thorough prose.
+TIER_TARGET_TOKENS: dict[LengthTier, int] = {
+    "16K": 16_000,
+    "32K": 32_000,
+}
+
+TIER_BANDS: dict[LengthTier, tuple[int, int]] = {
+    "16K": (13_600, 20_800),
+    "32K": (27_200, 41_600),
+}
 
 
 def count_tokens(text: str) -> int:
-    """Count output tokens using o200k_base when tiktoken is installed, else deterministic fallback."""
     if not text:
         return 0
     if _ENC is not None:
         return len(_ENC.encode(text))
-    # Calibrated English fallback: ~1.05x word/punct chunks closely approximates o200k_base
-    chunks = _TOKEN_CHUNK_RE.findall(text)
-    return max(1, int(round(len(chunks) * 1.05)))
+    return len(_APPROX_TOKEN_RE.findall(text))
 
 
-def check_length_band(
-    output_tokens: int,
-    length_tier: str,
-    length_design: dict[str, Any],
-) -> tuple[bool, tuple[int, int]]:
-    tiers = length_design.get("tiers", {})
-    tier_cfg = tiers.get(length_tier, {})
-    band = tier_cfg.get("suggested_review_band")
-    if isinstance(band, list) and len(band) == 2:
-        lo, hi = int(band[0]), int(band[1])
-    elif length_tier == "32K":
-        lo, hi = 28_800, 35_200
-    else:
-        lo, hi = 14_400, 17_600
-    return (lo <= output_tokens <= hi), (lo, hi)
+def check_length_band(tokens: int, tier: LengthTier) -> bool:
+    lo, hi = TIER_BANDS[tier]
+    return lo <= tokens <= hi
+
+
+def compute_length_factor(tokens: int, tier: LengthTier) -> float:
+    """Asymmetric soft length multiplier in [0.0, 1.0].
+
+    - Inside [0.85 * target, 1.30 * target]: 1.0 (zero penalty)
+    - Below band_min: linear decay `tokens / band_min`
+    - Above band_max: gentle decay `band_max / tokens`
+    """
+    if tokens <= 0:
+        return 0.0
+    lo, hi = TIER_BANDS[tier]
+    if tokens < lo:
+        return round(tokens / lo, 6)
+    if tokens > hi:
+        return round(hi / tokens, 6)
+    return 1.0
