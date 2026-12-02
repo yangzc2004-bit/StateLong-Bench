@@ -66,6 +66,7 @@ class TargetSpec:
     location: str
     evidence_route: EvidenceRoute
     checks: list[CheckSpec]
+    locator_cues: list[str] = field(default_factory=list)
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> TargetSpec:
@@ -74,6 +75,7 @@ class TargetSpec:
             location=str(data["location"]),
             evidence_route=data["evidence_route"],
             checks=[CheckSpec.from_dict(c) for c in data["checks"]],
+            locator_cues=[str(x).lower() for x in data.get("locator_cues", []) if str(x).strip()],
         )
 
 
@@ -98,6 +100,8 @@ class AnchorSpec:
     branch_values: list[str]
     required_facts: list[str]
     required_fact_specs: list[RequiredFactSpec] = field(default_factory=list)
+    opening_cues: list[str] = field(default_factory=list)
+    update_cues: list[str] = field(default_factory=list)
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> AnchorSpec:
@@ -112,6 +116,8 @@ class AnchorSpec:
             branch_values=[str(x) for x in data["branch_values"]],
             required_facts=req_facts,
             required_fact_specs=specs,
+            opening_cues=[str(x).lower() for x in data.get("opening_cues", []) if str(x).strip()],
+            update_cues=[str(x).lower() for x in data.get("update_cues", []) if str(x).strip()],
         )
 
 
@@ -124,6 +130,7 @@ class TaskRubric:
     anchor: AnchorSpec
     targets: list[TargetSpec]
     example_fragments: dict[str, Any] = field(default_factory=dict)
+    genre: str = ""
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> TaskRubric:
@@ -135,6 +142,7 @@ class TaskRubric:
             anchor=AnchorSpec.from_dict(data["anchor"]),
             targets=[TargetSpec.from_dict(t) for t in data["targets"]],
             example_fragments=dict(data.get("example_fragments", {})),
+            genre=str(data.get("genre", "")),
         )
 
 

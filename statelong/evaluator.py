@@ -11,6 +11,7 @@ from .judge import JudgeClient
 from .locator import (
     DUAL_SOURCE_TASKS,
     find_nearest_restatement,
+    is_dual_source_task,
     locate_extra_scan_chunks_with_context,
     locate_target_region,
     locate_upstream_regions,
@@ -113,7 +114,7 @@ def _build_paired_prefix_anchor(
 
     src_unit = opening_body[0] if opening_body else (doc_prefix_units[0] if doc_prefix_units else None)
     upd_unit = mid_body[0] if mid_body else None
-    is_dual = rubric.task_id in DUAL_SOURCE_TASKS
+    is_dual = is_dual_source_task(rubric)
 
     ev: list[EvidenceItem] = []
     if src_unit is not None:
@@ -247,7 +248,7 @@ def evaluate_document(
     update_by_id = {u.unit_id: u for u in mid_update_units}
     upstream_units = opening_units + [u for u in mid_update_units if u.unit_id not in opening_by_id]
     upstream_by_id = {u.unit_id: u for u in upstream_units}
-    is_dual_source = rubric.task_id in DUAL_SOURCE_TASKS
+    is_dual_source = is_dual_source_task(rubric)
 
     if prefrozen_anchor is not None:
         anchor_result = prefrozen_anchor

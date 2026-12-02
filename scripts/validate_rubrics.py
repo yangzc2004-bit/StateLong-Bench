@@ -30,12 +30,13 @@ def validate_all(
         if _CJK_RE.search(raw):
             raise AssertionError(f"Unexpected CJK characters found in {path}")
 
-    assert len(prompts) == 10, f"Expected 10 pilot prompts, got {len(prompts)}"
-    assert len(rubrics.tasks) == 10, f"Expected 10 pilot rubrics, got {len(rubrics.tasks)}"
+    assert len(prompts) == 100, f"Expected 100 benchmark prompts, got {len(prompts)}"
+    assert len(rubrics.tasks) == 100, f"Expected 100 benchmark rubrics, got {len(rubrics.tasks)}"
     assert len(coverage) == 100, f"Expected 100 coverage-plan rows, got {len(coverage)}"
 
     prompt_by_task = {p.task_id: p for p in prompts}
     assert set(prompt_by_task) == set(rubrics.tasks)
+    assert set(prompt_by_task) == {r["task_id"] for r in coverage}
 
     meas_counts: Counter[str] = Counter()
     tier_meas: dict[str, Counter[str]] = {"16K": Counter(), "32K": Counter()}
@@ -52,21 +53,40 @@ def validate_all(
         for spec, raw_fact in zip(rubric.anchor.required_fact_specs, rubric.anchor.required_facts):
             assert spec.fact == raw_fact
             assert spec.region in {"opening", "mid_update", "upstream"}
-        if tid in {"SLP-07", "SLP-08"}:
+        if rubric.group == "Scoped Updates and Change Isolation":
             regions = {s.region for s in rubric.anchor.required_fact_specs}
             assert {"opening", "mid_update"}.issubset(regions), f"{tid} must require both opening and mid_update facts"
         check_ids: set[str] = set()
+        axes_seen: set[str] = set()
+        branch_checks_in_task = 0
         for tgt in rubric.targets:
             assert tgt.checks
             for chk in tgt.checks:
                 assert chk.id not in check_ids
                 check_ids.add(chk.id)
+                axes_seen.add(chk.axis)
                 assert set(chk.accept_by_anchor.keys()) == branches, f"{chk.id} branch key mismatch"
                 allowed = set(chk.allowed_observations)
                 for b, vals in chk.accept_by_anchor.items():
                     assert vals and set(vals).issubset(allowed), f"{chk.id}[{b}] not in allowed_observations"
+                val_sets = [set(chk.accept_by_anchor[b]) for b in rubric.anchor.branch_values]
+                distinct_mappings = len({tuple(sorted(s)) for s in val_sets})
+                common_all = set.intersection(*val_sets) if val_sets else set()
+                if chk.measurement == "branch":
+                    branch_checks_in_task += 1
+                    assert distinct_mappings >= 2 and not common_all, (
+                        f"{chk.id} marked branch but fails strict flip soundness"
+                    )
+                elif chk.measurement == "fixed":
+                    assert distinct_mappings == 1, f"{chk.id} marked fixed but varies across branches"
+                elif chk.measurement == "mixed":
+                    assert distinct_mappings >= 2 and bool(common_all), (
+                        f"{chk.id} marked mixed without shared + branch-varying values"
+                    )
                 meas_counts[chk.measurement] += 1
                 tier_meas[rubric.length_tier][chk.measurement] += 1
+        assert axes_seen == {"C", "R"}, f"{tid} must contain both C and R checks"
+        assert branch_checks_in_task >= 2, f"{tid} must contain at least 2 branch checks"
         frag = rubric.example_fragments
         assert frag.get("check_id") in check_ids, f"{tid} example_fragments invalid check_id"
         assert frag.get("fixed_anchor") in branches, f"{tid} example_fragments invalid fixed_anchor"
@@ -76,21 +96,22 @@ def validate_all(
     assert dict(meas_counts) == rubrics.evaluation["measurement_counts"], (
         f"Measurement counts mismatch: {dict(meas_counts)} vs {rubrics.evaluation['measurement_counts']}"
     )
+    tier_ref = rubrics.evaluation.get("measurement_counts_by_tier") or rubrics.evaluation["pilot_measurement_counts_by_tier"]
     for tier in ("16K", "32K"):
-        assert dict(tier_meas[tier]) == rubrics.evaluation["pilot_measurement_counts_by_tier"][tier]
+        assert dict(tier_meas[tier]) == tier_ref[tier]
 
     # Validate 100-task coverage plan balance
     assert len({r["task_id"] for r in coverage}) == 100
     assert Counter(r["length_tier"] for r in coverage) == {"16K": 50, "32K": 50}
-    assert Counter(r["stage"] for r in coverage) == {"pilot_ready": 10, "planned_draft": 90}
+    assert Counter(r["stage"] for r in coverage) == {"pilot_ready": 10, "ready": 90}
     assert all(c == 10 for c in Counter(r["genre"] for r in coverage).values())
     assert len(Counter(r["genre"] for r in coverage)) == 10
     assert all(c == 20 for c in Counter(r["constraint_group"] for r in coverage).values())
     assert len(Counter(r["constraint_group"] for r in coverage)) == 5
 
     stats: dict[str, int] = {
-        "pilot_tasks": len(prompts),
-        "pilot_checks": sum(meas_counts.values()),
+        "total_tasks": len(prompts),
+        "total_checks": sum(meas_counts.values()),
         "branch_checks": meas_counts["branch"],
         "fixed_checks": meas_counts["fixed"],
         "mixed_checks": meas_counts["mixed"],

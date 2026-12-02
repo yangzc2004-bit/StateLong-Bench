@@ -199,7 +199,39 @@ OPENING_CUES: dict[str, list[str]] = {
 }
 
 
-def _is_formal_update_unit(task_id: str, unit: DocUnit) -> bool:
+_STOPWORDS = {
+    "the", "and", "for", "that", "with", "this", "from", "are", "was", "were",
+    "have", "has", "had", "not", "but", "only", "both", "each", "which", "when",
+    "where", "what", "whether", "into", "onto", "over", "under", "must", "will",
+    "shall", "may", "can", "all", "any", "one", "two", "three", "section", "opening",
+}
+
+
+def is_dual_source_task(rubric: TaskRubric) -> bool:
+    """Return True if the task requires both an opening baseline and a mid-document update."""
+    if rubric.task_id in DUAL_SOURCE_TASKS:
+        return True
+    return any(spec.region == "mid_update" for spec in rubric.anchor.required_fact_specs)
+
+
+def _derive_cues_from_text(texts: list[str], *, limit: int = 12) -> list[str]:
+    seen: list[str] = []
+    for txt in texts:
+        for tok in re.findall(r"[a-z0-9][a-z0-9'-]{2,}", txt.lower()):
+            if tok in _STOPWORDS or tok in seen:
+                continue
+            seen.append(tok)
+            if len(seen) >= limit:
+                return seen
+    return seen
+
+
+def _is_formal_update_unit(
+    task_id: str,
+    unit: DocUnit,
+    *,
+    update_cues: list[str] | None = None,
+) -> bool:
     """Distinguish an actual operative mid-document update notice from an intro/TOC forward reference
     or an opening baseline comparison/schedule table."""
     low = unit.text.lower()
@@ -220,7 +252,8 @@ def _is_formal_update_unit(task_id: str, unit: DocUnit) -> bool:
         has_date = bool(re.search(r"\b(?:september|sep\.?|october|oct\.?)\s+1\b", low))
         has_rule = bool(re.search(r"separate\s+caption\s+sheet|initial\s+receipt|effective", low))
         return has_date and has_rule
-    return _score_unit(unit, UPDATE_CUES.get(task_id, ["update", "notice", "effective"])) >= 3
+    cues = list(update_cues) if update_cues else UPDATE_CUES.get(task_id, ["update", "notice", "effective", "amendment", "revision", "addendum"])
+    return _score_unit(unit, cues) >= 3
 
 
 def _slice_by_fraction(units: list[DocUnit], start_frac: float, end_frac: float) -> list[DocUnit]:
@@ -247,12 +280,13 @@ def _select_opening_units(
     *,
     max_units: int,
     max_tokens: int = 4500,
+    opening_cues: list[str] | None = None,
 ) -> list[DocUnit]:
     """Select opening units fairly across both short-paragraph (bullet-heavy) and long-paragraph docs.
 
     Keeps the entire opening pool when it fits within `max_tokens` (so short-paragraph docs with
     many units in the first 25% are never prematurely truncated). For larger pools, prioritizes
-    units matching `OPENING_CUES` with +/-2 neighbors plus opening context.
+    units matching `opening_cues` / `OPENING_CUES` with +/-2 neighbors plus opening context.
     """
     if not pool:
         return []
@@ -260,7 +294,7 @@ def _select_opening_units(
     if total_toks <= max_tokens and len(pool) <= max(max_units, 64):
         return pool
 
-    cues = OPENING_CUES.get(task_id, [])
+    cues = list(opening_cues) if opening_cues else OPENING_CUES.get(task_id, [])
     scored: list[tuple[int, int]] = []
     for idx, u in enumerate(pool):
         sc = _score_unit(u, cues)
@@ -303,8 +337,21 @@ def locate_upstream_regions(
         return [], []
     opening_pool = _slice_by_fraction(units, 0.0, 0.28)
     mid_update: list[DocUnit] = []
+    opening_cues = (
+        list(rubric.anchor.opening_cues)
+        or OPENING_CUES.get(rubric.task_id)
+        or _derive_cues_from_text([rubric.anchor.source, *rubric.anchor.required_facts])
+    )
+    update_cues = (
+        list(rubric.anchor.update_cues)
+        or UPDATE_CUES.get(rubric.task_id)
+        or _derive_cues_from_text(
+            [s.fact for s in rubric.anchor.required_fact_specs if s.region == "mid_update"]
+            + ["update", "notice", "effective", "amendment", "revision", "addendum"]
+        )
+    )
 
-    if rubric.task_id in DUAL_SOURCE_TASKS:
+    if is_dual_source_task(rubric):
         search_pool = _slice_by_fraction(units, 0.0, 0.72)
         # Ensure at least one non-heading opening baseline unit precedes the formal update notice
         first_body_idx = next((i for i, u in enumerate(search_pool) if u.kind != "heading"), 0)
@@ -312,7 +359,7 @@ def locate_upstream_regions(
         hits = [
             idx
             for idx in range(min_upd_idx, len(search_pool))
-            if _is_formal_update_unit(rubric.task_id, search_pool[idx])
+            if _is_formal_update_unit(rubric.task_id, search_pool[idx], update_cues=update_cues)
         ]
         # Prefer body-paragraph formal notices if available, while still including their immediate heading
         body_hits = [idx for idx in hits if search_pool[idx].kind != "heading"]
@@ -327,7 +374,12 @@ def locate_upstream_regions(
             opening_before_split = [u for u in opening_pool if units.index(u) < split_idx]
             if not opening_before_split and split_idx > 0:
                 opening_before_split = search_pool[:split_idx]
-            opening = _select_opening_units(rubric.task_id, opening_before_split, max_units=max_units)
+            opening = _select_opening_units(
+                rubric.task_id,
+                opening_before_split,
+                max_units=max_units,
+                opening_cues=opening_cues,
+            )
             opening_ids = {u.unit_id for u in opening}
 
             selected_indices: set[int] = set()
@@ -337,12 +389,22 @@ def locate_upstream_regions(
                         selected_indices.add(neighbor)
             mid_update = [search_pool[i] for i in sorted(selected_indices)][:max_units]
         else:
-            opening = _select_opening_units(rubric.task_id, opening_pool, max_units=max_units)
+            opening = _select_opening_units(
+                rubric.task_id,
+                opening_pool,
+                max_units=max_units,
+                opening_cues=opening_cues,
+            )
             opening_ids = {u.unit_id for u in opening}
             mid_region = [u for u in _slice_by_fraction(units, 0.28, 0.72) if u.unit_id not in opening_ids]
             mid_update = mid_region[:max_units]
     else:
-        opening = _select_opening_units(rubric.task_id, opening_pool, max_units=max_units)
+        opening = _select_opening_units(
+            rubric.task_id,
+            opening_pool,
+            max_units=max_units,
+            opening_cues=opening_cues,
+        )
 
     return opening, mid_update
 
@@ -366,7 +428,7 @@ def locate_target_region(
         return []
 
     # Broad region bands by expected sequence (dual-source tasks place all 3 targets after the mid update)
-    if rubric.task_id in DUAL_SOURCE_TASKS:
+    if is_dual_source_task(rubric):
         if target_order_index == 0:
             region_lo, region_hi, fallback_lo = 0.45, 1.00, 0.35
         elif target_order_index == 1:
@@ -388,7 +450,11 @@ def locate_target_region(
         return filtered if filtered else pool
 
     region = _after_origin(_slice_by_fraction(units, region_lo, region_hi))
-    cues = TARGET_CUES.get(target.id) or re.findall(r"[a-z0-9]+", target.location.lower())
+    cues = (
+        list(target.locator_cues)
+        or TARGET_CUES.get(target.id)
+        or _derive_cues_from_text([target.location, *[c.observation for c in target.checks]])
+    )
 
     def _find_hits(pool: list[DocUnit]) -> list[int]:
         scored = [(idx, _score_unit(u, cues)) for idx, u in enumerate(pool)]
