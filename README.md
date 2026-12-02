@@ -75,42 +75,62 @@ Across all 100 tasks, the **1,400 checks** split evenly into **700 Axis C** (`20
 
 On the counterfactual suite (`--paired-variants`), the evaluator additionally reports **`Pair-Flip-C`** and **`Pair-Flip-R`**, where a pair scores `1` iff both Side A and Side B pass every flipped check on the pair's focus axis.
 
+## StateLong-Bench v3.0 (Emergent-Anchor Suite)
+
+In addition to the static explicit-rule suite (`data/prompts-en.jsonl`), the repository includes **StateLong-Bench v3.0** under `data/v3/` (plus the 10-task validation prototype under `data/v3-pilot10/`), designed to eliminate prompt-copying shortcuts from stateless chunked baselines:
+
+- **Full Suite (`data/v3/prompts-en.jsonl`, `data/v3/rubrics-en.json`)**: **100 standalone English tasks** (`50 × 16K` + `50 × 32K`, 20 tasks per genre), totaling **1,500 structured checks** (`15` checks per task: `4 Axis I` + `5 Axis M` + `6 Axis E`).
+- **Concise Natural Prompts (`250–340` words)**: Written as authentic human specifications without machine labels, synthetic symbols, or downstream spoilers.
+- **Model-Authored Emergent Anchors (`73.3%` anchor-dependent checks)**: Baseline entity values and concrete running cases (`A1` in Sec 2; `A2` in Sec 6 at 16K or Sec 12 at 32K) are authored by the model within domain bounds, then transformed through **2 sequential hops** (16K: Sec 6, 10) or **3 cumulative hops** (32K: Sec 8, 16, 23).
+- **Two-Stage Evaluation (`statelong/emergent.py`, `statelong/evaluator.py`)**:
+  - **Stage 1**: Extracts model-authored `A1` / `A2` values from their source sections with verbatim quote verification (including benign quote/Markdown/LaTeX normalization) and validates domain constraints.
+  - **Stage 2**: Deterministically computes multi-hop and cross-axis ground truth via whitelisted AST evaluation (`safe_eval_expr`), resolves dynamic Sec 15 / Sec 30 summary table expectations, and grades downstream sites blindly with numeric tolerance (`±1% / ±0.01`).
+- **Three-Axis Scoring (`statelong/scoring.py`)**: Reports **`Axis I`** (Static Conventions), **`Axis M`** (Multi-Hop Evolution & Isolation), **`Axis E`** (Emergent Recall, Cross-Axis Computation & Reconciliation), **`Anchor Valid`** rate, and **`StateLong Score = length_factor × mean(I, M, E)`**.
+
 ## Repository Layout
 
 ```text
 data/
-  prompts-en.jsonl         100 benchmark prompts (50 @ 16K + 50 @ 32K across 5 genres)
-  prompts-en-preview.md    Human-readable Markdown preview of all 100 prompts
-  rubrics-en.json          100 task rubrics (1,400 checks = 700 Axis C + 700 Axis R)
+  prompts-en.jsonl         100 v2.0 prompts (50 @ 16K + 50 @ 32K across 5 genres)
+  prompts-en-preview.md    Human-readable Markdown preview of all 100 v2.0 prompts
+  rubrics-en.json          100 v2.0 task rubrics (1,400 checks = 700 Axis C + 700 Axis R)
   paired-variants-en.jsonl 20 counterfactual A/B pairs (40 variants: 10 Pair-Flip-C + 10 Pair-Flip-R)
   calibration-en.jsonl     40 labeled judge calibration excerpts
+  v3-pilot10/              10-task v3.0 validation prototype (150 checks)
+  v3/
+    prompts-en.jsonl       100 v3.0 emergent-anchor prompts (50 @ 16K + 50 @ 32K across 5 genres)
+    prompts-en-preview.md  Human-readable Markdown preview of all 100 v3.0 prompts
+    rubrics-en.json        100 v3.0 task rubrics (1,500 checks = 400 I + 500 M + 600 E)
 statelong/
-  schema.py                Dataclasses for prompts, rubrics, table specs, paired variants, and results
+  schema.py                Dataclasses for v2/v3 prompts, rubrics, emergent anchors, table specs, and results
+  emergent.py              Stage-1 anchor validation, safe AST formula evaluator, and dynamic table resolution
   tokenizer.py             o200k_base token counter and asymmetric length factor
-  indexing.py              Numbered Markdown section splitter, unit indexer, and verbatim quote verifier
+  indexing.py              Numbered Markdown section splitter, unit indexer, and normalized quote verifier
   locator.py               Section slicer, completion rate, and intermediate-section scan chunker
   table_extractors.py      Schema-driven deterministic Markdown reference-table parser
-  judge.py                 Blind OpenAI-compatible judge client and full-document contradiction scanner
-  verdict.py               4-label verdict resolver (pass / contradiction / missing / review)
-  scoring.py               Stratified 5-metric leaderboard and Pair-Flip-C / Pair-Flip-R aggregation
-  evaluator.py             End-to-end evaluator for main tasks and counterfactual pairs
+  judge.py                 Blind OpenAI-compatible judge client, Stage-1 extractor, and full-doc scanner
+  verdict.py               4-label verdict resolver (categorical, numeric tolerance, and exact_string)
+  scoring.py               Stratified leaderboard for both v2 (C/R) and v3 (I/M/E) + Pair-Flip metrics
+  evaluator.py             End-to-end evaluator for v2 main tasks, counterfactual pairs, and v3 two-stage tasks
 scripts/
-  validate_rubrics.py      Validate prompts, rubrics, paired variants, and calibration set + export preview
+  validate_rubrics.py      Validate v2.0, v3-pilot10, and v3 full-100 suites (with randomized AST dry-runs)
+  build_v3_full100.py      Reproducible compiler for the 100-task data/v3/ suite
   evaluate.py              CLI evaluator (--prompts, --paired-variants, --table-only, --full-doc-scan)
   calibrate_judge.py       Judge accuracy and quote-verification calibration script
 tests/
   test_dataset_integrity.py
   test_indexing_and_table.py
   test_verdict_scoring_and_pipeline.py
+  test_v3_emergent_pipeline.py
 ```
 
 ## Quick Start
 
 ```bash
-# 1. Validate all 100 tasks, 1,400 checks, 20 counterfactual pairs, and 40 calibration excerpts
+# 1. Validate v2.0 (100 tasks), v3-pilot10 (10 tasks), and v3.0 full suite (100 tasks / 1,500 checks)
 PYTHONPATH=. python3 scripts/validate_rubrics.py
 
-# 2. Run the unit and integrity test suite
+# 2. Run the full unit and integrity test suite
 PYTHONPATH=. pytest -v
 
 # 3. Calibrate an OpenAI-compatible judge model
@@ -119,7 +139,14 @@ export JUDGE_BASE_URL="https://api.openai.com/v1"
 export JUDGE_MODEL="gpt-6-luna"
 PYTHONPATH=. python3 scripts/calibrate_judge.py --out results/calibration_report.json
 
-# 4. Evaluate main benchmark predictions ({"id": "SL-001-16K", "response": "..."} per JSONL line)
+# 4. Evaluate v3.0 full 100-task predictions ({"id": "SLV3-001-16K", "response": "..."} per JSONL line)
+PYTHONPATH=. python3 scripts/evaluate.py \
+  --prompts data/v3/prompts-en.jsonl \
+  --rubrics data/v3/rubrics-en.json \
+  --predictions path/to/v3_predictions.jsonl \
+  --out results/v3_eval_report.json
+
+# 5. Evaluate v2.0 main benchmark predictions ({"id": "SL-001-16K", "response": "..."} per JSONL line)
 PYTHONPATH=. python3 scripts/evaluate.py \
   --prompts data/prompts-en.jsonl \
   --rubrics data/rubrics-en.json \
@@ -127,7 +154,7 @@ PYTHONPATH=. python3 scripts/evaluate.py \
   --full-doc-scan \
   --out results/eval_report.json
 
-# 5. Evaluate counterfactual A/B pairs ({"variant_id": "PAIR-C-01-A", "response": "..."} per JSONL line)
+# 6. Evaluate counterfactual A/B pairs ({"variant_id": "PAIR-C-01-A", "response": "..."} per JSONL line)
 PYTHONPATH=. python3 scripts/evaluate.py \
   --paired-variants data/paired-variants-en.jsonl \
   --rubrics data/rubrics-en.json \

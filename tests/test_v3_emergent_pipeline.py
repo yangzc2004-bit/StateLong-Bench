@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from scripts.validate_rubrics import validate_v3_pilot
+from scripts.validate_rubrics import validate_v3_full, validate_v3_pilot
 from statelong.emergent import compute_derived_values, numeric_matches, validate_anchor_extraction
 from statelong.evaluator import evaluate_document, load_prompts, load_rubrics
 from statelong.indexing import parse_document_sections, validate_evidence_quotes
@@ -439,3 +439,40 @@ def test_v3_pilot10_dataset_integrity_and_blind_prompts() -> None:
             for chk in site.checks:
                 if chk.expected_formula and chk.expected_formula.endswith("_final"):
                     assert chk.expected_formula not in prompt
+
+
+def test_v3_full100_dataset_integrity_and_blind_prompts() -> None:
+    stats = validate_v3_full(
+        Path("data/v3/prompts-en.jsonl"),
+        Path("data/v3/rubrics-en.json"),
+    )
+    assert stats["tasks"] == 100
+    assert stats["checks"] == 1500
+    assert stats["axis_I_checks"] == 400
+    assert stats["axis_M_checks"] == 500
+    assert stats["axis_E_checks"] == 600
+    assert float(stats["anchor_dependent_ratio"]) >= 0.7
+    assert int(stats["min_prompt_words"]) >= 250
+    assert int(stats["max_prompt_words"]) <= 340
+    assert int(stats["random_ast_runs"]) == 500
+
+    prompts = {p.task_id: p for p in load_prompts(Path("data/v3/prompts-en.jsonl"))}
+    bundle = load_rubrics(Path("data/v3/rubrics-en.json"))
+    tpl = bundle.evaluation["judge_templates"]["target"]
+    dummy = [DocUnit("P0001", 7, "paragraph", "Sample text.", 0, 12, 0, 3)]
+
+    all_entities: set[str] = set()
+    for tid, rubric in bundle.tasks.items():
+        p_text = prompts[tid].prompt
+        for col in rubric.table_spec.required_columns:
+            assert col in p_text, f"{tid} missing table column {col!r} in prompt"
+        for ent in rubric.table_spec.entities:
+            assert ent in p_text, f"{tid} missing entity {ent!r} in prompt"
+            all_entities.add(ent.lower())
+        for site in rubric.targets:
+            prompt = build_blind_target_judge_prompt(site, site.checks, dummy, tpl)
+            assert "gold_values" not in prompt
+            assert "expected_formula" not in prompt
+            assert "derived_values" not in prompt
+    assert len(all_entities) == 300
+
