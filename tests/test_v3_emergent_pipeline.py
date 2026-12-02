@@ -104,6 +104,58 @@ def test_benign_quote_normalization_and_fabrication_rejection() -> None:
     assert fabricated[0].verified is False
 
 
+def test_quote_verification_latex_escapes_wrappers_and_ordered_ellipsis() -> None:
+    doc = (
+        "## Section 2: Baselines\n\n"
+        "For the quadratic example we set $\\theta^{(0)} = (3, -2)$, momentum $\\beta = 0.9$, "
+        "decay ratio $\\rho = 0.5$, and loss factor $\\frac{1}{2}(a\\theta_1^2 + b\\theta_2^2)$. "
+        "Under the overload trace, $$ \\text{Overrun} = 1425 \\text{ ms} $$ exceeds the "
+        "$\\mathrm{Interactive}\\,\\mathbf{Pool}$ cap via $\\left(P_{\\text{peak}} - L_{\\text{int}}\\right) \\quad \\operatorname{ms}$.\n\n"
+        "A separate second paragraph mentions Vanilla SGD clipping threshold c = 4.0.\n"
+    )
+    _, units = parse_document_sections(doc, expected_sections=16)
+    paras = [u for u in units if u.kind == "paragraph"]
+    p1, p2 = paras[0], paras[1]
+    umap = {p1.unit_id: p1, p2.unit_id: p2}
+
+    # 1. JSON-mangled control chars (\x09heta, \x08eta, \x0dho, \x0crac, \x09ext)
+    mangled_theta = "set $\x09heta^{(0)} = (3, -2)$, momentum \x08eta = 0.9"
+    mangled_frac_rho = "decay ratio \x0dho = 0.5, and loss factor \x0crac{1}{2}(a\x09heta_1^2 + b\x09heta_2^2)"
+    mangled_text_overrun = "$$\x09ext{Overrun} = 1425 \x09ext{ ms}$$"
+    for q in (mangled_theta, mangled_frac_rho, mangled_text_overrun):
+        res = validate_evidence_quotes([EvidenceItem(unit_id=p1.unit_id, quote=q)], umap)
+        assert res[0].verified is True, f"Mangled LaTeX quote failed verification: {q!r}"
+
+    # 2. Display-only LaTeX wrappers (\text, \mathrm, \mathbf, \operatorname, \left/\right, \, \quad)
+    plain_overrun = "Overrun = 1425 ms exceeds the Interactive Pool cap via (P_{peak} - L_{int}) ms."
+    res_plain = validate_evidence_quotes([EvidenceItem(unit_id=p1.unit_id, quote=plain_overrun)], umap)
+    assert res_plain[0].verified is True
+
+    # 3. Ordered ellipsis-joined quote within the SAME DocUnit (both '...' and Unicode '…')
+    ordered_ascii = "For the quadratic example ... Overrun = 1425 ms exceeds the Interactive Pool cap"
+    ordered_unicode = "momentum \\beta = 0.9 … exceeds the Interactive Pool cap"
+    for q in (ordered_ascii, ordered_unicode):
+        res = validate_evidence_quotes([EvidenceItem(unit_id=p1.unit_id, quote=q)], umap)
+        assert res[0].verified is True, f"Valid ordered ellipsis quote failed: {q!r}"
+
+    # Negative cases that MUST remain rejected (verified=False):
+    negatives = [
+        # Out-of-order segments in the same unit
+        "Overrun = 1425 ms exceeds ... For the quadratic example",
+        # One fabricated segment
+        "For the quadratic example ... Overrun = 9999 ms exceeds the cap",
+        # Segment shorter than 8 normalized chars
+        "we set ... Overrun = 1425 ms exceeds the Interactive Pool cap",
+        # Cross-paragraph (second segment is in p2, not p1)
+        "For the quadratic example ... Vanilla SGD clipping threshold c = 4.0",
+        # Altered number inside LaTeX wrapper
+        "Overrun = 1426 ms",
+    ]
+    for bad_q in negatives:
+        res = validate_evidence_quotes([EvidenceItem(unit_id=p1.unit_id, quote=bad_q)], umap)
+        assert res[0].verified is False, f"Invalid quote falsely verified: {bad_q!r}"
+
+
 def test_stage1_anchor_validation_missing_and_invalid_constraints() -> None:
     bundle = load_rubrics(Path("data/v3-pilot10/rubrics-en.json"))
     rubric = bundle.tasks["SLV3-001-16K"]

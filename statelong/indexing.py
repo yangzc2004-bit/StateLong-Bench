@@ -286,15 +286,46 @@ _SMART_TRANS = str.maketrans(
 )
 
 
+_LATEX_TAB_SUFFIX_RE = re.compile(
+    r"\x09(?=(?:heta|ext(?:bf|it|rm|tt)?|au|imes|ilde|op|o|frac)(?![A-Za-z]))"
+)
+_LATEX_WRAPPER_RE = re.compile(
+    r"\\(?:text|textrm|textbf|textit|texttt|mathrm|mathbf|mathit|operatorname)\s*\{([^{}]*)\}"
+)
+_ELLIPSIS_SPLIT_RE = re.compile(r"(?:\.\.\.|\u2026)+")
+
+
 def _normalize_benign(s: str) -> str:
     """Normalize benign typographic/Markdown/LaTeX formatting while strictly preserving wording.
 
-    Eliminates false-negative quote rejections caused by curly vs straight quotes, dashes,
-    inline bold/backticks, LaTeX `$` math delimiters/spacing, and quote-adjacent punctuation
-    swaps (e.g. `."` vs `".`), while still rejecting any fabricated or altered wording.
+    Eliminates false-negative quote rejections caused by:
+    - JSON backslash-escape mangling of LaTeX commands (`\\theta`, `\\beta`, `\\frac`, `\\rho`, `\\text`),
+    - display-only LaTeX wrappers (`\\text{...}`, `\\mathrm{...}`, `\\mathbf{...}`, `\\mathit{...}`,
+      `\\operatorname{...}`) and sizing/spacing tokens (`\\left`, `\\right`, `\\,`, `\\;`, `\\:`, `\\quad`),
+    - curly vs straight quotes, dashes, inline bold/backticks, `$` delimiters, and quote-adjacent punctuation,
+    while still rejecting any fabricated or altered wording.
     """
-    t = s.translate(_SMART_TRANS)
-    # Strip Markdown bold/italic/code wrappers and LaTeX inline delimiters
+    t = s
+    # Restore JSON-mangled control characters produced by single-backslash LaTeX escapes
+    t = re.sub(r"\x08(?=[A-Za-z])", r"\\b", t)
+    t = re.sub(r"\x0c(?=[A-Za-z])", r"\\f", t)
+    t = re.sub(r"\x0d(?=[A-Za-z])", r"\\r", t)
+    t = _LATEX_TAB_SUFFIX_RE.sub(r"\\t", t)
+
+    t = t.translate(_SMART_TRANS)
+
+    # Unwrap display-only LaTeX command shells while preserving inner text/numbers verbatim
+    for _ in range(3):
+        unwrapped = _LATEX_WRAPPER_RE.sub(r"\1", t)
+        if unwrapped == t:
+            break
+        t = unwrapped
+    # Strip pure display sizing/spacing tokens without touching commands like \rightarrow
+    t = re.sub(r"\\(?:left|right)(?![A-Za-z])", " ", t)
+    t = re.sub(r"\\q?quad(?![A-Za-z])", " ", t)
+    t = re.sub(r"\\[,;:!]", " ", t)
+
+    # Strip Markdown bold/italic/code wrappers and LaTeX inline/display delimiters
     t = re.sub(r"\\[\(\)\[\]]", " ", t)
     t = t.replace("**", "").replace("__", "").replace("`", "").replace("$", "")
     # Normalize single asterisks used purely for italic emphasis around words
@@ -305,6 +336,25 @@ def _normalize_benign(s: str) -> str:
     t = re.sub(r"\s*([=+\-*/^_(),:|])\s*", r"\1", t)
     t = re.sub(r"\s+", " ", t.strip()).lower()
     return t
+
+
+def _match_ordered_ellipsis_quote(raw_quote: str, norm_unit: str) -> bool:
+    """Verify an ellipsis-joined quote iff >=2 segments (each >=8 norm chars) match strictly in order."""
+    if not _ELLIPSIS_SPLIT_RE.search(raw_quote):
+        return False
+    raw_parts = [part.strip() for part in _ELLIPSIS_SPLIT_RE.split(raw_quote) if part.strip()]
+    if len(raw_parts) < 2:
+        return False
+    norm_parts = [_normalize_benign(part) for part in raw_parts]
+    if any(len(seg) < 8 for seg in norm_parts):
+        return False
+    pos = 0
+    for seg in norm_parts:
+        idx = norm_unit.find(seg, pos)
+        if idx < 0:
+            return False
+        pos = idx + len(seg)
+    return True
 
 
 def validate_evidence_quotes(
@@ -335,6 +385,18 @@ def validate_evidence_quotes(
         norm_unit = _normalize_benign(unit.text)
         norm_quote = _normalize_benign(item.quote)
         if norm_quote and len(norm_quote) >= 3 and norm_quote in norm_unit:
+            validated.append(
+                EvidenceItem(
+                    unit_id=item.unit_id,
+                    quote=item.quote,
+                    verified=True,
+                    char_offset=unit.char_start,
+                    token_offset=unit.token_start,
+                )
+            )
+            continue
+
+        if _match_ordered_ellipsis_quote(item.quote, norm_unit):
             validated.append(
                 EvidenceItem(
                     unit_id=item.unit_id,
