@@ -1,3 +1,11 @@
+from .emergent import (
+    compute_derived_values,
+    numeric_matches,
+    resolve_dynamic_table_spec,
+    safe_eval_expr,
+    string_matches,
+    validate_anchor_extraction,
+)
 from .evaluator import (
     apply_paired_overrides,
     evaluate_document,
@@ -17,6 +25,7 @@ __all__ = [
     "OpenAICompatibleJudge",
     "apply_paired_overrides",
     "check_length_band",
+    "compute_derived_values",
     "compute_length_factor",
     "compute_paired_flip_metrics",
     "count_tokens",
@@ -28,7 +37,12 @@ __all__ = [
     "load_paired_variants",
     "load_prompts",
     "load_rubrics",
+    "numeric_matches",
     "parse_document_sections",
+    "resolve_dynamic_table_spec",
+    "safe_eval_expr",
+    "string_matches",
     "summarize_evaluation",
+    "validate_anchor_extraction",
     "validate_evidence_quotes",
 ]

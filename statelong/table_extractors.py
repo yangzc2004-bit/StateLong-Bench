@@ -82,9 +82,18 @@ def _cell_matches_expected(cell_val: str, expected_variants: list[str]) -> bool:
                 opposite = {"yes": "no", "no": "yes", "true": "false", "false": "true"}[vn]
                 if not re.search(rf"\b{re.escape(opposite)}\b", cn):
                     return True
-        elif re.fullmatch(r"[0-9]+(?:\.[0-9]+)?%?", vn):
+        elif re.fullmatch(r"[-+]?[0-9]+(?:\.[0-9]+)?%?", vn):
             if re.search(rf"(?<![0-9.]){re.escape(vn)}(?![0-9.])", cn):
                 return True
+            try:
+                exp_f = float(vn.rstrip("%"))
+                for num_m in re.finditer(r"[-+]?\d[\d,]*(?:\.\d+)?", cn):
+                    obs_f = float(num_m.group(0).replace(",", ""))
+                    tol = max(0.01, 0.01 * abs(exp_f))
+                    if abs(obs_f - exp_f) <= tol:
+                        return True
+            except ValueError:
+                pass
         else:
             if vn in cn or _norm(vn) in _norm(cn):
                 return True

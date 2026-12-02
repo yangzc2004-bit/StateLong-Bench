@@ -6,11 +6,19 @@ import re
 from pathlib import Path
 from typing import Any
 
+from .emergent import (
+    compute_derived_values,
+    resolve_dynamic_table_spec,
+    safe_eval_expr,
+    validate_anchor_extraction,
+)
 from .indexing import parse_document_sections, validate_evidence_quotes
 from .judge import JudgeClient
 from .locator import compute_completion_rate, get_non_target_scan_chunks, get_section_units
 from .schema import (
+    AnchorExtractionResult,
     CheckObservation,
+    CheckSpec,
     CheckVerdict,
     DocSection,
     DocUnit,
@@ -125,6 +133,38 @@ def evaluate_setup_completeness(
     )
 
 
+def _blocked_anchor_verdict(
+    chk: CheckSpec,
+    site_id: str,
+    failed_anchors: list[AnchorExtractionResult],
+) -> CheckVerdict:
+    """Resolve a check whose required upstream emergent anchor(s) failed Stage-1 validation."""
+    statuses = {a.status for a in failed_anchors}
+    if "invalid_constraint" in statuses:
+        label = "contradiction"
+    elif "missing" in statuses:
+        label = "missing"
+    else:
+        label = "review"
+    reasons = [
+        f"{a.anchor_id} (Sec {a.source_section}, {a.status}): {'; '.join(a.constraint_errors) or a.status}"
+        for a in failed_anchors
+    ]
+    return CheckVerdict(
+        check_id=chk.id,
+        site_id=site_id,
+        section=chk.section,
+        axis=chk.axis,
+        subdim=chk.subdim,
+        label=label,  # type: ignore[arg-type]
+        observed_value=None,
+        gold_values=list(chk.gold_values),
+        route_used="table_code" if chk.route == "table" else "judge",
+        evidence=[ev for a in failed_anchors for ev in a.evidence],
+        detail="Upstream emergent anchor failed: " + " | ".join(reasons),
+    )
+
+
 def evaluate_document(
     *,
     prompt_item: PromptItem,
@@ -137,7 +177,7 @@ def evaluate_document(
     run_full_doc_scan: bool = False,
     doc_id: str | None = None,
 ) -> TaskEvalResult:
-    """Evaluate one generated long-form document against all 14 pinned checks in `rubric`."""
+    """Evaluate one generated long-form document against all pinned checks in `rubric` (v2 or v3)."""
     output_tokens = count_tokens(response_text)
     in_band = check_length_band(output_tokens, rubric.length_tier)
     length_factor = compute_length_factor(output_tokens, rubric.length_tier)
@@ -151,6 +191,52 @@ def evaluate_document(
     setup_result = evaluate_setup_completeness(rubric, sections)
     target_tpl = str(rubric_bundle.evaluation.get("judge_templates", {}).get("target", ""))
 
+    # Stage 1 (v3 emergent rubrics only): extract and validate author-chosen anchors
+    anchor_results: list[AnchorExtractionResult] = []
+    anchor_results_by_id: dict[str, AnchorExtractionResult] = {}
+    anchor_validity_rate: float | None = None
+    derived_env: dict[str, Any] = {}
+    active_table_spec = rubric.table_spec
+
+    if rubric.is_emergent and rubric.emergent_anchors:
+        for aspec in rubric.emergent_anchors:
+            src_units = get_section_units(sections, aspec.source_section)
+            src_map = {u.unit_id: u for u in src_units}
+            if not src_units:
+                ares = AnchorExtractionResult(
+                    anchor_id=aspec.id,
+                    source_section=aspec.source_section,
+                    status="missing",
+                    values={},
+                    evidence=[],
+                    constraint_errors=[f"Source {rubric.section_label} {aspec.source_section} absent"],
+                )
+            elif judge is not None and hasattr(judge, "extract_emergent_anchor"):
+                raw_vals, raw_ev = judge.extract_emergent_anchor(aspec, src_units)  # type: ignore[attr-defined]
+                ares = validate_anchor_extraction(
+                    aspec,
+                    raw_vals,
+                    raw_ev,
+                    src_map,
+                    require_verified_quote=require_verified_quote,
+                )
+            else:
+                ares = AnchorExtractionResult(
+                    anchor_id=aspec.id,
+                    source_section=aspec.source_section,
+                    status="uncertain",
+                    values={},
+                    evidence=[],
+                    constraint_errors=["No judge client with extract_emergent_anchor configured"],
+                )
+            anchor_results.append(ares)
+            anchor_results_by_id[aspec.id] = ares
+
+        anchor_validity_rate = sum(1 for r in anchor_results if r.status == "valid") / len(anchor_results)
+        derived_env = compute_derived_values(rubric, anchor_results_by_id)
+        active_table_spec = resolve_dynamic_table_spec(rubric, derived_env)
+
+    # Stage 2: inspect downstream target sites
     site_results: list[SiteEvalResult] = []
     for site in rubric.targets:
         sec_units = get_section_units(sections, site.section)
@@ -160,6 +246,14 @@ def evaluate_document(
 
         if not sec_found:
             for chk in site.checks:
+                failed_anchors = [
+                    anchor_results_by_id[aid]
+                    for aid in chk.depends_on_anchors
+                    if aid in anchor_results_by_id and anchor_results_by_id[aid].status != "valid"
+                ]
+                if any(a.status == "invalid_constraint" for a in failed_anchors):
+                    verdicts.append(_blocked_anchor_verdict(chk, site.id, failed_anchors))
+                    continue
                 obs = CheckObservation(
                     check_id=chk.id,
                     state="absent",
@@ -184,14 +278,28 @@ def evaluate_document(
             )
             continue
 
-        # Dual-track: deterministic Markdown table parser first for table checks
-        table_checks = [c for c in site.checks if c.route == "table"]
+        # Partition checks blocked by invalid/missing upstream emergent anchors
+        blocked_verdicts: dict[str, CheckVerdict] = {}
+        active_checks: list[CheckSpec] = []
+        for chk in site.checks:
+            failed_anchors = [
+                anchor_results_by_id[aid]
+                for aid in chk.depends_on_anchors
+                if aid in anchor_results_by_id and anchor_results_by_id[aid].status != "valid"
+            ]
+            if failed_anchors:
+                blocked_verdicts[chk.id] = _blocked_anchor_verdict(chk, site.id, failed_anchors)
+            else:
+                active_checks.append(chk)
+
+        # Dual-track: deterministic Markdown table parser first for active table checks
+        table_checks = [c for c in active_checks if c.route == "table"]
         resolved_obs: dict[str, CheckObservation] = {}
         if table_checks:
-            resolved_obs.update(extract_table_checks(rubric.table_spec, table_checks, sec_units))
+            resolved_obs.update(extract_table_checks(active_table_spec, table_checks, sec_units))
 
-        # Escalate any unresolved table checks + all text checks to the blind judge
-        judge_checks = [c for c in site.checks if c.id not in resolved_obs]
+        # Escalate any unresolved active table checks + active text checks to the blind judge
+        judge_checks = [c for c in active_checks if c.id not in resolved_obs]
         if judge_checks and judge is not None:
             judge_obs = judge.observe_target(site, judge_checks, sec_units, target_tpl)
             for cid, obs in judge_obs.items():
@@ -199,6 +307,10 @@ def evaluate_document(
                 resolved_obs[cid] = obs
 
         for chk in site.checks:
+            if chk.id in blocked_verdicts:
+                verdicts.append(blocked_verdicts[chk.id])
+                continue
+
             obs = resolved_obs.get(chk.id)
             if obs is None:
                 obs = CheckObservation(
@@ -210,8 +322,37 @@ def evaluate_document(
                     inspected_unit_ids=[u.unit_id for u in sec_units],
                     notes="No judge client configured for non-deterministic check.",
                 )
+
+            expected_val: Any = None
+            if chk.expected_formula:
+                try:
+                    expected_val = safe_eval_expr(chk.expected_formula, derived_env)
+                except Exception as exc:
+                    verdicts.append(
+                        CheckVerdict(
+                            check_id=chk.id,
+                            site_id=site.id,
+                            section=chk.section,
+                            axis=chk.axis,
+                            subdim=chk.subdim,
+                            label="review",
+                            observed_value=obs.value,
+                            gold_values=list(chk.gold_values),
+                            route_used=obs.route_used,
+                            evidence=obs.evidence,
+                            detail=f"Could not resolve expected_formula {chk.expected_formula!r}: {exc}",
+                        )
+                    )
+                    continue
+
             verdicts.append(
-                resolve_check_verdict(chk, site.id, obs, require_verified_quote=require_verified_quote)
+                resolve_check_verdict(
+                    chk,
+                    site.id,
+                    obs,
+                    require_verified_quote=require_verified_quote,
+                    expected_value=expected_val,
+                )
             )
 
         site_passed = bool(verdicts) and all(v.label == "pass" for v in verdicts)
@@ -272,6 +413,7 @@ def evaluate_document(
         in_length_band=in_band,
         completion_rate=completion_rate,
         setup_rate=setup_result.setup_rate,
+        anchor_validity_rate=anchor_validity_rate,
         full_doc_scan_status=full_doc_scan_status,
         extra_contradictions=extra_contradictions,
     )
@@ -292,6 +434,8 @@ def evaluate_document(
         completion_rate=completion_rate,
         setup=setup_result,
         sites=site_results,
+        emergent_anchors=anchor_results,
+        derived_values=derived_env,
         full_doc_scan_status=full_doc_scan_status,  # type: ignore[arg-type]
         full_doc_scan_coverage=full_doc_scan_coverage,
         extra_contradictions=extra_contradictions,

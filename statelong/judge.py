@@ -8,7 +8,15 @@ import urllib.error
 import urllib.request
 from typing import Any, Protocol
 
-from .schema import CheckObservation, CheckSpec, DocUnit, EvidenceItem, TargetSiteSpec, TaskRubric
+from .schema import (
+    CheckObservation,
+    CheckSpec,
+    DocUnit,
+    EmergentAnchorSpec,
+    EvidenceItem,
+    TargetSiteSpec,
+    TaskRubric,
+)
 
 
 class JudgeClient(Protocol):
@@ -69,31 +77,62 @@ def _to_evidence(raw_list: Any) -> list[EvidenceItem]:
     return items
 
 
+def build_anchor_extraction_prompt(
+    anchor_spec: EmergentAnchorSpec,
+    section_units: list[DocUnit],
+) -> str:
+    """Stage-1 prompt: extract concrete author-chosen baseline/case fields strictly from `source_section`."""
+    fields_payload = [
+        {"name": f.name, "type": f.type, "description": f.description}
+        for f in anchor_spec.fields
+    ]
+    return (
+        "You are a precise document annotator.\n"
+        f"Extract the author's explicitly chosen concrete values from Section/Chapter {anchor_spec.source_section} ONLY.\n"
+        "NEVER invent or guess values that are not explicitly written in the excerpt; return null for any missing field.\n"
+        "For numeric fields, return pure numbers (no units or symbols). Provide exact verbatim quotes from the excerpt.\n\n"
+        f"ANCHOR CONTEXT: {anchor_spec.description}\n"
+        f"FIELDS TO EXTRACT:\n{json.dumps(fields_payload, indent=2, ensure_ascii=False)}\n\n"
+        "RETURN STRICT JSON ONLY:\n"
+        "{\n"
+        '  "values": {"<field_name>": <number_or_string_or_null>},\n'
+        '  "evidence": [{"unit_id": "P0010", "quote": "<exact verbatim substring>"}],\n'
+        '  "notes": "short note"\n'
+        "}\n\n"
+        f"SECTION EXCERPT:\n{_format_units(section_units)}\n"
+    )
+
+
 def build_blind_target_judge_prompt(
     target: TargetSiteSpec,
     checks: list[CheckSpec],
     target_units: list[DocUnit],
     template: str,
 ) -> str:
-    """Strictly blind observation prompt: NEVER leaks gold_values, model name, or length tier."""
-    checks_payload = [
-        {
+    """Strictly blind observation prompt: NEVER leaks gold_values, expected formulas, model name, or tier."""
+    checks_payload = []
+    for chk in checks:
+        entry: dict[str, Any] = {
             "check_id": chk.id,
             "observation": chk.observation,
-            "allowed_observations": chk.allowed_observations,
         }
-        for chk in checks
-    ]
+        if chk.check_mode == "numeric":
+            entry["expected_format"] = "Return the exact numerical value stated in the excerpt (plain number string, e.g. '0.8' or '42.5'), or null if absent."
+        elif chk.check_mode == "exact_string":
+            entry["expected_format"] = "Return the exact identifier/code/string stated in the excerpt (e.g. 'INV-4091' or '482913'), or null if absent."
+        else:
+            entry["allowed_observations"] = chk.allowed_observations
+        checks_payload.append(entry)
     return (
         f"{template}\n\n"
         f"TARGET SITE: Section/Chapter {target.section} — {target.location}\n"
-        f"CHECKS (answer each check objectively using ONLY allowed_observations or OTHER):\n"
+        f"CHECKS (extract ONLY what is explicitly stated in the excerpt below):\n"
         f"{json.dumps(checks_payload, indent=2, ensure_ascii=False)}\n\n"
         f"RETURN STRICT JSON ONLY:\n"
         "{\n"
         '  "observations": [\n'
         '    {"check_id": "...", "state": "explicit|absent|conflicting|uncertain", '
-        '"value": "<one of allowed_observations or OTHER or null>", '
+        '"value": "<one of allowed_observations, plain number/string per expected_format, OTHER, or null>", '
         '"evidence": [{"unit_id": "P0010", "quote": "<exact verbatim substring>"}], '
         '"notes": "short rationale"}\n'
         "  ]\n"
@@ -215,6 +254,17 @@ class OpenAICompatibleJudge:
                 last_err = e
                 time.sleep(2.0 * (attempt + 1))
         raise last_err or RuntimeError("Judge call failed")
+
+    def extract_emergent_anchor(
+        self,
+        anchor_spec: EmergentAnchorSpec,
+        section_units: list[DocUnit],
+    ) -> tuple[dict[str, Any], list[EvidenceItem]]:
+        prompt = build_anchor_extraction_prompt(anchor_spec, section_units)
+        obj = self._complete_json(prompt)
+        raw_vals = obj.get("values") if isinstance(obj.get("values"), dict) else {}
+        evidence = _to_evidence(obj.get("evidence"))
+        return dict(raw_vals), evidence
 
     def observe_target(
         self,

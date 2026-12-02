@@ -4,11 +4,26 @@ from dataclasses import asdict, dataclass, field
 from typing import Any, Literal
 
 LengthTier = Literal["16K", "32K"]
-AxisCode = Literal["C", "R"]
-SubDimCode = Literal["Def", "State", "Premise", "Update", "Closure"]
+AxisCode = Literal["C", "R", "I", "M", "E"]
+SubDimCode = Literal[
+    "Def",
+    "State",
+    "Premise",
+    "Update",
+    "Closure",
+    "Notation",
+    "Boundary",
+    "Baseline",
+    "Evolution",
+    "Isolation",
+    "Recall",
+    "CrossAxis",
+    "Reconciliation",
+]
 EvidenceRoute = Literal["table", "judge"]
 VerdictLabel = Literal["pass", "contradiction", "missing", "review"]
 ObsState = Literal["explicit", "absent", "conflicting", "uncertain"]
+CheckMode = Literal["categorical", "numeric", "exact_string", "table"]
 
 GENRES: tuple[str, ...] = (
     "Textbooks & Course Monographs",
@@ -18,12 +33,20 @@ GENRES: tuple[str, ...] = (
     "Investigative Journalism Dossiers",
 )
 
-SUBDIM_TO_AXIS: dict[SubDimCode, AxisCode] = {
+SUBDIM_TO_AXIS: dict[str, AxisCode] = {
     "Def": "C",
     "State": "C",
     "Premise": "R",
     "Update": "R",
     "Closure": "R",
+    "Notation": "I",
+    "Boundary": "I",
+    "Baseline": "M",
+    "Evolution": "M",
+    "Isolation": "M",
+    "Recall": "E",
+    "CrossAxis": "E",
+    "Reconciliation": "E",
 }
 
 
@@ -77,10 +100,68 @@ class SetupRequirement:
 
 
 @dataclass
+class AnchorFieldSpec:
+    name: str
+    type: Literal["float", "int", "str"]
+    description: str
+    min_val: float | None = None
+    max_val: float | None = None
+    pattern: str | None = None
+    nonzero: bool = False
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> AnchorFieldSpec:
+        return cls(
+            name=str(data["name"]),
+            type=data.get("type", "str"),
+            description=str(data.get("description", "")),
+            min_val=float(data["min_val"]) if data.get("min_val") is not None else None,
+            max_val=float(data["max_val"]) if data.get("max_val") is not None else None,
+            pattern=str(data["pattern"]) if data.get("pattern") else None,
+            nonzero=bool(data.get("nonzero", False)),
+        )
+
+
+@dataclass
+class EmergentAnchorSpec:
+    id: str
+    source_section: int
+    description: str
+    fields: list[AnchorFieldSpec]
+    constraints: list[str] = field(default_factory=list)
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> EmergentAnchorSpec:
+        return cls(
+            id=str(data["id"]),
+            source_section=int(data["source_section"]),
+            description=str(data.get("description", "")),
+            fields=[AnchorFieldSpec.from_dict(f) for f in data.get("fields", [])],
+            constraints=[str(c) for c in data.get("constraints", []) if str(c).strip()],
+        )
+
+
+@dataclass
+class DerivedValueSpec:
+    name: str
+    expression: str
+    depends_on: list[str] = field(default_factory=list)
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> DerivedValueSpec:
+        return cls(
+            name=str(data["name"]),
+            expression=str(data["expression"]),
+            depends_on=[str(x) for x in data.get("depends_on", []) if str(x).strip()],
+        )
+
+
+@dataclass
 class TableColumnRule:
     column_name: str
     aliases: list[str] = field(default_factory=list)
     expected_by_entity: dict[str, list[str]] = field(default_factory=dict)
+    expected_formula_by_entity: dict[str, str] = field(default_factory=dict)
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> TableColumnRule:
@@ -90,6 +171,11 @@ class TableColumnRule:
             expected_by_entity={
                 str(k): [str(v) for v in vals]
                 for k, vals in data.get("expected_by_entity", {}).items()
+            },
+            expected_formula_by_entity={
+                str(k): str(v)
+                for k, v in data.get("expected_formula_by_entity", {}).items()
+                if str(v).strip()
             },
         )
 
@@ -128,6 +214,11 @@ class CheckSpec:
     allowed_observations: list[str]
     gold_values: list[str]
     table_check_kind: Literal["none", "presence", "column_match"] = "none"
+    check_mode: CheckMode = "categorical"
+    depends_on_anchors: list[str] = field(default_factory=list)
+    expected_formula: str | None = None
+    numeric_rel_tol: float = 0.01
+    numeric_abs_tol: float = 0.01
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> CheckSpec:
@@ -138,9 +229,14 @@ class CheckSpec:
             subdim=data["subdim"],
             route=data["route"],
             observation=str(data["observation"]),
-            allowed_observations=[str(x) for x in data["allowed_observations"]],
-            gold_values=[str(x) for x in data["gold_values"]],
+            allowed_observations=[str(x) for x in data.get("allowed_observations", [])],
+            gold_values=[str(x) for x in data.get("gold_values", [])],
             table_check_kind=data.get("table_check_kind", "none"),
+            check_mode=data.get("check_mode", "categorical"),
+            depends_on_anchors=[str(x) for x in data.get("depends_on_anchors", []) if str(x).strip()],
+            expected_formula=str(data["expected_formula"]) if data.get("expected_formula") else None,
+            numeric_rel_tol=float(data.get("numeric_rel_tol", 0.01)),
+            numeric_abs_tol=float(data.get("numeric_abs_tol", 0.01)),
         )
 
 
@@ -176,10 +272,17 @@ class TaskRubric:
     rule_summary: str
     table_spec: TableSpec
     targets: list[TargetSiteSpec]
+    schema_version: str = "2.0"
+    emergent_anchors: list[EmergentAnchorSpec] = field(default_factory=list)
+    derived_values: list[DerivedValueSpec] = field(default_factory=list)
 
     @property
     def all_checks(self) -> list[CheckSpec]:
         return [c for t in self.targets for c in t.checks]
+
+    @property
+    def is_emergent(self) -> bool:
+        return bool(self.emergent_anchors) or self.schema_version.startswith("3")
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> TaskRubric:
@@ -192,11 +295,14 @@ class TaskRubric:
             length_tier=tier,
             expected_sections=int(data.get("expected_sections", default_sections)),
             section_label=data.get("section_label", "Section"),
-            setup_sections=[int(s) for s in data["setup_sections"]],
+            setup_sections=[int(s) for s in data.get("setup_sections", [])],
             setup_requirements=[SetupRequirement.from_dict(r) for r in data.get("setup_requirements", [])],
             rule_summary=str(data.get("rule_summary", "")),
             table_spec=TableSpec.from_dict(data["table_spec"]),
             targets=[TargetSiteSpec.from_dict(t) for t in data["targets"]],
+            schema_version=str(data.get("schema_version", "2.0")),
+            emergent_anchors=[EmergentAnchorSpec.from_dict(a) for a in data.get("emergent_anchors", [])],
+            derived_values=[DerivedValueSpec.from_dict(d) for d in data.get("derived_values", [])],
         )
 
 
@@ -368,6 +474,21 @@ class SetupEvalResult:
 
 
 @dataclass
+class AnchorExtractionResult:
+    anchor_id: str
+    source_section: int
+    status: Literal["valid", "missing", "invalid_constraint", "uncertain"]
+    values: dict[str, Any] = field(default_factory=dict)
+    evidence: list[EvidenceItem] = field(default_factory=list)
+    constraint_errors: list[str] = field(default_factory=list)
+
+    def to_dict(self) -> dict[str, Any]:
+        payload = asdict(self)
+        payload["evidence"] = [e.to_dict() for e in self.evidence]
+        return payload
+
+
+@dataclass
 class TaskEvalResult:
     id: str
     task_id: str
@@ -384,13 +505,15 @@ class TaskEvalResult:
     completion_rate: float
     setup: SetupEvalResult
     sites: list[SiteEvalResult]
+    emergent_anchors: list[AnchorExtractionResult] = field(default_factory=list)
+    derived_values: dict[str, Any] = field(default_factory=dict)
     full_doc_scan_status: Literal["scanned", "not_scanned", "scan_error"] = "not_scanned"
     full_doc_scan_coverage: dict[str, int] = field(default_factory=dict)
     extra_contradictions: list[dict[str, Any]] = field(default_factory=list)
     metrics: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        payload = {
             "id": self.id,
             "task_id": self.task_id,
             "title": self.title,
@@ -411,3 +534,8 @@ class TaskEvalResult:
             "extra_contradictions": list(self.extra_contradictions),
             "metrics": dict(self.metrics),
         }
+        if self.emergent_anchors:
+            payload["emergent_anchors"] = [a.to_dict() for a in self.emergent_anchors]
+        if self.derived_values:
+            payload["derived_values"] = dict(self.derived_values)
+        return payload

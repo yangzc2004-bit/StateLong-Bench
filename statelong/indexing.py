@@ -272,15 +272,46 @@ def index_document(text: str, *, expected_sections: int = 32) -> list[DocUnit]:
     return units
 
 
-def _normalize_ws(s: str) -> str:
-    return re.sub(r"\s+", " ", s.strip()).lower()
+_SMART_TRANS = str.maketrans(
+    {
+        "\u2018": "'",
+        "\u2019": "'",
+        "\u201c": '"',
+        "\u201d": '"',
+        "\u2013": "-",
+        "\u2014": "-",
+        "\u2212": "-",
+        "\u00a0": " ",
+    }
+)
+
+
+def _normalize_benign(s: str) -> str:
+    """Normalize benign typographic/Markdown/LaTeX formatting while strictly preserving wording.
+
+    Eliminates false-negative quote rejections caused by curly vs straight quotes, dashes,
+    inline bold/backticks, LaTeX `$` math delimiters/spacing, and quote-adjacent punctuation
+    swaps (e.g. `."` vs `".`), while still rejecting any fabricated or altered wording.
+    """
+    t = s.translate(_SMART_TRANS)
+    # Strip Markdown bold/italic/code wrappers and LaTeX inline delimiters
+    t = re.sub(r"\\[\(\)\[\]]", " ", t)
+    t = t.replace("**", "").replace("__", "").replace("`", "").replace("$", "")
+    # Normalize single asterisks used purely for italic emphasis around words
+    t = re.sub(r"(?<!\w)\*([^*\n]+)\*(?!\w)", r"\1", t)
+    # Normalize punctuation inside vs outside closing quotes: `."` -> `".`, `,"` -> `",`
+    t = re.sub(r'([.,;:!?])(["\'])', r"\2\1", t)
+    # Normalize spacing around common math operators so `c=0.5`, `c = 0.5`, `θ^(t)` match cleanly
+    t = re.sub(r"\s*([=+\-*/^_(),:|])\s*", r"\1", t)
+    t = re.sub(r"\s+", " ", t.strip()).lower()
+    return t
 
 
 def validate_evidence_quotes(
     evidence: list[EvidenceItem],
     units_by_id: dict[str, DocUnit],
 ) -> list[EvidenceItem]:
-    """Verify every cited quote verbatim (case/whitespace-normalized) against its cited DocUnit."""
+    """Verify every cited quote verbatim against its cited DocUnit with benign typographic normalization."""
     validated: list[EvidenceItem] = []
     for item in evidence:
         unit = units_by_id.get(item.unit_id)
@@ -301,9 +332,9 @@ def validate_evidence_quotes(
             )
             continue
 
-        norm_unit = _normalize_ws(unit.text)
-        norm_quote = _normalize_ws(item.quote)
-        if norm_quote and norm_quote in norm_unit:
+        norm_unit = _normalize_benign(unit.text)
+        norm_quote = _normalize_benign(item.quote)
+        if norm_quote and len(norm_quote) >= 3 and norm_quote in norm_unit:
             validated.append(
                 EvidenceItem(
                     unit_id=item.unit_id,
