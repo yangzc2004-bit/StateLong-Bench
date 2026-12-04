@@ -50,6 +50,9 @@ SUBDIM_TO_AXIS: dict[str, AxisCode] = {
 }
 
 
+SplitName = Literal["core", "extended"]
+
+
 @dataclass
 class PromptItem:
     id: str
@@ -61,6 +64,7 @@ class PromptItem:
     expected_sections: int
     section_label: Literal["Section", "Chapter"]
     prompt: str
+    split: SplitName = "core"
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -79,6 +83,7 @@ class PromptItem:
             expected_sections=int(data.get("expected_sections", default_sections)),
             section_label=data.get("section_label", "Section"),
             prompt=str(data["prompt"]),
+            split=data.get("split", "core"),
         )
 
 
@@ -272,7 +277,8 @@ class TaskRubric:
     rule_summary: str
     table_spec: TableSpec
     targets: list[TargetSiteSpec]
-    schema_version: str = "2.0"
+    schema_version: str = "3.0"
+    split: SplitName = "core"
     emergent_anchors: list[EmergentAnchorSpec] = field(default_factory=list)
     derived_values: list[DerivedValueSpec] = field(default_factory=list)
 
@@ -300,7 +306,8 @@ class TaskRubric:
             rule_summary=str(data.get("rule_summary", "")),
             table_spec=TableSpec.from_dict(data["table_spec"]),
             targets=[TargetSiteSpec.from_dict(t) for t in data["targets"]],
-            schema_version=str(data.get("schema_version", "2.0")),
+            schema_version=str(data.get("schema_version", "3.0")),
+            split=data.get("split", "core"),
             emergent_anchors=[EmergentAnchorSpec.from_dict(a) for a in data.get("emergent_anchors", [])],
             derived_values=[DerivedValueSpec.from_dict(d) for d in data.get("derived_values", [])],
         )
@@ -507,6 +514,7 @@ class TaskEvalResult:
     sites: list[SiteEvalResult]
     emergent_anchors: list[AnchorExtractionResult] = field(default_factory=list)
     derived_values: dict[str, Any] = field(default_factory=dict)
+    split: SplitName = "core"
     full_doc_scan_status: Literal["scanned", "not_scanned", "scan_error"] = "not_scanned"
     full_doc_scan_coverage: dict[str, int] = field(default_factory=dict)
     extra_contradictions: list[dict[str, Any]] = field(default_factory=list)
@@ -516,6 +524,7 @@ class TaskEvalResult:
         payload = {
             "id": self.id,
             "task_id": self.task_id,
+            "split": self.split,
             "title": self.title,
             "genre": self.genre,
             "length_tier": self.length_tier,

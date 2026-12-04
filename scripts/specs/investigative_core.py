@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from scripts.v3_specs.compiler import build_task_pair, load_pilot10_task, verify_task_list
+from scripts.specs.compiler import build_task_pair, load_pilot10_task, verify_task_list
 
 GENRE = "Investigative Journalism Dossiers"
 

@@ -1,4 +1,4 @@
-"""Shared compiler, pilot importer, and randomized AST dry-run verifier for StateLong-Bench v3.0."""
+"""Shared task compiler and randomized AST dry-run verifier for StateLong-Bench (200 tasks)."""
 from __future__ import annotations
 
 import copy
@@ -46,8 +46,9 @@ EVALUATION_META = {
     },
     "checks_per_task": 15,
     "axis_split_per_task": {"I": 4, "M": 5, "E": 6},
-    "total_tasks": 100,
-    "total_checks": 1500,
+    "splits": {"core": 100, "extended": 100},
+    "total_tasks": 200,
+    "total_checks": 3000,
 }
 
 _CJK_RE = re.compile(r"[\u4e00-\u9fff]")
@@ -68,44 +69,54 @@ _BANNED_CLICHE_PATTERNS = [
 ]
 
 
+_SEED10_CACHE: tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]] | None = None
+
+
 def load_pilot10_task(old_task_id: str, new_task_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Import one validated pilot10 task and cleanly re-index its task_id and check IDs."""
-    p_path = Path("data/v3-pilot10/prompts-en.jsonl")
-    r_path = Path("data/v3-pilot10/rubrics-en.json")
+    """Load one foundational core task from in-memory core_seed10 and re-index it cleanly."""
+    global _SEED10_CACHE
+    if _SEED10_CACHE is None:
+        from scripts.specs.core_seed10 import _build_tasks
 
-    prompt_obj: dict[str, Any] | None = None
-    for line in p_path.read_text(encoding="utf-8").splitlines():
-        if line.strip():
-            obj = json.loads(line)
-            if obj["task_id"] == old_task_id:
-                prompt_obj = copy.deepcopy(obj)
-                break
-    assert prompt_obj is not None, f"Pilot task {old_task_id} not found in {p_path}"
+        prompts, rubrics = _build_tasks()
+        _SEED10_CACHE = (
+            {p["task_id"]: p for p in prompts},
+            {r["task_id"]: r for r in rubrics},
+        )
+    p_map, r_map = _SEED10_CACHE
+    return reindex_task_pair(p_map[old_task_id], r_map[old_task_id], new_task_id=new_task_id, split="core")
 
-    bundle = json.loads(r_path.read_text(encoding="utf-8"))
-    rubric_obj: dict[str, Any] | None = None
-    for t in bundle["tasks"]:
-        if t["task_id"] == old_task_id:
-            rubric_obj = copy.deepcopy(t)
-            break
-    assert rubric_obj is not None, f"Pilot rubric {old_task_id} not found in {r_path}"
 
-    prompt_obj["id"] = new_task_id
-    prompt_obj["task_id"] = new_task_id
-    rubric_obj["task_id"] = new_task_id
+def reindex_task_pair(
+    prompt_obj: dict[str, Any],
+    rubric_obj: dict[str, Any],
+    *,
+    new_task_id: str,
+    split: str = "core",
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Deep-copy one (prompt, rubric) pair and assign a unified task_id + split tag."""
+    p = copy.deepcopy(prompt_obj)
+    r = copy.deepcopy(rubric_obj)
+    old_tid = str(p["task_id"])
 
-    # Rewrite check IDs and table_spec.column_rules keys
+    p["id"] = new_task_id
+    p["task_id"] = new_task_id
+    p["split"] = split
+    r["task_id"] = new_task_id
+    r["split"] = split
+    r["schema_version"] = "3.0"
+
     new_col_rules: dict[str, Any] = {}
-    for cid, rule in rubric_obj["table_spec"]["column_rules"].items():
-        new_cid = cid.replace(old_task_id, new_task_id, 1)
+    for cid, rule in r["table_spec"]["column_rules"].items():
+        new_cid = cid.replace(old_tid, new_task_id, 1)
         new_col_rules[new_cid] = rule
-    rubric_obj["table_spec"]["column_rules"] = new_col_rules
+    r["table_spec"]["column_rules"] = new_col_rules
 
-    for tgt in rubric_obj["targets"]:
-        for chk in tgt["checks"]:
-            chk["id"] = chk["id"].replace(old_task_id, new_task_id, 1)
+    for tgt in r["targets"]:
+        for c in tgt["checks"]:
+            c["id"] = c["id"].replace(old_tid, new_task_id, 1)
 
-    return prompt_obj, rubric_obj
+    return p, r
 
 
 def chk(
@@ -190,8 +201,9 @@ def build_task_pair(
     i4: tuple[str, list[str], list[str]],
     e5: tuple[str, str, str],
     e6: tuple[str, str],
+    split: str = "extended",
 ) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Compile one bespoke v3.0 task into (prompt_dict, rubric_dict)."""
+    """Compile one bespoke StateLong-Bench task into (prompt_dict, rubric_dict)."""
     is_16k = length_tier == "16K"
     expected_sections = 16 if is_16k else 32
     target_tokens = 16000 if is_16k else 32000
@@ -202,6 +214,7 @@ def build_task_pair(
     prompt_obj = {
         "id": task_id,
         "task_id": task_id,
+        "split": split,
         "title": title,
         "genre": genre,
         "length_tier": length_tier,
@@ -213,6 +226,7 @@ def build_task_pair(
 
     rubric_obj = {
         "task_id": task_id,
+        "split": split,
         "schema_version": "3.0",
         "title": title,
         "genre": genre,
@@ -479,7 +493,7 @@ def sample_valid_anchor_env(rubric: TaskRubric, rng: random.Random, max_attempts
                         val_f = max(1.0, lo) if hi >= 1.0 else -1.0
                     cand[f.name] = val_f
 
-            # Quick constructive repair for common divisibility/ordering constraints
+            # Quick constructive repair for common ordering/parity/divisibility constraints
             for c_expr in aspec.constraints:
                 m_lt = re.fullmatch(r"(\w+)\s*<\s*(\w+)", c_expr.strip())
                 if m_lt:
@@ -509,7 +523,6 @@ def sample_valid_anchor_env(rubric: TaskRubric, rng: random.Random, max_attempts
                         upper = 1.8 / float(cand[bk])
                         cand[ek] = round(rng.uniform(0.0005, max(0.001, upper)), 5)
 
-            # Re-verify bounds and constraints
             bounds_ok = True
             for f in aspec.fields:
                 v = cand[f.name]
@@ -537,13 +550,14 @@ def verify_task_list(
     tasks: list[tuple[dict[str, Any], dict[str, Any]]],
     *,
     expected_genre: str | None = None,
-    n_random_samples: int = 5,
+    n_random_samples: int = 10,
     seed: int = 42,
 ) -> dict[str, Any]:
-    """Validate a list of (prompt_dict, rubric_dict) pairs with randomized AST formula dry-runs."""
+    """Validate a list of (prompt_dict, rubric_dict) pairs with randomized AST dry-runs."""
     rng = random.Random(seed)
     seen_ids: set[str] = set()
     seen_titles: set[str] = set()
+    seen_entities: set[str] = set()
     wcs: list[int] = []
 
     for p_dict, r_dict in tasks:
@@ -557,6 +571,8 @@ def verify_task_list(
         title_key = p_dict["title"].strip().lower()
         assert title_key not in seen_titles, f"Duplicate title {p_dict['title']}"
         seen_titles.add(title_key)
+        assert p_dict.get("split") in {"core", "extended"}, f"{tid} invalid split {p_dict.get('split')!r}"
+        assert r_dict.get("split") == p_dict.get("split"), f"{tid} prompt/rubric split mismatch"
 
         if expected_genre is not None:
             assert p_dict["genre"] == expected_genre and r_dict["genre"] == expected_genre
@@ -564,7 +580,7 @@ def verify_task_list(
 
         wc = len(p_dict["prompt"].split())
         wcs.append(wc)
-        assert 240 <= wc <= 360, f"{tid} prompt word count {wc} outside [240, 360]"
+        assert 250 <= wc <= 340, f"{tid} prompt word count {wc} outside [250, 340]"
         assert not _MACHINE_LABEL_RE.search(p_dict["prompt"]), f"{tid} prompt leaks machine label"
         for pat in _BANNED_CLICHE_PATTERNS:
             assert not pat.search(p_dict["prompt"]) and not pat.search(p_dict["title"]), (
@@ -573,12 +589,19 @@ def verify_task_list(
 
         rubric = TaskRubric.from_dict(r_dict)
         assert rubric.schema_version.startswith("3") and rubric.is_emergent
-        assert len(rubric.table_spec.required_columns) >= 5
+        assert len(rubric.table_spec.required_columns) == 5
         assert len(rubric.table_spec.entities) == 3
         assert any(" vs " in c for c in rubric.table_spec.required_columns), (
             f"{tid} table must include disambiguated '(A vs B)' column"
         )
         assert "Loss Reduction" not in rubric.table_spec.required_columns
+        for col in rubric.table_spec.required_columns:
+            assert col in p_dict["prompt"], f"{tid} missing required table column {col!r} in prompt"
+        for ent in rubric.table_spec.entities:
+            assert ent in p_dict["prompt"], f"{tid} missing entity {ent!r} in prompt"
+            ek = ent.strip().lower()
+            assert ek not in seen_entities, f"{tid} duplicate entity {ent!r}"
+            seen_entities.add(ek)
 
         axes = Counter(c.axis for c in rubric.all_checks)
         assert axes == {"I": 4, "M": 5, "E": 6}, f"{tid} axis split {dict(axes)} != 4I/5M/6E"
@@ -587,7 +610,6 @@ def verify_task_list(
         for c in rubric.all_checks:
             assert SUBDIM_TO_AXIS[c.subdim] == c.axis
 
-        # Randomized valid-sample AST evaluation (5 independent samples per task!)
         for _ in range(n_random_samples):
             env = sample_valid_anchor_env(rubric, rng)
             for d in rubric.derived_values:
@@ -610,4 +632,9 @@ def verify_task_list(
                     else:
                         assert str(val).strip(), f"{tid}/{c.id} empty expected string"
 
-    return {"count": len(tasks), "min_words": min(wcs), "max_words": max(wcs)}
+    return {
+        "count": len(tasks),
+        "unique_entities": len(seen_entities),
+        "min_words": min(wcs),
+        "max_words": max(wcs),
+    }

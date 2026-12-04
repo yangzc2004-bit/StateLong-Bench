@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the StateLong-Bench v3.0 10-task validation prototype under data/v3-pilot10/."""
+"""Self-contained definitions for the 10 foundational core tasks of StateLong-Bench."""
 from __future__ import annotations
 
 import json

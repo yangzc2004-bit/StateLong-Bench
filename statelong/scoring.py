@@ -185,10 +185,15 @@ def _aggregate_subset(results: list[TaskEvalResult]) -> dict[str, Any]:
 
 
 def summarize_evaluation(results: list[TaskEvalResult]) -> dict[str, Any]:
-    """Summarize evaluation across Overall, Length Tiers (16K/32K), and 5 Genres."""
+    """Summarize evaluation across Overall, Length Tiers (16K/32K), Splits (core/extended), and 5 Genres."""
     by_tier = {
         tier: _aggregate_subset([r for r in results if r.length_tier == tier])
         for tier in ("16K", "32K")
+    }
+    by_split = {
+        sp: _aggregate_subset([r for r in results if r.split == sp])
+        for sp in ("core", "extended")
+        if any(r.split == sp for r in results)
     }
     by_genre = {
         genre: _aggregate_subset([r for r in results if r.genre == genre])
@@ -198,6 +203,7 @@ def summarize_evaluation(results: list[TaskEvalResult]) -> dict[str, Any]:
     return {
         "overall": _aggregate_subset(results),
         "by_tier": by_tier,
+        "by_split": by_split,
         "by_genre": by_genre,
     }
 
@@ -236,6 +242,10 @@ def format_leaderboard_table(summary: dict[str, Any]) -> str:
             agg = summary.get("by_tier", {}).get(tier, {})
             if agg.get("count", 0) > 0:
                 rows.append(_row_ime(f"**{tier}**", agg))
+        for sp in ("core", "extended"):
+            agg = summary.get("by_split", {}).get(sp, {})
+            if agg.get("count", 0) > 0:
+                rows.append(_row_ime(f"Split: {sp}", agg))
         rows.append(_row_ime("**Overall**", overall))
         for genre, agg in summary.get("by_genre", {}).items():
             rows.append(_row_ime(genre, agg))

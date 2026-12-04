@@ -6,9 +6,7 @@ import json
 from pathlib import Path
 
 from statelong.evaluator import (
-    evaluate_paired_predictions,
     evaluate_predictions,
-    load_paired_variants,
     load_prompts,
     load_rubrics,
 )
@@ -27,10 +25,10 @@ def _load_jsonl(path: Path) -> list[dict]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Evaluate long-form outputs on StateLong.")
+    parser = argparse.ArgumentParser(description="Evaluate long-form outputs on StateLong-Bench.")
     parser.add_argument("--prompts", type=Path, default=Path("data/prompts-en.jsonl"))
-    parser.add_argument("--paired-variants", type=Path, default=None)
     parser.add_argument("--rubrics", type=Path, default=Path("data/rubrics-en.json"))
+    parser.add_argument("--split", choices=["all", "core", "extended"], default="all", help="Benchmark split to evaluate (core=100, extended=100, all=200).")
     parser.add_argument("--predictions", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--table-only", action="store_true", help="Run deterministic table checks only without an LLM judge.")
@@ -42,35 +40,20 @@ def main() -> None:
     predictions = _load_jsonl(args.predictions)
     judge = None if args.table_only else OpenAICompatibleJudge.from_env()
 
-    if args.paired_variants is not None:
-        variants = load_paired_variants(args.paired_variants)
-        report = evaluate_paired_predictions(
-            variants=variants,
-            rubric_bundle=rubrics,
-            predictions=predictions,
-            judge=judge,
-            require_verified_quote=not args.no_quote_verify,
-            run_full_doc_scan=args.full_doc_scan,
-        )
-    else:
-        prompts = load_prompts(args.prompts)
-        report = evaluate_predictions(
-            prompts=prompts,
-            rubric_bundle=rubrics,
-            predictions=predictions,
-            judge=judge,
-            require_verified_quote=not args.no_quote_verify,
-            run_full_doc_scan=args.full_doc_scan,
-        )
+    prompts = load_prompts(args.prompts)
+    report = evaluate_predictions(
+        prompts=prompts,
+        rubric_bundle=rubrics,
+        predictions=predictions,
+        judge=judge,
+        require_verified_quote=not args.no_quote_verify,
+        run_full_doc_scan=args.full_doc_scan,
+        split=args.split,
+    )
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(format_leaderboard_table(report["summary"]))
-    if "paired_consistency" in report:
-        pc = report["paired_consistency"]
-        print("\nPaired Counterfactual Consistency:")
-        print(f"  Pair-Flip-C: {pc['Pair-Flip-C']}")
-        print(f"  Pair-Flip-R: {pc['Pair-Flip-R']}")
 
 
 if __name__ == "__main__":

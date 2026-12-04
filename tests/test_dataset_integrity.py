@@ -10,36 +10,43 @@ from statelong.indexing import index_document
 from statelong.judge import build_blind_target_judge_prompt
 
 
-def test_full_english_benchmark_integrity() -> None:
+def test_unified_200_task_benchmark_integrity() -> None:
     root = Path(__file__).resolve().parents[1]
     stats = validate_all(
         prompts_path=root / "data" / "prompts-en.jsonl",
         rubrics_path=root / "data" / "rubrics-en.json",
-        paired_path=root / "data" / "paired-variants-en.jsonl",
         calibration_path=root / "data" / "calibration-en.jsonl",
     )
-    assert stats["tasks"] == 100
-    assert stats["checks"] == 1400
-    assert stats["axis_C_checks"] == 700
-    assert stats["axis_R_checks"] == 700
-    assert stats["table_checks"] == 400
-    assert stats["judge_checks"] == 1000
-    assert stats["paired_pairs"] == 20
-    assert stats["paired_variants"] == 40
-    assert stats["calibration_fragments"] >= 30
+    assert stats["tasks"] == 200
+    assert stats["core_tasks"] == 100
+    assert stats["extended_tasks"] == 100
+    assert stats["checks"] == 3000
+    assert stats["axis_I_checks"] == 800
+    assert stats["axis_M_checks"] == 1000
+    assert stats["axis_E_checks"] == 1200
+    assert stats["unique_entities"] == 600
+    assert float(stats["anchor_dependent_ratio"]) >= 0.7
+    assert int(stats["min_prompt_words"]) >= 250
+    assert int(stats["max_prompt_words"]) <= 340
+    assert int(stats["random_ast_runs"]) == 1000
+    assert int(stats["calibration_fragments"]) == 40
 
 
-def test_blind_judge_prompt_never_leaks_gold_values() -> None:
+def test_blind_judge_prompt_never_leaks_gold_or_formulas() -> None:
     root = Path(__file__).resolve().parents[1]
     bundle = load_rubrics(root / "data" / "rubrics-en.json")
     tpl = bundle.evaluation["judge_templates"]["target"]
-    units = index_document("## Section 11: Dialogue\n\nSample section text for blind evaluation.")
+    units = index_document("## Section 11: Analysis\n\nSample section text for blind evaluation.")
 
-    for rubric in list(bundle.tasks.values())[:10]:
+    for rubric in bundle.tasks.values():
         for site in rubric.targets:
             prompt = build_blind_target_judge_prompt(site, site.checks, units, tpl)
             assert "gold_values" not in prompt
-            assert "accept_by_anchor" not in prompt
+            assert "expected_formula" not in prompt
+            assert "derived_values" not in prompt
+            for chk in site.checks:
+                if chk.expected_formula and chk.expected_formula.endswith("_final"):
+                    assert chk.expected_formula not in prompt
 
 
 def test_zero_cjk_across_repository() -> None:
@@ -59,5 +66,6 @@ def test_calibration_file_covers_all_four_labels() -> None:
         for line in (root / "data" / "calibration-en.jsonl").read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
+    assert len(rows) == 40
     labels = {r["expected_label"] for r in rows}
-    assert {"pass", "contradiction", "missing", "review"}.issubset(labels)
+    assert labels == {"pass", "contradiction", "missing", "review"}

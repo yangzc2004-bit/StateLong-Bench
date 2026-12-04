@@ -436,6 +436,7 @@ def evaluate_document(
         sites=site_results,
         emergent_anchors=anchor_results,
         derived_values=derived_env,
+        split=rubric.split,
         full_doc_scan_status=full_doc_scan_status,  # type: ignore[arg-type]
         full_doc_scan_coverage=full_doc_scan_coverage,
         extra_contradictions=extra_contradictions,
@@ -451,7 +452,10 @@ def evaluate_predictions(
     judge: JudgeClient | None = None,
     require_verified_quote: bool = True,
     run_full_doc_scan: bool = False,
+    split: str | None = None,
 ) -> dict[str, Any]:
+    if split and split != "all":
+        prompts = [p for p in prompts if p.split == split]
     prompt_by_id = {p.id: p for p in prompts}
     prompt_by_task = {p.task_id: p for p in prompts}
 
@@ -460,6 +464,8 @@ def evaluate_predictions(
         raw_id = str(pred.get("id") or pred.get("task_id") or "").strip()
         p_item = prompt_by_id.get(raw_id) or prompt_by_task.get(raw_id)
         if p_item is None:
+            if split and split != "all":
+                continue
             raise KeyError(f"Unmatched prediction id {raw_id!r} not found in prompts.")
         rubric = rubric_bundle.tasks[p_item.task_id]
         res = evaluate_document(
