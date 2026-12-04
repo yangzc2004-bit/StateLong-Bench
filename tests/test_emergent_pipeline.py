@@ -302,6 +302,7 @@ def test_end_to_end_16k_two_hop_dynamic_table_and_split_filtering() -> None:
         predictions=[{"id": "SL-001-16K", "response": doc}],
         judge=judge,
         split="core",
+        allow_subset=True,
     )
     assert core_report["summary"]["overall"]["count"] == 1
     assert "core" in core_report["summary"]["by_split"]
@@ -312,6 +313,7 @@ def test_end_to_end_16k_two_hop_dynamic_table_and_split_filtering() -> None:
         predictions=[{"id": "SL-001-16K", "response": doc}],
         judge=judge,
         split="extended",
+        allow_subset=True,
     )
     assert ext_only_report["summary"]["overall"]["count"] == 0
 

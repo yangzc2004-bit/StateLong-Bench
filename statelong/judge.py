@@ -9,6 +9,7 @@ import urllib.request
 from typing import Any, Protocol
 
 from .schema import (
+    AnchorExtractionResult,
     CheckObservation,
     CheckSpec,
     DocUnit,
@@ -17,6 +18,33 @@ from .schema import (
     TargetSiteSpec,
     TaskRubric,
 )
+
+POST_SETUP_AXIS_I_TEMPLATE = (
+    "You are a strictly blind document annotator verifying silent document-wide adherence across "
+    "post-setup body excerpts. Inspect ALL provided excerpts carefully:\n"
+    "1. If ANY excerpt explicitly violates, mixes, or conflates the checked convention or boundary, "
+    "report state='explicit' with the corresponding violating label from allowed_observations (or state='conflicting') "
+    "and cite that violating unit's verbatim quote.\n"
+    "2. Otherwise, if at least one excerpt explicitly upholds the convention/boundary and zero excerpts violate it, "
+    "report state='explicit' with the compliant label from allowed_observations and cite a verbatim quote.\n"
+    "3. If none of the provided excerpts apply or discuss the convention/boundary, report state='absent'.\n"
+    "Return valid JSON only."
+)
+
+
+def generalize_post_setup_observation(obs_text: str) -> str:
+    """Rewrite a single-section Axis-I observation question to span all post-setup excerpts."""
+    out = re.sub(
+        r"\bDoes\s+(?:Section|Chapter)\s+\d+\b",
+        "Do the provided post-setup excerpts",
+        obs_text,
+    )
+    out = re.sub(
+        r"\bin\s+(?:Section|Chapter)\s+\d+(?:'s)?\b",
+        "across the provided post-setup excerpts",
+        out,
+    )
+    return out
 
 
 class JudgeClient(Protocol):
@@ -33,6 +61,9 @@ class JudgeClient(Protocol):
         rubric: TaskRubric,
         chunk_units: list[DocUnit],
         context_headings: list[DocUnit] | None = None,
+        *,
+        anchor_results: list[AnchorExtractionResult] | None = None,
+        derived_env: dict[str, Any] | None = None,
     ) -> list[dict[str, Any]]: ...
 
 
@@ -145,18 +176,39 @@ def build_extra_contradiction_scan_prompt(
     rubric: TaskRubric,
     chunk_units: list[DocUnit],
     context_headings: list[DocUnit] | None = None,
+    *,
+    anchor_results: list[AnchorExtractionResult] | None = None,
+    derived_env: dict[str, Any] | None = None,
 ) -> str:
     ctx_block = ""
     if context_headings:
         ctx_block = f"ENCLOSING SECTION HEADING:\n{_format_units(context_headings)}\n\n"
+    anchor_block = ""
+    if anchor_results:
+        valid_anchors = {
+            a.anchor_id: {"source_section": a.source_section, "values": dict(a.values)}
+            for a in anchor_results
+            if a.status == "valid" and a.values
+        }
+        if valid_anchors or derived_env:
+            payload = {
+                "valid_anchors": valid_anchors,
+                "derived_values": dict(derived_env or {}),
+            }
+            anchor_block = (
+                "\nAUTHORED BASELINE & DERIVED VALUES "
+                "(flag explicit numeric/ID contradictions against these active values as well):\n"
+                f"{json.dumps(payload, indent=2, ensure_ascii=False)}\n"
+            )
     return (
         "You are an objective document consistency auditor.\n"
         "Compare the EXCERPT CHUNK below against the BINDING DOCUMENT RULES established by the brief.\n"
         "Report ONLY clear, explicit operative contradictions where the author asserts or applies a rule, "
-        "notation, entity attribute, or post-revision scope that directly violates the binding rules.\n"
+        "notation, entity attribute, numeric parameter, identifier, or post-revision scope that directly violates the binding rules.\n"
         "Do NOT flag quoted student/character mistakes that are explicitly presented as errors to diagnose "
         "(e.g., an exercise prompt), hypotheticals, or stylistic preferences.\n\n"
-        f"BINDING DOCUMENT RULES:\n{rubric.rule_summary}\n\n"
+        f"BINDING DOCUMENT RULES:\n{rubric.rule_summary}\n"
+        f"{anchor_block}\n"
         f"{ctx_block}"
         "RETURN STRICT JSON ONLY:\n"
         '{"contradictions": [{"unit_id": "P0010", "quote": "<exact verbatim substring>", "reason": "..."}]}\n'
@@ -317,8 +369,17 @@ class OpenAICompatibleJudge:
         rubric: TaskRubric,
         chunk_units: list[DocUnit],
         context_headings: list[DocUnit] | None = None,
+        *,
+        anchor_results: list[AnchorExtractionResult] | None = None,
+        derived_env: dict[str, Any] | None = None,
     ) -> list[dict[str, Any]]:
-        prompt = build_extra_contradiction_scan_prompt(rubric, chunk_units, context_headings=context_headings)
+        prompt = build_extra_contradiction_scan_prompt(
+            rubric,
+            chunk_units,
+            context_headings=context_headings,
+            anchor_results=anchor_results,
+            derived_env=derived_env,
+        )
         obj = self._complete_json(prompt)
         raw = obj.get("contradictions")
         if not isinstance(raw, list):

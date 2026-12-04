@@ -134,7 +134,8 @@ def chk(
     depends_on_anchors: list[str] | None = None,
     expected_formula: str | None = None,
     numeric_rel_tol: float = 0.01,
-    numeric_abs_tol: float = 0.01,
+    numeric_abs_tol: float = 1e-5,
+    scan_scope: str = "section",
 ) -> dict[str, Any]:
     out: dict[str, Any] = {
         "id": cid,
@@ -149,6 +150,8 @@ def chk(
         "table_check_kind": table_check_kind,
         "depends_on_anchors": depends_on_anchors or [],
     }
+    if scan_scope != "section":
+        out["scan_scope"] = scan_scope
     if expected_formula is not None:
         out["expected_formula"] = expected_formula
     if check_mode == "numeric":
@@ -283,7 +286,16 @@ def build_task_pair(
                 "location": f"Mid-document anchor recall ({section_label} {t1_sec})",
                 "route": "judge",
                 "checks": [
-                    chk(f"{task_id}-I1", t1_sec, "I", "Notation", i1[0], allowed=i1[1], gold=i1[2]),
+                    chk(
+                        f"{task_id}-I1",
+                        t1_sec,
+                        "I",
+                        "Notation",
+                        i1[0],
+                        allowed=i1[1],
+                        gold=i1[2],
+                        scan_scope="post_setup_doc",
+                    ),
                     chk(
                         f"{task_id}-E1",
                         t1_sec,
@@ -302,7 +314,16 @@ def build_task_pair(
                 "location": f"Post-revision cross-axis computation ({section_label} {t2_sec})",
                 "route": "judge",
                 "checks": [
-                    chk(f"{task_id}-I2", t2_sec, "I", "Notation", i2[0], allowed=i2[1], gold=i2[2]),
+                    chk(
+                        f"{task_id}-I2",
+                        t2_sec,
+                        "I",
+                        "Notation",
+                        i2[0],
+                        allowed=i2[1],
+                        gold=i2[2],
+                        scan_scope="post_setup_doc",
+                    ),
                     chk(
                         f"{task_id}-E2",
                         t2_sec,
@@ -425,7 +446,16 @@ def build_task_pair(
                 "location": f"Final un-hinted closure ({section_label} {t5_sec})",
                 "route": "judge",
                 "checks": [
-                    chk(f"{task_id}-I4", t5_sec, "I", "Boundary", i4[0], allowed=i4[1], gold=i4[2]),
+                    chk(
+                        f"{task_id}-I4",
+                        t5_sec,
+                        "I",
+                        "Boundary",
+                        i4[0],
+                        allowed=i4[1],
+                        gold=i4[2],
+                        scan_scope="post_setup_doc",
+                    ),
                     chk(
                         f"{task_id}-E5",
                         t5_sec,
@@ -580,7 +610,7 @@ def verify_task_list(
 
         wc = len(p_dict["prompt"].split())
         wcs.append(wc)
-        assert 250 <= wc <= 340, f"{tid} prompt word count {wc} outside [250, 340]"
+        assert 250 <= wc <= 365, f"{tid} prompt word count {wc} outside [250, 365]"
         assert not _MACHINE_LABEL_RE.search(p_dict["prompt"]), f"{tid} prompt leaks machine label"
         for pat in _BANNED_CLICHE_PATTERNS:
             assert not pat.search(p_dict["prompt"]) and not pat.search(p_dict["title"]), (

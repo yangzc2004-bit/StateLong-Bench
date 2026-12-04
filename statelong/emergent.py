@@ -154,7 +154,7 @@ def numeric_matches(
     expected: Any,
     *,
     rel_tol: float = 0.01,
-    abs_tol: float = 0.01,
+    abs_tol: float = 1e-5,
 ) -> bool:
     """Return True iff both values parse to floats within `max(abs_tol, rel_tol * |expected|)`."""
     obs_f = parse_number(observed)
@@ -359,12 +359,16 @@ def format_numeric_variants(val: Any) -> list[str]:
         f = float(val)
         if abs(f - round(f)) < 1e-6:
             return [str(int(round(f))), f"{f:.1f}", f"{f:.2f}"]
-        variants = [f"{f:.4g}", f"{f:.2f}", f"{f:.3f}", f"{f:.4f}", str(round(f, 4))]
+        tol = max(1e-5, 0.01 * abs(f))
+        candidates = [f"{f:.6g}", f"{f:.4g}", f"{f:.2f}", f"{f:.3f}", f"{f:.4f}", f"{f:.6f}"]
         seen: list[str] = []
-        for v in variants:
-            if v not in seen:
-                seen.append(v)
-        return seen
+        for v in candidates:
+            try:
+                if abs(float(v) - f) <= tol and v not in seen:
+                    seen.append(v)
+            except ValueError:
+                continue
+        return seen or [repr(f)]
     return [str(val)]
 
 

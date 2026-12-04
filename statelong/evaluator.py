@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import copy
+import dataclasses
+import inspect
 import json
 import re
 from pathlib import Path
@@ -13,8 +15,13 @@ from .emergent import (
     validate_anchor_extraction,
 )
 from .indexing import parse_document_sections, validate_evidence_quotes
-from .judge import JudgeClient
-from .locator import compute_completion_rate, get_non_target_scan_chunks, get_section_units
+from .judge import POST_SETUP_AXIS_I_TEMPLATE, JudgeClient, generalize_post_setup_observation
+from .locator import (
+    compute_completion_rate,
+    get_non_target_scan_chunks,
+    get_section_units,
+    select_post_setup_axis_i_units,
+)
 from .schema import (
     AnchorExtractionResult,
     CheckObservation,
@@ -28,6 +35,7 @@ from .schema import (
     RubricBundle,
     SetupEvalResult,
     SiteEvalResult,
+    TargetSiteSpec,
     TaskEvalResult,
     TaskRubric,
 )
@@ -306,6 +314,35 @@ def evaluate_document(
                 obs.evidence = validate_evidence_quotes(obs.evidence, sec_units_by_id)
                 resolved_obs[cid] = obs
 
+            if len(sections) > 1:
+                for chk in judge_checks:
+                    obs = resolved_obs.get(chk.id)
+                    if chk.scan_scope == "post_setup_doc" and obs is not None and obs.state == "absent":
+                        post_units = select_post_setup_axis_i_units(
+                            chk,
+                            sections,
+                            exclude_section=site.section,
+                        )
+                        if post_units:
+                            chk_gen = dataclasses.replace(
+                                chk,
+                                observation=generalize_post_setup_observation(chk.observation),
+                            )
+                            scan_site = TargetSiteSpec(
+                                id=site.id,
+                                section=site.section,
+                                location=f"{site.location} (post-setup document scan)",
+                                route="judge",
+                                checks=[chk_gen],
+                            )
+                            fb_map = judge.observe_target(
+                                scan_site, [chk_gen], post_units, POST_SETUP_AXIS_I_TEMPLATE
+                            )
+                            fb_obs = fb_map.get(chk.id)
+                            if fb_obs is not None:
+                                fb_obs.evidence = validate_evidence_quotes(fb_obs.evidence, units_by_id)
+                                resolved_obs[chk.id] = fb_obs
+
         for chk in site.checks:
             if chk.id in blocked_verdicts:
                 verdicts.append(blocked_verdicts[chk.id])
@@ -378,12 +415,25 @@ def evaluate_document(
             "scanned_chunks": 0,
             "scanned_units": 0,
         }
+        scan_sig = inspect.signature(judge.scan_extra_contradictions)
+        accepts_anchors = "anchor_results" in scan_sig.parameters or any(
+            p.kind == inspect.Parameter.VAR_KEYWORD for p in scan_sig.parameters.values()
+        )
         scan_failed = False
         for ctx_headings, chunk_units in chunks:
             try:
-                raw_items = judge.scan_extra_contradictions(
-                    rubric, chunk_units, context_headings=ctx_headings
-                )
+                if accepts_anchors:
+                    raw_items = judge.scan_extra_contradictions(
+                        rubric,
+                        chunk_units,
+                        context_headings=ctx_headings,
+                        anchor_results=anchor_results,
+                        derived_env=derived_env,
+                    )
+                else:
+                    raw_items = judge.scan_extra_contradictions(
+                        rubric, chunk_units, context_headings=ctx_headings
+                    )
                 full_doc_scan_coverage["scanned_chunks"] += 1
                 full_doc_scan_coverage["scanned_units"] += len(chunk_units)
                 chunk_map = {u.unit_id: u for u in chunk_units}
@@ -453,20 +503,67 @@ def evaluate_predictions(
     require_verified_quote: bool = True,
     run_full_doc_scan: bool = False,
     split: str | None = None,
+    allow_subset: bool = False,
 ) -> dict[str, Any]:
-    if split and split != "all":
-        prompts = [p for p in prompts if p.split == split]
-    prompt_by_id = {p.id: p for p in prompts}
-    prompt_by_task = {p.task_id: p for p in prompts}
+    all_prompts = list(prompts)
+    all_by_id = {p.id: p for p in all_prompts}
+    all_by_task = {p.task_id: p for p in all_prompts}
 
-    results: list[TaskEvalResult] = []
+    if split and split != "all":
+        active_prompts = [p for p in all_prompts if p.split == split]
+    else:
+        active_prompts = all_prompts
+
+    active_by_id = {p.id: p for p in active_prompts}
+    active_by_task = {p.task_id: p for p in active_prompts}
+
+    seen_ids: set[str] = set()
+    pred_by_task_id: dict[str, dict[str, Any]] = {}
     for pred in predictions:
         raw_id = str(pred.get("id") or pred.get("task_id") or "").strip()
-        p_item = prompt_by_id.get(raw_id) or prompt_by_task.get(raw_id)
+        if not raw_id:
+            raise ValueError("Prediction entry missing non-empty 'id' or 'task_id'.")
+        if raw_id in seen_ids:
+            raise ValueError(f"Duplicate prediction id: {raw_id!r}")
+        seen_ids.add(raw_id)
+
+        p_item = active_by_id.get(raw_id) or active_by_task.get(raw_id)
         if p_item is None:
-            if split and split != "all":
+            other_item = all_by_id.get(raw_id) or all_by_task.get(raw_id)
+            if other_item is not None and split and split != "all":
+                if other_item.task_id in seen_ids and other_item.task_id != raw_id:
+                    raise ValueError(f"Duplicate prediction id: {raw_id!r}")
+                seen_ids.add(other_item.task_id)
                 continue
             raise KeyError(f"Unmatched prediction id {raw_id!r} not found in prompts.")
+
+        if p_item.task_id in pred_by_task_id:
+            raise ValueError(f"Duplicate prediction id: {raw_id!r}")
+        seen_ids.add(p_item.task_id)
+        pred_by_task_id[p_item.task_id] = pred
+
+    results: list[TaskEvalResult] = []
+    missing_count = 0
+    for p_item in active_prompts:
+        pred = pred_by_task_id.get(p_item.task_id)
+        if pred is None:
+            missing_count += 1
+            if allow_subset:
+                continue
+            rubric = rubric_bundle.tasks[p_item.task_id]
+            res = evaluate_document(
+                prompt_item=p_item,
+                rubric=rubric,
+                rubric_bundle=rubric_bundle,
+                response_text="",
+                judge=None,
+                truncated=False,
+                require_verified_quote=require_verified_quote,
+                run_full_doc_scan=False,
+            )
+            results.append(res)
+            continue
+
         rubric = rubric_bundle.tasks[p_item.task_id]
         res = evaluate_document(
             prompt_item=p_item,
@@ -480,10 +577,14 @@ def evaluate_predictions(
         )
         results.append(res)
 
+    summary = summarize_evaluation(results)
+    summary.setdefault("overall", {})["missing_predictions"] = missing_count
+    summary["expected_count"] = len(active_prompts)
+    summary["partial_subset"] = bool(allow_subset and missing_count > 0)
     return {
         "version": rubric_bundle.version,
         "tokenizer_mode": TOKENIZER_MODE,
-        "summary": summarize_evaluation(results),
+        "summary": summary,
         "results": [r.to_dict() for r in results],
     }
 

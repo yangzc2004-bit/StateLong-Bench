@@ -218,6 +218,11 @@ def format_leaderboard_table(summary: dict[str, Any]) -> str:
     """Format the StateLong leaderboard (auto-selects 3-axis I/M/E or 2-axis C/R layout)."""
     overall = summary.get("overall", {})
     is_ime = overall.get("axis_schema") == "IME"
+    prefix_lines: list[str] = []
+    if summary.get("partial_subset"):
+        cnt = overall.get("count", 0)
+        exp_cnt = summary.get("expected_count", cnt)
+        prefix_lines.append(f"[PARTIAL SUBSET: {cnt}/{exp_cnt}]")
 
     if is_ime:
         header = (
@@ -225,7 +230,7 @@ def format_leaderboard_table(summary: dict[str, Any]) -> str:
             "| Contr. | Miss. | Rev. | Doc-Clean |"
         )
         sep = "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"
-        rows = [header, sep]
+        rows = prefix_lines + [header, sep]
 
         def _row_ime(name: str, agg: dict[str, Any]) -> str:
             if not agg or agg.get("count", 0) == 0:
@@ -256,7 +261,7 @@ def format_leaderboard_table(summary: dict[str, Any]) -> str:
         "| Contr. | Miss. | Rev. | Setup | Doc-Clean |"
     )
     sep = "| :--- | ---: | ---: | :---: | :---: | ---: | ---: | ---: | ---: | ---: |"
-    rows = [header, sep]
+    rows = prefix_lines + [header, sep]
 
     def _row(name: str, agg: dict[str, Any]) -> str:
         if not agg or agg.get("count", 0) == 0:

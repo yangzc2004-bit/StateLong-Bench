@@ -175,7 +175,7 @@ def run_stage1_calibration(
             if exp_v is None:
                 ok = got_v is None or (isinstance(got_v, str) and not got_v.strip())
             elif fspec.type in {"int", "float"}:
-                ok = numeric_matches(got_v, exp_v, rel_tol=0.01, abs_tol=0.01)
+                ok = numeric_matches(got_v, exp_v, rel_tol=0.01, abs_tol=1e-5)
             else:
                 ok = string_matches(got_v, exp_v)
             if ok:

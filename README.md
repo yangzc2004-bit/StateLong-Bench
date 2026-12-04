@@ -58,10 +58,10 @@ Across all 200 tasks, the **3,000 checks** break down into **800 Axis I** (stati
    - If a baseline or case is missing or breaks its domain constraints, only checks that depend on it are marked `missing` or `contradiction`; independent `Axis I` checks and unaffected cases are still graded normally.
 3. **Stage 2 — Deterministic Ground Truth & Blind Grading (`statelong/evaluator.py`, `statelong/table_extractors.py`, `statelong/verdict.py`)**:
    - Computes every expected post-update and cross-axis number deterministically in Python from the extracted Stage-1 values, and fills in the expected cells for the Sec 15 / Sec 30 summary table.
-   - **Summary Tables (Sec 15 / Sec 30)**: Parsed directly in Python with numeric tolerance (`±1% / ±0.01`); non-standard table formats fall back automatically to the blind judge.
-   - **Text Checkpoints**: Graded section-by-section by an OpenAI-compatible blind judge that never sees expected answers or formulas. Quote verification tolerates harmless formatting differences—such as JSON-escaped LaTeX backslashes (`\theta`, `\beta`, `\frac`, `\rho`, `\text`), LaTeX formatting wrappers (`\text{}`, `\mathrm{}`, `\mathbf{}`, `\left`/`\right`), curly quotes, Markdown bold/backticks, and ellipsis-joined quotes within the same paragraph—while still rejecting fabricated or reordered quotes.
+   - **Summary Tables (Sec 15 / Sec 30)**: Parsed directly in Python with qualifier-guarded header allocation and tolerance (`±1% / ±1e-5`); ambiguous multi-number cells or non-standard table formats fall back automatically to the blind judge.
+   - **Text Checkpoints**: Graded section-by-section by an OpenAI-compatible blind judge that never sees expected answers or formulas. Judge-routed `Axis I` convention/boundary checks (`I1`, `I2`, `I4`) automatically expand to high-signal post-setup excerpts if absent in the single target section, verifying silent compliance throughout the document. Quote verification tolerates harmless formatting differences—such as JSON-escaped LaTeX backslashes (`\theta`, `\beta`, `\frac`, `\rho`, `\text`), LaTeX formatting wrappers (`\text{}`, `\mathrm{}`, `\mathbf{}`, `\left`/`\right`), curly quotes, Markdown bold/backticks, and ellipsis-joined quotes within the same paragraph—while still rejecting fabricated or reordered quotes.
 4. **Metrics & Leaderboard (`statelong/scoring.py`)**:
-   - Reports **`StateLong Score = length_factor × mean(Axis I, Axis M, Axis E)`**, per-axis scores (**`Axis I`**, **`Axis M`**, **`Axis E`**), **`Anchor Valid`** (share of valid Stage-1 baselines/cases), error breakdown (**`Contradiction`**, **`Missing`**, **`Review`**), and optional **`Doc-Clean Pass`** (`--full-doc-scan`), stratified by **16K / 32K**, **core / extended split**, **Overall**, and all **5 genres**.
+   - Reports **`StateLong Score = length_factor × mean(Axis I, Axis M, Axis E)`**, per-axis scores (**`Axis I`**, **`Axis M`**, **`Axis E`**), **`Anchor Valid`** (share of valid Stage-1 baselines/cases), error breakdown (**`Contradiction`**, **`Missing`**, **`Review`**), and optional **`Doc-Clean Pass`** (`--full-doc-scan`, which injects valid Stage-1 baseline/derived numbers to catch mid-document drift), stratified by **16K / 32K**, **core / extended split**, **Overall**, and all **5 genres**. Missing tasks in the selected split are scored `0.0` by default unless `--allow-subset` is explicitly set.
 
 ## Repository Layout
 
@@ -77,22 +77,23 @@ statelong/
   emergent.py               Stage-1 constraint checks, safe Python formula evaluation, and dynamic tables
   tokenizer.py              o200k_base token counter and length factor calculation
   indexing.py               Section splitter, unit indexer, and format-tolerant quote verifier
-  locator.py                Section slicer, completion rate, and intermediate-section scan chunker
-  table_extractors.py       Deterministic Markdown summary-table parser
+  locator.py                Section slicer, completion rate, Axis-I post-setup retriever, and scan chunker
+  table_extractors.py       Qualifier-guarded deterministic Markdown summary-table parser
   judge.py                  OpenAI-compatible Stage-1 extractor, blind judge, and full-doc scanner
   verdict.py                4-label verdict resolver (categorical, numeric tolerance, exact string)
   scoring.py                Stratified I/M/E leaderboard by tier, split (core/extended), and genre
-  evaluator.py              End-to-end two-stage evaluator with split filtering
+  evaluator.py              End-to-end two-stage evaluator with split filtering and completeness checks
 scripts/
   specs/                    Modular Python specifications for all 200 tasks (5 genres x core/extended)
   build_benchmark.py        Reproducible builder generating all files under data/
-  validate_rubrics.py       Full 200-task validator (unique entities, word counts, 1,000 random formula checks)
-  evaluate.py               CLI evaluator (--split all|core|extended, --table-only, --full-doc-scan)
+  validate_rubrics.py       Full 200-task validator (entity/Recall alignment, word counts, 1,000 AST checks)
+  evaluate.py               CLI evaluator (--split, --table-only, --full-doc-scan, --allow-subset, --allow-approx-tokenizer)
   calibrate_judge.py        Short + ~800-word Stage-1 & Stage-2 judge calibration script
 tests/
   test_dataset_integrity.py
   test_emergent_pipeline.py
   test_indexing_and_table.py
+  test_remediation_regressions.py
   test_verdict_scoring_and_pipeline.py
 ```
 

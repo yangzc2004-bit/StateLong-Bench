@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+import warnings
 
 from .schema import LengthTier
 
@@ -12,6 +13,11 @@ try:
 except Exception:  # pragma: no cover
     _ENC = None
     TOKENIZER_MODE = "heuristic_o200k_approx"
+    warnings.warn(
+        "tiktoken o200k_base unavailable; falling back to heuristic_o200k_approx token counter.",
+        RuntimeWarning,
+        stacklevel=2,
+    )
 
 _APPROX_TOKEN_RE = re.compile(r"[A-Za-z0-9]+(?:'[A-Za-z0-9]+)?|[^\sA-Za-z0-9]")
 

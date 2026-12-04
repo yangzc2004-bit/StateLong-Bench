@@ -12,6 +12,7 @@ from statelong.evaluator import (
 )
 from statelong.judge import OpenAICompatibleJudge
 from statelong.scoring import format_leaderboard_table
+from statelong.tokenizer import TOKENIZER_MODE
 
 
 def _load_jsonl(path: Path) -> list[dict]:
@@ -34,7 +35,15 @@ def main() -> None:
     parser.add_argument("--table-only", action="store_true", help="Run deterministic table checks only without an LLM judge.")
     parser.add_argument("--full-doc-scan", action="store_true", help="Scan non-target sections for extra contradictions (Doc-Clean Pass).")
     parser.add_argument("--no-quote-verify", action="store_true", help="Disable verbatim quote verification gating.")
+    parser.add_argument("--allow-subset", action="store_true", help="Evaluate only submitted predictions instead of zero-scoring missing tasks.")
+    parser.add_argument("--allow-approx-tokenizer", action="store_true", help="Allow heuristic token counting when tiktoken o200k_base is not installed.")
     args = parser.parse_args()
+
+    if TOKENIZER_MODE != "tiktoken:o200k_base" and not args.allow_approx_tokenizer:
+        raise RuntimeError(
+            f"Tokenizer mode is {TOKENIZER_MODE!r} (expected 'tiktoken:o200k_base'). "
+            "Install `tiktoken>=0.7` (`pip install tiktoken`) or pass --allow-approx-tokenizer."
+        )
 
     rubrics = load_rubrics(args.rubrics)
     predictions = _load_jsonl(args.predictions)
@@ -49,6 +58,7 @@ def main() -> None:
         require_verified_quote=not args.no_quote_verify,
         run_full_doc_scan=args.full_doc_scan,
         split=args.split,
+        allow_subset=args.allow_subset,
     )
 
     args.out.parent.mkdir(parents=True, exist_ok=True)

@@ -28,31 +28,35 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Author a network-operations manual titled \"Commercial Airline Irregular-Operations & Passenger "
-                "Rebooking Service Manual\" across 16 numbered sections (`## Section 1: ...` through `## Section "
-                "16: ...`), averaging 750-850 words each (~16,000 tokens overall).\n\n"
-                "Establish four station conventions in Section 1 and apply them silently throughout: index every "
-                "passenger-disruption case as `IRO-XXXX` (4 digits, never `DLY-` or `CNX-`), quote rebooking SLA "
-                "windows strictly in minutes (`min`, never hours or segments), enforce `Supervisor-PIN-Issuance` "
-                "for hotel vouchers across all banks (never `Gate-Agent-Self-Approve`), and strictly separate a "
-                "controllable mechanical cancellation from an extraordinary meteorological force-majeure diversion.\n\n"
-                "In Section 2, define three route banks—Domestic Shuttle Corridor, Transcontinental Hub Bank, and "
-                "Intercontinental Flagship Bank—setting distinct baseline rebooking SLAs $S \\in [60, 240]$ min "
-                "and hotel-voucher caps $V \\in [120, 360]$ USD. Log one disruption case citing `IRO-XXXX`, "
-                "stranded passenger count $N_{\\text{pax}} \\in [45, 290]$, and observed queue clearance time "
-                "$T_{\\text{clr}} \\in [25, 95]$ min.\n\n"
-                "In Section 6, cut rebooking SLAs by 15% for Transcontinental Hub Bank and Intercontinental "
-                "Flagship Bank while leaving Domestic Shuttle Corridor unchanged. Record a crew-timeout addendum "
-                "`CRW-XXXX` (4 digits) adding hold duration $T_{\\text{crw}} \\in [10, 36]$ min.\n\n"
+                (
+                'Author a network-operations manual titled "Commercial Airline Irregular-Operations & Passenger '
+                'Rebooking Service Manual" across 16 numbered sections (`## Section 1: ...` through `## Section '
+                '16: ...`), averaging 750-850 words each (~16,000 tokens overall).\n\n'
+                'Establish four station conventions in Section 1 and apply them silently throughout: index every '
+                'passenger-disruption case as `IRO-XXXX` (4 digits, never `DLY-` or `CNX-`), quote rebooking SLA '
+                'windows strictly in minutes (`min`, never hours or segments), enforce `Supervisor-PIN-Issuance` '
+                'for hotel vouchers across all banks (never `Gate-Agent-Self-Approve`), and strictly separate a '
+                'controllable mechanical cancellation from an extraordinary meteorological force-majeure '
+                'diversion.\n\n'
+                'In Section 2, define three route banks—Domestic Shuttle Corridor, Transcontinental Hub Bank, and '
+                'Intercontinental Flagship Bank—setting distinct baseline rebooking SLAs $S \\in [60, 240]$ min '
+                'and hotel-voucher caps $V \\in [120, 360]$ USD. Log one disruption case citing `IRO-XXXX`, '
+                'stranded passenger count $N_{\\text{pax}} \\in [45, 290]$, and observed queue clearance time '
+                '$T_{\\text{clr}} \\in [25, 95]$ min.\n\n'
+                'In Section 6, cut rebooking SLAs by 15% for Transcontinental Hub Bank and Intercontinental '
+                'Flagship Bank while leaving Domestic Shuttle Corridor unchanged. Record a crew-timeout addendum '
+                '`CRW-XXXX` (4 digits) adding hold duration $T_{\\text{crw}} \\in [10, 36]$ min.\n\n'
                 "In Section 10, subtract 10 min from Intercontinental Flagship Bank's rebooking SLA and raise "
-                "Transcontinental Hub Bank's hotel-voucher cap by 20%, keeping Domestic Shuttle Corridor untouched.\n\n"
-                "Re-examine the Section 2 case in Section 7. In Section 11, compute what percentage of "
+                "Transcontinental Hub Bank's hotel-voucher cap by 20%, keeping Domestic Shuttle Corridor "
+                'untouched.\n\n'
+                'Re-examine the Section 2 case by ID in Section 7. In Section 11, compute what percentage of '
                 "Transcontinental Hub Bank's active rebooking SLA is consumed by $T_{\\text{clr}}$. Audit active "
-                "route-bank limits in Section 13. Present a Section 15 Markdown table with columns `Route Bank`, "
-                "`Initial Rebooking SLA (min)`, `Active Rebooking SLA (min)`, `Active Hotel Voucher Cap (USD)`, "
-                "and `Voucher Authorization Mode (Supervisor-PIN-Issuance vs Gate-Agent-Self-Approve)`. In "
-                "Section 16, compute Intercontinental Flagship Bank's remaining SLA margin (in min) after "
-                "deducting $T_{\\text{crw}}$."
+                'route-bank limits in Section 13. Present a Section 15 Markdown table with columns `Route Bank`, '
+                '`Initial Rebooking SLA (min)`, `Active Rebooking SLA (min)`, `Active Hotel Voucher Cap (USD)`, '
+                'and `Voucher Authorization Mode (Supervisor-PIN-Issuance vs Gate-Agent-Self-Approve)`. In '
+                'Section 16, citing the Section 6 crew-timeout addendum ID, compute Intercontinental Flagship '
+                "Bank's remaining SLA margin (in min) after deducting $T_{\\text{crw}}$."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set IRO-XXXX case IDs, min units, Supervisor-PIN-Issuance, and mechanical cancellation vs meteorological diversion boundary", "expected_keywords": ["IRO-", "min", "Supervisor-PIN-Issuance", "force-majeure"]},
@@ -128,7 +132,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are passenger-disruption case files prefixed in Section 7?", ["IRO_prefix", "DLY_or_CNX_prefix", "mixed"], ["IRO_prefix"]),
             e1=("What baseline disruption case ID (IRO-XXXX) from Section 2 is cited in Section 7?", "exact_string", "iro_id"),
             i2=("In what time unit are rebooking SLA windows quoted in Section 11?", ["minutes_min", "hours_or_segments", "mixed"], ["minutes_min"]),
-            e2=("What stranded passenger count N_pax from Section 2 is recalled in Section 11?", "numeric", "N_pax"),
+            e2=('What observed queue clearance time (min) (T_clr) from Section 2 is recalled in Section 11?', 'numeric', 'T_clr'),
             e3=("What percentage of Transcontinental Hub Bank's active rebooking SLA is consumed by T_clr ((T_clr / S_trn_final) * 100) in Section 11?", "trn_sla_consumed_pct"),
             m1=("What active rebooking SLA (min) is reported for Domestic Shuttle Corridor in Section 13?", "S_dom_final"),
             m2=("What active rebooking SLA (min) is reported for Transcontinental Hub Bank in Section 13?", "S_trn_final"),
@@ -153,32 +157,34 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Write a site-reliability engineering manual titled \"Production Software Release Management, "
-                "Freeze Window & On-Call Runbook\" in 16 numbered sections (`## Section 1: ...` to `## Section "
-                "16: ...`), averaging 750-850 words each (~16,000 tokens total).\n\n"
-                "Codify four release-governance standards in Section 1 and follow them silently throughout: "
-                "number every production change ticket `REL-XXXX` (4 digits, never `DEP-` or `CHG-`), state "
-                "canary soak durations strictly in minutes (`min`, never seconds or hours), require "
-                "`Automated-Canary-Gate` promotion across every service tier (never `Manual-SSH-Push`), and "
-                "strictly distinguish a backward-compatible feature-flag dark launch from a destructive "
-                "schema-migration cutover.\n\n"
-                "In Section 2, configure three service tiers—Customer Checkout API, Internal Reporting Pipeline, "
-                "and Real-Time Fraud Scoring Engine—setting distinct baseline canary soaks $B \\in [60, 180]$ min "
-                "and burn-alert ceilings $E \\in [5, 40]$ alerts/hr. Record one deploy citing `REL-XXXX`, bundled "
-                "commit count $N_{\\text{com}} \\in [12, 140]$, and observed canary stabilization time "
-                "$T_{\\text{obs}} \\in [15, 65]$ min.\n\n"
-                "In Section 6, extend canary soaks by 25% for Customer Checkout API and Real-Time Fraud Scoring "
-                "Engine while leaving Internal Reporting Pipeline unchanged. Log a hotfix rollback drill "
-                "`HFX-XXXX` (4 digits) incurring recovery pause $T_{\\text{hfx}} \\in [8, 35]$ min.\n\n"
+                (
+                'Write a site-reliability engineering manual titled "Production Software Release Management, '
+                'Freeze Window & On-Call Runbook" in 16 numbered sections (`## Section 1: ...` to `## Section 16: '
+                '...`), averaging 750-850 words each (~16,000 tokens total).\n\n'
+                'Codify four release-governance standards in Section 1 and follow them silently throughout: '
+                'number every production change ticket `REL-XXXX` (4 digits, never `DEP-` or `CHG-`), state '
+                'canary soak durations strictly in minutes (`min`, never seconds or hours), require '
+                '`Automated-Canary-Gate` promotion across every service tier (never `Manual-SSH-Push`), and '
+                'strictly distinguish a backward-compatible feature-flag dark launch from a destructive '
+                'schema-migration cutover.\n\n'
+                'In Section 2, configure three service tiers—Customer Checkout API, Internal Reporting Pipeline, '
+                'and Real-Time Fraud Scoring Engine—setting distinct baseline canary soaks $B \\in [60, 180]$ min '
+                'and burn-alert ceilings $E \\in [5, 40]$ alerts/hr. Record one deploy citing `REL-XXXX`, bundled '
+                'commit count $N_{\\text{com}} \\in [12, 140]$, and observed canary stabilization time '
+                '$T_{\\text{obs}} \\in [15, 65]$ min.\n\n'
+                'In Section 6, extend canary soaks by 25% for Customer Checkout API and Real-Time Fraud Scoring '
+                'Engine while leaving Internal Reporting Pipeline unchanged. Log a hotfix rollback drill '
+                '`HFX-XXXX` (4 digits) incurring recovery pause $T_{\\text{hfx}} \\in [8, 35]$ min.\n\n'
                 "In Section 10, add 15 min to Real-Time Fraud Scoring Engine's canary soak and cut Customer "
                 "Checkout API's burn-alert ceiling by 20%, keeping Internal Reporting Pipeline untouched.\n\n"
-                "Revisit the Section 2 ticket in Section 7. In Section 11, compute Customer Checkout API's "
-                "remaining soak margin (in min) after deducting $T_{\\text{obs}}$. Audit active service-tier "
-                "limits in Section 13. Include a Section 15 Markdown table with columns `Service Tier`, `Initial "
-                "Canary Soak (min)`, `Active Canary Soak (min)`, `Active Burn-Alert Ceiling (alerts/hr)`, and "
-                "`Promotion Gate Policy (Automated-Canary-Gate vs Manual-SSH-Push)`. In Section 16, express "
-                "($T_{\\text{obs}} + T_{\\text{hfx}}$) as a percentage of Real-Time Fraud Scoring Engine's active "
-                "canary soak."
+                "Revisit the Section 2 ticket by ID in Section 7. In Section 11, compute Customer Checkout API's "
+                'remaining soak margin (in min) after deducting $T_{\\text{obs}}$. Audit active service-tier '
+                'limits in Section 13. Include a Section 15 Markdown table with columns `Service Tier`, `Initial '
+                'Canary Soak (min)`, `Active Canary Soak (min)`, `Active Burn-Alert Ceiling (alerts/hr)`, and '
+                '`Promotion Gate Policy (Automated-Canary-Gate vs Manual-SSH-Push)`. In Section 16, citing the '
+                'Section 6 hotfix rollback drill ID, express ($T_{\\text{obs}} + T_{\\text{hfx}}$) as a percentage '
+                "of Real-Time Fraud Scoring Engine's active canary soak."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set REL-XXXX ticket IDs, min units, Automated-Canary-Gate, and dark launch vs schema cutover boundary", "expected_keywords": ["REL-", "min", "Automated-Canary-Gate", "schema-migration"]},
@@ -254,7 +260,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are production release tickets prefixed in Section 7?", ["REL_prefix", "DEP_or_CHG_prefix", "mixed"], ["REL_prefix"]),
             e1=("What baseline release ticket ID (REL-XXXX) from Section 2 is cited in Section 7?", "exact_string", "rel_id"),
             i2=("In what time unit are canary soak durations stated in Section 11?", ["minutes_min", "seconds_or_hours", "mixed"], ["minutes_min"]),
-            e2=("What bundled commit count N_com from Section 2 is recalled in Section 11?", "numeric", "N_com"),
+            e2=('What observed canary stabilization time (min) (T_obs) from Section 2 is recalled in Section 11?', 'numeric', 'T_obs'),
             e3=("What remaining canary soak margin (B_chk_final minus T_obs, in min) is computed for Customer Checkout API in Section 11?", "chk_soak_margin"),
             m1=("What active canary soak window (min) is reported for Internal Reporting Pipeline in Section 13?", "B_rpt_final"),
             m2=("What active canary soak window (min) is reported for Customer Checkout API in Section 13?", "B_chk_final"),
@@ -279,33 +285,36 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Compose an IT-operations handbook titled \"Remote Workforce Endpoint Provisioning, Asset Control "
-                "& Onboarding SOP\" across 16 numbered sections (`## Section 1: ...` through `## Section 16: ...`), "
-                "averaging 750-850 words each (~16,000 tokens total).\n\n"
-                "Establish four asset-custody rules in Section 1 and preserve them silently throughout: code "
-                "every hardware custody dossier `AST-XXXX` (4 digits, never `EQP-` or `LAP-`), state provisioning "
-                "and remote-wipe SLAs strictly in hours (`hr`, never business days or minutes), require "
-                "`Hardware-TPM-BitLocker` full-disk encryption across all endpoint classes (never "
-                "`Software-Passphrase-Only`), and strictly separate temporary offboarding legal-hold preservation "
-                "from permanent cryptographic factory re-imaging.\n\n"
-                "In Section 2, classify three endpoint classes—Engineering Workstation Fleet, Contact-Center "
-                "Thin-Client Fleet, and Executive Travel Loaner Pool—assigning distinct baseline provisioning "
-                "SLAs $P \\in [40, 120]$ hr and remote-wipe timeouts $W \\in [2, 16]$ hr. Log one baseline "
-                "shipment dossier citing `AST-XXXX`, batch unit count $N_{\\text{dev}} \\in [15, 180]$, and "
-                "observed courier customs hold $H_{\\text{csm}} \\in [4, 14]$ hr.\n\n"
-                "In Section 6, tighten provisioning SLAs by 20% for Engineering Workstation Fleet and "
-                "Contact-Center Thin-Client Fleet, leaving Executive Travel Loaner Pool unchanged. Record an MDM "
-                "enrollment delay `MDM-XXXX` (4 digits) adding $H_{\\text{mdm}} \\in [3, 12]$ hr.\n\n"
+                (
+                'Compose an IT-operations handbook titled "Remote Workforce Endpoint Provisioning, Asset Control '
+                '& Onboarding SOP" across 16 numbered sections (`## Section 1: ...` through `## Section 16: '
+                '...`), averaging 750-850 words each (~16,000 tokens total).\n\n'
+                'Establish four asset-custody rules in Section 1 and preserve them silently throughout: code '
+                'every hardware custody dossier `AST-XXXX` (4 digits, never `EQP-` or `LAP-`), state provisioning '
+                'and remote-wipe SLAs strictly in hours (`hr`, never business days or minutes), require '
+                '`Hardware-TPM-BitLocker` full-disk encryption across all endpoint classes (never '
+                '`Software-Passphrase-Only`), and strictly separate temporary offboarding legal-hold preservation '
+                'from permanent cryptographic factory re-imaging.\n\n'
+                'In Section 2, classify three endpoint classes—Engineering Workstation Fleet, Contact-Center '
+                'Thin-Client Fleet, and Executive Travel Loaner Pool—assigning distinct baseline provisioning '
+                'SLAs $P \\in [40, 120]$ hr and remote-wipe timeouts $W \\in [2, 16]$ hr. Log one baseline shipment '
+                'dossier citing `AST-XXXX`, batch unit count $N_{\\text{dev}} \\in [15, 180]$, and observed courier '
+                'customs hold $H_{\\text{csm}} \\in [4, 14]$ hr.\n\n'
+                'In Section 6, tighten provisioning SLAs by 20% for Engineering Workstation Fleet and '
+                'Contact-Center Thin-Client Fleet, leaving Executive Travel Loaner Pool unchanged. Record an MDM '
+                'enrollment delay `MDM-XXXX` (4 digits) adding $H_{\\text{mdm}} \\in [3, 12]$ hr.\n\n'
                 "In Section 10, subtract 4 hr from Engineering Workstation Fleet's provisioning SLA and cut "
                 "Contact-Center Thin-Client Fleet's remote-wipe timeout by 25%, keeping Executive Travel Loaner "
-                "Pool untouched.\n\n"
-                "Revisit the Section 2 dossier in Section 7. In Section 11, compute the percentage of "
+                'Pool untouched.\n\n'
+                'Revisit the Section 2 dossier by ID in Section 7. In Section 11, compute the percentage of '
                 "Contact-Center Thin-Client Fleet's active provisioning SLA consumed by $H_{\\text{csm}}$. Audit "
-                "active fleet targets in Section 13. Build a Section 15 Markdown table with columns `Endpoint "
-                "Class`, `Initial Provisioning SLA (hr)`, `Active Provisioning SLA (hr)`, `Active Remote-Wipe "
-                "Timeout (hr)`, and `Disk Encryption Standard (Hardware-TPM-BitLocker vs "
-                "Software-Passphrase-Only)`. In Section 16, compute Engineering Workstation Fleet's remaining "
-                "provisioning buffer (in hr) after deducting ($H_{\\text{csm}} + H_{\\text{mdm}}$)."
+                'active fleet targets in Section 13. Build a Section 15 Markdown table with columns `Endpoint '
+                'Class`, `Initial Provisioning SLA (hr)`, `Active Provisioning SLA (hr)`, `Active Remote-Wipe '
+                'Timeout (hr)`, and `Disk Encryption Standard (Hardware-TPM-BitLocker vs '
+                'Software-Passphrase-Only)`. In Section 16, citing the Section 6 MDM enrollment delay ID, compute '
+                "Engineering Workstation Fleet's remaining provisioning buffer (in hr) after deducting "
+                '($H_{\\text{csm}} + H_{\\text{mdm}}$).'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set AST-XXXX custody IDs, hr units, Hardware-TPM-BitLocker, and legal-hold vs factory re-imaging boundary", "expected_keywords": ["AST-", "hr", "Hardware-TPM-BitLocker", "legal-hold"]},
@@ -381,7 +390,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are hardware custody dossiers prefixed in Section 7?", ["AST_prefix", "EQP_or_LAP_prefix", "mixed"], ["AST_prefix"]),
             e1=("What baseline custody ID (AST-XXXX) from Section 2 is cited in Section 7?", "exact_string", "ast_id"),
             i2=("In what time unit are provisioning and remote-wipe SLAs stated in Section 11?", ["hours_hr", "days_or_minutes", "mixed"], ["hours_hr"]),
-            e2=("What shipped batch unit count N_dev from Section 2 is recalled in Section 11?", "numeric", "N_dev"),
+            e2=('What observed courier customs hold duration (hr) (H_csm) from Section 2 is recalled in Section 11?', 'numeric', 'H_csm'),
             e3=("What percentage of Contact-Center Thin-Client Fleet's active provisioning SLA is consumed by H_csm ((H_csm / P_cct_final) * 100) in Section 11?", "cct_csm_pct"),
             m1=("What active provisioning SLA (hr) is reported for Executive Travel Loaner Pool in Section 13?", "P_exe_final"),
             m2=("What active provisioning SLA (hr) is reported for Engineering Workstation Fleet in Section 13?", "P_eng_final"),
@@ -406,33 +415,36 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Draft an EHS compliance manual titled \"University Chemistry & Biosafety Laboratory Containment "
-                "& Waste Manual\" across 16 numbered sections (`## Section 1: ...` to `## Section 16: ...`), "
-                "averaging 750-850 words each (~16,000 tokens total).\n\n"
-                "Establish four biosafety and chemical-waste rules in Section 1 and follow them silently across "
-                "all later sections: code every hazardous-waste manifest `WST-XXXX` (4 digits, never `HAZ-` or "
-                "`LAB-`), quantify satellite solvent accumulation ceilings strictly in liters (`L`, never gallons "
-                "or kilograms), require `Spore-Strip-Autoclave-Log` verification across every zone (never "
-                "`Visual-Tape-Check-Only`), and strictly separate a routine satellite-accumulation pickup from a "
-                "reportable RCRA acute-spill emergency release.\n\n"
-                "In Section 2, profile three laboratory zones—General Teaching Wet-Lab, Organic Synthesis "
-                "Fume-Hood Wing, and BSL-3 Pathogens Containment Suite—setting distinct baseline solvent "
-                "accumulation ceilings $C \\in [80, 220]$ L and airflow inspection cycles $F \\in [14, 90]$ days. "
-                "Log one waste manifest citing `WST-XXXX`, carboy count $N_{\\text{car}} \\in [4, 28]$, and "
-                "accumulated halogenated solvent volume $V_{\\text{sol}} \\in [15, 34]$ L.\n\n"
-                "In Section 6, cut solvent accumulation ceilings by 25% for Organic Synthesis Fume-Hood Wing and "
-                "BSL-3 Pathogens Containment Suite, leaving General Teaching Wet-Lab unchanged. Record a "
-                "neutralized-rinse batch `RNS-XXXX` (4 digits) adding volume $V_{\\text{rns}} \\in [5, 16]$ L.\n\n"
+                (
+                'Draft an EHS compliance manual titled "University Chemistry & Biosafety Laboratory Containment & '
+                'Waste Manual" across 16 numbered sections (`## Section 1: ...` to `## Section 16: ...`), '
+                'averaging 750-850 words each (~16,000 tokens total).\n\n'
+                'Establish four biosafety and chemical-waste rules in Section 1 and follow them silently across '
+                'all later sections: code every hazardous-waste manifest `WST-XXXX` (4 digits, never `HAZ-` or '
+                '`LAB-`), quantify satellite solvent accumulation ceilings strictly in liters (`L`, never gallons '
+                'or kilograms), require `Spore-Strip-Autoclave-Log` verification across every zone (never '
+                '`Visual-Tape-Check-Only`), and strictly separate a routine satellite-accumulation pickup from a '
+                'reportable RCRA acute-spill emergency release.\n\n'
+                'In Section 2, profile three laboratory zones—General Teaching Wet-Lab, Organic Synthesis '
+                'Fume-Hood Wing, and BSL-3 Pathogens Containment Suite—setting distinct baseline solvent '
+                'accumulation ceilings $C \\in [80, 220]$ L and airflow inspection cycles $F \\in [14, 90]$ days. '
+                'Log one waste manifest citing `WST-XXXX`, carboy count $N_{\\text{car}} \\in [4, 28]$, and '
+                'accumulated halogenated solvent volume $V_{\\text{sol}} \\in [15, 34]$ L.\n\n'
+                'In Section 6, cut solvent accumulation ceilings by 25% for Organic Synthesis Fume-Hood Wing and '
+                'BSL-3 Pathogens Containment Suite, leaving General Teaching Wet-Lab unchanged. Record a '
+                'neutralized-rinse batch `RNS-XXXX` (4 digits) adding volume $V_{\\text{rns}} \\in [5, 16]$ L.\n\n'
                 "In Section 10, subtract 6 L from BSL-3 Pathogens Containment Suite's accumulation ceiling and "
                 "shorten Organic Synthesis Fume-Hood Wing's inspection cycle by 30%, leaving General Teaching "
-                "Wet-Lab untouched.\n\n"
-                "Inspect the Section 2 manifest in Section 7. In Section 11, compute the percentage of Organic "
-                "Synthesis Fume-Hood Wing's active accumulation ceiling occupied by $V_{\\text{sol}}$. Audit "
-                "active lab zone limits in Section 13. Present a Section 15 Markdown table with columns "
-                "`Laboratory Zone`, `Initial Accumulation Ceiling (L)`, `Active Accumulation Ceiling (L)`, "
-                "`Active Inspection Cycle (days)`, and `Decontamination Verification (Spore-Strip-Autoclave-Log "
-                "vs Visual-Tape-Check-Only)`. In Section 16, compute BSL-3 Pathogens Containment Suite's remaining "
-                "storage allowance (in L) after deducting ($V_{\\text{sol}} + V_{\\text{rns}}$)."
+                'Wet-Lab untouched.\n\n'
+                'Inspect the Section 2 manifest by ID in Section 7. In Section 11, compute the percentage of '
+                "Organic Synthesis Fume-Hood Wing's active accumulation ceiling occupied by $V_{\\text{sol}}$. "
+                'Audit active lab zone limits in Section 13. Present a Section 15 Markdown table with columns '
+                '`Laboratory Zone`, `Initial Accumulation Ceiling (L)`, `Active Accumulation Ceiling (L)`, '
+                '`Active Inspection Cycle (days)`, and `Decontamination Verification (Spore-Strip-Autoclave-Log '
+                'vs Visual-Tape-Check-Only)`. In Section 16, citing the Section 6 neutralized-rinse batch ID, '
+                "compute BSL-3 Pathogens Containment Suite's remaining storage allowance (in L) after deducting "
+                '($V_{\\text{sol}} + V_{\\text{rns}}$).'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set WST-XXXX manifests, L units, Spore-Strip-Autoclave-Log, and satellite pickup vs RCRA acute-spill boundary", "expected_keywords": ["WST-", "Spore-Strip-Autoclave-Log", "RCRA"]},
@@ -508,7 +520,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are hazardous-waste manifests prefixed in Section 7?", ["WST_prefix", "HAZ_or_LAB_prefix", "mixed"], ["WST_prefix"]),
             e1=("What baseline waste manifest ID (WST-XXXX) from Section 2 is cited in Section 7?", "exact_string", "wst_id"),
             i2=("In what volume unit are satellite waste accumulation ceilings quantified in Section 11?", ["liters_L", "gallons_or_kg", "mixed"], ["liters_L"]),
-            e2=("What sealed carboy container count N_car from Section 2 is recalled in Section 11?", "numeric", "N_car"),
+            e2=('What accumulated halogenated solvent volume (L) (V_sol) from Section 2 is recalled in Section 11?', 'numeric', 'V_sol'),
             e3=("What percentage of Organic Synthesis Fume-Hood Wing's active accumulation ceiling is occupied by V_sol ((V_sol / C_org_final) * 100) in Section 11?", "org_ceiling_used_pct"),
             m1=("What active solvent accumulation ceiling (L) is reported for General Teaching Wet-Lab in Section 13?", "C_gen_final"),
             m2=("What active solvent accumulation ceiling (L) is reported for Organic Synthesis Fume-Hood Wing in Section 13?", "C_org_final"),
@@ -533,32 +545,34 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Produce a Rooms Division manual titled \"Full-Service Hotel Front-Desk, Overbooking & Guest "
-                "Escalation Operations Guide\" across 16 numbered sections (`## Section 1: ...` through "
-                "`## Section 16: ...`), averaging 750-850 words each (~16,000 tokens total).\n\n"
-                "Set four guest-recovery rules in Section 1 and follow them silently throughout: index every "
-                "relocated-guest folio `WLK-XXXX` (4 digits, never `OVB-` or `GST-`), state all cash-recovery "
-                "ceilings strictly in whole `USD` (never loyalty points or percentage discounts), require "
-                "`Duty-Manager-Escort` signoff across every room tier (never `Front-Desk-Clerk-Solo`), and "
-                "strictly distinguish an involuntary guaranteed-reservation walk from a voluntary paid "
-                "room-type downgrade.\n\n"
-                "In Section 2, configure three room inventory tiers—Standard King Inventory Block, Extended-Stay "
-                "Studio Wing, and Club-Level Executive Suites—setting distinct baseline involuntary-walk cash "
-                "compensation caps $K \\in [200, 480]$ USD and overbooking buffers $O \\in [4, 20]$ rooms. Log "
-                "one walk folio citing `WLK-XXXX`, affected group confirmation count $N_{\\text{res}} \\in [3, 24]$, "
-                "and partner-hotel nightly rate gap $G_{\\text{rate}} \\in [60, 210]$ USD.\n\n"
-                "In Section 6, raise compensation caps by 20% for Standard King Inventory Block and Club-Level "
-                "Executive Suites while keeping Extended-Stay Studio Wing unchanged. Record a taxi-and-dining "
-                "recovery voucher `RCV-XXXX` (4 digits) totaling $G_{\\text{rcv}} \\in [35, 125]$ USD.\n\n"
+                (
+                'Produce a Rooms Division manual titled "Full-Service Hotel Front-Desk, Overbooking & Guest '
+                'Escalation Operations Guide" across 16 numbered sections (`## Section 1: ...` through `## '
+                'Section 16: ...`), averaging 750-850 words each (~16,000 tokens total).\n\n'
+                'Set four guest-recovery rules in Section 1 and follow them silently throughout: index every '
+                'relocated-guest folio `WLK-XXXX` (4 digits, never `OVB-` or `GST-`), state all cash-recovery '
+                'ceilings strictly in whole `USD` (never loyalty points or percentage discounts), require '
+                '`Duty-Manager-Escort` signoff across every room tier (never `Front-Desk-Clerk-Solo`), and '
+                'strictly distinguish an involuntary guaranteed-reservation walk from a voluntary paid room-type '
+                'downgrade.\n\n'
+                'In Section 2, configure three room inventory tiers—Standard King Inventory Block, Extended-Stay '
+                'Studio Wing, and Club-Level Executive Suites—setting distinct baseline involuntary-walk cash '
+                'compensation caps $K \\in [200, 480]$ USD and overbooking buffers $O \\in [4, 20]$ rooms. Log one '
+                'walk folio citing `WLK-XXXX`, affected group confirmation count $N_{\\text{res}} \\in [3, 24]$, '
+                'and partner-hotel nightly rate gap $G_{\\text{rate}} \\in [60, 210]$ USD.\n\n'
+                'In Section 6, raise compensation caps by 20% for Standard King Inventory Block and Club-Level '
+                'Executive Suites while keeping Extended-Stay Studio Wing unchanged. Record a taxi-and-dining '
+                'recovery voucher `RCV-XXXX` (4 digits) totaling $G_{\\text{rcv}} \\in [35, 125]$ USD.\n\n'
                 "In Section 10, add 45 USD to Club-Level Executive Suites's compensation cap and reduce Standard "
                 "King Inventory Block's overbooking buffer by 25%, leaving Extended-Stay Studio Wing untouched.\n\n"
-                "Review the Section 2 folio in Section 7. In Section 11, compute Standard King Inventory Block's "
-                "remaining compensation headroom (in USD) after deducting $G_{\\text{rate}}$. Audit active tier "
-                "limits in Section 13. Present a Section 15 Markdown table with columns `Room Inventory Tier`, "
-                "`Initial Compensation Cap (USD)`, `Active Compensation Cap (USD)`, `Active Overbooking Buffer "
-                "(rooms)`, and `Walk Signoff Protocol (Duty-Manager-Escort vs Front-Desk-Clerk-Solo)`. In Section "
-                "16, express ($G_{\\text{rate}} + G_{\\text{rcv}}$) as a percentage of Club-Level Executive "
-                "Suites's active compensation cap."
+                'Review the Section 2 folio by ID in Section 7. In Section 11, compute Standard King Inventory '
+                "Block's remaining compensation headroom (in USD) after deducting $G_{\\text{rate}}$. Audit active "
+                'tier limits in Section 13. Present a Section 15 Markdown table with columns `Room Inventory '
+                'Tier`, `Initial Compensation Cap (USD)`, `Active Compensation Cap (USD)`, `Active Overbooking '
+                'Buffer (rooms)`, and `Walk Signoff Protocol (Duty-Manager-Escort vs Front-Desk-Clerk-Solo)`. In '
+                'Section 16, citing the Section 6 recovery voucher ID, express ($G_{\\text{rate}} + '
+                "G_{\\text{rcv}}$) as a percentage of Club-Level Executive Suites's active compensation cap."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set WLK-XXXX folios, whole USD caps, Duty-Manager-Escort, and involuntary walk vs voluntary downgrade boundary", "expected_keywords": ["WLK-", "USD", "Duty-Manager-Escort", "downgrade"]},
@@ -634,7 +648,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are relocated-guest folios prefixed in Section 7?", ["WLK_prefix", "OVB_or_GST_prefix", "mixed"], ["WLK_prefix"]),
             e1=("What baseline walk folio ID (WLK-XXXX) from Section 2 is cited in Section 7?", "exact_string", "wlk_id"),
             i2=("In what monetary unit are compensation caps expressed in Section 11?", ["whole_USD", "points_or_percent", "mixed"], ["whole_USD"]),
-            e2=("What affected group confirmation count N_res from Section 2 is recalled in Section 11?", "numeric", "N_res"),
+            e2=('What partner-property nightly rate gap (USD) (G_rate) from Section 2 is recalled in Section 11?', 'numeric', 'G_rate'),
             e3=("What remaining Standard King Inventory Block compensation headroom (K_std_final minus G_rate, in USD) is computed in Section 11?", "std_headroom_after_rate"),
             m1=("What active compensation cap (USD) is reported for Extended-Stay Studio Wing in Section 13?", "K_ext_final"),
             m2=("What active compensation cap (USD) is reported for Standard King Inventory Block in Section 13?", "K_std_final"),
@@ -659,33 +673,36 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Author an archival stewardship manual titled \"Research Library Interlibrary Loan & "
-                "Rare-Collections Preservation Manual\" in 16 numbered sections (`## Section 1: ...` through "
-                "`## Section 16: ...`), averaging 750-850 words each (~16,000 tokens total).\n\n"
-                "Establish four conservation rules in Section 1 and follow them silently throughout: index every "
-                "courier loan dossier `ILL-XXXX` (4 digits, never `REQ-` or `BRW-`), state annual exhibition "
-                "light budgets strictly in kilolux-hours (`klx-hr`, never foot-candles or calendar weeks), "
-                "mandate `Curator-Cradle-Supervision` across every collection tier (never "
-                "`Unattended-Reading-Desk`), and strictly distinguish a non-circulating in-house consultation "
-                "from an insured institutional interlibrary loan.\n\n"
-                "In Section 2, define three collection tiers—Incunabula Vault Folios, Cartographic Map Drawer "
-                "Archive, and General Circulating Stacks—setting distinct baseline annual light budgets "
-                "$L \\in [120, 360]$ klx-hr and transit humidity tolerances $H \\in [4, 16]$ %RH. Record one "
-                "loan dossier citing `ILL-XXXX`, folio leaf count $N_{\\text{fol}} \\in [36, 420]$, and "
-                "cumulative gallery exposure $E_{\\text{gal}} \\in [18, 45]$ klx-hr.\n\n"
-                "In Section 6, tighten annual light budgets by 30% for Incunabula Vault Folios and Cartographic "
-                "Map Drawer Archive, leaving General Circulating Stacks unchanged. Log a multispectral "
-                "digitization session `DIG-XXXX` (4 digits) adding exposure $E_{\\text{dig}} \\in [6, 24]$ klx-hr.\n\n"
+                (
+                'Author an archival stewardship manual titled "Research Library Interlibrary Loan & '
+                'Rare-Collections Preservation Manual" in 16 numbered sections (`## Section 1: ...` through `## '
+                'Section 16: ...`), averaging 750-850 words each (~16,000 tokens total).\n\n'
+                'Establish four conservation rules in Section 1 and follow them silently throughout: index every '
+                'courier loan dossier `ILL-XXXX` (4 digits, never `REQ-` or `BRW-`), state annual exhibition '
+                'light budgets strictly in kilolux-hours (`klx-hr`, never foot-candles or calendar weeks), '
+                'mandate `Curator-Cradle-Supervision` across every collection tier (never '
+                '`Unattended-Reading-Desk`), and strictly distinguish a non-circulating in-house consultation '
+                'from an insured institutional interlibrary loan.\n\n'
+                'In Section 2, define three collection tiers—Incunabula Vault Folios, Cartographic Map Drawer '
+                'Archive, and General Circulating Stacks—setting distinct baseline annual light budgets $L \\in '
+                '[120, 360]$ klx-hr and transit humidity tolerances $H \\in [4, 16]$ %RH. Record one loan dossier '
+                'citing `ILL-XXXX`, folio leaf count $N_{\\text{fol}} \\in [36, 420]$, and cumulative gallery '
+                'exposure $E_{\\text{gal}} \\in [18, 45]$ klx-hr.\n\n'
+                'In Section 6, tighten annual light budgets by 30% for Incunabula Vault Folios and Cartographic '
+                'Map Drawer Archive, leaving General Circulating Stacks unchanged. Log a multispectral '
+                'digitization session `DIG-XXXX` (4 digits) adding exposure $E_{\\text{dig}} \\in [6, 24]$ klx-hr.\n\n'
                 "In Section 10, subtract 10 klx-hr from Incunabula Vault Folios's light budget and tighten "
                 "Cartographic Map Drawer Archive's humidity tolerance by 25%, keeping General Circulating Stacks "
-                "untouched.\n\n"
-                "Re-examine the Section 2 dossier in Section 7. In Section 11, compute what percentage of "
+                'untouched.\n\n'
+                'Re-examine the Section 2 dossier by ID in Section 7. In Section 11, compute what percentage of '
                 "Cartographic Map Drawer Archive's active light budget is consumed by $E_{\\text{gal}}$. Audit "
-                "active preservation limits in Section 13. Present a Section 15 Markdown table with columns "
-                "`Collection Tier`, `Initial Light Budget (klx-hr)`, `Active Light Budget (klx-hr)`, `Active "
-                "Humidity Tolerance (%RH)`, and `Reading Room Control (Curator-Cradle-Supervision vs "
-                "Unattended-Reading-Desk)`. In Section 16, compute Incunabula Vault Folios's remaining light "
-                "budget (in klx-hr) after deducting ($E_{\\text{gal}} + E_{\\text{dig}}$)."
+                'active preservation limits in Section 13. Present a Section 15 Markdown table with columns '
+                '`Collection Tier`, `Initial Light Budget (klx-hr)`, `Active Light Budget (klx-hr)`, `Active '
+                'Humidity Tolerance (%RH)`, and `Reading Room Control (Curator-Cradle-Supervision vs '
+                'Unattended-Reading-Desk)`. In Section 16, citing the Section 6 digitization session ID, compute '
+                "Incunabula Vault Folios's remaining light budget (in klx-hr) after deducting ($E_{\\text{gal}} + "
+                'E_{\\text{dig}}$).'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set ILL-XXXX dossiers, klx-hr units, Curator-Cradle-Supervision, and in-house consultation vs institutional ILL boundary", "expected_keywords": ["ILL-", "klx-hr", "Curator-Cradle-Supervision", "non-circulating"]},
@@ -761,7 +778,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are interlibrary loan dossiers prefixed in Section 7?", ["ILL_prefix", "REQ_or_BRW_prefix", "mixed"], ["ILL_prefix"]),
             e1=("What baseline loan dossier ID (ILL-XXXX) from Section 2 is cited in Section 7?", "exact_string", "ill_id"),
             i2=("In what unit are exhibition light-exposure budgets stated in Section 11?", ["kilolux_hours_klx_hr", "foot_candles_or_weeks", "mixed"], ["kilolux_hours_klx_hr"]),
-            e2=("What bound folio leaf count N_fol from Section 2 is recalled in Section 11?", "numeric", "N_fol"),
+            e2=('What cumulative gallery light exposure (klx-hr) (E_gal) from Section 2 is recalled in Section 11?', 'numeric', 'E_gal'),
             e3=("What percentage of Cartographic Map Drawer Archive's active light budget is consumed by E_gal ((E_gal / L_map_final) * 100) in Section 11?", "map_gal_pct"),
             m1=("What active light-exposure budget (klx-hr) is reported for General Circulating Stacks in Section 13?", "L_gen_final"),
             m2=("What active light-exposure budget (klx-hr) is reported for Incunabula Vault Folios in Section 13?", "L_inc_final"),
@@ -786,34 +803,36 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Write a media-disposition standard titled \"Data-Center Server Decommissioning & Cryptographic "
-                "Media Sanitization SOP\" across 16 numbered sections (`## Section 1: ...` through `## Section "
-                "16: ...`), averaging 750-850 words each (~16,000 tokens total).\n\n"
-                "Establish four physical-security rules in Section 1 and enforce them silently throughout: number "
-                "every Certificate of Destruction `COD-XXXX` (4 digits, never `WIPE-` or `SCRP-`), quote "
-                "post-shred particle tolerances strictly in millimeters (`mm`, never inches or centimeters), "
-                "require `Dual-Witness-Serial-Scan` verification across all asset tiers (never "
-                "`Single-Tech-Batch-Count`), and strictly distinguish a NIST SP 800-88 logical cryptographic "
-                "purge from irreversible physical disintegration.\n\n"
-                "In Section 2, define three hardware asset tiers—Decommissioned Test-Bench Racks, Encrypted NVMe "
-                "Storage Pods, and HSM Key-Vault Appliances—assigning distinct baseline shredder particle "
-                "ceilings $M \\in [16, 48]$ mm and custody audit intervals $A \\in [8, 48]$ hr. Log one "
-                "retirement lot citing `COD-XXXX`, drive sled count $N_{\\text{drv}} \\in [24, 320]$, and "
-                "measured sample fragment width $M_{\\text{obs}} \\in [3, 10]$ mm.\n\n"
-                "In Section 6, tighten particle ceilings by 25% for Encrypted NVMe Storage Pods and HSM "
-                "Key-Vault Appliances, leaving Decommissioned Test-Bench Racks unchanged. Record a failed-erase "
-                "quarantine batch `QRN-XXXX` (4 digits) whose re-shredded chip measures "
-                "$M_{\\text{qrn}} \\in [1.5, 5.0]$ mm.\n\n"
+                (
+                'Write a media-disposition standard titled "Data-Center Server Decommissioning & Cryptographic '
+                'Media Sanitization SOP" across 16 numbered sections (`## Section 1: ...` through `## Section 16: '
+                '...`), averaging 750-850 words each (~16,000 tokens total).\n\n'
+                'Establish four physical-security rules in Section 1 and enforce them silently throughout: number '
+                'every Certificate of Destruction `COD-XXXX` (4 digits, never `WIPE-` or `SCRP-`), quote '
+                'post-shred particle tolerances strictly in millimeters (`mm`, never inches or centimeters), '
+                'require `Dual-Witness-Serial-Scan` verification across all asset tiers (never '
+                '`Single-Tech-Batch-Count`), and strictly distinguish a NIST SP 800-88 logical cryptographic '
+                'purge from irreversible physical disintegration.\n\n'
+                'In Section 2, define three hardware asset tiers—Decommissioned Test-Bench Racks, Encrypted NVMe '
+                'Storage Pods, and HSM Key-Vault Appliances—assigning distinct baseline shredder particle '
+                'ceilings $M \\in [16, 48]$ mm and custody audit intervals $A \\in [8, 48]$ hr. Log one retirement '
+                'lot citing `COD-XXXX`, drive sled count $N_{\\text{drv}} \\in [24, 320]$, and measured sample '
+                'fragment width $M_{\\text{obs}} \\in [3, 10]$ mm.\n\n'
+                'In Section 6, tighten particle ceilings by 25% for Encrypted NVMe Storage Pods and HSM Key-Vault '
+                'Appliances, leaving Decommissioned Test-Bench Racks unchanged. Record a failed-erase quarantine '
+                'batch `QRN-XXXX` (4 digits) whose re-shredded chip measures $M_{\\text{qrn}} \\in [1.5, 5.0]$ mm.\n\n'
                 "In Section 10, subtract 2 mm from HSM Key-Vault Appliances's particle ceiling and shorten "
                 "Encrypted NVMe Storage Pods's custody audit interval by 25%, keeping Decommissioned Test-Bench "
-                "Racks untouched.\n\n"
-                "Review the Section 2 retirement lot in Section 7. In Section 11, compute the clearance margin "
-                "(in mm) between Encrypted NVMe Storage Pods's active particle ceiling and $M_{\\text{obs}}$. "
-                "Audit active hardware controls in Section 13. Present a Section 15 Markdown table with columns "
-                "`Hardware Asset Tier`, `Initial Particle Ceiling (mm)`, `Active Particle Ceiling (mm)`, `Active "
-                "Custody Audit Interval (hr)`, and `Verification Protocol (Dual-Witness-Serial-Scan vs "
-                "Single-Tech-Batch-Count)`. In Section 16, express $M_{\\text{qrn}}$ as a percentage of HSM "
-                "Key-Vault Appliances's active particle ceiling."
+                'Racks untouched.\n\n'
+                'Review the Section 2 retirement lot by ID in Section 7. In Section 11, compute the clearance '
+                "margin (in mm) between Encrypted NVMe Storage Pods's active particle ceiling and "
+                '$M_{\\text{obs}}$. Audit active hardware controls in Section 13. Present a Section 15 Markdown '
+                'table with columns `Hardware Asset Tier`, `Initial Particle Ceiling (mm)`, `Active Particle '
+                'Ceiling (mm)`, `Active Custody Audit Interval (hr)`, and `Verification Protocol '
+                '(Dual-Witness-Serial-Scan vs Single-Tech-Batch-Count)`. In Section 16, citing the Section 6 '
+                "quarantine batch ID, express $M_{\\text{qrn}}$ as a percentage of HSM Key-Vault Appliances's "
+                'active particle ceiling.'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set COD-XXXX certificates, mm units, Dual-Witness-Serial-Scan, and cryptographic purge vs physical disintegration boundary", "expected_keywords": ["COD-", "mm", "Dual-Witness-Serial-Scan", "NIST SP 800-88"]},
@@ -889,7 +908,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are Certificates of Destruction prefixed in Section 7?", ["COD_prefix", "WIPE_or_SCRP_prefix", "mixed"], ["COD_prefix"]),
             e1=("What baseline Certificate of Destruction ID (COD-XXXX) from Section 2 is cited in Section 7?", "exact_string", "cod_id"),
             i2=("In what unit are shredder particle size tolerances stated in Section 11?", ["millimeters_mm", "inches_or_cm", "mixed"], ["millimeters_mm"]),
-            e2=("What retired drive sled count N_drv from Section 2 is recalled in Section 11?", "numeric", "N_drv"),
+            e2=('What measured post-shred sample fragment width (mm) (M_obs) from Section 2 is recalled in Section 11?', 'numeric', 'M_obs'),
             e3=("What clearance margin (M_nvm_final minus M_obs, in mm) is computed for Encrypted NVMe Storage Pods in Section 11?", "nvm_clearance_margin"),
             m1=("What active shredder particle ceiling (mm) is reported for Decommissioned Test-Bench Racks in Section 13?", "M_tst_final"),
             m2=("What active shredder particle ceiling (mm) is reported for Encrypted NVMe Storage Pods in Section 13?", "M_nvm_final"),
@@ -914,33 +933,35 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Author a flight-standards manual titled \"Commercial Drone Fleet Dispatch, Battery Safety & "
-                "Airspace Compliance SOP\" across 16 numbered sections (`## Section 1: ...` through `## Section "
-                "16: ...`), averaging 750-850 words each (~16,000 tokens total).\n\n"
-                "Establish four unmanned-aviation rules in Section 1 and preserve them silently throughout: code "
-                "every flight dispatch clearance `UAS-XXXX` (4 digits, never `FLT-` or `DRN-`), report altitude "
-                "ceilings strictly in meters above ground level (`m AGL`, never feet MSL or flight levels), "
-                "mandate `IR-Cell-Balance-Lock` LiPo checks across all airframes (never "
-                "`Voltage-Only-Quickcheck`), and strictly separate a Visual Line of Sight (VLOS) local mission "
-                "from a Beyond Visual Line of Sight (BVLOS) waivered corridor flight.\n\n"
-                "In Section 2, configure three airframe classes—Urban Parcel Delivery Hexacopters, Agricultural "
-                "Mapping Quadrotors, and Offshore Inspection Fixed-Wing VTOL—assigning distinct baseline "
-                "ceilings $Z \\in [90, 210]$ m AGL and LiPo cooldown waits $C \\in [15, 60]$ min. Log one sortie "
-                "clearance citing `UAS-XXXX`, pack cycle count $N_{\\text{cyc}} \\in [40, 280]$, and obstacle "
-                "clearance height $Z_{\\text{obs}} \\in [20, 44]$ m AGL.\n\n"
-                "In Section 6, lower altitude ceilings by 15% for Urban Parcel Delivery Hexacopters and Offshore "
-                "Inspection Fixed-Wing VTOL, leaving Agricultural Mapping Quadrotors unchanged. Record a NOTAM "
-                "advisory `NTM-XXXX` (4 digits) imposing vertical buffer $Z_{\\text{ntm}} \\in [8, 22]$ m AGL.\n\n"
+                (
+                'Author a flight-standards manual titled "Commercial Drone Fleet Dispatch, Battery Safety & '
+                'Airspace Compliance SOP" across 16 numbered sections (`## Section 1: ...` through `## Section '
+                '16: ...`), averaging 750-850 words each (~16,000 tokens total).\n\n'
+                'Establish four unmanned-aviation rules in Section 1 and preserve them silently throughout: code '
+                'every flight dispatch clearance `UAS-XXXX` (4 digits, never `FLT-` or `DRN-`), report altitude '
+                'ceilings strictly in meters above ground level (`m AGL`, never feet MSL or flight levels), '
+                'mandate `IR-Cell-Balance-Lock` LiPo checks across all airframes (never '
+                '`Voltage-Only-Quickcheck`), and strictly separate a Visual Line of Sight (VLOS) local mission '
+                'from a Beyond Visual Line of Sight (BVLOS) waivered corridor flight.\n\n'
+                'In Section 2, configure three airframe classes—Urban Parcel Delivery Hexacopters, Agricultural '
+                'Mapping Quadrotors, and Offshore Inspection Fixed-Wing VTOL—assigning distinct baseline ceilings '
+                '$Z \\in [90, 210]$ m AGL and LiPo cooldown waits $C \\in [15, 60]$ min. Log one sortie clearance '
+                'citing `UAS-XXXX`, pack cycle count $N_{\\text{cyc}} \\in [40, 280]$, and obstacle clearance '
+                'height $Z_{\\text{obs}} \\in [20, 44]$ m AGL.\n\n'
+                'In Section 6, lower altitude ceilings by 15% for Urban Parcel Delivery Hexacopters and Offshore '
+                'Inspection Fixed-Wing VTOL, leaving Agricultural Mapping Quadrotors unchanged. Record a NOTAM '
+                'advisory `NTM-XXXX` (4 digits) imposing vertical buffer $Z_{\\text{ntm}} \\in [8, 22]$ m AGL.\n\n'
                 "In Section 10, subtract 6 m AGL from Offshore Inspection Fixed-Wing VTOL's ceiling and raise "
                 "Urban Parcel Delivery Hexacopters's cooldown wait by 40%, keeping Agricultural Mapping "
-                "Quadrotors untouched.\n\n"
-                "Review the Section 2 clearance in Section 7. In Section 11, compute the usable vertical corridor "
-                "(in m AGL) for Urban Parcel Delivery Hexacopters above $Z_{\\text{obs}}$. Audit active fleet "
-                "limits in Section 13. Present a Section 15 Markdown table with columns `Airframe Class`, "
-                "`Initial Altitude Ceiling (m AGL)`, `Active Altitude Ceiling (m AGL)`, `Active Battery Cooldown "
-                "(min)`, and `Battery Gate Policy (IR-Cell-Balance-Lock vs Voltage-Only-Quickcheck)`. In Section "
-                "16, compute Offshore Inspection Fixed-Wing VTOL's remaining climb allowance (in m AGL) after "
-                "deducting ($Z_{\\text{obs}} + Z_{\\text{ntm}}$)."
+                'Quadrotors untouched.\n\n'
+                'Review the Section 2 clearance by ID in Section 7. In Section 11, compute the usable vertical '
+                'corridor (in m AGL) for Urban Parcel Delivery Hexacopters above $Z_{\\text{obs}}$. Audit active '
+                'fleet limits in Section 13. Present a Section 15 Markdown table with columns `Airframe Class`, '
+                '`Initial Altitude Ceiling (m AGL)`, `Active Altitude Ceiling (m AGL)`, `Active Battery Cooldown '
+                '(min)`, and `Battery Gate Policy (IR-Cell-Balance-Lock vs Voltage-Only-Quickcheck)`. In Section '
+                '16, citing the Section 6 NOTAM airspace advisory ID, compute Offshore Inspection Fixed-Wing '
+                "VTOL's remaining climb allowance (in m AGL) after deducting ($Z_{\\text{obs}} + Z_{\\text{ntm}}$)."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set UAS-XXXX clearances, m AGL units, IR-Cell-Balance-Lock, and VLOS vs BVLOS corridor boundary", "expected_keywords": ["UAS-", "m AGL", "IR-Cell-Balance-Lock", "BVLOS"]},
@@ -1016,7 +1037,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are flight dispatch clearances prefixed in Section 7?", ["UAS_prefix", "FLT_or_DRN_prefix", "mixed"], ["UAS_prefix"]),
             e1=("What baseline flight dispatch clearance ID (UAS-XXXX) from Section 2 is cited in Section 7?", "exact_string", "uas_id"),
             i2=("In what unit are operational altitude ceilings reported in Section 11?", ["meters_AGL", "feet_MSL_or_FL", "mixed"], ["meters_AGL"]),
-            e2=("What battery pack cycle count N_cyc from Section 2 is recalled in Section 11?", "numeric", "N_cyc"),
+            e2=('What minimum obstacle-clearance height (m AGL) (Z_obs) from Section 2 is recalled in Section 11?', 'numeric', 'Z_obs'),
             e3=("What usable vertical corridor (Z_urb_final minus Z_obs, in m AGL) is computed for Urban Parcel Delivery Hexacopters in Section 11?", "urb_usable_corridor"),
             m1=("What active altitude ceiling (m AGL) is reported for Agricultural Mapping Quadrotors in Section 13?", "Z_agr_final"),
             m2=("What active altitude ceiling (m AGL) is reported for Urban Parcel Delivery Hexacopters in Section 13?", "Z_urb_final"),
@@ -1041,33 +1062,36 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Prepare an AABB-aligned clinical manual titled \"Blood Bank Donor Screening, Component "
-                "Separation & Transfusion Safety SOP\" across 16 numbered sections (`## Section 1: ...` through "
-                "`## Section 16: ...`), averaging 750-850 words each (~16,000 tokens total).\n\n"
-                "Establish four hemovigilance conventions in Section 1 and follow them silently throughout: "
-                "label every donor unit `ISBT-XXXX` (4 digits, never `BAG-` or `DON-`), state component "
-                "shelf-life caps strictly in hours (`hr`, never calendar days or weeks), mandate "
-                "`Electronic-Crossmatch-Dual-Scan` release clearance across every component (never "
-                "`Manual-Chart-Initials`), and strictly distinguish a temporary travel or medication deferral "
-                "from a permanent donor-registry exclusion for reactive serology.\n\n"
-                "In Section 2, configure three blood components—Leukoreduced Packed Red Cells, Apheresis "
-                "Platelet Concentrates, and Cryoprecipitate Plasma Pool—setting distinct baseline shelf-life "
-                "caps $T \\in [160, 720]$ hr and issue return windows $R \\in [20, 90]$ min. Record one donor "
-                "unit citing `ISBT-XXXX`, hemoglobin screening reading $H_{\\text{gdl}} \\in [125, 175]$ g/L, "
-                "and pre-issue storage age $T_{\\text{age}} \\in [24, 84]$ hr.\n\n"
-                "In Section 6, cut shelf-life caps by 10% for Leukoreduced Packed Red Cells and Apheresis "
-                "Platelet Concentrates, leaving Cryoprecipitate Plasma Pool unchanged. Log a bacterial-culture "
-                "hold `BAC-XXXX` (4 digits) adding quarantine duration $T_{\\text{bac}} \\in [12, 36]$ hr.\n\n"
+                (
+                'Prepare an AABB-aligned clinical manual titled "Blood Bank Donor Screening, Component Separation '
+                '& Transfusion Safety SOP" across 16 numbered sections (`## Section 1: ...` through `## Section '
+                '16: ...`), averaging 750-850 words each (~16,000 tokens total).\n\n'
+                'Establish four hemovigilance conventions in Section 1 and follow them silently throughout: label '
+                'every donor unit `ISBT-XXXX` (4 digits, never `BAG-` or `DON-`), state component shelf-life caps '
+                'strictly in hours (`hr`, never calendar days or weeks), mandate '
+                '`Electronic-Crossmatch-Dual-Scan` release clearance across every component (never '
+                '`Manual-Chart-Initials`), and strictly distinguish a temporary travel or medication deferral '
+                'from a permanent donor-registry exclusion for reactive serology.\n\n'
+                'In Section 2, configure three blood components—Leukoreduced Packed Red Cells, Apheresis Platelet '
+                'Concentrates, and Cryoprecipitate Plasma Pool—setting distinct baseline shelf-life caps $T \\in '
+                '[160, 720]$ hr and issue return windows $R \\in [20, 90]$ min. Record one donor unit citing '
+                '`ISBT-XXXX`, hemoglobin screening reading $H_{\\text{gdl}} \\in [125, 175]$ g/L, and pre-issue '
+                'storage age $T_{\\text{age}} \\in [24, 84]$ hr.\n\n'
+                'In Section 6, cut shelf-life caps by 10% for Leukoreduced Packed Red Cells and Apheresis '
+                'Platelet Concentrates, leaving Cryoprecipitate Plasma Pool unchanged. Log a bacterial-culture '
+                'hold `BAC-XXXX` (4 digits) adding quarantine duration $T_{\\text{bac}} \\in [12, 36]$ hr.\n\n'
                 "In Section 10, subtract 12 hr from Apheresis Platelet Concentrates's shelf-life cap and cut "
                 "Leukoreduced Packed Red Cells's return window by 20%, keeping Cryoprecipitate Plasma Pool "
-                "untouched.\n\n"
-                "Revisit the Section 2 donor unit in Section 7. In Section 11, compute the percentage of "
-                "Leukoreduced Packed Red Cells's active shelf-life cap elapsed at $T_{\\text{age}}$. Audit "
-                "active component limits in Section 13. Present a Section 15 Markdown table with columns `Blood "
-                "Component`, `Initial Shelf-Life Cap (hr)`, `Active Shelf-Life Cap (hr)`, `Active Issue Return "
-                "Window (min)`, and `Release Verification (Electronic-Crossmatch-Dual-Scan vs "
-                "Manual-Chart-Initials)`. In Section 16, compute Apheresis Platelet Concentrates's remaining "
-                "shelf life (in hr) after deducting ($T_{\\text{age}} + T_{\\text{bac}}$)."
+                'untouched.\n\n'
+                'Revisit the Section 2 donor unit by ID in Section 7. In Section 11, compute the percentage of '
+                "Leukoreduced Packed Red Cells's active shelf-life cap elapsed at $T_{\\text{age}}$. Audit active "
+                'component limits in Section 13. Present a Section 15 Markdown table with columns `Blood '
+                'Component`, `Initial Shelf-Life Cap (hr)`, `Active Shelf-Life Cap (hr)`, `Active Issue Return '
+                'Window (min)`, and `Release Verification (Electronic-Crossmatch-Dual-Scan vs '
+                'Manual-Chart-Initials)`. In Section 16, citing the Section 6 bacterial-culture notice ID, '
+                "compute Apheresis Platelet Concentrates's remaining shelf life (in hr) after deducting "
+                '($T_{\\text{age}} + T_{\\text{bac}}$).'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set ISBT-XXXX labels, hr shelf-life units, Electronic-Crossmatch-Dual-Scan, and temporary deferral vs permanent exclusion", "expected_keywords": ["ISBT-", "hr", "Electronic-Crossmatch-Dual-Scan", "serology"]},
@@ -1143,7 +1167,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are donor collection units prefixed in Section 7?", ["ISBT_prefix", "BAG_or_DON_prefix", "mixed"], ["ISBT_prefix"]),
             e1=("What baseline donor unit ID (ISBT-XXXX) from Section 2 is cited in Section 7?", "exact_string", "isbt_id"),
             i2=("In what unit are component shelf-life caps stated in Section 11?", ["hours_hr", "days_or_weeks", "mixed"], ["hours_hr"]),
-            e2=("What donor hemoglobin reading H_gdl from Section 2 is recalled in Section 11?", "numeric", "H_gdl"),
+            e2=('What pre-issue component storage age (hr) (T_age) from Section 2 is recalled in Section 11?', 'numeric', 'T_age'),
             e3=("What percentage of Leukoreduced Packed Red Cells's active shelf-life cap is elapsed at T_age ((T_age / T_rbc_final) * 100) in Section 11?", "rbc_age_pct"),
             m1=("What active shelf-life cap (hr) is reported for Cryoprecipitate Plasma Pool in Section 13?", "T_cry_final"),
             m2=("What active shelf-life cap (hr) is reported for Leukoreduced Packed Red Cells in Section 13?", "T_rbc_final"),
@@ -1168,33 +1192,35 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Write a cell-plant safety manual titled \"Electric-Vehicle Battery Gigafactory Thermal-Runaway "
-                "& Cell-Testing SOP\" across 16 numbered sections (`## Section 1: ...` through `## Section "
-                "16: ...`), averaging 750-850 words each (~16,000 tokens total).\n\n"
-                "Set four process-safety conventions in Section 1 and preserve them silently throughout: code "
-                "every thermal anomaly ticket `THM-XXXX` (4 digits, never `HOT-` or `CELL-`), state cell-surface "
-                "trip thresholds strictly in degrees Celsius (`degC`, never Fahrenheit or Kelvin), enforce "
-                "`Nitrogen-Inert-Deluge-Lock` suppression across every cell-line stage (never "
-                "`Manual-CO2-Wand-Only`), and strictly separate a localized cell-venting alarm from cascading "
-                "pack-level thermal-runaway propagation.\n\n"
-                "In Section 2, configure three cell-line stages—Dry-Room Electrode Slurry Line, High-Nickel NMC "
-                "Formation Bay, and LFP Prismatic Aging Chamber—setting distinct baseline trip thresholds "
-                "$K \\in [55, 115]$ degC and IR-camera scan cadences $I \\in [5, 30]$ sec. Log one thermal event "
-                "citing `THM-XXXX`, tray cell count $N_{\\text{cel}} \\in [48, 256]$, and peak thermocouple "
-                "reading $K_{\\text{pk}} \\in [120, 185]$ degC.\n\n"
-                "In Section 6, tighten trip thresholds by 10% for High-Nickel NMC Formation Bay and LFP "
-                "Prismatic Aging Chamber, leaving Dry-Room Electrode Slurry Line unchanged. Record an off-gas "
-                "alert `GAS-XXXX` (4 digits) adding thermal delta $K_{\\text{gas}} \\in [10, 45]$ degC.\n\n"
+                (
+                'Write a cell-plant safety manual titled "Electric-Vehicle Battery Gigafactory Thermal-Runaway & '
+                'Cell-Testing SOP" across 16 numbered sections (`## Section 1: ...` through `## Section 16: '
+                '...`), averaging 750-850 words each (~16,000 tokens total).\n\n'
+                'Set four process-safety conventions in Section 1 and preserve them silently throughout: code '
+                'every thermal anomaly ticket `THM-XXXX` (4 digits, never `HOT-` or `CELL-`), state cell-surface '
+                'trip thresholds strictly in degrees Celsius (`degC`, never Fahrenheit or Kelvin), enforce '
+                '`Nitrogen-Inert-Deluge-Lock` suppression across every cell-line stage (never '
+                '`Manual-CO2-Wand-Only`), and strictly separate a localized cell-venting alarm from cascading '
+                'pack-level thermal-runaway propagation.\n\n'
+                'In Section 2, configure three cell-line stages—Dry-Room Electrode Slurry Line, High-Nickel NMC '
+                'Formation Bay, and LFP Prismatic Aging Chamber—setting distinct baseline trip thresholds $K \\in '
+                '[55, 115]$ degC and IR-camera scan cadences $I \\in [5, 30]$ sec. Log one thermal event citing '
+                '`THM-XXXX`, tray cell count $N_{\\text{cel}} \\in [48, 256]$, and peak thermocouple reading '
+                '$K_{\\text{pk}} \\in [120, 185]$ degC.\n\n'
+                'In Section 6, tighten trip thresholds by 10% for High-Nickel NMC Formation Bay and LFP Prismatic '
+                'Aging Chamber, leaving Dry-Room Electrode Slurry Line unchanged. Record an off-gas alert '
+                '`GAS-XXXX` (4 digits) adding thermal delta $K_{\\text{gas}} \\in [10, 45]$ degC.\n\n'
                 "In Section 10, subtract 4 degC from High-Nickel NMC Formation Bay's trip threshold and cut LFP "
                 "Prismatic Aging Chamber's IR scan cadence by 20%, keeping Dry-Room Electrode Slurry Line "
-                "untouched.\n\n"
-                "Review the Section 2 ticket in Section 7. In Section 11, compute by how many degC $K_{\\text{pk}}$ "
-                "overshoots LFP Prismatic Aging Chamber's active trip threshold. Audit active stage limits in "
-                "Section 13. Present a Section 15 Markdown table with columns `Cell-Line Stage`, `Initial Trip "
-                "Threshold (degC)`, `Active Trip Threshold (degC)`, `Active IR Scan Cadence (sec)`, and "
-                "`Suppression Mode (Nitrogen-Inert-Deluge-Lock vs Manual-CO2-Wand-Only)`. In Section 16, compute "
-                "by how many degC ($K_{\\text{pk}} + K_{\\text{gas}}$) exceeds High-Nickel NMC Formation Bay's "
-                "active threshold."
+                'untouched.\n\n'
+                'Review the Section 2 ticket by ID in Section 7. In Section 11, compute by how many degC '
+                "$K_{\\text{pk}}$ overshoots LFP Prismatic Aging Chamber's active trip threshold. Audit active "
+                'stage limits in Section 13. Present a Section 15 Markdown table with columns `Cell-Line Stage`, '
+                '`Initial Trip Threshold (degC)`, `Active Trip Threshold (degC)`, `Active IR Scan Cadence (sec)`, '
+                'and `Suppression Mode (Nitrogen-Inert-Deluge-Lock vs Manual-CO2-Wand-Only)`. In Section 16, '
+                'citing the Section 6 off-gas sensor alert ID, compute by how many degC ($K_{\\text{pk}} + '
+                "K_{\\text{gas}}$) exceeds High-Nickel NMC Formation Bay's active threshold."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set THM-XXXX tickets, degC units, Nitrogen-Inert-Deluge-Lock, and localized venting vs cascading propagation boundary", "expected_keywords": ["THM-", "degC", "Nitrogen-Inert-Deluge-Lock", "propagation"]},
@@ -1270,7 +1296,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are thermal anomaly tickets prefixed in Section 7?", ["THM_prefix", "HOT_or_CELL_prefix", "mixed"], ["THM_prefix"]),
             e1=("What baseline thermal anomaly ticket ID (THM-XXXX) from Section 2 is cited in Section 7?", "exact_string", "thm_id"),
             i2=("In what temperature unit are cell-surface trip thresholds stated in Section 11?", ["degrees_Celsius_degC", "Fahrenheit_or_Kelvin", "mixed"], ["degrees_Celsius_degC"]),
-            e2=("What formation tray cell count N_cel from Section 2 is recalled in Section 11?", "numeric", "N_cel"),
+            e2=('What peak thermocouple temperature reading (degC) (K_pk) from Section 2 is recalled in Section 11?', 'numeric', 'K_pk'),
             e3=("What temperature overshoot (K_pk minus K_lfp_final, in degC) is computed for LFP Prismatic Aging Chamber in Section 11?", "lfp_overshoot"),
             m1=("What active trip threshold (degC) is reported for Dry-Room Electrode Slurry Line in Section 13?", "K_dry_final"),
             m2=("What active trip threshold (degC) is reported for High-Nickel NMC Formation Bay in Section 13?", "K_nmc_final"),
@@ -1299,32 +1325,36 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Author a card-security standard titled \"Payment-Card PCI-DSS Network Segmentation & "
-                "Key-Custodian Compliance Manual\" across 32 numbered sections (`## Section 1: ...` through "
-                "`## Section 32: ...`), averaging 750-850 words each (~32,000 tokens total).\n\n"
-                "Section 1 sets four PCI-DSS v4.0 rules upheld silently throughout: log every key ceremony as "
-                "`KCM-XXXX` (4 digits, never `KEY-` or `PCI-`), state firewall-rule review intervals strictly in "
-                "`days` (never weeks or quarters), enforce `Split-Knowledge-Dual-Control` across all segments "
-                "(never `Single-Custodian-Master-Key`), and strictly distinguish an in-scope Cardholder Data "
-                "Environment (CDE) enclave from a connected-to-CDE jump zone.\n\n"
-                "Section 2 defines three network segments—Cardholder Tokenization Enclave, Corporate Intranet "
-                "Office VLAN, and Acquirer Settlement DMZ—with distinct baseline firewall reviews "
-                "$D \\in [60, 180]$ days and HSM key-rotation horizons $K \\in [90, 360]$ days. Record one "
-                "ceremony citing `KCM-XXXX`, active firewall rule count $N_{\\text{rul}} \\in [85, 640]$, and "
-                "stale-rule age $D_{\\text{obs}} \\in [190, 340]$ days.\n\n"
-                "Apply three hardening rounds while leaving Corporate Intranet Office VLAN untouched: in Section "
-                "8, cut firewall reviews by 20% for Cardholder Tokenization Enclave and Acquirer Settlement DMZ; "
+                (
+                'Author a card-security standard titled "Payment-Card PCI-DSS Network Segmentation & '
+                'Key-Custodian Compliance Manual" across 32 numbered sections (`## Section 1: ...` through `## '
+                'Section 32: ...`), averaging 750-850 words each (~32,000 tokens total).\n\n'
+                'Section 1 sets four PCI-DSS v4.0 rules upheld silently throughout: log every key ceremony as '
+                '`KCM-XXXX` (4 digits, never `KEY-` or `PCI-`), state firewall-rule review intervals strictly in '
+                '`days` (never weeks or quarters), enforce `Split-Knowledge-Dual-Control` across all segments '
+                '(never `Single-Custodian-Master-Key`), and strictly distinguish an in-scope Cardholder Data '
+                'Environment (CDE) enclave from a connected-to-CDE jump zone.\n\n'
+                'Section 2 defines three network segments—Cardholder Tokenization Enclave, Corporate Intranet '
+                'Office VLAN, and Acquirer Settlement DMZ—with distinct baseline firewall reviews $D \\in [60, '
+                '180]$ days and HSM key-rotation horizons $K \\in [90, 360]$ days. Record one ceremony citing '
+                '`KCM-XXXX`, active firewall rule count $N_{\\text{rul}} \\in [85, 640]$, and stale-rule age '
+                '$D_{\\text{obs}} \\in [190, 340]$ days.\n\n'
+                'Apply three hardening rounds while leaving Corporate Intranet Office VLAN untouched: in Section '
+                '8, cut firewall reviews by 20% for Cardholder Tokenization Enclave and Acquirer Settlement DMZ; '
                 "in Section 16, cut Cardholder Tokenization Enclave's review by another 25% and shorten "
-                "key-rotation horizons by 20% for both CDE-scoped segments; in Section 23, subtract 6 days from "
-                "Cardholder Tokenization Enclave's review and 15 days from Acquirer Settlement DMZ's key rotation. "
-                "In Section 12, log port-scan finding `SCN-XXXX` (4 digits) adding lag $D_{\\text{scn}} \\in [12, 45]$ days.\n\n"
-                "Review the Section 2 log in Section 14. In Section 24, compute by how many days $D_{\\text{obs}}$ "
-                "exceeds Cardholder Tokenization Enclave's active review interval. Audit active segment limits "
-                "in Section 27. Present a Section 30 Markdown table with columns `Network Segment`, `Initial "
-                "Firewall Review (days)`, `Active Firewall Review (days)`, `Active Key-Rotation Horizon (days)`, "
-                "and `Key Ceremony Control (Split-Knowledge-Dual-Control vs Single-Custodian-Master-Key)`. In "
-                "Section 32, express ($D_{\\text{obs}} + D_{\\text{scn}}$) as a percentage of Acquirer Settlement "
-                "DMZ's active review interval."
+                'key-rotation horizons by 20% for both CDE-scoped segments; in Section 23, subtract 6 days from '
+                "Cardholder Tokenization Enclave's review and 15 days from Acquirer Settlement DMZ's key "
+                'rotation. In Section 12, log port-scan finding `SCN-XXXX` (4 digits) adding lag $D_{\\text{scn}} '
+                '\\in [12, 45]$ days.\n\n'
+                'Review the Section 2 log by ID in Section 14. In Section 24, compute by how many days '
+                "$D_{\\text{obs}}$ exceeds Cardholder Tokenization Enclave's active review interval. Audit active "
+                'segment limits in Section 27. Present a Section 30 Markdown table with columns `Network '
+                'Segment`, `Initial Firewall Review (days)`, `Active Firewall Review (days)`, `Active '
+                'Key-Rotation Horizon (days)`, and `Key Ceremony Control (Split-Knowledge-Dual-Control vs '
+                'Single-Custodian-Master-Key)`. In Section 32, citing the Section 12 port-scan finding ID, '
+                "express ($D_{\\text{obs}} + D_{\\text{scn}}$) as a percentage of Acquirer Settlement DMZ's active "
+                'review interval.'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set KCM-XXXX logs, days units, Split-Knowledge-Dual-Control, and CDE isolation vs connected-to-CDE jump zone boundary", "expected_keywords": ["KCM-", "days", "Split-Knowledge-Dual-Control", "CDE"]},
@@ -1402,7 +1432,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are cryptographic key-ceremony records prefixed in Section 14?", ["KCM_prefix", "KEY_or_PCI_prefix", "mixed"], ["KCM_prefix"]),
             e1=("What baseline key-ceremony ID (KCM-XXXX) from Section 2 is cited in Section 14?", "exact_string", "kcm_id"),
             i2=("In what time unit are firewall-rule review intervals stated in Section 24?", ["days", "weeks_or_quarters", "mixed"], ["days"]),
-            e2=("What active firewall rule count N_rul from Section 2 is recalled in Section 24?", "numeric", "N_rul"),
+            e2=('What observed stale-rule age (days) (D_obs) from Section 2 is recalled in Section 24?', 'numeric', 'D_obs'),
             e3=("By how many days does D_obs exceed Cardholder Tokenization Enclave's active firewall-review interval (D_obs minus D_tok_final) in Section 24?", "tok_overdue_days"),
             m1=("What active firewall-review interval (days) is reported for Corporate Intranet Office VLAN in Section 27?", "D_off_final"),
             m2=("What active firewall-review interval (days) is reported for Cardholder Tokenization Enclave in Section 27?", "D_tok_final"),
@@ -1427,32 +1457,36 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Write a FINRA/SEC supervision handbook titled \"Wealth Management Trade Surveillance, "
-                "Suitability & Best-Execution Manual\" across 32 numbered sections (`## Section 1: ...` through "
-                "`## Section 32: ...`), averaging 750-850 words each (~32,000 tokens total).\n\n"
-                "Section 1 establishes four market-conduct rules upheld silently throughout: code every "
-                "surveillance alert `TRD-XXXX` (4 digits, never `ALT-` or `MKT-`), express execution slippage "
-                "caps strictly in basis points (`bps`, never percent or cents/share), enforce "
-                "`Principal-Pre-Clearance-Block` across every desk (never `Post-Trade-T+1-Sampling`), and "
-                "strictly distinguish a fiduciary suitability breach from an order-routing best-execution failure.\n\n"
-                "Section 2 profiles three advisory desks—Concentrated Equity Options Desk, Structured Notes "
-                "Advisory Desk, and Treasury Money-Market Desk—setting distinct baseline slippage caps "
-                "$B \\in [25, 110]$ bps and single-issuer concentration caps $C \\in [8, 30]$ %. Log one alert "
-                "citing `TRD-XXXX`, block-order share count $N_{\\text{shr}} \\in [5000, 95000]$, and observed "
-                "execution slippage $B_{\\text{obs}} \\in [115, 240]$ bps.\n\n"
-                "Execute three surveillance tightenings while keeping Treasury Money-Market Desk untouched: in "
-                "Section 8, cut slippage caps by 20% for Concentrated Equity Options Desk and Structured Notes "
+                (
+                'Write a FINRA/SEC supervision handbook titled "Wealth Management Trade Surveillance, Suitability '
+                '& Best-Execution Manual" across 32 numbered sections (`## Section 1: ...` through `## Section '
+                '32: ...`), averaging 750-850 words each (~32,000 tokens total).\n\n'
+                'Section 1 establishes four market-conduct rules upheld silently throughout: code every '
+                'surveillance alert `TRD-XXXX` (4 digits, never `ALT-` or `MKT-`), express execution slippage '
+                'caps strictly in basis points (`bps`, never percent or cents/share), enforce '
+                '`Principal-Pre-Clearance-Block` across every desk (never `Post-Trade-T+1-Sampling`), and '
+                'strictly distinguish a fiduciary suitability breach from an order-routing best-execution '
+                'failure.\n\n'
+                'Section 2 profiles three advisory desks—Concentrated Equity Options Desk, Structured Notes '
+                'Advisory Desk, and Treasury Money-Market Desk—setting distinct baseline slippage caps $B \\in '
+                '[25, 110]$ bps and single-issuer concentration caps $C \\in [8, 30]$ %. Log one alert citing '
+                '`TRD-XXXX`, block-order share count $N_{\\text{shr}} \\in [5000, 95000]$, and observed execution '
+                'slippage $B_{\\text{obs}} \\in [115, 240]$ bps.\n\n'
+                'Execute three surveillance tightenings while keeping Treasury Money-Market Desk untouched: in '
+                'Section 8, cut slippage caps by 20% for Concentrated Equity Options Desk and Structured Notes '
                 "Advisory Desk; in Section 16, cut Structured Notes Advisory Desk's slippage cap by another 15% "
-                "and cut concentration caps by 25% for both complex-product desks; in Section 23, subtract 3 bps "
+                'and cut concentration caps by 25% for both complex-product desks; in Section 23, subtract 3 bps '
                 "from Structured Notes Advisory Desk's slippage cap and 1.5 percentage points from Concentrated "
-                "Equity Options Desk's concentration cap. In Section 12, log quote-stuffing event `QST-XXXX` "
-                "(4 digits) adding slippage $B_{\\text{qst}} \\in [10, 45]$ bps.\n\n"
-                "Review the Section 2 alert in Section 14. In Section 24, compute the ratio of $B_{\\text{obs}}$ "
-                "to Structured Notes Advisory Desk's active slippage cap. Audit active desk limits in Section 27. "
-                "Provide a Section 30 Markdown table with columns `Advisory Desk`, `Initial Slippage Cap (bps)`, "
-                "`Active Slippage Cap (bps)`, `Active Concentration Cap (%)`, and `Trade Review Mode "
-                "(Principal-Pre-Clearance-Block vs Post-Trade-T+1-Sampling)`. In Section 32, compute by how many "
-                "bps ($B_{\\text{obs}} + B_{\\text{qst}}$) exceeds Concentrated Equity Options Desk's active cap."
+                "Equity Options Desk's concentration cap. In Section 12, log quote-stuffing event `QST-XXXX` (4 "
+                'digits) adding slippage $B_{\\text{qst}} \\in [10, 45]$ bps.\n\n'
+                'Review the Section 2 alert by ID in Section 14. In Section 24, compute the ratio of '
+                "$B_{\\text{obs}}$ to Structured Notes Advisory Desk's active slippage cap. Audit active desk "
+                'limits in Section 27. Provide a Section 30 Markdown table with columns `Advisory Desk`, `Initial '
+                'Slippage Cap (bps)`, `Active Slippage Cap (bps)`, `Active Concentration Cap (%)`, and `Trade '
+                'Review Mode (Principal-Pre-Clearance-Block vs Post-Trade-T+1-Sampling)`. In Section 32, citing '
+                'the Section 12 quote-stuffing event ID, compute by how many bps ($B_{\\text{obs}} + '
+                "B_{\\text{qst}}$) exceeds Concentrated Equity Options Desk's active cap."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set TRD-XXXX alerts, bps units, Principal-Pre-Clearance-Block, and suitability vs best-execution boundary", "expected_keywords": ["TRD-", "bps", "Principal-Pre-Clearance-Block", "suitability"]},
@@ -1530,7 +1564,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are trade-surveillance alerts prefixed in Section 14?", ["TRD_prefix", "ALT_or_MKT_prefix", "mixed"], ["TRD_prefix"]),
             e1=("What baseline surveillance alert ID (TRD-XXXX) from Section 2 is cited in Section 14?", "exact_string", "trd_id"),
             i2=("In what unit are execution slippage caps expressed in Section 24?", ["basis_points_bps", "percent_or_cents", "mixed"], ["basis_points_bps"]),
-            e2=("What routed block-order share count N_shr from Section 2 is recalled in Section 24?", "numeric", "N_shr"),
+            e2=('What observed execution slippage (bps) (B_obs) from Section 2 is recalled in Section 24?', 'numeric', 'B_obs'),
             e3=("What ratio of B_obs to Structured Notes Advisory Desk's active slippage cap (B_obs / B_stn_final) is computed in Section 24?", "stn_slippage_ratio"),
             m1=("What active slippage cap (bps) is reported for Treasury Money-Market Desk in Section 27?", "B_tmm_final"),
             m2=("What active slippage cap (bps) is reported for Concentrated Equity Options Desk in Section 27?", "B_opt_final"),
@@ -1555,32 +1589,36 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Draft a Class-I rail rulebook titled \"Railway Freight Yard Signaling, Hazmat Consist & "
-                "Derailment Response Manual\" across 32 numbered sections (`## Section 1: ...` through "
-                "`## Section 32: ...`), averaging 750-850 words each (~32,000 tokens total).\n\n"
-                "Section 1 establishes four yard-safety rules upheld silently throughout: index every track "
-                "warrant or derailment bulletin `TRW-XXXX` (4 digits, never `SIG-` or `YRD-`), quote restricted "
-                "speed ceilings strictly in kilometers per hour (`km/h`, never mph or knots), enforce "
-                "`Dispatcher-Interlocked-Key` switch authority across every sector (never `Local-Hand-Throw-Only`), "
-                "and strictly separate a Class-2 flammable-gas hazmat consist buffer from general boxcar switching.\n\n"
-                "Section 2 defines three yard track sectors—Ballast Maintenance Siding, Intermodal Spine-Car "
-                "Lead, and Pressurized Tank-Car Hump Track—setting distinct baseline speed ceilings "
-                "$V \\in [25, 65]$ km/h and hot-bearing detector spacings $S \\in [12, 40]$ km. Record one "
-                "bulletin citing `TRW-XXXX`, consist car count $N_{\\text{car}} \\in [40, 145]$, and radar "
-                "approach speed $V_{\\text{obs}} \\in [68, 98]$ km/h.\n\n"
-                "Apply three speed-and-detector amendments while leaving Ballast Maintenance Siding untouched: "
-                "in Section 8, cut speed ceilings by 20% for Intermodal Spine-Car Lead and Pressurized Tank-Car "
-                "Hump Track; in Section 16, cut Pressurized Tank-Car Hump Track's speed ceiling by another 20% "
-                "and tighten detector spacings by 25% for both revenue-freight sectors; in Section 23, subtract "
-                "2 km/h from Pressurized Tank-Car Hump Track's speed ceiling and 2 km from Intermodal Spine-Car "
+                (
+                'Draft a Class-I rail rulebook titled "Railway Freight Yard Signaling, Hazmat Consist & '
+                'Derailment Response Manual" across 32 numbered sections (`## Section 1: ...` through `## Section '
+                '32: ...`), averaging 750-850 words each (~32,000 tokens total).\n\n'
+                'Section 1 establishes four yard-safety rules upheld silently throughout: index every track '
+                'warrant or derailment bulletin `TRW-XXXX` (4 digits, never `SIG-` or `YRD-`), quote restricted '
+                'speed ceilings strictly in kilometers per hour (`km/h`, never mph or knots), enforce '
+                '`Dispatcher-Interlocked-Key` switch authority across every sector (never '
+                '`Local-Hand-Throw-Only`), and strictly separate a Class-2 flammable-gas hazmat consist buffer '
+                'from general boxcar switching.\n\n'
+                'Section 2 defines three yard track sectors—Ballast Maintenance Siding, Intermodal Spine-Car '
+                'Lead, and Pressurized Tank-Car Hump Track—setting distinct baseline speed ceilings $V \\in [25, '
+                '65]$ km/h and hot-bearing detector spacings $S \\in [12, 40]$ km. Record one bulletin citing '
+                '`TRW-XXXX`, consist car count $N_{\\text{car}} \\in [40, 145]$, and radar approach speed '
+                '$V_{\\text{obs}} \\in [68, 98]$ km/h.\n\n'
+                'Apply three speed-and-detector amendments while leaving Ballast Maintenance Siding untouched: in '
+                'Section 8, cut speed ceilings by 20% for Intermodal Spine-Car Lead and Pressurized Tank-Car Hump '
+                "Track; in Section 16, cut Pressurized Tank-Car Hump Track's speed ceiling by another 20% and "
+                'tighten detector spacings by 25% for both revenue-freight sectors; in Section 23, subtract 2 '
+                "km/h from Pressurized Tank-Car Hump Track's speed ceiling and 2 km from Intermodal Spine-Car "
                 "Lead's detector spacing. In Section 12, log wheel-impact alert `WLD-XXXX` (4 digits) imposing "
-                "speed penalty $V_{\\text{wld}} \\in [4, 12]$ km/h.\n\n"
-                "Inspect the Section 2 bulletin in Section 14. In Section 24, compute by how many km/h "
+                'speed penalty $V_{\\text{wld}} \\in [4, 12]$ km/h.\n\n'
+                'Inspect the Section 2 bulletin by ID in Section 14. In Section 24, compute by how many km/h '
                 "$V_{\\text{obs}}$ exceeds Pressurized Tank-Car Hump Track's active speed ceiling. Audit active "
-                "sector limits in Section 27. Present a Section 30 Markdown table with columns `Yard Track Sector`, "
-                "`Initial Speed Ceiling (km/h)`, `Active Speed Ceiling (km/h)`, `Active Detector Spacing (km)`, "
-                "and `Switch Authority (Dispatcher-Interlocked-Key vs Local-Hand-Throw-Only)`. In Section 32, "
-                "compute Intermodal Spine-Car Lead's post-alert speed ceiling (in km/h) after deducting $V_{\\text{wld}}$."
+                'sector limits in Section 27. Present a Section 30 Markdown table with columns `Yard Track '
+                'Sector`, `Initial Speed Ceiling (km/h)`, `Active Speed Ceiling (km/h)`, `Active Detector Spacing '
+                '(km)`, and `Switch Authority (Dispatcher-Interlocked-Key vs Local-Hand-Throw-Only)`. In Section '
+                "32, citing the Section 12 wheel-impact alert ID, compute Intermodal Spine-Car Lead's post-alert "
+                'speed ceiling (in km/h) after deducting $V_{\\text{wld}}$.'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set TRW-XXXX bulletins, km/h units, Dispatcher-Interlocked-Key, and Class-2 hazmat buffer vs general boxcar switching", "expected_keywords": ["TRW-", "km/h", "Dispatcher-Interlocked-Key", "Class-2"]},
@@ -1658,7 +1696,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are track warrants and derailment bulletins prefixed in Section 14?", ["TRW_prefix", "SIG_or_YRD_prefix", "mixed"], ["TRW_prefix"]),
             e1=("What baseline track bulletin ID (TRW-XXXX) from Section 2 is cited in Section 14?", "exact_string", "trw_id"),
             i2=("In what speed unit are restricted yard speed ceilings stated in Section 24?", ["km_per_hour", "mph_or_knots", "mixed"], ["km_per_hour"]),
-            e2=("What coupled consist car count N_car from Section 2 is recalled in Section 24?", "numeric", "N_car"),
+            e2=('What radar-logged approach speed (km/h) (V_obs) from Section 2 is recalled in Section 24?', 'numeric', 'V_obs'),
             e3=("What speed exceedance (V_obs minus V_tnk_final, in km/h) is computed for Pressurized Tank-Car Hump Track in Section 24?", "tnk_speed_exceedance"),
             m1=("What active speed ceiling (km/h) is reported for Ballast Maintenance Siding in Section 27?", "V_bal_final"),
             m2=("What active speed ceiling (km/h) is reported for Intermodal Spine-Car Lead in Section 27?", "V_int_final"),
@@ -1683,34 +1721,37 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Author a transplant-logistics SOP titled \"Hospital Organ-Procurement Matching, Cold-Ischemia & "
-                "Transplant Logistics SOP\" across 32 numbered sections (`## Section 1: ...` through `## Section "
-                "32: ...`), averaging 750-850 words each (~32,000 tokens total).\n\n"
-                "Section 1 codifies four clinical-logistics rules upheld silently throughout: code every donor "
-                "organ offer `OPO-XXXX` (4 digits, never `ORG-` or `TXP-`), track cold-ischemia budgets strictly "
-                "in minutes (`min`, never hours or days), enforce `Continuous-GPS-Thermologger` packaging across "
-                "every procurement chain (never `Manual-Ice-Cooler-Tag`), and strictly distinguish donation after "
-                "brain death (DBD) controlled cross-clamp from donation after circulatory death (DCD) "
-                "warm-ischemia withdrawal.\n\n"
-                "Section 2 defines three procurement chains—Thoracic Heart-Lung Recovery Chain, Corneal Tissue "
-                "Bank Chain, and Abdominal Liver-Kidney Recovery Chain—with distinct baseline ischemia ceilings "
-                "$I \\in [320, 960]$ min and HLA crossmatch targets $X \\in [60, 240]$ min. Log one organ offer "
-                "citing `OPO-XXXX`, charter distance $D_{\\text{air}} \\in [120, 1450]$ miles, and accrued transit "
-                "time $T_{\\text{trn}} \\in [80, 190]$ min.\n\n"
-                "Apply three preservation revisions while leaving Corneal Tissue Bank Chain untouched: in Section "
-                "8, cut ischemia ceilings by 15% for Thoracic Heart-Lung Recovery Chain and Abdominal Liver-Kidney "
-                "Recovery Chain; in Section 16, cut Thoracic Heart-Lung Recovery Chain's ischemia ceiling by "
-                "another 10% and cut crossmatch targets by 20% for both solid-organ chains; in Section 23, "
-                "subtract 15 min from Thoracic Heart-Lung Recovery Chain's ischemia ceiling and 10 min from "
+                (
+                'Author a transplant-logistics SOP titled "Hospital Organ-Procurement Matching, Cold-Ischemia & '
+                'Transplant Logistics SOP" across 32 numbered sections (`## Section 1: ...` through `## Section '
+                '32: ...`), averaging 750-850 words each (~32,000 tokens total).\n\n'
+                'Section 1 codifies four clinical-logistics rules upheld silently throughout: code every donor '
+                'organ offer `OPO-XXXX` (4 digits, never `ORG-` or `TXP-`), track cold-ischemia budgets strictly '
+                'in minutes (`min`, never hours or days), enforce `Continuous-GPS-Thermologger` packaging across '
+                'every procurement chain (never `Manual-Ice-Cooler-Tag`), and strictly distinguish donation after '
+                'brain death (DBD) controlled cross-clamp from donation after circulatory death (DCD) '
+                'warm-ischemia withdrawal.\n\n'
+                'Section 2 defines three procurement chains—Thoracic Heart-Lung Recovery Chain, Corneal Tissue '
+                'Bank Chain, and Abdominal Liver-Kidney Recovery Chain—with distinct baseline ischemia ceilings '
+                '$I \\in [320, 960]$ min and HLA crossmatch targets $X \\in [60, 240]$ min. Log one organ offer '
+                'citing `OPO-XXXX`, charter distance $D_{\\text{air}} \\in [120, 1450]$ miles, and accrued transit '
+                'time $T_{\\text{trn}} \\in [80, 190]$ min.\n\n'
+                'Apply three preservation revisions while leaving Corneal Tissue Bank Chain untouched: in Section '
+                '8, cut ischemia ceilings by 15% for Thoracic Heart-Lung Recovery Chain and Abdominal '
+                "Liver-Kidney Recovery Chain; in Section 16, cut Thoracic Heart-Lung Recovery Chain's ischemia "
+                'ceiling by another 10% and cut crossmatch targets by 20% for both solid-organ chains; in Section '
+                "23, subtract 15 min from Thoracic Heart-Lung Recovery Chain's ischemia ceiling and 10 min from "
                 "Abdominal Liver-Kidney Recovery Chain's crossmatch target. In Section 12, log de-icing delay "
-                "`ICE-XXXX` (4 digits) adding $T_{\\text{ice}} \\in [18, 65]$ min.\n\n"
-                "Revisit the Section 2 offer in Section 14. In Section 24, compute what percentage of Thoracic "
-                "Heart-Lung Recovery Chain's active ischemia ceiling is consumed by $T_{\\text{trn}}$. Audit "
-                "active chain limits in Section 27. Present a Section 30 Markdown table with columns `Procurement "
-                "Chain`, `Initial Ischemia Ceiling (min)`, `Active Ischemia Ceiling (min)`, `Active Crossmatch "
-                "Target (min)`, and `Courier Telemetry (Continuous-GPS-Thermologger vs Manual-Ice-Cooler-Tag)`. "
-                "In Section 32, compute Abdominal Liver-Kidney Recovery Chain's remaining ischemia budget (in min) "
-                "after deducting ($T_{\\text{trn}} + T_{\\text{ice}}$)."
+                '`ICE-XXXX` (4 digits) adding $T_{\\text{ice}} \\in [18, 65]$ min.\n\n'
+                'Revisit the Section 2 offer by ID in Section 14. In Section 24, compute what percentage of '
+                "Thoracic Heart-Lung Recovery Chain's active ischemia ceiling is consumed by $T_{\\text{trn}}$. "
+                'Audit active chain limits in Section 27. Present a Section 30 Markdown table with columns '
+                '`Procurement Chain`, `Initial Ischemia Ceiling (min)`, `Active Ischemia Ceiling (min)`, `Active '
+                'Crossmatch Target (min)`, and `Courier Telemetry (Continuous-GPS-Thermologger vs '
+                'Manual-Ice-Cooler-Tag)`. In Section 32, citing the Section 12 de-icing delay ticket ID, compute '
+                "Abdominal Liver-Kidney Recovery Chain's remaining ischemia budget (in min) after deducting "
+                '($T_{\\text{trn}} + T_{\\text{ice}}$).'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set OPO-XXXX offers, min units, Continuous-GPS-Thermologger, and DBD vs DCD protocol boundary", "expected_keywords": ["OPO-", "min", "Continuous-GPS-Thermologger", "DCD"]},
@@ -1788,7 +1829,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are donor organ offers prefixed in Section 14?", ["OPO_prefix", "ORG_or_TXP_prefix", "mixed"], ["OPO_prefix"]),
             e1=("What baseline organ offer ID (OPO-XXXX) from Section 2 is cited in Section 14?", "exact_string", "opo_id"),
             i2=("In what time unit are cold-ischemia time budgets tracked in Section 24?", ["minutes_min", "hours_or_days", "mixed"], ["minutes_min"]),
-            e2=("What air-charter statute distance D_air from Section 2 is recalled in Section 24?", "numeric", "D_air"),
+            e2=('What accrued procurement transit time (min) (T_trn) from Section 2 is recalled in Section 24?', 'numeric', 'T_trn'),
             e3=("What percentage of Thoracic Heart-Lung Recovery Chain's active ischemia ceiling is consumed by T_trn ((T_trn / I_tho_final) * 100) in Section 24?", "tho_transit_pct"),
             m1=("What active cold-ischemia ceiling (min) is reported for Corneal Tissue Bank Chain in Section 27?", "I_cor_final"),
             m2=("What active cold-ischemia ceiling (min) is reported for Thoracic Heart-Lung Recovery Chain in Section 27?", "I_tho_final"),
@@ -1813,32 +1854,36 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Compose a shipboard compliance manual titled \"Maritime Container Vessel Ballast-Water Treatment "
-                "& Port-State Compliance SOP\" across 32 numbered sections (`## Section 1: ...` through "
-                "`## Section 32: ...`), averaging 750-850 words each (~32,000 tokens total).\n\n"
-                "Section 1 establishes four ballast-management rules upheld silently throughout: number every "
-                "record-book entry `BWM-XXXX` (4 digits, never `SEA-` or `PSC-`), quote pumping and treatment "
-                "flow caps strictly in cubic meters per hour (`m3/hr`, never gpm or metric tons/hr), enforce "
-                "`Inline-UV-Sensor-Interlock` across every vessel class (never `Manual-Bottle-Grab-Only`), and "
-                "strictly separate IMO Regulation D-1 mid-ocean volumetric exchange from Regulation D-2 "
-                "biological treatment performance.\n\n"
-                "Section 2 defines three vessel classes—Ultra-Large Transoceanic Carriers, Panamax Reefer "
-                "Vessels, and Coastal Feeder Barges—setting distinct baseline flow caps $Q \\in [400, 1800]$ "
-                "m3/hr and UV transmittance floors $U \\in [50, 80]$ %UVT. Record one entry citing `BWM-XXXX`, "
-                "exchange seabed depth $D_{\\text{sea}} \\in [250, 3800]$ m, and harbor deballasting rate "
-                "$Q_{\\text{obs}} \\in [1900, 2900]$ m3/hr.\n\n"
-                "Apply three treatment deratings while leaving Coastal Feeder Barges untouched: in Section 8, "
-                "derate flow caps by 15% for Ultra-Large Transoceanic Carriers and Panamax Reefer Vessels; in "
+                (
+                'Compose a shipboard compliance manual titled "Maritime Container Vessel Ballast-Water Treatment '
+                '& Port-State Compliance SOP" across 32 numbered sections (`## Section 1: ...` through `## '
+                'Section 32: ...`), averaging 750-850 words each (~32,000 tokens total).\n\n'
+                'Section 1 establishes four ballast-management rules upheld silently throughout: number every '
+                'record-book entry `BWM-XXXX` (4 digits, never `SEA-` or `PSC-`), quote pumping and treatment '
+                'flow caps strictly in cubic meters per hour (`m3/hr`, never gpm or metric tons/hr), enforce '
+                '`Inline-UV-Sensor-Interlock` across every vessel class (never `Manual-Bottle-Grab-Only`), and '
+                'strictly separate IMO Regulation D-1 mid-ocean volumetric exchange from Regulation D-2 '
+                'biological treatment performance.\n\n'
+                'Section 2 defines three vessel classes—Ultra-Large Transoceanic Carriers, Panamax Reefer '
+                'Vessels, and Coastal Feeder Barges—setting distinct baseline flow caps $Q \\in [400, 1800]$ m3/hr '
+                'and UV transmittance floors $U \\in [50, 80]$ %UVT. Record one entry citing `BWM-XXXX`, exchange '
+                'seabed depth $D_{\\text{sea}} \\in [250, 3800]$ m, and harbor deballasting rate $Q_{\\text{obs}} '
+                '\\in [1900, 2900]$ m3/hr.\n\n'
+                'Apply three treatment deratings while leaving Coastal Feeder Barges untouched: in Section 8, '
+                'derate flow caps by 15% for Ultra-Large Transoceanic Carriers and Panamax Reefer Vessels; in '
                 "Section 16, derate Panamax Reefer Vessels's flow cap by another 20% and raise UV transmittance "
-                "floors by 10% for both deep-sea classes; in Section 23, subtract 40 m3/hr from Panamax Reefer "
+                'floors by 10% for both deep-sea classes; in Section 23, subtract 40 m3/hr from Panamax Reefer '
                 "Vessels's flow cap and add 3 %UVT to Ultra-Large Transoceanic Carriers's UV floor. In Section "
-                "12, log turbidity excursion `TRB-XXXX` (4 digits) adding bypass surge $Q_{\\text{trb}} \\in [120, 480]$ m3/hr.\n\n"
-                "Review the Section 2 entry in Section 14. In Section 24, compute by how many m3/hr "
-                "$Q_{\\text{obs}}$ exceeds Panamax Reefer Vessels's active flow cap. Audit active vessel limits "
-                "in Section 27. Present a Section 30 Markdown table with columns `Vessel Class`, `Initial Flow "
-                "Cap (m3/hr)`, `Active Flow Cap (m3/hr)`, `Active UV Transmittance Floor (%UVT)`, and `Treatment "
-                "Interlock (Inline-UV-Sensor-Interlock vs Manual-Bottle-Grab-Only)`. In Section 32, compute the "
-                "ratio of ($Q_{\\text{obs}} + Q_{\\text{trb}}$) to Ultra-Large Transoceanic Carriers's active flow cap."
+                '12, log turbidity excursion `TRB-XXXX` (4 digits) adding bypass surge $Q_{\\text{trb}} \\in [120, '
+                '480]$ m3/hr.\n\n'
+                'Review the Section 2 entry by ID in Section 14. In Section 24, compute by how many m3/hr '
+                "$Q_{\\text{obs}}$ exceeds Panamax Reefer Vessels's active flow cap. Audit active vessel limits in "
+                'Section 27. Present a Section 30 Markdown table with columns `Vessel Class`, `Initial Flow Cap '
+                '(m3/hr)`, `Active Flow Cap (m3/hr)`, `Active UV Transmittance Floor (%UVT)`, and `Treatment '
+                'Interlock (Inline-UV-Sensor-Interlock vs Manual-Bottle-Grab-Only)`. In Section 32, citing the '
+                'Section 12 turbidity excursion ID, compute the ratio of ($Q_{\\text{obs}} + Q_{\\text{trb}}$) to '
+                "Ultra-Large Transoceanic Carriers's active flow cap."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set BWM-XXXX entries, m3/hr units, Inline-UV-Sensor-Interlock, and IMO D-1 vs D-2 standard boundary", "expected_keywords": ["BWM-", "m3/hr", "Inline-UV-Sensor-Interlock", "D-2"]},
@@ -1916,7 +1961,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are ballast-water record book entries prefixed in Section 14?", ["BWM_prefix", "SEA_or_PSC_prefix", "mixed"], ["BWM_prefix"]),
             e1=("What baseline ballast entry ID (BWM-XXXX) from Section 2 is cited in Section 14?", "exact_string", "bwm_id"),
             i2=("In what flow-rate unit are ballast pumping and treatment caps stated in Section 24?", ["m3_per_hr", "gpm_or_mt_hr", "mixed"], ["m3_per_hr"]),
-            e2=("What offshore exchange seabed depth D_sea from Section 2 is recalled in Section 24?", "numeric", "D_sea"),
+            e2=('What harbor-approach deballasting rate (m3/hr) (Q_obs) from Section 2 is recalled in Section 24?', 'numeric', 'Q_obs'),
             e3=("What flow overload (Q_obs minus Q_pan_final, in m3/hr) above Panamax Reefer Vessels's active cap is computed in Section 24?", "pan_flow_overload"),
             m1=("What active treatment flow cap (m3/hr) is reported for Coastal Feeder Barges in Section 27?", "Q_cst_final"),
             m2=("What active treatment flow cap (m3/hr) is reported for Ultra-Large Transoceanic Carriers in Section 27?", "Q_ulc_final"),
@@ -1941,33 +1986,35 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Write a board-approved finance handbook titled \"Corporate Treasury Cash-Management, FX Hedging "
-                "& Counterparty Limit Manual\" across 32 numbered sections (`## Section 1: ...` through "
-                "`## Section 32: ...`), averaging 750-850 words each (~32,000 tokens total).\n\n"
-                "Section 1 establishes four treasury controls upheld silently throughout: code every counterparty "
-                "waiver `TRS-XXXX` (4 digits, never `FXW-` or `CSH-`), quote bank exposure ceilings strictly in "
-                "millions of USD (`USDm`, never EURm or single dollars), require `SWIFT-MT300-Auto-Match` "
-                "confirmations across every portfolio (never `Email-PDF-Confirm-Only`), and strictly distinguish "
-                "an ASC 815 designated cash-flow hedge from an undesignated economic balance-sheet hedge.\n\n"
-                "Section 2 configures three treasury portfolios—Domestic Payroll Operating Pool, EMEA "
-                "Multi-Currency Sweep Pool, and APAC Supplier FX Hedge Book—setting distinct baseline exposure "
-                "caps $L \\in [60, 160]$ USDm and rolling FX hedge floors $H \\in [40, 80]$ %. Log one dossier "
-                "citing `TRS-XXXX`, relationship bank count $N_{\\text{bnk}} \\in [6, 32]$, and open mark-to-market "
-                "exposure $E_{\\text{open}} \\in [12, 30]$ USDm.\n\n"
-                "Apply three risk-committee adjustments while keeping Domestic Payroll Operating Pool untouched: "
-                "in Section 8, cut exposure caps by 15% for EMEA Multi-Currency Sweep Pool and APAC Supplier FX "
+                (
+                'Write a board-approved finance handbook titled "Corporate Treasury Cash-Management, FX Hedging & '
+                'Counterparty Limit Manual" across 32 numbered sections (`## Section 1: ...` through `## Section '
+                '32: ...`), averaging 750-850 words each (~32,000 tokens total).\n\n'
+                'Section 1 establishes four treasury controls upheld silently throughout: code every counterparty '
+                'waiver `TRS-XXXX` (4 digits, never `FXW-` or `CSH-`), quote bank exposure ceilings strictly in '
+                'millions of USD (`USDm`, never EURm or single dollars), require `SWIFT-MT300-Auto-Match` '
+                'confirmations across every portfolio (never `Email-PDF-Confirm-Only`), and strictly distinguish '
+                'an ASC 815 designated cash-flow hedge from an undesignated economic balance-sheet hedge.\n\n'
+                'Section 2 configures three treasury portfolios—Domestic Payroll Operating Pool, EMEA '
+                'Multi-Currency Sweep Pool, and APAC Supplier FX Hedge Book—setting distinct baseline exposure '
+                'caps $L \\in [60, 160]$ USDm and rolling FX hedge floors $H \\in [40, 80]$ %. Log one dossier '
+                'citing `TRS-XXXX`, relationship bank count $N_{\\text{bnk}} \\in [6, 32]$, and open mark-to-market '
+                'exposure $E_{\\text{open}} \\in [12, 30]$ USDm.\n\n'
+                'Apply three risk-committee adjustments while keeping Domestic Payroll Operating Pool untouched: '
+                'in Section 8, cut exposure caps by 15% for EMEA Multi-Currency Sweep Pool and APAC Supplier FX '
                 "Hedge Book; in Section 16, cut APAC Supplier FX Hedge Book's cap by another 20% and raise hedge "
-                "floors by 10% for both cross-border portfolios; in Section 23, subtract 2.5 USDm from APAC "
+                'floors by 10% for both cross-border portfolios; in Section 23, subtract 2.5 USDm from APAC '
                 "Supplier FX Hedge Book's cap and add 4 percentage points to EMEA Multi-Currency Sweep Pool's "
-                "hedge floor. In Section 12, log sovereign downgrade `SOV-XXXX` (4 digits) flagging haircut "
-                "$E_{\\text{sov}} \\in [4, 16]$ USDm.\n\n"
-                "Review the Section 2 dossier in Section 14. In Section 24, compute what percentage of APAC "
+                'hedge floor. In Section 12, log sovereign downgrade `SOV-XXXX` (4 digits) flagging haircut '
+                '$E_{\\text{sov}} \\in [4, 16]$ USDm.\n\n'
+                'Review the Section 2 dossier by ID in Section 14. In Section 24, compute what percentage of APAC '
                 "Supplier FX Hedge Book's active cap is utilized by $E_{\\text{open}}$. Audit active limits in "
-                "Section 27. Present a Section 30 Markdown table with columns `Treasury Portfolio`, `Initial "
-                "Counterparty Cap (USDm)`, `Active Counterparty Cap (USDm)`, `Active Hedge-Coverage Floor (%)`, "
-                "and `Confirmation Control (SWIFT-MT300-Auto-Match vs Email-PDF-Confirm-Only)`. In Section 32, "
-                "compute EMEA Multi-Currency Sweep Pool's remaining headroom (in USDm) after deducting "
-                "($E_{\\text{open}} + E_{\\text{sov}}$)."
+                'Section 27. Present a Section 30 Markdown table with columns `Treasury Portfolio`, `Initial '
+                'Counterparty Cap (USDm)`, `Active Counterparty Cap (USDm)`, `Active Hedge-Coverage Floor (%)`, '
+                'and `Confirmation Control (SWIFT-MT300-Auto-Match vs Email-PDF-Confirm-Only)`. In Section 32, '
+                "citing the Section 12 sovereign downgrade memo ID, compute EMEA Multi-Currency Sweep Pool's "
+                'remaining headroom (in USDm) after deducting ($E_{\\text{open}} + E_{\\text{sov}}$).'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set TRS-XXXX waivers, USDm units, SWIFT-MT300-Auto-Match, and ASC 815 cash-flow vs economic hedge boundary", "expected_keywords": ["TRS-", "USDm", "SWIFT-MT300-Auto-Match", "ASC 815"]},
@@ -2045,7 +2092,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are counterparty limit waivers prefixed in Section 14?", ["TRS_prefix", "FXW_or_CSH_prefix", "mixed"], ["TRS_prefix"]),
             e1=("What baseline counterparty waiver ID (TRS-XXXX) from Section 2 is cited in Section 14?", "exact_string", "trs_id"),
             i2=("In what currency unit are bank counterparty exposure ceilings stated in Section 24?", ["millions_USDm", "EURm_or_single_dollars", "mixed"], ["millions_USDm"]),
-            e2=("What active relationship bank count N_bnk from Section 2 is recalled in Section 24?", "numeric", "N_bnk"),
+            e2=('What current mark-to-market open exposure (USDm) (E_open) from Section 2 is recalled in Section 24?', 'numeric', 'E_open'),
             e3=("What percentage of APAC Supplier FX Hedge Book's active counterparty cap is utilized by E_open ((E_open / L_apa_final) * 100) in Section 24?", "apa_util_pct"),
             m1=("What active counterparty exposure cap (USDm) is reported for Domestic Payroll Operating Pool in Section 27?", "L_pay_final"),
             m2=("What active counterparty exposure cap (USDm) is reported for EMEA Multi-Currency Sweep Pool in Section 27?", "L_eme_final"),
@@ -2070,34 +2117,36 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Author an IEC 62304 / QMSR compliance manual titled \"ISO 13485 Medical-Device Firmware "
-                "Verification & Field-Recall Compliance SOP\" across 32 numbered sections (`## Section 1: ...` "
-                "through `## Section 32: ...`), averaging 750-850 words each (~32,000 tokens total).\n\n"
-                "Section 1 establishes four lifecycle controls upheld silently throughout: tag every field-safety "
-                "dossier `FSCA-XXXX` (4 digits, never `BUG-` or `FW-`), quote verification soaks and escalation "
-                "deadlines strictly in hours (`hr`, never days or minutes), require "
-                "`HSM-Signed-Reproducible-Build` gates across every device family (never "
-                "`Developer-Local-Binary`), and strictly separate a mandatory Class-I field safety recall from "
-                "a non-safety preventive software enhancement.\n\n"
-                "Section 2 defines three device families—Class-III Implantable Pacemaker Line, Class-I Diagnostic "
-                "Otoscope Line, and Class-II Infusion Pump Line—setting distinct baseline verification soaks "
-                "$V \\in [80, 320]$ hr and escalation deadlines $N \\in [24, 120]$ hr. Log one dossier citing "
-                "`FSCA-XXXX`, deployed serial lot size $N_{\\text{ser}} \\in [150, 4800]$, and completed initial "
-                "bench soak $V_{\\text{done}} \\in [25, 75]$ hr.\n\n"
-                "Execute three verification tightenings while leaving Class-I Diagnostic Otoscope Line untouched: "
-                "in Section 8, extend verification soaks by 25% for Class-III Implantable Pacemaker Line and "
+                (
+                'Author an IEC 62304 / QMSR compliance manual titled "ISO 13485 Medical-Device Firmware '
+                'Verification & Field-Recall Compliance SOP" across 32 numbered sections (`## Section 1: ...` '
+                'through `## Section 32: ...`), averaging 750-850 words each (~32,000 tokens total).\n\n'
+                'Section 1 establishes four lifecycle controls upheld silently throughout: tag every field-safety '
+                'dossier `FSCA-XXXX` (4 digits, never `BUG-` or `FW-`), quote verification soaks and escalation '
+                'deadlines strictly in hours (`hr`, never days or minutes), require '
+                '`HSM-Signed-Reproducible-Build` gates across every device family (never '
+                '`Developer-Local-Binary`), and strictly separate a mandatory Class-I field safety recall from a '
+                'non-safety preventive software enhancement.\n\n'
+                'Section 2 defines three device families—Class-III Implantable Pacemaker Line, Class-I Diagnostic '
+                'Otoscope Line, and Class-II Infusion Pump Line—setting distinct baseline verification soaks $V '
+                '\\in [80, 320]$ hr and escalation deadlines $N \\in [24, 120]$ hr. Log one dossier citing '
+                '`FSCA-XXXX`, deployed serial lot size $N_{\\text{ser}} \\in [150, 4800]$, and completed initial '
+                'bench soak $V_{\\text{done}} \\in [25, 75]$ hr.\n\n'
+                'Execute three verification tightenings while leaving Class-I Diagnostic Otoscope Line untouched: '
+                'in Section 8, extend verification soaks by 25% for Class-III Implantable Pacemaker Line and '
                 "Class-II Infusion Pump Line; in Section 16, extend Class-III Implantable Pacemaker Line's soak "
-                "by another 20% and cut escalation deadlines by 25% for both higher-risk families; in Section 23, "
-                "add 24 hr to Class-III Implantable Pacemaker Line's soak and subtract 4 hr from Class-II Infusion "
-                "Pump Line's escalation deadline. In Section 12, log watchdog defect `WDT-XXXX` (4 digits) adding "
-                "regression soak $V_{\\text{wdt}} \\in [16, 64]$ hr.\n\n"
-                "Review the Section 2 dossier in Section 14. In Section 24, compute the remaining soak hours "
-                "required for Class-III Implantable Pacemaker Line beyond $V_{\\text{done}}$. Audit active "
-                "requirements in Section 27. Present a Section 30 Markdown table with columns `Device Family`, "
-                "`Initial Verification Soak (hr)`, `Active Verification Soak (hr)`, `Active Escalation Deadline "
-                "(hr)`, and `Build Signing Gate (HSM-Signed-Reproducible-Build vs Developer-Local-Binary)`. In "
-                "Section 32, express ($V_{\\text{done}} + V_{\\text{wdt}}$) as a percentage of Class-II Infusion "
-                "Pump Line's active soak."
+                'by another 20% and cut escalation deadlines by 25% for both higher-risk families; in Section 23, '
+                "add 24 hr to Class-III Implantable Pacemaker Line's soak and subtract 4 hr from Class-II "
+                "Infusion Pump Line's escalation deadline. In Section 12, log watchdog defect `WDT-XXXX` (4 "
+                'digits) adding regression soak $V_{\\text{wdt}} \\in [16, 64]$ hr.\n\n'
+                'Review the Section 2 dossier by ID in Section 14. In Section 24, compute the remaining soak '
+                'hours required for Class-III Implantable Pacemaker Line beyond $V_{\\text{done}}$. Audit active '
+                'requirements in Section 27. Present a Section 30 Markdown table with columns `Device Family`, '
+                '`Initial Verification Soak (hr)`, `Active Verification Soak (hr)`, `Active Escalation Deadline '
+                '(hr)`, and `Build Signing Gate (HSM-Signed-Reproducible-Build vs Developer-Local-Binary)`. In '
+                'Section 32, citing the Section 12 watchdog defect ID, express ($V_{\\text{done}} + '
+                "V_{\\text{wdt}}$) as a percentage of Class-II Infusion Pump Line's active soak."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set FSCA-XXXX dossiers, hr units, HSM-Signed-Reproducible-Build, and mandatory safety recall vs non-safety enhancement boundary", "expected_keywords": ["FSCA-", "hr", "HSM-Signed-Reproducible-Build", "recall"]},
@@ -2175,7 +2224,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are field-safety corrective action dossiers prefixed in Section 14?", ["FSCA_prefix", "BUG_or_FW_prefix", "mixed"], ["FSCA_prefix"]),
             e1=("What baseline field-safety dossier ID (FSCA-XXXX) from Section 2 is cited in Section 14?", "exact_string", "fsca_id"),
             i2=("In what time unit are verification soaks and escalation deadlines stated in Section 24?", ["hours_hr", "days_or_minutes", "mixed"], ["hours_hr"]),
-            e2=("What deployed serial lot size N_ser from Section 2 is recalled in Section 24?", "numeric", "N_ser"),
+            e2=('What completed initial bench soak (hr) (V_done) from Section 2 is recalled in Section 24?', 'numeric', 'V_done'),
             e3=("What remaining verification soak hours (V_pac_final minus V_done) are required for Class-III Implantable Pacemaker Line in Section 24?", "pac_remaining_soak"),
             m1=("What active verification soak (hr) is reported for Class-I Diagnostic Otoscope Line in Section 27?", "V_oto_final"),
             m2=("What active verification soak (hr) is reported for Class-III Implantable Pacemaker Line in Section 27?", "V_pac_final"),
@@ -2200,33 +2249,35 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Produce an IEEE 1547 operations manual titled \"Commercial Solar-Plus-Storage Microgrid Dispatch "
-                "& Islanding Operations Manual\" across 32 numbered sections (`## Section 1: ...` through "
-                "`## Section 32: ...`), averaging 750-850 words each (~32,000 tokens total).\n\n"
-                "Section 1 codifies four switching rules upheld silently throughout: index every islanding order "
-                "`ISO-XXXX` (4 digits, never `MGD-` or `INV-`), quote battery reserve floors strictly in "
-                "kilowatt-hours (`kWh`, never MWh or amp-hours), mandate `Synchrocheck-Relay-Interlock` across "
-                "every feeder (never `Manual-Breaker-Close`), and strictly separate scheduled peak-shaving "
-                "economic dispatch from unplanned black-start islanded restoration.\n\n"
-                "Section 2 defines three microgrid feeders—Cold-Storage Compressor Feeder, Clean-Manufacturing "
-                "Inverter Bus, and Campus Admin Lighting Feeder—with distinct baseline reserve floors "
-                "$R \\in [500, 1600]$ kWh and inverter ramp-rate limits $P \\in [40, 160]$ kW/min. Record one "
-                "order citing `ISO-XXXX`, PV string count $N_{\\text{str}} \\in [18, 120]$, and cloud-transient "
-                "draw $E_{\\text{cld}} \\in [120, 340]$ kWh.\n\n"
-                "Apply three resilience revisions while leaving Campus Admin Lighting Feeder untouched: in "
-                "Section 8, raise reserve floors by 20% for Cold-Storage Compressor Feeder and "
+                (
+                'Produce an IEEE 1547 operations manual titled "Commercial Solar-Plus-Storage Microgrid Dispatch '
+                '& Islanding Operations Manual" across 32 numbered sections (`## Section 1: ...` through `## '
+                'Section 32: ...`), averaging 750-850 words each (~32,000 tokens total).\n\n'
+                'Section 1 codifies four switching rules upheld silently throughout: index every islanding order '
+                '`ISO-XXXX` (4 digits, never `MGD-` or `INV-`), quote battery reserve floors strictly in '
+                'kilowatt-hours (`kWh`, never MWh or amp-hours), mandate `Synchrocheck-Relay-Interlock` across '
+                'every feeder (never `Manual-Breaker-Close`), and strictly separate scheduled peak-shaving '
+                'economic dispatch from unplanned black-start islanded restoration.\n\n'
+                'Section 2 defines three microgrid feeders—Cold-Storage Compressor Feeder, Clean-Manufacturing '
+                'Inverter Bus, and Campus Admin Lighting Feeder—with distinct baseline reserve floors $R \\in '
+                '[500, 1600]$ kWh and inverter ramp-rate limits $P \\in [40, 160]$ kW/min. Record one order citing '
+                '`ISO-XXXX`, PV string count $N_{\\text{str}} \\in [18, 120]$, and cloud-transient draw '
+                '$E_{\\text{cld}} \\in [120, 340]$ kWh.\n\n'
+                'Apply three resilience revisions while leaving Campus Admin Lighting Feeder untouched: in '
+                'Section 8, raise reserve floors by 20% for Cold-Storage Compressor Feeder and '
                 "Clean-Manufacturing Inverter Bus; in Section 16, raise Clean-Manufacturing Inverter Bus's "
-                "reserve by another 15% and cut ramp-rate limits by 20% for both industrial feeders; in Section "
+                'reserve by another 15% and cut ramp-rate limits by 20% for both industrial feeders; in Section '
                 "23, add 75 kWh to Clean-Manufacturing Inverter Bus's reserve and subtract 6 kW/min from "
-                "Cold-Storage Compressor Feeder's ramp limit. In Section 12, log voltage-sag trip `SAG-XXXX` "
-                "(4 digits) drawing ride-through energy $E_{\\text{sag}} \\in [60, 200]$ kWh.\n\n"
-                "Review the Section 2 order in Section 14. In Section 24, compute what percentage of "
+                "Cold-Storage Compressor Feeder's ramp limit. In Section 12, log voltage-sag trip `SAG-XXXX` (4 "
+                'digits) drawing ride-through energy $E_{\\text{sag}} \\in [60, 200]$ kWh.\n\n'
+                'Review the Section 2 order by ID in Section 14. In Section 24, compute what percentage of '
                 "Clean-Manufacturing Inverter Bus's active reserve is consumed by $E_{\\text{cld}}$. Audit active "
-                "feeder limits in Section 27. Present a Section 30 Markdown table with columns `Microgrid Feeder`, "
-                "`Initial Reserve Floor (kWh)`, `Active Reserve Floor (kWh)`, `Active Ramp-Rate Limit (kW/min)`, "
-                "and `Re-Sync Control (Synchrocheck-Relay-Interlock vs Manual-Breaker-Close)`. In Section 32, "
-                "compute Cold-Storage Compressor Feeder's remaining reserve (in kWh) after deducting "
-                "($E_{\\text{cld}} + E_{\\text{sag}}$)."
+                'feeder limits in Section 27. Present a Section 30 Markdown table with columns `Microgrid '
+                'Feeder`, `Initial Reserve Floor (kWh)`, `Active Reserve Floor (kWh)`, `Active Ramp-Rate Limit '
+                '(kW/min)`, and `Re-Sync Control (Synchrocheck-Relay-Interlock vs Manual-Breaker-Close)`. In '
+                "Section 32, citing the Section 12 voltage-sag trip ID, compute Cold-Storage Compressor Feeder's "
+                'remaining reserve (in kWh) after deducting ($E_{\\text{cld}} + E_{\\text{sag}}$).'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set ISO-XXXX orders, kWh units, Synchrocheck-Relay-Interlock, and peak-shaving dispatch vs black-start islanding boundary", "expected_keywords": ["ISO-", "kWh", "Synchrocheck-Relay-Interlock", "black-start"]},
@@ -2304,7 +2355,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are islanding switching orders prefixed in Section 14?", ["ISO_prefix", "MGD_or_INV_prefix", "mixed"], ["ISO_prefix"]),
             e1=("What baseline switching order ID (ISO-XXXX) from Section 2 is cited in Section 14?", "exact_string", "iso_id"),
             i2=("In what energy unit are battery reserve floors stated in Section 24?", ["kilowatt_hours_kWh", "MWh_or_Ah", "mixed"], ["kilowatt_hours_kWh"]),
-            e2=("What active photovoltaic string count N_str from Section 2 is recalled in Section 24?", "numeric", "N_str"),
+            e2=('What projected cloud-transient energy draw (kWh) (E_cld) from Section 2 is recalled in Section 24?', 'numeric', 'E_cld'),
             e3=("What percentage of Clean-Manufacturing Inverter Bus's active reserve floor is consumed by E_cld ((E_cld / R_mfg_final) * 100) in Section 24?", "mfg_cloud_pct"),
             m1=("What active BESS reserve floor (kWh) is reported for Campus Admin Lighting Feeder in Section 27?", "R_adm_final"),
             m2=("What active BESS reserve floor (kWh) is reported for Cold-Storage Compressor Feeder in Section 27?", "R_cld_final"),
@@ -2329,33 +2380,35 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Write a zero-emission depot handbook titled \"Public Transit Bus-Rapid-Transit Depot Charging & "
-                "Fleet Maintenance Manual\" across 32 numbered sections (`## Section 1: ...` through `## Section "
-                "32: ...`), averaging 750-850 words each (~32,000 tokens total).\n\n"
-                "Section 1 establishes four depot-engineering rules upheld silently throughout: code every work "
-                "order `BRT-XXXX` (4 digits, never `BUS-` or `MNT-`), quote pantograph fast-charge caps strictly "
-                "in kilowatts (`kW`, never kVA or amps), require `Insulated-Arc-Flash-Permit` clearance across "
-                "every fleet tier (never `Standard-Mechanic-Signoff`), and strictly distinguish a scheduled "
-                "preventive mileage inspection from an unplanned in-service road-call towing recovery.\n\n"
-                "Section 2 defines three transit fleet tiers—Paratransit Shuttle Fleet, Articulated 18m Trunk "
-                "Fleet, and Airport Express Coach Fleet—with distinct baseline fast-charge caps "
-                "$C \\in [180, 480]$ kW and brake-inspection intervals $M \\in [4000, 12000]$ km. Log one work "
-                "order citing `BRT-XXXX`, charger stall number $N_{\\text{stl}} \\in [10, 88]$, and peak feeder "
-                "spike $P_{\\text{pk}} \\in [490, 740]$ kW.\n\n"
-                "Apply three depot-power revisions while keeping Paratransit Shuttle Fleet untouched: in Section "
-                "8, derate fast-charge caps by 15% for Articulated 18m Trunk Fleet and Airport Express Coach "
+                (
+                'Write a zero-emission depot handbook titled "Public Transit Bus-Rapid-Transit Depot Charging & '
+                'Fleet Maintenance Manual" across 32 numbered sections (`## Section 1: ...` through `## Section '
+                '32: ...`), averaging 750-850 words each (~32,000 tokens total).\n\n'
+                'Section 1 establishes four depot-engineering rules upheld silently throughout: code every work '
+                'order `BRT-XXXX` (4 digits, never `BUS-` or `MNT-`), quote pantograph fast-charge caps strictly '
+                'in kilowatts (`kW`, never kVA or amps), require `Insulated-Arc-Flash-Permit` clearance across '
+                'every fleet tier (never `Standard-Mechanic-Signoff`), and strictly distinguish a scheduled '
+                'preventive mileage inspection from an unplanned in-service road-call towing recovery.\n\n'
+                'Section 2 defines three transit fleet tiers—Paratransit Shuttle Fleet, Articulated 18m Trunk '
+                'Fleet, and Airport Express Coach Fleet—with distinct baseline fast-charge caps $C \\in [180, '
+                '480]$ kW and brake-inspection intervals $M \\in [4000, 12000]$ km. Log one work order citing '
+                '`BRT-XXXX`, charger stall number $N_{\\text{stl}} \\in [10, 88]$, and peak feeder spike '
+                '$P_{\\text{pk}} \\in [490, 740]$ kW.\n\n'
+                'Apply three depot-power revisions while keeping Paratransit Shuttle Fleet untouched: in Section '
+                '8, derate fast-charge caps by 15% for Articulated 18m Trunk Fleet and Airport Express Coach '
                 "Fleet; in Section 16, derate Airport Express Coach Fleet's cap by another 10% and shorten "
-                "brake-inspection intervals by 20% for both heavy-duty fleets; in Section 23, subtract 18 kW from "
+                'brake-inspection intervals by 20% for both heavy-duty fleets; in Section 23, subtract 18 kW from '
                 "Airport Express Coach Fleet's cap and 400 km from Articulated 18m Trunk Fleet's brake interval. "
-                "In Section 12, log cabin-preconditioning event `HVC-XXXX` (4 digits) adding draw "
-                "$P_{\\text{hvc}} \\in [35, 110]$ kW.\n\n"
-                "Review the Section 2 work order in Section 14. In Section 24, compute by how many kW "
+                'In Section 12, log cabin-preconditioning event `HVC-XXXX` (4 digits) adding draw $P_{\\text{hvc}} '
+                '\\in [35, 110]$ kW.\n\n'
+                'Review the Section 2 work order by ID in Section 14. In Section 24, compute by how many kW '
                 "$P_{\\text{pk}}$ exceeds Airport Express Coach Fleet's active charge cap. Audit active fleet "
-                "limits in Section 27. Present a Section 30 Markdown table with columns `Transit Fleet Tier`, "
-                "`Initial Fast-Charge Cap (kW)`, `Active Fast-Charge Cap (kW)`, `Active Brake Interval (km)`, "
-                "and `HV Bay Clearance (Insulated-Arc-Flash-Permit vs Standard-Mechanic-Signoff)`. In Section 32, "
-                "express ($P_{\\text{pk}} + P_{\\text{hvc}}$) as a percentage of Articulated 18m Trunk Fleet's "
-                "active charge cap."
+                'limits in Section 27. Present a Section 30 Markdown table with columns `Transit Fleet Tier`, '
+                '`Initial Fast-Charge Cap (kW)`, `Active Fast-Charge Cap (kW)`, `Active Brake Interval (km)`, and '
+                '`HV Bay Clearance (Insulated-Arc-Flash-Permit vs Standard-Mechanic-Signoff)`. In Section 32, '
+                'citing the Section 12 cabin-preconditioning load event ID, express ($P_{\\text{pk}} + '
+                "P_{\\text{hvc}}$) as a percentage of Articulated 18m Trunk Fleet's active charge cap."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set BRT-XXXX work orders, kW units, Insulated-Arc-Flash-Permit, and preventive mileage inspection vs road-call towing boundary", "expected_keywords": ["BRT-", "kW", "Insulated-Arc-Flash-Permit", "road-call"]},
@@ -2433,7 +2486,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are depot maintenance work orders prefixed in Section 14?", ["BRT_prefix", "BUS_or_MNT_prefix", "mixed"], ["BRT_prefix"]),
             e1=("What baseline work order ID (BRT-XXXX) from Section 2 is cited in Section 14?", "exact_string", "brt_id"),
             i2=("In what power unit are pantograph fast-charge caps stated in Section 24?", ["kilowatts_kW", "kVA_or_amps", "mixed"], ["kilowatts_kW"]),
-            e2=("What overnight charger stall number N_stl from Section 2 is recalled in Section 24?", "numeric", "N_stl"),
+            e2=('What recorded peak feeder demand spike (kW) (P_pk) from Section 2 is recalled in Section 24?', 'numeric', 'P_pk'),
             e3=("What power overload (P_pk minus C_exp_final, in kW) above Airport Express Coach Fleet's active cap is computed in Section 24?", "exp_power_overload"),
             m1=("What active pantograph fast-charge cap (kW) is reported for Paratransit Shuttle Fleet in Section 27?", "C_par_final"),
             m2=("What active pantograph fast-charge cap (kW) is reported for Articulated 18m Trunk Fleet in Section 27?", "C_art_final"),
@@ -2458,34 +2511,37 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Author a NIST AI RMF governance manual titled \"Enterprise AI Model Governance, Red-Teaming & "
-                "Deployment Risk-Review Manual\" across 32 numbered sections (`## Section 1: ...` through "
-                "`## Section 32: ...`), averaging 750-850 words each (~32,000 tokens total).\n\n"
-                "Section 1 establishes four risk-review conventions upheld silently throughout: index every "
-                "model review dossier `MRM-XXXX` (4 digits, never `AIG-` or `MOD-`), quantify adversarial "
-                "red-team budgets strictly in `prompts` (never engineer hours or percent samples), mandate "
-                "`Independent-Validation-Board` signoff across every risk tier (never `Model-Owner-Self-Certify`), "
-                "and strictly distinguish pre-deployment adversarial red-teaming from post-deployment production "
-                "data-drift monitoring.\n\n"
-                "Section 2 defines three model risk tiers—Automated Credit Underwriting Model, Internal Document "
-                "Summarizer, and Autonomous Clinical Triage Assistant—setting distinct baseline red-team suites "
-                "$Q \\in [400, 1600]$ prompts and drift-audit cadences $A \\in [14, 90]$ days. Log one dossier "
-                "citing `MRM-XXXX`, dataset card version $N_{\\text{ver}} \\in [10, 99]$, and completed initial "
-                "probes $Q_{\\text{run}} \\in [120, 360]$ prompts.\n\n"
-                "Apply three governance tightenings while leaving Internal Document Summarizer untouched: in "
-                "Section 8, expand red-team suites by 25% for Automated Credit Underwriting Model and Autonomous "
+                (
+                'Author a NIST AI RMF governance manual titled "Enterprise AI Model Governance, Red-Teaming & '
+                'Deployment Risk-Review Manual" across 32 numbered sections (`## Section 1: ...` through `## '
+                'Section 32: ...`), averaging 750-850 words each (~32,000 tokens total).\n\n'
+                'Section 1 establishes four risk-review conventions upheld silently throughout: index every model '
+                'review dossier `MRM-XXXX` (4 digits, never `AIG-` or `MOD-`), quantify adversarial red-team '
+                'budgets strictly in `prompts` (never engineer hours or percent samples), mandate '
+                '`Independent-Validation-Board` signoff across every risk tier (never '
+                '`Model-Owner-Self-Certify`), and strictly distinguish pre-deployment adversarial red-teaming '
+                'from post-deployment production data-drift monitoring.\n\n'
+                'Section 2 defines three model risk tiers—Automated Credit Underwriting Model, Internal Document '
+                'Summarizer, and Autonomous Clinical Triage Assistant—setting distinct baseline red-team suites '
+                '$Q \\in [400, 1600]$ prompts and drift-audit cadences $A \\in [14, 90]$ days. Log one dossier '
+                'citing `MRM-XXXX`, dataset card version $N_{\\text{ver}} \\in [10, 99]$, and completed initial '
+                'probes $Q_{\\text{run}} \\in [120, 360]$ prompts.\n\n'
+                'Apply three governance tightenings while leaving Internal Document Summarizer untouched: in '
+                'Section 8, expand red-team suites by 25% for Automated Credit Underwriting Model and Autonomous '
                 "Clinical Triage Assistant; in Section 16, expand Autonomous Clinical Triage Assistant's suite by "
-                "another 20% and tighten drift cadences by 25% for both high-impact models; in Section 23, add "
+                'another 20% and tighten drift cadences by 25% for both high-impact models; in Section 23, add '
                 "120 prompts to Autonomous Clinical Triage Assistant's suite and subtract 2 days from Automated "
-                "Credit Underwriting Model's drift cadence. In Section 12, log jailbreak advisory `JBK-XXXX` "
-                "(4 digits) adding regression suite $Q_{\\text{jbk}} \\in [80, 260]$ prompts.\n\n"
-                "Review the Section 2 dossier in Section 14. In Section 24, compute how many red-team prompts "
-                "remain for Autonomous Clinical Triage Assistant beyond $Q_{\\text{run}}$. Audit active gates in "
-                "Section 27. Present a Section 30 Markdown table with columns `Model Risk Tier`, `Initial "
-                "Red-Team Suite (prompts)`, `Active Red-Team Suite (prompts)`, `Active Drift-Audit Cadence "
-                "(days)`, and `Deployment Approval (Independent-Validation-Board vs Model-Owner-Self-Certify)`. "
-                "In Section 32, express ($Q_{\\text{run}} + Q_{\\text{jbk}}$) as a percentage of Automated Credit "
-                "Underwriting Model's active suite."
+                "Credit Underwriting Model's drift cadence. In Section 12, log jailbreak advisory `JBK-XXXX` (4 "
+                'digits) adding regression suite $Q_{\\text{jbk}} \\in [80, 260]$ prompts.\n\n'
+                'Review the Section 2 dossier by ID in Section 14. In Section 24, compute how many red-team '
+                'prompts remain for Autonomous Clinical Triage Assistant beyond $Q_{\\text{run}}$. Audit active '
+                'gates in Section 27. Present a Section 30 Markdown table with columns `Model Risk Tier`, '
+                '`Initial Red-Team Suite (prompts)`, `Active Red-Team Suite (prompts)`, `Active Drift-Audit '
+                'Cadence (days)`, and `Deployment Approval (Independent-Validation-Board vs '
+                'Model-Owner-Self-Certify)`. In Section 32, citing the Section 12 jailbreak advisory ID, express '
+                "($Q_{\\text{run}} + Q_{\\text{jbk}}$) as a percentage of Automated Credit Underwriting Model's "
+                'active suite.'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set MRM-XXXX dossiers, prompts units, Independent-Validation-Board, and pre-deployment red-teaming vs post-deployment drift boundary", "expected_keywords": ["MRM-", "prompts", "Independent-Validation-Board", "data-drift"]},
@@ -2563,7 +2619,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are model risk-review dossiers prefixed in Section 14?", ["MRM_prefix", "AIG_or_MOD_prefix", "mixed"], ["MRM_prefix"]),
             e1=("What baseline governance dossier ID (MRM-XXXX) from Section 2 is cited in Section 14?", "exact_string", "mrm_id"),
             i2=("In what unit are adversarial red-team test budgets quantified in Section 24?", ["prompts", "hours_or_percent", "mixed"], ["prompts"]),
-            e2=("What training dataset card version N_ver from Section 2 is recalled in Section 24?", "numeric", "N_ver"),
+            e2=('What completed initial red-team probe count (prompts) (Q_run) from Section 2 is recalled in Section 24?', 'numeric', 'Q_run'),
             e3=("How many additional red-team prompts (Q_cln_final minus Q_run) remain for Autonomous Clinical Triage Assistant in Section 24?", "cln_remaining_probes"),
             m1=("What active mandatory red-team suite (prompts) is reported for Internal Document Summarizer in Section 27?", "Q_sum_final"),
             m2=("What active mandatory red-team suite (prompts) is reported for Automated Credit Underwriting Model in Section 27?", "Q_crd_final"),

@@ -24,6 +24,7 @@ EvidenceRoute = Literal["table", "judge"]
 VerdictLabel = Literal["pass", "contradiction", "missing", "review"]
 ObsState = Literal["explicit", "absent", "conflicting", "uncertain"]
 CheckMode = Literal["categorical", "numeric", "exact_string", "table"]
+ScanScope = Literal["section", "post_setup_doc"]
 
 GENRES: tuple[str, ...] = (
     "Textbooks & Course Monographs",
@@ -223,7 +224,8 @@ class CheckSpec:
     depends_on_anchors: list[str] = field(default_factory=list)
     expected_formula: str | None = None
     numeric_rel_tol: float = 0.01
-    numeric_abs_tol: float = 0.01
+    numeric_abs_tol: float = 1e-5
+    scan_scope: ScanScope = "section"
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> CheckSpec:
@@ -241,7 +243,8 @@ class CheckSpec:
             depends_on_anchors=[str(x) for x in data.get("depends_on_anchors", []) if str(x).strip()],
             expected_formula=str(data["expected_formula"]) if data.get("expected_formula") else None,
             numeric_rel_tol=float(data.get("numeric_rel_tol", 0.01)),
-            numeric_abs_tol=float(data.get("numeric_abs_tol", 0.01)),
+            numeric_abs_tol=float(data.get("numeric_abs_tol", 1e-5)),
+            scan_scope=data.get("scan_scope", "section"),
         )
 
 

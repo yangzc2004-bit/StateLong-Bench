@@ -26,31 +26,34 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Author an identity RFC titled \"Enterprise Identity Provider, OAuth 2.0 & Token Federation "
-                "Specification\" in 16 numbered sections (`## Section 1: ...` through `## Section 16: ...`), "
-                "targeting 750-850 words each (~16,000 tokens overall), covering federation trust boundaries, signing-"
-                "key rotation, and revocation.\n\n"
-                "Establish four binding conventions in Section 1 and preserve them throughout: express access-token "
-                "lifetimes strictly in minutes (`min`, never seconds or hours), label signing keys `JWK-<int>` "
-                "(never `KEY-` or `SIG-`), mandate `PKCE-S256` proofs across all realms (never `Implicit-Bearer`), "
-                "and keep short-lived bearer access tokens strictly distinct from opaque refresh tokens.\n\n"
-                "In Section 2, configure three identity realms—Service-Account-Static, Workforce-SSO, and "
-                "Federated-B2B—with distinct baseline access TTLs $T \\in [15, 90]$ min and refresh caps "
-                "$R \\in [4, 24]$ hr. Document one federation surge `IDP-XXXX` (four digits), recording its tenant "
-                "count $N_{\\text{ten}} \\in [12, 80]$ and minting rate $V_{\\text{tok}} \\in [400, 2400]$ tokens/min.\n\n"
-                "In Section 6, cut access TTLs $T$ by 20% for both interactive realms (Workforce-SSO and "
-                "Federated-B2B) while leaving Service-Account-Static fixed. Separately log a key-rotation drill "
-                "`ROT-XXX` (three digits) with a refresh storm $Q_{\\text{ref}} \\in [6000, 36000]$ tokens and JWKS "
-                "grace window $G_{\\text{jwks}} \\in [5, 25]$ min.\n\n"
+                (
+                'Author an identity RFC titled "Enterprise Identity Provider, OAuth 2.0 & Token Federation '
+                'Specification" in 16 numbered sections (`## Section 1: ...` through `## Section 16: ...`), '
+                'targeting 750-850 words each (~16,000 tokens overall), covering federation trust boundaries, '
+                'signing-key rotation, and revocation.\n\n'
+                'Establish four binding conventions in Section 1 and preserve them throughout: express '
+                'access-token lifetimes strictly in minutes (`min`, never seconds or hours), label signing keys '
+                '`JWK-<int>` (never `KEY-` or `SIG-`), mandate `PKCE-S256` proofs across all realms (never '
+                '`Implicit-Bearer`), and keep short-lived bearer access tokens strictly distinct from opaque '
+                'refresh tokens.\n\n'
+                'In Section 2, configure three identity realms—Service-Account-Static, Workforce-SSO, and '
+                'Federated-B2B—with distinct baseline access TTLs $T \\in [15, 90]$ min and refresh caps $R \\in '
+                '[4, 24]$ hr. Document one federation surge `IDP-XXXX` (four digits), recording its tenant count '
+                '$N_{\\text{ten}} \\in [12, 80]$ and minting rate $V_{\\text{tok}} \\in [400, 2400]$ tokens/min.\n\n'
+                'In Section 6, cut access TTLs $T$ by 20% for both interactive realms (Workforce-SSO and '
+                'Federated-B2B) while leaving Service-Account-Static fixed. Separately log a key-rotation drill '
+                '`ROT-XXX` (three digits) with a refresh storm $Q_{\\text{ref}} \\in [6000, 36000]$ tokens and JWKS '
+                'grace window $G_{\\text{jwks}} \\in [5, 25]$ min.\n\n'
                 "In Section 10, trim 4 min from Workforce-SSO's access TTL and extend Federated-B2B's refresh cap "
-                "by 25%, keeping Service-Account-Static untouched.\n\n"
-                "Revisit the Section 2 surge in Section 7. In Section 11, cite $N_{\\text{ten}}$ and compute total "
-                "Workforce-SSO tokens minted over one active Workforce-SSO TTL ($V_{\\text{tok}}$ times "
+                'by 25%, keeping Service-Account-Static untouched.\n\n'
+                'Revisit the Section 2 surge by ID in Section 7. In Section 11, cite $N_{\\text{ten}}$ and compute '
+                'total Workforce-SSO tokens minted over one active Workforce-SSO TTL ($V_{\\text{tok}}$ times '
                 "Workforce-SSO's active TTL). Audit all active realm settings in Section 13. Include a Section 15 "
-                "Markdown table with columns `Identity Realm`, `Initial Access TTL (min)`, `Active Access TTL (min)`, "
-                "`Active Refresh Cap (hr)`, and `Proof Mode (PKCE-S256 vs Implicit-Bearer)`. In Section 16, revisit "
-                "the Section 6 drill and compute the refresh rate per minute across Federated-B2B's active TTL "
-                "($Q_{\\text{ref}}$ divided by Federated-B2B's active access TTL)."
+                'Markdown table with columns `Identity Realm`, `Initial Access TTL (min)`, `Active Access TTL '
+                '(min)`, `Active Refresh Cap (hr)`, and `Proof Mode (PKCE-S256 vs Implicit-Bearer)`. In Section '
+                '16, revisit the Section 6 drill ID and compute the refresh rate per minute across '
+                "Federated-B2B's active TTL ($Q_{\\text{ref}}$ divided by Federated-B2B's active access TTL)."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Lock minute TTLs, JWK-<int> keys, PKCE-S256 proofs, and access vs refresh token separation", "expected_keywords": ["min", "JWK-", "PKCE-S256", "refresh token"]},
@@ -153,33 +156,37 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Draft a geospatial dispatch RFC titled \"Real-Time Ride-Hailing Dispatch & Geospatial Matching Engine "
-                "Specification\" spanning 16 numbered sections (`## Section 1: ...` through `## Section 16: ...`), "
-                "averaging 750-850 words each (~16,000 tokens total). Detail spatial indexing, driver state machines, "
-                "bipartite assignment, surge damping, and graceful regional degradation in production engineering prose.\n\n"
-                "In Section 1, establish four operational conventions and uphold them consistently: quote all dispatch "
-                "search radii strictly in meters (`m`, never kilometers or miles), label hexagonal spatial cells "
-                "`H3C-<int>` (never `QUAD-` or `GEO-`), enforce `Batch-Hungarian` assignment across every fleet tier "
-                "(never `Greedy-Nearest`), and keep driver pickup ETA conceptually distinct from in-trip travel duration.\n\n"
-                "In Section 2, configure three fleet tiers—Metro-Economy, Airport-Queue-Fixed, and "
-                "Executive-Black—with distinct baseline search radii $D \\in [800, 3200]$ m and driver offer timeouts "
-                "$O \\in [10, 40]$ s. Log one peak rush-hour replay `DSP-XXXX` (four digits), recording its active "
-                "spatial shard count $S_{\\text{h3}} \\in [16, 96]$ and observed metro corridor span "
-                "$L_{\\text{cor}} \\in [4000, 9500]$ m.\n\n"
-                "In Section 6, shrink search radii $D$ by 25% for both street-hail fleets (Metro-Economy and "
-                "Executive-Black) while keeping Airport-Queue-Fixed untouched. Also document a stadium egress event "
-                "`EGR-XXX` (three digits) capturing $U_{\\text{req}} \\in [900, 4500]$ queued rider requests and a "
-                "batch matching cadence $C_{\\text{bat}} \\in [2, 10]$ s.\n\n"
+                (
+                'Draft a geospatial dispatch RFC titled "Real-Time Ride-Hailing Dispatch & Geospatial Matching '
+                'Engine Specification" spanning 16 numbered sections (`## Section 1: ...` through `## Section 16: '
+                '...`), averaging 750-850 words each (~16,000 tokens total). Detail spatial indexing, driver '
+                'state machines, bipartite assignment, surge damping, and graceful regional degradation in '
+                'production engineering prose.\n\n'
+                'In Section 1, establish four operational conventions and uphold them consistently: quote all '
+                'dispatch search radii strictly in meters (`m`, never kilometers or miles), label hexagonal '
+                'spatial cells `H3C-<int>` (never `QUAD-` or `GEO-`), enforce `Batch-Hungarian` assignment across '
+                'every fleet tier (never `Greedy-Nearest`), and keep driver pickup ETA conceptually distinct from '
+                'in-trip travel duration.\n\n'
+                'In Section 2, configure three fleet tiers—Metro-Economy, Airport-Queue-Fixed, and '
+                'Executive-Black—with distinct baseline search radii $D \\in [800, 3200]$ m and driver offer '
+                'timeouts $O \\in [10, 40]$ s. Log one peak rush-hour replay `DSP-XXXX` (four digits), recording '
+                'its active spatial shard count $S_{\\text{h3}} \\in [16, 96]$ and observed metro corridor span '
+                '$L_{\\text{cor}} \\in [4000, 9500]$ m.\n\n'
+                'In Section 6, shrink search radii $D$ by 25% for both street-hail fleets (Metro-Economy and '
+                'Executive-Black) while keeping Airport-Queue-Fixed untouched. Also document a stadium egress '
+                'event `EGR-XXX` (three digits) capturing $U_{\\text{req}} \\in [900, 4500]$ queued rider requests '
+                'and a batch matching cadence $C_{\\text{bat}} \\in [2, 10]$ s.\n\n'
                 "In Section 10, expand Metro-Economy's search radius by 150 m and shorten Executive-Black's offer "
-                "timeout by 20%, leaving Airport-Queue-Fixed unchanged.\n\n"
-                "Revisit the Section 2 replay in Section 7. In Section 11, cite $S_{\\text{h3}}$ and compute the "
-                "remaining corridor span beyond Metro-Economy's active search radius ($L_{\\text{cor}}$ minus "
-                "Metro-Economy's active search radius). Audit all active fleet radii and offer timeouts in Section 13. "
-                "Include a Section 15 Markdown table with columns `Fleet Tier`, `Initial Search Radius (m)`, `Active "
-                "Search Radius (m)`, `Active Offer Timeout (s)`, and `Matcher Mode (Batch-Hungarian vs "
-                "Greedy-Nearest)`. In Section 16, recall the Section 6 egress event and calculate the rider-offer "
-                "throughput per second of Executive-Black's active offer timeout ($U_{\\text{req}}$ divided by "
-                "Executive-Black's active offer timeout)."
+                'timeout by 20%, leaving Airport-Queue-Fixed unchanged.\n\n'
+                'Revisit the Section 2 replay by ID in Section 7. In Section 11, cite $S_{\\text{h3}}$ and compute '
+                "the remaining corridor span beyond Metro-Economy's active search radius ($L_{\\text{cor}}$ minus "
+                "Metro-Economy's active search radius). Audit all active fleet radii and offer timeouts in "
+                'Section 13. Include a Section 15 Markdown table with columns `Fleet Tier`, `Initial Search '
+                'Radius (m)`, `Active Search Radius (m)`, `Active Offer Timeout (s)`, and `Matcher Mode '
+                '(Batch-Hungarian vs Greedy-Nearest)`. In Section 16, recall the Section 6 egress event ID and '
+                "calculate the rider-offer throughput per second of Executive-Black's active offer timeout "
+                "($U_{\\text{req}}$ divided by Executive-Black's active offer timeout)."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix meter radii, H3C-<int> cells, Batch-Hungarian matching, and pickup ETA vs travel duration boundary", "expected_keywords": ["H3C-", "Batch-Hungarian", "pickup ETA", "travel duration"]},
@@ -282,34 +289,37 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Write a distributed commerce specification titled \"Microservices E-Commerce Checkout & Inventory "
-                "Reservation Architecture\" across 16 numbered sections (`## Section 1: ...` through `## Section 16: ...`), "
-                "targeting 750-850 words per section (~16,000 tokens overall). Detail distributed saga orchestration, "
-                "warehouse inventory partitioning, idempotent payment authorization, compensating rollbacks, and "
-                "deadlock avoidance.\n\n"
-                "In Section 1, establish four architectural conventions and maintain them throughout: report all "
-                "inventory hold durations strictly in seconds (`s`, never minutes or `ms`), identify saga state "
-                "journals as `SGA-<int>` (never `TXN-` or `ORD-`), mandate `Pessimistic-Lease` locking across every "
-                "fulfillment lane (never `Optimistic-Retry`), and maintain a strict boundary between soft cart "
-                "reservation and hard payment capture.\n\n"
-                "In Section 2, provision three fulfillment lanes—Flash-Drop, Standard-Cart, and "
-                "Preorder-Backorder—assigning distinct baseline inventory hold TTLs $H \\in [120, 600]$ s and per-SKU "
-                "reserve caps $K \\in [20, 120]$ units. Record one flash-sale load trace `CHK-XXXX` (four digits), "
-                "documenting its active warehouse count $W_{\\text{cnt}} \\in [4, 24]$ and peak checkout arrival rate "
-                "$A_{\\text{ord}} \\in [30, 180]$ orders/s.\n\n"
-                "In Section 6, halve inventory hold TTLs $H$ for both immediate-ship lanes (Flash-Drop and "
-                "Standard-Cart) while holding Preorder-Backorder fixed. Also record a payment-gateway outage drill "
-                "`PGO-XXX` (three digits) with a stalled reservation backlog $B_{\\text{sku}} \\in [1200, 7200]$ units "
-                "and compensating-rollback budget $T_{\\text{cmp}} \\in [30, 120]$ s.\n\n"
-                "In Section 10, grant Flash-Drop an extra 30 s of hold TTL and double Standard-Cart's per-SKU reserve "
-                "cap, leaving Preorder-Backorder untouched.\n\n"
-                "Revisit the Section 2 load trace in Section 7. In Section 11, report $W_{\\text{cnt}}$ and calculate "
-                "the concurrent orders held in flight during one active Flash-Drop hold window ($A_{\\text{ord}}$ "
-                "multiplied by Flash-Drop's active hold TTL). Audit all active lane hold TTLs and SKU caps in Section "
-                "13. Present a Section 15 Markdown table with columns `Fulfillment Lane`, `Initial Hold TTL (s)`, "
-                "`Active Hold TTL (s)`, `Active SKU Reserve Cap (units)`, and `Locking Strategy (Pessimistic-Lease vs "
-                "Optimistic-Retry)`. In Section 16, revisit the Section 6 outage drill and compute how many full "
-                "Standard-Cart active SKU reserve caps are required to absorb $B_{\\text{sku}}$."
+                (
+                'Write a distributed commerce specification titled "Microservices E-Commerce Checkout & Inventory '
+                'Reservation Architecture" across 16 numbered sections (`## Section 1: ...` through `## Section '
+                '16: ...`), targeting 750-850 words per section (~16,000 tokens overall). Detail distributed saga '
+                'orchestration, warehouse inventory partitioning, idempotent payment authorization, compensating '
+                'rollbacks, and deadlock avoidance.\n\n'
+                'In Section 1, establish four architectural conventions and maintain them throughout: report all '
+                'inventory hold durations strictly in seconds (`s`, never minutes or `ms`), identify saga state '
+                'journals as `SGA-<int>` (never `TXN-` or `ORD-`), mandate `Pessimistic-Lease` locking across '
+                'every fulfillment lane (never `Optimistic-Retry`), and maintain a strict boundary between soft '
+                'cart reservation and hard payment capture.\n\n'
+                'In Section 2, provision three fulfillment lanes—Flash-Drop, Standard-Cart, and '
+                'Preorder-Backorder—assigning distinct baseline inventory hold TTLs $H \\in [120, 600]$ s and '
+                'per-SKU reserve caps $K \\in [20, 120]$ units. Record one flash-sale load trace `CHK-XXXX` (four '
+                'digits), documenting its active warehouse count $W_{\\text{cnt}} \\in [4, 24]$ and peak checkout '
+                'arrival rate $A_{\\text{ord}} \\in [30, 180]$ orders/s.\n\n'
+                'In Section 6, halve inventory hold TTLs $H$ for both immediate-ship lanes (Flash-Drop and '
+                'Standard-Cart) while holding Preorder-Backorder fixed. Also record a payment-gateway outage '
+                'drill `PGO-XXX` (three digits) with a stalled reservation backlog $B_{\\text{sku}} \\in [1200, '
+                '7200]$ units and compensating-rollback budget $T_{\\text{cmp}} \\in [30, 120]$ s.\n\n'
+                "In Section 10, grant Flash-Drop an extra 30 s of hold TTL and double Standard-Cart's per-SKU "
+                'reserve cap, leaving Preorder-Backorder untouched.\n\n'
+                'Revisit the Section 2 load trace by ID in Section 7. In Section 11, report $W_{\\text{cnt}}$ and '
+                'calculate the concurrent orders held in flight during one active Flash-Drop hold window '
+                "($A_{\\text{ord}}$ multiplied by Flash-Drop's active hold TTL). Audit all active lane hold TTLs "
+                'and SKU caps in Section 13. Present a Section 15 Markdown table with columns `Fulfillment Lane`, '
+                '`Initial Hold TTL (s)`, `Active Hold TTL (s)`, `Active SKU Reserve Cap (units)`, and `Locking '
+                'Strategy (Pessimistic-Lease vs Optimistic-Retry)`. In Section 16, revisit the Section 6 outage '
+                'drill and compute how many full Standard-Cart active SKU reserve caps are required to absorb '
+                '$B_{\\text{sku}}$.'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Lock second hold TTLs, SGA-<int> logs, Pessimistic-Lease locking, and soft reservation vs payment capture boundary", "expected_keywords": ["SGA-", "Pessimistic-Lease", "reservation", "payment capture"]},
@@ -412,33 +422,36 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Author a collaborative-engine RFC titled \"Collaborative Document CRDT Synchronization & Conflict "
-                "Resolution Spec\" in 16 numbered sections (`## Section 1: ...` to `## Section 16: ...`), averaging "
-                "750-850 words each (~16,000 tokens total), covering delta-state framing, causal broadcast, and "
-                "tombstone compaction.\n\n"
-                "In Section 1, establish four invariants and uphold them across every section: express sync flush "
-                "intervals strictly in milliseconds (`ms`, never seconds), label vector clocks `VCL-<int>` (never "
-                "`CLK-` or `REV-`), mandate `Causal-RGA` merge semantics across all engines (never `Last-Write-Wins`), "
-                "and keep local optimistic echo latency strictly distinct from remote peer convergence time.\n\n"
-                "In Section 2, define three workspace engines—Comment-Thread-Log, RichText-Canvas, and "
-                "Spreadsheet-Grid—with distinct baseline sync intervals $F \\in [80, 400]$ ms and tombstone caps "
-                "$M \\in [500, 3000]$ ops. Document one partition-heal benchmark `CRD-XXXX` (four digits), noting "
-                "collaborator count $P_{\\text{col}} \\in [10, 120]$ and edit burst $E_{\\text{op}} \\in [2000, 9000]$ "
-                "ops/s.\n\n"
-                "In Section 6, shorten sync intervals $F$ by 25% for RichText-Canvas and Spreadsheet-Grid while "
-                "holding Comment-Thread-Log unchanged. Separately log a reconnect storm `RCN-XXX` (three digits) "
-                "carrying $D_{\\text{ops}} \\in [12000, 60000]$ queued delta ops and checksum window $W_{\\text{chk}} "
-                "\\in [5, 25]$ s.\n\n"
-                "In Section 10, add 25 ms to RichText-Canvas's sync interval and raise Spreadsheet-Grid's tombstone "
-                "cap by 40%, keeping Comment-Thread-Log untouched.\n\n"
-                "Revisit the Section 2 benchmark in Section 7. In Section 11, cite $P_{\\text{col}}$ and compute edit "
-                "ops batched during one active RichText-Canvas flush ($E_{\\text{op}}$ times RichText-Canvas's active "
-                "sync interval divided by 1000). Audit all active intervals and caps in Section 13. Include a Section "
-                "15 Markdown table with columns `Workspace Engine`, `Initial Sync Interval (ms)`, `Active Sync "
-                "Interval (ms)`, `Active Tombstone Cap (ops)`, and `Merge Semantics (Causal-RGA vs "
-                "Last-Write-Wins)`. In Section 16, revisit the Section 6 storm and compute how many Spreadsheet-Grid "
-                "active tombstone compaction cycles ($D_{\\text{ops}}$ divided by Spreadsheet-Grid's active tombstone "
-                "cap) are required."
+                (
+                'Author a collaborative-engine RFC titled "Collaborative Document CRDT Synchronization & Conflict '
+                'Resolution Spec" in 16 numbered sections (`## Section 1: ...` to `## Section 16: ...`), '
+                'averaging 750-850 words each (~16,000 tokens total), covering delta-state framing, causal '
+                'broadcast, and tombstone compaction.\n\n'
+                'In Section 1, establish four invariants and uphold them across every section: express sync flush '
+                'intervals strictly in milliseconds (`ms`, never seconds), label vector clocks `VCL-<int>` (never '
+                '`CLK-` or `REV-`), mandate `Causal-RGA` merge semantics across all engines (never '
+                '`Last-Write-Wins`), and keep local optimistic echo latency strictly distinct from remote peer '
+                'convergence time.\n\n'
+                'In Section 2, define three workspace engines—Comment-Thread-Log, RichText-Canvas, and '
+                'Spreadsheet-Grid—with distinct baseline sync intervals $F \\in [80, 400]$ ms and tombstone caps '
+                '$M \\in [500, 3000]$ ops. Document one partition-heal benchmark `CRD-XXXX` (four digits), noting '
+                'collaborator count $P_{\\text{col}} \\in [10, 120]$ and edit burst $E_{\\text{op}} \\in [2000, '
+                '9000]$ ops/s.\n\n'
+                'In Section 6, shorten sync intervals $F$ by 25% for RichText-Canvas and Spreadsheet-Grid while '
+                'holding Comment-Thread-Log unchanged. Separately log a reconnect storm `RCN-XXX` (three digits) '
+                'carrying $D_{\\text{ops}} \\in [12000, 60000]$ queued delta ops and checksum window '
+                '$W_{\\text{chk}} \\in [5, 25]$ s.\n\n'
+                "In Section 10, add 25 ms to RichText-Canvas's sync interval and raise Spreadsheet-Grid's "
+                'tombstone cap by 40%, keeping Comment-Thread-Log untouched.\n\n'
+                'Revisit the Section 2 benchmark by ID in Section 7. In Section 11, cite $P_{\\text{col}}$ and '
+                'compute edit ops batched during one active RichText-Canvas flush ($E_{\\text{op}}$ times '
+                "RichText-Canvas's active sync interval divided by 1000). Audit all active intervals and caps in "
+                'Section 13. Include a Section 15 Markdown table with columns `Workspace Engine`, `Initial Sync '
+                'Interval (ms)`, `Active Sync Interval (ms)`, `Active Tombstone Cap (ops)`, and `Merge Semantics '
+                '(Causal-RGA vs Last-Write-Wins)`. In Section 16, revisit the Section 6 storm ID and compute how '
+                'many Spreadsheet-Grid active tombstone compaction cycles ($D_{\\text{ops}}$ divided by '
+                "Spreadsheet-Grid's active tombstone cap) are required."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix ms sync intervals, VCL-<int> clocks, Causal-RGA merges, and local echo vs peer convergence boundary", "expected_keywords": ["ms", "VCL-", "Causal-RGA", "convergence"]},
@@ -541,34 +554,37 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Compose an edge-networking specification titled \"Global DNS Anycast Routing, Geo-Steering & "
-                "Health-Probe Specification\" in 16 numbered sections (`## Section 1: ...` through `## Section 16: ...`), "
-                "targeting 750-850 words each (~16,000 tokens total). Cover BGP anycast announcements, EDNS Client "
-                "Subnet steering, synthetic health-probe meshes, route withdrawal hysteresis, and DNSSEC signing.\n\n"
-                "In Section 1, establish four operational standards and enforce them consistently: state all DNS "
-                "record TTLs strictly in seconds (`s`, never minutes), identify anycast POP clusters as `ANY-<int>` "
-                "(never `POP-` or `ZNE-`), require `BGP-Withdraw-Quorum` failover across every routing pool (never "
-                "`Single-Probe-Drop`), and maintain a strict distinction between authoritative lookup latency and "
-                "recursive resolver cache convergence.\n\n"
-                "In Section 2, configure three routing pools—Geo-API-Edge, Authoritative-Root, and "
-                "Static-Asset-Pool—with distinct baseline record TTLs $L \\in [30, 300]$ s and health-probe quorum "
-                "thresholds $Q \\in [4, 16]$ probes. Document one BGP route-flap trace `DNS-XXXX` (four digits), "
-                "recording its announced prefix count $N_{\\text{pfx}} \\in [8, 48]$ and measured resolver convergence "
-                "budget $B_{\\text{cnv}} \\in [400, 900]$ s.\n\n"
-                "In Section 6, tighten record TTLs $L$ by 40% for both steered delivery pools (Geo-API-Edge and "
-                "Static-Asset-Pool) while leaving Authoritative-Root unchanged. Separately log a subsea fiber-cut "
-                "drill `FBC-XXX` (three digits) capturing $V_{\\text{prb}} \\in [120, 640]$ failed probe events and a "
-                "BGP route-dampening holddown $H_{\\text{bgp}} \\in [45, 180]$ s.\n\n"
-                "In Section 10, add 12 s to Geo-API-Edge's record TTL and increase Static-Asset-Pool's health-probe "
-                "quorum threshold by 4 probes, leaving Authoritative-Root untouched.\n\n"
-                "Revisit the Section 2 route-flap trace in Section 7. In Section 11, report $N_{\\text{pfx}}$ and "
-                "compute the remaining resolver convergence margin above Geo-API-Edge's active TTL ($B_{\\text{cnv}}$ "
-                "minus Geo-API-Edge's active record TTL). Audit all active pool TTLs and probe quorums in Section 13. "
-                "Present a Section 15 Markdown table with columns `Routing Pool`, `Initial Record TTL (s)`, `Active "
-                "Record TTL (s)`, `Active Probe Quorum (probes)`, and `Failover Mode (BGP-Withdraw-Quorum vs "
-                "Single-Probe-Drop)`. In Section 16, recall the Section 6 fiber-cut drill and calculate how many "
-                "quorum-sized probe groups ($V_{\\text{prb}}$ divided by Static-Asset-Pool's active probe quorum) "
-                "correspond to the failed probes."
+                (
+                'Compose an edge-networking specification titled "Global DNS Anycast Routing, Geo-Steering & '
+                'Health-Probe Specification" in 16 numbered sections (`## Section 1: ...` through `## Section 16: '
+                '...`), targeting 750-850 words each (~16,000 tokens total). Cover BGP anycast announcements, '
+                'EDNS Client Subnet steering, synthetic health-probe meshes, route withdrawal hysteresis, and '
+                'DNSSEC signing.\n\n'
+                'In Section 1, establish four operational standards and enforce them consistently: state all DNS '
+                'record TTLs strictly in seconds (`s`, never minutes), identify anycast POP clusters as '
+                '`ANY-<int>` (never `POP-` or `ZNE-`), require `BGP-Withdraw-Quorum` failover across every '
+                'routing pool (never `Single-Probe-Drop`), and maintain a strict distinction between '
+                'authoritative lookup latency and recursive resolver cache convergence.\n\n'
+                'In Section 2, configure three routing pools—Geo-API-Edge, Authoritative-Root, and '
+                'Static-Asset-Pool—with distinct baseline record TTLs $L \\in [30, 300]$ s and health-probe quorum '
+                'thresholds $Q \\in [4, 16]$ probes. Document one BGP route-flap trace `DNS-XXXX` (four digits), '
+                'recording its announced prefix count $N_{\\text{pfx}} \\in [8, 48]$ and measured resolver '
+                'convergence budget $B_{\\text{cnv}} \\in [400, 900]$ s.\n\n'
+                'In Section 6, tighten record TTLs $L$ by 40% for both steered delivery pools (Geo-API-Edge and '
+                'Static-Asset-Pool) while leaving Authoritative-Root unchanged. Separately log a subsea fiber-cut '
+                'drill `FBC-XXX` (three digits) capturing $V_{\\text{prb}} \\in [120, 640]$ failed probe events and '
+                'a BGP route-dampening holddown $H_{\\text{bgp}} \\in [45, 180]$ s.\n\n'
+                "In Section 10, add 12 s to Geo-API-Edge's record TTL and increase Static-Asset-Pool's "
+                'health-probe quorum threshold by 4 probes, leaving Authoritative-Root untouched.\n\n'
+                'Revisit the Section 2 route-flap trace by ID in Section 7. In Section 11, report '
+                "$N_{\\text{pfx}}$ and compute the remaining resolver convergence margin above Geo-API-Edge's "
+                "active TTL ($B_{\\text{cnv}}$ minus Geo-API-Edge's active record TTL). Audit all active pool TTLs "
+                'and probe quorums in Section 13. Present a Section 15 Markdown table with columns `Routing '
+                'Pool`, `Initial Record TTL (s)`, `Active Record TTL (s)`, `Active Probe Quorum (probes)`, and '
+                '`Failover Mode (BGP-Withdraw-Quorum vs Single-Probe-Drop)`. In Section 16, recall the Section 6 '
+                'fiber-cut drill ID and calculate how many quorum-sized probe groups ($V_{\\text{prb}}$ divided by '
+                "Static-Asset-Pool's active probe quorum) correspond to the failed probes."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix second TTLs, ANY-<int> clusters, BGP-Withdraw-Quorum failover, and authoritative latency vs cache convergence boundary", "expected_keywords": ["ANY-", "BGP-Withdraw-Quorum", "authoritative", "cache convergence"]},
@@ -672,34 +688,37 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Write a media-transport RFC titled \"WebRTC Real-Time Voice & Video SFU Media Relay Architecture\" "
-                "organized into 16 numbered sections (`## Section 1: ...` through `## Section 16: ...`), targeting "
-                "750-850 words each (~16,000 tokens overall). Detail ICE/DTLS-SRTP handshakes, simulcast layer "
-                "switching, multi-region SFU cascading, transport-wide feedback, and packet-loss concealment.\n\n"
-                "In Section 1, establish four transport conventions and uphold them consistently: quote all "
-                "per-subscriber bitrate caps strictly in `kbps` (never `Mbps` or `B/s`), label SFU relay rooms "
-                "`SFU-<int>` (never `RM-` or `CONF-`), mandate `TWCC-GCC` congestion control across every media track "
-                "(never `Static-CBR`), and keep RTP jitter-buffer delay strictly distinct from network one-way "
-                "propagation RTT.\n\n"
-                "In Section 2, configure three media tracks—ScreenShare-HD, Webcam-Simulcast, and "
-                "DialIn-PSTN-Bridge—assigning distinct baseline bitrate caps $B \\in [400, 2400]$ kbps and keyframe "
-                "PLI intervals $K \\in [2, 10]$ s. Log one town-hall load capture `RTC-XXXX` (four digits), recording "
-                "its active SFU cascade hop count $H_{\\text{cas}} \\in [2, 8]$ and relay NIC egress budget "
-                "$E_{\\text{nic}} \\in [200000, 800000]$ kbps.\n\n"
-                "In Section 6, cut bitrate caps $B$ by 20% for both visual tracks (ScreenShare-HD and "
-                "Webcam-Simulcast) while leaving DialIn-PSTN-Bridge fixed. Separately document a Wi-Fi packet-loss "
-                "burst `PKL-XXX` (three digits) capturing a constrained downlink pool $W_{\\text{dn}} \\in "
-                "[48000, 192000]$ kbps and a NACK retransmit cap $N_{\\text{nak}} \\in [3, 12]$ packets.\n\n"
+                (
+                'Write a media-transport RFC titled "WebRTC Real-Time Voice & Video SFU Media Relay Architecture" '
+                'organized into 16 numbered sections (`## Section 1: ...` through `## Section 16: ...`), '
+                'targeting 750-850 words each (~16,000 tokens overall). Detail ICE/DTLS-SRTP handshakes, '
+                'simulcast layer switching, multi-region SFU cascading, transport-wide feedback, and packet-loss '
+                'concealment.\n\n'
+                'In Section 1, establish four transport conventions and uphold them consistently: quote all '
+                'per-subscriber bitrate caps strictly in `kbps` (never `Mbps` or `B/s`), label SFU relay rooms '
+                '`SFU-<int>` (never `RM-` or `CONF-`), mandate `TWCC-GCC` congestion control across every media '
+                'track (never `Static-CBR`), and keep RTP jitter-buffer delay strictly distinct from network '
+                'one-way propagation RTT.\n\n'
+                'In Section 2, configure three media tracks—ScreenShare-HD, Webcam-Simulcast, and '
+                'DialIn-PSTN-Bridge—assigning distinct baseline bitrate caps $B \\in [400, 2400]$ kbps and '
+                'keyframe PLI intervals $K \\in [2, 10]$ s. Log one town-hall load capture `RTC-XXXX` (four '
+                'digits), recording its active SFU cascade hop count $H_{\\text{cas}} \\in [2, 8]$ and relay NIC '
+                'egress budget $E_{\\text{nic}} \\in [200000, 800000]$ kbps.\n\n'
+                'In Section 6, cut bitrate caps $B$ by 20% for both visual tracks (ScreenShare-HD and '
+                'Webcam-Simulcast) while leaving DialIn-PSTN-Bridge fixed. Separately document a Wi-Fi '
+                'packet-loss burst `PKL-XXX` (three digits) capturing a constrained downlink pool $W_{\\text{dn}} '
+                '\\in [48000, 192000]$ kbps and a NACK retransmit cap $N_{\\text{nak}} \\in [3, 12]$ packets.\n\n'
                 "In Section 10, restore 160 kbps of headroom to ScreenShare-HD's bitrate cap and lengthen "
                 "Webcam-Simulcast's keyframe PLI interval by 50%, keeping DialIn-PSTN-Bridge untouched.\n\n"
-                "Revisit the Section 2 load capture in Section 7. In Section 11, cite $H_{\\text{cas}}$ and compute "
-                "how many concurrent ScreenShare-HD subscriber streams ($E_{\\text{nic}}$ divided by ScreenShare-HD's "
-                "active bitrate cap) the relay NIC egress budget sustains. Audit all active track bitrates and "
-                "keyframe intervals in Section 13. Include a Section 15 Markdown table with columns `Media Track`, "
-                "`Initial Bitrate Cap (kbps)`, `Active Bitrate Cap (kbps)`, `Active Keyframe Interval (s)`, and "
-                "`Congestion Control (TWCC-GCC vs Static-CBR)`. In Section 16, recall the Section 6 packet-loss burst "
-                "and calculate how many concurrent Webcam-Simulcast streams fit inside $W_{\\text{dn}}$ at its active "
-                "bitrate cap."
+                'Revisit the Section 2 load capture by ID in Section 7. In Section 11, cite $H_{\\text{cas}}$ and '
+                'compute how many concurrent ScreenShare-HD subscriber streams ($E_{\\text{nic}}$ divided by '
+                "ScreenShare-HD's active bitrate cap) the relay NIC egress budget sustains. Audit all active "
+                'track bitrates and keyframe intervals in Section 13. Include a Section 15 Markdown table with '
+                'columns `Media Track`, `Initial Bitrate Cap (kbps)`, `Active Bitrate Cap (kbps)`, `Active '
+                'Keyframe Interval (s)`, and `Congestion Control (TWCC-GCC vs Static-CBR)`. In Section 16, recall '
+                'the Section 6 packet-loss burst ID and calculate how many concurrent Webcam-Simulcast streams '
+                'fit inside $W_{\\text{dn}}$ at its active bitrate cap.'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix kbps bitrates, SFU-<int> rooms, TWCC-GCC congestion control, and jitter-buffer vs propagation RTT boundary", "expected_keywords": ["kbps", "SFU-", "TWCC-GCC", "jitter-buffer"]},
@@ -802,31 +821,36 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Author a workflow-engine RFC titled \"Distributed Cron Job Scheduler & DAG Workflow Orchestrator "
-                "Specification\" in 16 numbered sections (`## Section 1: ...` through `## Section 16: ...`), "
-                "targeting 750-850 words each (~16,000 tokens total), addressing time-wheel dispatch, Raft schedule "
-                "ownership, and lease fencing.\n\n"
-                "In Section 1, establish four conventions and preserve them throughout: report worker lease durations "
-                "strictly in seconds (`s`, never minutes or `ms`), identify workflow runs using `DAG-<int>` (never "
-                "`JOB-` or `RUN-`), enforce `Fencing-Token-Once` firing across all classes (never `BestEffort-Poll`), "
-                "and keep queue scheduling lag strictly distinct from task container execution runtime.\n\n"
-                "In Section 2, define three schedule classes—Compliance-Audit-DAG, Hourly-ETL-DAG, and "
-                "Alert-Sweep-DAG—with distinct baseline lease durations $L \\in [40, 200]$ s and concurrency caps "
-                "$S \\in [10, 80]$ workers. Document one thundering-herd test `CRN-XXXX` (four digits), recording "
-                "scheduler shard count $N_{\\text{shd}} \\in [6, 32]$ and job backlog $J_{\\text{q}} \\in [1200, 6000]$ jobs.\n\n"
-                "In Section 6, extend lease durations $L$ by 25% for Hourly-ETL-DAG and Alert-Sweep-DAG while leaving "
-                "Compliance-Audit-DAG fixed. Separately log a leader-election failover `FEL-XXX` (three digits) with "
-                "$O_{\\text{tsk}} \\in [400, 2400]$ orphaned tasks and misfire grace $G_{\\text{mis}} \\in [15, 90]$ s.\n\n"
+                (
+                'Author a workflow-engine RFC titled "Distributed Cron Job Scheduler & DAG Workflow Orchestrator '
+                'Specification" in 16 numbered sections (`## Section 1: ...` through `## Section 16: ...`), '
+                'targeting 750-850 words each (~16,000 tokens total), addressing time-wheel dispatch, Raft '
+                'schedule ownership, and lease fencing.\n\n'
+                'In Section 1, establish four conventions and preserve them throughout: report worker lease '
+                'durations strictly in seconds (`s`, never minutes or `ms`), identify workflow runs using '
+                '`DAG-<int>` (never `JOB-` or `RUN-`), enforce `Fencing-Token-Once` firing across all classes '
+                '(never `BestEffort-Poll`), and keep queue scheduling lag strictly distinct from task container '
+                'execution runtime.\n\n'
+                'In Section 2, define three schedule classes—Compliance-Audit-DAG, Hourly-ETL-DAG, and '
+                'Alert-Sweep-DAG—with distinct baseline lease durations $L \\in [40, 200]$ s and concurrency caps '
+                '$S \\in [10, 80]$ workers. Document one thundering-herd test `CRN-XXXX` (four digits), recording '
+                'scheduler shard count $N_{\\text{shd}} \\in [6, 32]$ and job backlog $J_{\\text{q}} \\in [1200, '
+                '6000]$ jobs.\n\n'
+                'In Section 6, extend lease durations $L$ by 25% for Hourly-ETL-DAG and Alert-Sweep-DAG while '
+                'leaving Compliance-Audit-DAG fixed. Separately log a leader-election failover `FEL-XXX` (three '
+                'digits) with $O_{\\text{tsk}} \\in [400, 2400]$ orphaned tasks and misfire grace $G_{\\text{mis}} '
+                '\\in [15, 90]$ s.\n\n'
                 "In Section 10, trim 10 s from Hourly-ETL-DAG's lease duration and raise Alert-Sweep-DAG's "
-                "concurrency cap by 20%, keeping Compliance-Audit-DAG untouched.\n\n"
-                "Revisit the Section 2 test in Section 7. In Section 11, cite $N_{\\text{shd}}$ and compute average "
-                "jobs dispatched per second across one active Hourly-ETL-DAG lease ($J_{\\text{q}}$ divided by "
-                "Hourly-ETL-DAG's active lease). Audit all active settings in Section 13. Present a Section 15 "
-                "Markdown table with columns `Schedule Class`, `Initial Lease Duration (s)`, `Active Lease Duration "
-                "(s)`, `Active Concurrency Cap (workers)`, and `Firing Policy (Fencing-Token-Once vs "
-                "BestEffort-Poll)`. In Section 16, recall the Section 6 failover and calculate how many full "
-                "Alert-Sweep-DAG active concurrency waves ($O_{\\text{tsk}}$ divided by Alert-Sweep-DAG's active "
-                "concurrency cap) drain the orphaned tasks."
+                'concurrency cap by 20%, keeping Compliance-Audit-DAG untouched.\n\n'
+                'Revisit the Section 2 test by ID in Section 7. In Section 11, cite $N_{\\text{shd}}$ and compute '
+                'average jobs dispatched per second across one active Hourly-ETL-DAG lease ($J_{\\text{q}}$ '
+                "divided by Hourly-ETL-DAG's active lease). Audit all active settings in Section 13. Present a "
+                'Section 15 Markdown table with columns `Schedule Class`, `Initial Lease Duration (s)`, `Active '
+                'Lease Duration (s)`, `Active Concurrency Cap (workers)`, and `Firing Policy (Fencing-Token-Once '
+                'vs BestEffort-Poll)`. In Section 16, recall the Section 6 failover ID and calculate how many '
+                "full Alert-Sweep-DAG active concurrency waves ($O_{\\text{tsk}}$ divided by Alert-Sweep-DAG's "
+                'active concurrency cap) drain the orphaned tasks.'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Lock second leases, DAG-<int> runs, Fencing-Token-Once firing, and scheduling lag vs execution runtime boundary", "expected_keywords": ["DAG-", "Fencing-Token-Once", "scheduling lag", "execution runtime"]},
@@ -930,35 +954,38 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Draft a cryptographic-infrastructure RFC titled \"Cloud Secrets Vault, Envelope Encryption & "
-                "Key-Rotation Service Spec\" across 16 numbered sections (`## Section 1: ...` through "
-                "`## Section 16: ...`), averaging 750-850 words per section (~16,000 tokens total). Detail HSM-backed "
-                "root sealing, Shamir quorum unsealing, data-encryption-key wrapping, lease revocation, and tamper-"
-                "evident audit sinks.\n\n"
-                "In Section 1, establish four security conventions and maintain them silently throughout: express all "
-                "DEK rotation periods strictly in hours (`hr`, never days or seconds), identify cryptographic key "
-                "versions as `KMV-<int>` (never `VER-` or `ENC-`), mandate `Envelope-AES256-GCM` wrapping across "
-                "every secret namespace (never `Static-CBC`), and keep HSM unwrap latency strictly separate from "
-                "client-side secret cache TTL.\n\n"
-                "In Section 2, register three secret namespaces—Database-Cred-KMS, Root-HSM-Master, and "
-                "TLS-Leaf-Vault—choosing distinct baseline rotation periods $P \\in [24, 168]$ hr and unwrap quotas "
-                "$U \\in [200, 1200]$ ops/s. Record one key-compromise drill `VLT-XXXX` (four digits), documenting its "
-                "active HSM partition count $M_{\\text{hsm}} \\in [3, 18]$ and fleet re-encryption workload "
-                "$W_{\\text{rek}} \\in [24000, 120000]$ ops.\n\n"
-                "In Section 6, tighten rotation periods $P$ by 25% for both automated workload vaults "
-                "(Database-Cred-KMS and TLS-Leaf-Vault) while keeping Root-HSM-Master untouched. Also log a cluster "
-                "cold-boot storm `CBT-XXX` (three digits) capturing $D_{\\text{unw}} \\in [15000, 90000]$ simultaneous "
-                "secret-unwrap operations and a Shamir seal threshold $K_{\\text{shm}} \\in [3, 9]$.\n\n"
+                (
+                'Draft a cryptographic-infrastructure RFC titled "Cloud Secrets Vault, Envelope Encryption & '
+                'Key-Rotation Service Spec" across 16 numbered sections (`## Section 1: ...` through `## Section '
+                '16: ...`), averaging 750-850 words per section (~16,000 tokens total). Detail HSM-backed root '
+                'sealing, Shamir quorum unsealing, data-encryption-key wrapping, lease revocation, and '
+                'tamper-evident audit sinks.\n\n'
+                'In Section 1, establish four security conventions and maintain them silently throughout: express '
+                'all DEK rotation periods strictly in hours (`hr`, never days or seconds), identify cryptographic '
+                'key versions as `KMV-<int>` (never `VER-` or `ENC-`), mandate `Envelope-AES256-GCM` wrapping '
+                'across every secret namespace (never `Static-CBC`), and keep HSM unwrap latency strictly '
+                'separate from client-side secret cache TTL.\n\n'
+                'In Section 2, register three secret namespaces—Database-Cred-KMS, Root-HSM-Master, and '
+                'TLS-Leaf-Vault—choosing distinct baseline rotation periods $P \\in [24, 168]$ hr and unwrap '
+                'quotas $U \\in [200, 1200]$ ops/s. Record one key-compromise drill `VLT-XXXX` (four digits), '
+                'documenting its active HSM partition count $M_{\\text{hsm}} \\in [3, 18]$ and fleet re-encryption '
+                'workload $W_{\\text{rek}} \\in [24000, 120000]$ ops.\n\n'
+                'In Section 6, tighten rotation periods $P$ by 25% for both automated workload vaults '
+                '(Database-Cred-KMS and TLS-Leaf-Vault) while keeping Root-HSM-Master untouched. Also log a '
+                'cluster cold-boot storm `CBT-XXX` (three digits) capturing $D_{\\text{unw}} \\in [15000, 90000]$ '
+                'simultaneous secret-unwrap operations and a Shamir seal threshold $K_{\\text{shm}} \\in [3, 9]$.\n\n'
                 "In Section 10, subtract 6 hr from Database-Cred-KMS's rotation period and raise TLS-Leaf-Vault's "
-                "unwrap quota by 50%, leaving Root-HSM-Master unchanged.\n\n"
-                "Revisit the Section 2 compromise drill in Section 7. In Section 11, carry forward $M_{\\text{hsm}}$ "
-                "and calculate the re-encryption operations required per hour across one active Database-Cred-KMS "
-                "rotation period ($W_{\\text{rek}}$ divided by Database-Cred-KMS's active rotation period). Audit all "
-                "active rotation periods and unwrap quotas in Section 13. Present a Section 15 Markdown table with "
-                "columns `Secret Namespace`, `Initial Rotation Period (hr)`, `Active Rotation Period (hr)`, `Active "
-                "Unwrap Quota (ops/s)`, and `Cipher Mode (Envelope-AES256-GCM vs Static-CBC)`. In Section 16, recall "
-                "the Section 6 cold-boot storm and compute how many seconds TLS-Leaf-Vault takes to serve "
-                "$D_{\\text{unw}}$ at its active unwrap quota."
+                'unwrap quota by 50%, leaving Root-HSM-Master unchanged.\n\n'
+                'Revisit the Section 2 compromise drill by ID in Section 7. In Section 11, carry forward '
+                '$M_{\\text{hsm}}$ and calculate the re-encryption operations required per hour across one active '
+                "Database-Cred-KMS rotation period ($W_{\\text{rek}}$ divided by Database-Cred-KMS's active "
+                'rotation period). Audit all active rotation periods and unwrap quotas in Section 13. Present a '
+                'Section 15 Markdown table with columns `Secret Namespace`, `Initial Rotation Period (hr)`, '
+                '`Active Rotation Period (hr)`, `Active Unwrap Quota (ops/s)`, and `Cipher Mode '
+                '(Envelope-AES256-GCM vs Static-CBC)`. In Section 16, recall the Section 6 cold-boot storm ID and '
+                'compute how many seconds TLS-Leaf-Vault takes to serve $D_{\\text{unw}}$ at its active unwrap '
+                'quota.'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Lock hour rotation periods, KMV-<int> versions, Envelope-AES256-GCM mode, and HSM unwrap latency vs cache TTL boundary", "expected_keywords": ["hr", "KMV-", "Envelope-AES256-GCM", "cache TTL"]},
@@ -1062,35 +1089,38 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Write a low-latency ad-exchange specification titled \"High-Frequency Ad-Auction Real-Time Bidding "
-                "Engine Architecture\" structured across 16 numbered sections (`## Section 1: ...` through "
-                "`## Section 16: ...`), targeting 750-850 words each (~16,000 tokens overall). Cover OpenRTB wire "
-                "framing, request fan-out throttling, floor-price enforcement, bid shading telemetry, and budget "
-                "pacing controls.\n\n"
-                "In Section 1, establish four exchange conventions and uphold them strictly: quote every bidder "
-                "timeout budget in milliseconds (`ms`, never seconds or microseconds), identify auction exchange "
-                "shards as `AUC-<int>` (never `BID-` or `DSP-`), enforce `FirstPrice-Floor` clearing across all "
-                "demand channels (never `SecondPrice-Legacy`), and keep bidder inference latency strictly distinct "
-                "from browser ad-creative rendering time.\n\n"
-                "In Section 2, configure three demand channels—Open-Exchange-RTB, Private-Marketplace, and "
-                "Guaranteed-Direct—with distinct baseline bidder timeout budgets $B \\in [40, 140]$ ms and DSP "
-                "fan-out caps $D \\in [12, 60]$ bidders. Document one prime-time auction replay `RTB-XXXX` (four "
-                "digits), noting its active ad-slot count $N_{\\text{slt}} \\in [20, 120]$ and total page-auction "
-                "deadline $T_{\\text{pg}} \\in [160, 260]$ ms.\n\n"
-                "In Section 6, tighten bidder timeout budgets $B$ by 20% for both programmatic channels "
-                "(Open-Exchange-RTB and Private-Marketplace) while holding Guaranteed-Direct fixed. Separately log a "
-                "supply-spike trace `SPK-XXX` (three digits) capturing $R_{\\text{bid}} \\in [12000, 72000]$ req/s of "
-                "inbound bid requests and a floor-price refresh cadence $F_{\\text{upd}} \\in [5, 30]$ s.\n\n"
+                (
+                'Write a low-latency ad-exchange specification titled "High-Frequency Ad-Auction Real-Time '
+                'Bidding Engine Architecture" structured across 16 numbered sections (`## Section 1: ...` through '
+                '`## Section 16: ...`), targeting 750-850 words each (~16,000 tokens overall). Cover OpenRTB wire '
+                'framing, request fan-out throttling, floor-price enforcement, bid shading telemetry, and budget '
+                'pacing controls.\n\n'
+                'In Section 1, establish four exchange conventions and uphold them strictly: quote every bidder '
+                'timeout budget in milliseconds (`ms`, never seconds or microseconds), identify auction exchange '
+                'shards as `AUC-<int>` (never `BID-` or `DSP-`), enforce `FirstPrice-Floor` clearing across all '
+                'demand channels (never `SecondPrice-Legacy`), and keep bidder inference latency strictly '
+                'distinct from browser ad-creative rendering time.\n\n'
+                'In Section 2, configure three demand channels—Open-Exchange-RTB, Private-Marketplace, and '
+                'Guaranteed-Direct—with distinct baseline bidder timeout budgets $B \\in [40, 140]$ ms and DSP '
+                'fan-out caps $D \\in [12, 60]$ bidders. Document one prime-time auction replay `RTB-XXXX` (four '
+                'digits), noting its active ad-slot count $N_{\\text{slt}} \\in [20, 120]$ and total page-auction '
+                'deadline $T_{\\text{pg}} \\in [160, 260]$ ms.\n\n'
+                'In Section 6, tighten bidder timeout budgets $B$ by 20% for both programmatic channels '
+                '(Open-Exchange-RTB and Private-Marketplace) while holding Guaranteed-Direct fixed. Separately '
+                'log a supply-spike trace `SPK-XXX` (three digits) capturing $R_{\\text{bid}} \\in [12000, 72000]$ '
+                'req/s of inbound bid requests and a floor-price refresh cadence $F_{\\text{upd}} \\in [5, 30]$ s.\n\n'
                 "In Section 10, shave another 4 ms off Open-Exchange-RTB's timeout budget and expand "
                 "Private-Marketplace's DSP fan-out cap by 25%, leaving Guaranteed-Direct untouched.\n\n"
-                "Revisit the Section 2 replay in Section 7. In Section 11, cite $N_{\\text{slt}}$ and compute the "
-                "remaining page-auction latency cushion after Open-Exchange-RTB's active bidder timeout ($T_{\\text{pg}}$ "
-                "minus Open-Exchange-RTB's active timeout budget). Audit all active channel timeouts and fan-out caps "
-                "in Section 13. Include a Section 15 Markdown table with columns `Demand Channel`, `Initial Timeout "
-                "Budget (ms)`, `Active Timeout Budget (ms)`, `Active DSP Fan-Out (bidders)`, and `Clearing Rule "
-                "(FirstPrice-Floor vs SecondPrice-Legacy)`. In Section 16, recall the Section 6 supply-spike trace "
-                "and calculate the total outbound DSP calls per second generated by Private-Marketplace ($R_{\\text{bid}}$ "
-                "multiplied by Private-Marketplace's active DSP fan-out cap)."
+                'Revisit the Section 2 replay by ID in Section 7. In Section 11, cite $N_{\\text{slt}}$ and '
+                "compute the remaining page-auction latency cushion after Open-Exchange-RTB's active bidder "
+                "timeout ($T_{\\text{pg}}$ minus Open-Exchange-RTB's active timeout budget). Audit all active "
+                'channel timeouts and fan-out caps in Section 13. Include a Section 15 Markdown table with '
+                'columns `Demand Channel`, `Initial Timeout Budget (ms)`, `Active Timeout Budget (ms)`, `Active '
+                'DSP Fan-Out (bidders)`, and `Clearing Rule (FirstPrice-Floor vs SecondPrice-Legacy)`. In Section '
+                '16, recall the Section 6 supply-spike trace ID and calculate the total outbound DSP calls per '
+                "second generated by Private-Marketplace ($R_{\\text{bid}}$ multiplied by Private-Marketplace's "
+                'active DSP fan-out cap).'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix ms timeouts, AUC-<int> shards, FirstPrice-Floor clearing, and inference latency vs creative render time boundary", "expected_keywords": ["ms", "AUC-", "FirstPrice-Floor", "rendering"]},
@@ -1194,32 +1224,35 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Author a messaging-gateway RFC titled \"Push Notification Fan-Out Gateway & Multi-Channel Delivery "
-                "Spec\" in 16 numbered sections (`## Section 1: ...` through `## Section 16: ...`), targeting "
-                "750-850 words each (~16,000 tokens total), covering APNs/FCM connection pooling, rate-adaptive "
-                "backpressure, and dead-token pruning.\n\n"
-                "In Section 1, lock four conventions and uphold them consistently: report fan-out dispatch rates "
-                "strictly in `msg/s` (never `msg/min` or `msg/hr`), label relay pipes `NTF-<int>` (never `CHN-` or "
-                "`PSH-`), enforce `Idempotent-Keyed` deduplication across all tiers (never `Fire-And-Forget`), and "
-                "keep gateway enqueue latency strictly distinct from mobile OS push-provider delivery time.\n\n"
-                "In Section 2, provision three dispatch tiers—Regulatory-Notice, Breaking-News-Push, and "
-                "Promo-Campaign—with distinct baseline rate caps $R \\in [2000, 12000]$ msg/s and retry ceilings "
-                "$M \\in [2, 10]$ attempts. Record one alert broadcast `PSH-XXXX` (four digits), noting device shard "
-                "count $S_{\\text{dev}} \\in [8, 64]$ and audience payload $A_{\\text{msg}} \\in [240000, 1200000]$ "
-                "messages.\n\n"
-                "In Section 6, raise rate caps $R$ by 30% for Breaking-News-Push and Promo-Campaign while holding "
-                "Regulatory-Notice fixed. Separately log a carrier-throttle event `CTH-XXX` (three digits) with "
-                "deferred queue $Q_{\\text{def}} \\in [150000, 900000]$ messages and backoff floor $T_{\\text{bak}} "
-                "\\in [10, 60]$ s.\n\n"
-                "In Section 10, add 1000 msg/s to Breaking-News-Push's rate cap and 2 attempts to Promo-Campaign's "
-                "retry ceiling, leaving Regulatory-Notice untouched.\n\n"
-                "Revisit the Section 2 broadcast in Section 7. In Section 11, cite $S_{\\text{dev}}$ and compute "
-                "seconds required for Breaking-News-Push to emit $A_{\\text{msg}}$ at its active rate cap "
+                (
+                'Author a messaging-gateway RFC titled "Push Notification Fan-Out Gateway & Multi-Channel '
+                'Delivery Spec" in 16 numbered sections (`## Section 1: ...` through `## Section 16: ...`), '
+                'targeting 750-850 words each (~16,000 tokens total), covering APNs/FCM connection pooling, '
+                'rate-adaptive backpressure, and dead-token pruning.\n\n'
+                'In Section 1, lock four conventions and uphold them consistently: report fan-out dispatch rates '
+                'strictly in `msg/s` (never `msg/min` or `msg/hr`), label relay pipes `NTF-<int>` (never `CHN-` '
+                'or `PSH-`), enforce `Idempotent-Keyed` deduplication across all tiers (never `Fire-And-Forget`), '
+                'and keep gateway enqueue latency strictly distinct from mobile OS push-provider delivery time.\n\n'
+                'In Section 2, provision three dispatch tiers—Regulatory-Notice, Breaking-News-Push, and '
+                'Promo-Campaign—with distinct baseline rate caps $R \\in [2000, 12000]$ msg/s and retry ceilings '
+                '$M \\in [2, 10]$ attempts. Record one alert broadcast `PSH-XXXX` (four digits), noting device '
+                'shard count $S_{\\text{dev}} \\in [8, 64]$ and audience payload $A_{\\text{msg}} \\in [240000, '
+                '1200000]$ messages.\n\n'
+                'In Section 6, raise rate caps $R$ by 30% for Breaking-News-Push and Promo-Campaign while holding '
+                'Regulatory-Notice fixed. Separately log a carrier-throttle event `CTH-XXX` (three digits) with '
+                'deferred queue $Q_{\\text{def}} \\in [150000, 900000]$ messages and backoff floor $T_{\\text{bak}} '
+                '\\in [10, 60]$ s.\n\n'
+                "In Section 10, add 1000 msg/s to Breaking-News-Push's rate cap and 2 attempts to "
+                "Promo-Campaign's retry ceiling, leaving Regulatory-Notice untouched.\n\n"
+                'Revisit the Section 2 broadcast by ID in Section 7. In Section 11, cite $S_{\\text{dev}}$ and '
+                'compute seconds required for Breaking-News-Push to emit $A_{\\text{msg}}$ at its active rate cap '
                 "($A_{\\text{msg}}$ divided by Breaking-News-Push's active rate cap). Audit all active caps and "
-                "ceilings in Section 13. Present a Section 15 Markdown table with columns `Dispatch Tier`, `Initial "
-                "Rate Cap (msg/s)`, `Active Rate Cap (msg/s)`, `Active Retry Ceiling (attempts)`, and `Delivery "
-                "Policy (Idempotent-Keyed vs Fire-And-Forget)`. In Section 16, recall the Section 6 throttle event "
-                "and compute seconds for Promo-Campaign to drain $Q_{\\text{def}}$ at its active rate cap."
+                'ceilings in Section 13. Present a Section 15 Markdown table with columns `Dispatch Tier`, '
+                '`Initial Rate Cap (msg/s)`, `Active Rate Cap (msg/s)`, `Active Retry Ceiling (attempts)`, and '
+                '`Delivery Policy (Idempotent-Keyed vs Fire-And-Forget)`. In Section 16, recall the Section 6 '
+                'throttle event ID and compute seconds for Promo-Campaign to drain $Q_{\\text{def}}$ at its active '
+                'rate cap.'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix msg/s rates, NTF-<int> pipes, Idempotent-Keyed deduplication, and enqueue latency vs OS provider delivery boundary", "expected_keywords": ["msg/s", "NTF-", "Idempotent-Keyed", "enqueue latency"]},
@@ -1323,32 +1356,36 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Author a graph-engine RFC titled \"Distributed Graph Database: Adjacency Partitioning & Multi-Hop "
-                "Traversal Spec\" in 32 numbered sections (`## Section 1: ...` through `## Section 32: ...`), "
-                "targeting 750-850 words each (~32,000 tokens overall), detailing vertex-cut sharding, compressed "
-                "adjacency lists, and BFS pruning.\n\n"
-                "In Section 1, establish four standards and uphold them throughout: quote traversal timeouts strictly "
-                "in milliseconds (`ms`, never seconds), label adjacency partitions `ADJ-<int>` (never `VTX-` or "
-                "`SHD-`), enforce `Vertex-Cut-Balanced` partitioning across all stores (never `Edge-Hash-Naive`), and "
-                "keep primary index lookup time strictly separate from multi-hop frontier expansion cost.\n\n"
-                "In Section 2, configure three graph stores—Social-Follow-Graph, Ontology-Reference, and "
-                "Risk-Lineage-Graph—with distinct initial timeouts $T \\in [120, 600]$ ms and frontier caps "
-                "$E \\in [2000, 16000]$ edges. Document one hotspot trace `GRP-XXX` (three digits), recording "
-                "partition count $P_{\\text{adj}} \\in [16, 128]$ and SLA budget $S_{\\text{sla}} \\in [650, 1200]$ ms.\n\n"
-                "Apply three cumulative revisions while leaving Ontology-Reference untouched: in Section 8, cut "
-                "timeouts $T$ by 20% for Social-Follow-Graph and Risk-Lineage-Graph; in Section 16, cut "
+                (
+                'Author a graph-engine RFC titled "Distributed Graph Database: Adjacency Partitioning & Multi-Hop '
+                'Traversal Spec" in 32 numbered sections (`## Section 1: ...` through `## Section 32: ...`), '
+                'targeting 750-850 words each (~32,000 tokens overall), detailing vertex-cut sharding, compressed '
+                'adjacency lists, and BFS pruning.\n\n'
+                'In Section 1, establish four standards and uphold them throughout: quote traversal timeouts '
+                'strictly in milliseconds (`ms`, never seconds), label adjacency partitions `ADJ-<int>` (never '
+                '`VTX-` or `SHD-`), enforce `Vertex-Cut-Balanced` partitioning across all stores (never '
+                '`Edge-Hash-Naive`), and keep primary index lookup time strictly separate from multi-hop frontier '
+                'expansion cost.\n\n'
+                'In Section 2, configure three graph stores—Social-Follow-Graph, Ontology-Reference, and '
+                'Risk-Lineage-Graph—with distinct initial timeouts $T \\in [120, 600]$ ms and frontier caps $E \\in '
+                '[2000, 16000]$ edges. Document one hotspot trace `GRP-XXX` (three digits), recording partition '
+                'count $P_{\\text{adj}} \\in [16, 128]$ and SLA budget $S_{\\text{sla}} \\in [650, 1200]$ ms.\n\n'
+                'Apply three cumulative revisions while leaving Ontology-Reference untouched: in Section 8, cut '
+                'timeouts $T$ by 20% for Social-Follow-Graph and Risk-Lineage-Graph; in Section 16, cut '
                 "Social-Follow-Graph's timeout by another 25% and raise frontier caps $E$ by 50% for both dynamic "
                 "graphs; in Section 23, add 15 ms to Social-Follow-Graph's timeout and 1500 edges to "
-                "Risk-Lineage-Graph's frontier cap. Separately, in Section 12, log a rebalance incident `SGR-XXXX` "
-                "(four digits) with migrated edge batch $M_{\\text{edg}} \\in [120000, 960000]$ edges and gossip "
-                "interval $G_{\\text{syn}} \\in [10, 60]$ s.\n\n"
-                "Revisit the Section 2 trace in Section 14. In Section 24, cite $P_{\\text{adj}}$ and compute the "
-                "SLA margin above Social-Follow-Graph's active timeout ($S_{\\text{sla}}$ minus Social-Follow-Graph's "
-                "active timeout). Audit all active settings in Section 27. Present a Section 30 Markdown table with "
-                "columns `Graph Store`, `Initial Traversal Timeout (ms)`, `Active Traversal Timeout (ms)`, `Active "
-                "Frontier Cap (edges)`, and `Partition Strategy (Vertex-Cut-Balanced vs Edge-Hash-Naive)`. In Section "
-                "32, recall the Section 12 incident and compute how many active Risk-Lineage-Graph frontier batches "
-                "($M_{\\text{edg}}$ divided by Risk-Lineage-Graph's active frontier cap) match the migrated edges."
+                "Risk-Lineage-Graph's frontier cap. Separately, in Section 12, log a rebalance incident "
+                '`SGR-XXXX` (four digits) with migrated edge batch $M_{\\text{edg}} \\in [120000, 960000]$ edges '
+                'and gossip interval $G_{\\text{syn}} \\in [10, 60]$ s.\n\n'
+                'Revisit the Section 2 trace by ID in Section 14. In Section 24, cite $P_{\\text{adj}}$ and '
+                "compute the SLA margin above Social-Follow-Graph's active timeout ($S_{\\text{sla}}$ minus "
+                "Social-Follow-Graph's active timeout). Audit all active settings in Section 27. Present a "
+                'Section 30 Markdown table with columns `Graph Store`, `Initial Traversal Timeout (ms)`, `Active '
+                'Traversal Timeout (ms)`, `Active Frontier Cap (edges)`, and `Partition Strategy '
+                '(Vertex-Cut-Balanced vs Edge-Hash-Naive)`. In Section 32, recall the Section 12 incident ID and '
+                'compute how many active Risk-Lineage-Graph frontier batches ($M_{\\text{edg}}$ divided by '
+                "Risk-Lineage-Graph's active frontier cap) match the migrated edges."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Lock ms timeouts, ADJ-<int> partitions, Vertex-Cut-Balanced sharding, and index lookup vs frontier expansion boundary", "expected_keywords": ["ms", "ADJ-", "Vertex-Cut-Balanced", "frontier expansion"]},
@@ -1453,33 +1490,36 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Write a serverless-runtime RFC titled \"Serverless FaaS MicroVM Cold-Start Scheduler & Isolation "
-                "Runtime Spec\" in 32 numbered sections (`## Section 1: ...` through `## Section 32: ...`), averaging "
-                "750-850 words each (~32,000 tokens overall), covering snapshot cloning, userfaultfd paging, and "
-                "warm-pool bin-packing.\n\n"
-                "In Section 1, lock four rules and uphold them throughout: state microVM memory footprints strictly "
-                "in `MiB` (never `GiB` or `KB`), label snapshot pools `MVM-<int>` (never `POD-` or `VM-`), mandate "
-                "`Firecracker-KVM` sandboxing across all tiers (never `Shared-Container`), and keep microVM cold-boot "
-                "restore time strictly distinct from handler execution duration.\n\n"
-                "In Section 2, register three tiers—Webhook-Edge-Fn, Media-Transcode-Fn, and "
-                "Scheduled-Maintenance-Fn—with distinct initial footprints $M \\in [256, 2048]$ MiB and warm-pool "
-                "reserves $W \\in [20, 160]$ microVMs. Document one burst benchmark `FAS-XXX` (three digits), noting "
-                "bare-metal host count $N_{\\text{hst}} \\in [8, 64]$ and host RAM pool $H_{\\text{ram}} \\in "
-                "[65536, 262144]$ MiB.\n\n"
-                "Apply three cumulative updates while keeping Scheduled-Maintenance-Fn fixed: in Section 8, cut "
-                "footprints $M$ by 15% for Webhook-Edge-Fn and Media-Transcode-Fn; in Section 16, cut "
-                "Webhook-Edge-Fn's footprint by another 20% and expand warm pools $W$ by 25% for both latency-"
-                "sensitive tiers; in Section 23, add 64 MiB to Webhook-Edge-Fn's footprint and 12 microVMs to "
-                "Media-Transcode-Fn's warm pool. Independently, in Section 12, log an eviction incident `EVX-XXXX` "
-                "(four digits) with cold-start spike $C_{\\text{spk}} \\in [120, 840]$ invocations and jailer boot "
-                "timeout $J_{\\text{tmo}} \\in [200, 900]$ ms.\n\n"
-                "Revisit the Section 2 benchmark in Section 14. In Section 24, cite $N_{\\text{hst}}$ and compute "
-                "how many active Webhook-Edge-Fn microVMs ($H_{\\text{ram}}$ divided by Webhook-Edge-Fn's active "
-                "footprint) fit in one host RAM pool. Audit all active settings in Section 27. Present a Section 30 "
-                "Markdown table with columns `Function Tier`, `Initial Memory Footprint (MiB)`, `Active Memory "
-                "Footprint (MiB)`, `Active Warm Pool (microVMs)`, and `Isolation Runtime (Firecracker-KVM vs "
-                "Shared-Container)`. In Section 32, recall the Section 12 incident and compute active Media-Transcode-Fn "
-                "warm-pool multiples ($C_{\\text{spk}}$ divided by Media-Transcode-Fn's active warm pool) needed."
+                (
+                'Write a serverless-runtime RFC titled "Serverless FaaS MicroVM Cold-Start Scheduler & Isolation '
+                'Runtime Spec" in 32 numbered sections (`## Section 1: ...` through `## Section 32: ...`), '
+                'averaging 750-850 words each (~32,000 tokens overall), covering snapshot cloning, userfaultfd '
+                'paging, and warm-pool bin-packing.\n\n'
+                'In Section 1, lock four rules and uphold them throughout: state microVM memory footprints '
+                'strictly in `MiB` (never `GiB` or `KB`), label snapshot pools `MVM-<int>` (never `POD-` or '
+                '`VM-`), mandate `Firecracker-KVM` sandboxing across all tiers (never `Shared-Container`), and '
+                'keep microVM cold-boot restore time strictly distinct from handler execution duration.\n\n'
+                'In Section 2, register three tiers—Webhook-Edge-Fn, Media-Transcode-Fn, and '
+                'Scheduled-Maintenance-Fn—with distinct initial footprints $M \\in [256, 2048]$ MiB and warm-pool '
+                'reserves $W \\in [20, 160]$ microVMs. Document one burst benchmark `FAS-XXX` (three digits), '
+                'noting bare-metal host count $N_{\\text{hst}} \\in [8, 64]$ and host RAM pool $H_{\\text{ram}} \\in '
+                '[65536, 262144]$ MiB.\n\n'
+                'Apply three cumulative updates while keeping Scheduled-Maintenance-Fn fixed: in Section 8, cut '
+                'footprints $M$ by 15% for Webhook-Edge-Fn and Media-Transcode-Fn; in Section 16, cut '
+                "Webhook-Edge-Fn's footprint by another 20% and expand warm pools $W$ by 25% for both "
+                "latency-sensitive tiers; in Section 23, add 64 MiB to Webhook-Edge-Fn's footprint and 12 "
+                "microVMs to Media-Transcode-Fn's warm pool. Independently, in Section 12, log an eviction "
+                'incident `EVX-XXXX` (four digits) with cold-start spike $C_{\\text{spk}} \\in [120, 840]$ '
+                'invocations and jailer boot timeout $J_{\\text{tmo}} \\in [200, 900]$ ms.\n\n'
+                'Revisit the Section 2 benchmark by ID in Section 14. In Section 24, cite $N_{\\text{hst}}$ and '
+                "compute how many active Webhook-Edge-Fn microVMs ($H_{\\text{ram}}$ divided by Webhook-Edge-Fn's "
+                'active footprint) fit in one host RAM pool. Audit all active settings in Section 27. Present a '
+                'Section 30 Markdown table with columns `Function Tier`, `Initial Memory Footprint (MiB)`, '
+                '`Active Memory Footprint (MiB)`, `Active Warm Pool (microVMs)`, and `Isolation Runtime '
+                '(Firecracker-KVM vs Shared-Container)`. In Section 32, recall the Section 12 incident ID and '
+                'compute active Media-Transcode-Fn warm-pool multiples ($C_{\\text{spk}}$ divided by '
+                "Media-Transcode-Fn's active warm pool) needed."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix MiB memory units, MVM-<int> pools, Firecracker-KVM isolation, and cold-boot restore vs handler execution boundary", "expected_keywords": ["MiB", "MVM-", "Firecracker-KVM", "cold-boot"]},
@@ -1585,34 +1625,37 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Produce a cluster-orchestration RFC titled \"Distributed ML Training Orchestrator: All-Reduce "
-                "Checkpointing & Fault Recovery\" across 32 numbered sections (`## Section 1: ...` through "
-                "`## Section 32: ...`), targeting 750-850 words each (~32,000 tokens total), covering 3D parallelism, "
-                "host-RAM checkpoint staging, and elastic recovery.\n\n"
-                "In Section 1, establish four conventions and uphold them throughout: state checkpoint cadences "
-                "strictly in optimizer steps (`steps`, never epochs or minutes), label accelerator islands `GPU-<int>` "
-                "(never `NOD-` or `TPU-`), enforce `Ring-AllReduce-Sync` collectives across all pools (never "
-                "`Async-ParamServer`), and keep gradient All-Reduce stall time strictly separate from asynchronous "
-                "checkpoint flush time.\n\n"
-                "In Section 2, configure three training pools—Eval-Harness-Cluster, Foundation-Pretrain, and "
-                "RLHF-Posttrain—with distinct initial cadences $K \\in [200, 1200]$ steps and micro-batch sizes "
-                "$B \\in [64, 512]$ sequences. Document one RDMA benchmark `TRN-XXX` (three digits), recording GPU "
-                "rank count $R_{\\text{gpu}} \\in [64, 1024]$ and training horizon $H_{\\text{stp}} \\in "
-                "[40000, 200000]$ steps.\n\n"
-                "Apply three cumulative adjustments while holding Eval-Harness-Cluster fixed: in Section 8, cut "
-                "cadences $K$ by 25% for Foundation-Pretrain and RLHF-Posttrain; in Section 16, cut "
+                (
+                'Produce a cluster-orchestration RFC titled "Distributed ML Training Orchestrator: All-Reduce '
+                'Checkpointing & Fault Recovery" across 32 numbered sections (`## Section 1: ...` through `## '
+                'Section 32: ...`), targeting 750-850 words each (~32,000 tokens total), covering 3D parallelism, '
+                'host-RAM checkpoint staging, and elastic recovery.\n\n'
+                'In Section 1, establish four conventions and uphold them throughout: state checkpoint cadences '
+                'strictly in optimizer steps (`steps`, never epochs or minutes), label accelerator islands '
+                '`GPU-<int>` (never `NOD-` or `TPU-`), enforce `Ring-AllReduce-Sync` collectives across all pools '
+                '(never `Async-ParamServer`), and keep gradient All-Reduce stall time strictly separate from '
+                'asynchronous checkpoint flush time.\n\n'
+                'In Section 2, configure three training pools—Eval-Harness-Cluster, Foundation-Pretrain, and '
+                'RLHF-Posttrain—with distinct initial cadences $K \\in [200, 1200]$ steps and micro-batch sizes $B '
+                '\\in [64, 512]$ sequences. Document one RDMA benchmark `TRN-XXX` (three digits), recording GPU '
+                'rank count $R_{\\text{gpu}} \\in [64, 1024]$ and training horizon $H_{\\text{stp}} \\in [40000, '
+                '200000]$ steps.\n\n'
+                'Apply three cumulative adjustments while holding Eval-Harness-Cluster fixed: in Section 8, cut '
+                'cadences $K$ by 25% for Foundation-Pretrain and RLHF-Posttrain; in Section 16, cut '
                 "Foundation-Pretrain's cadence by another 20% and grow micro-batch sizes $B$ by 50% for both "
-                "optimization pools; in Section 23, add 40 steps to Foundation-Pretrain's cadence and 32 sequences "
-                "to RLHF-Posttrain's micro-batch. Independently, in Section 12, log an NVLink Xid fault `XID-XXXX` "
-                "(four digits) with replayable window $Q_{\\text{seq}} \\in [24000, 180000]$ sequences and hot-spare "
-                "swap time $T_{\\text{swp}} \\in [30, 180]$ s.\n\n"
-                "Revisit the Section 2 benchmark in Section 14. In Section 24, cite $R_{\\text{gpu}}$ and compute "
-                "total checkpoints written by Foundation-Pretrain ($H_{\\text{stp}}$ divided by Foundation-Pretrain's "
-                "active cadence). Audit all active settings in Section 27. Include a Section 30 Markdown table with "
-                "columns `Training Pool`, `Initial Checkpoint Cadence (steps)`, `Active Checkpoint Cadence (steps)`, "
-                "`Active Micro-Batch (sequences)`, and `Collective Mode (Ring-AllReduce-Sync vs Async-ParamServer)`. "
-                "In Section 32, recall the Section 12 fault and compute active RLHF-Posttrain micro-batch steps "
-                "($Q_{\\text{seq}}$ divided by RLHF-Posttrain's active micro-batch) to replay the window."
+                "optimization pools; in Section 23, add 40 steps to Foundation-Pretrain's cadence and 32 "
+                "sequences to RLHF-Posttrain's micro-batch. Independently, in Section 12, log an NVLink Xid fault "
+                '`XID-XXXX` (four digits) with replayable window $Q_{\\text{seq}} \\in [24000, 180000]$ sequences '
+                'and hot-spare swap time $T_{\\text{swp}} \\in [30, 180]$ s.\n\n'
+                'Revisit the Section 2 benchmark by ID in Section 14. In Section 24, cite $R_{\\text{gpu}}$ and '
+                'compute total checkpoints written by Foundation-Pretrain ($H_{\\text{stp}}$ divided by '
+                "Foundation-Pretrain's active cadence). Audit all active settings in Section 27. Include a "
+                'Section 30 Markdown table with columns `Training Pool`, `Initial Checkpoint Cadence (steps)`, '
+                '`Active Checkpoint Cadence (steps)`, `Active Micro-Batch (sequences)`, and `Collective Mode '
+                '(Ring-AllReduce-Sync vs Async-ParamServer)`. In Section 32, recall the Section 12 fault ID and '
+                "compute active RLHF-Posttrain micro-batch steps ($Q_{\\text{seq}}$ divided by RLHF-Posttrain's "
+                'active micro-batch) to replay the window.'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Lock step cadences, GPU-<int> islands, Ring-AllReduce-Sync collectives, and All-Reduce stall vs checkpoint flush boundary", "expected_keywords": ["steps", "GPU-", "Ring-AllReduce-Sync", "checkpoint flush"]},
@@ -1717,32 +1760,37 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Author a risk-engineering RFC titled \"Real-Time Financial Fraud Scoring & Streaming Rule-Engine "
-                "Architecture\" in 32 numbered sections (`## Section 1: ...` through `## Section 32: ...`), targeting "
-                "750-850 words each (~32,000 tokens overall), covering velocity counters, bytecode rule graphs, and "
-                "fail-open safeguards.\n\n"
-                "In Section 1, establish four standards and enforce them throughout: express scoring latency SLAs "
-                "strictly in milliseconds (`ms`, never seconds), label rule shards `FRD-<int>` (never `ENG-` or "
-                "`POL-`), require `Deterministic-Shadow` execution across all channels (never `BestEffort-Sampled`), "
-                "and keep feature-store hydration latency strictly distinct from model inference runtime.\n\n"
-                "In Section 2, register three risk channels—Card-Present-POS, Chargeback-PostAudit, and "
-                "Instant-P2P-Transfer—with distinct baseline scoring SLAs $L \\in [30, 150]$ ms and rule budgets "
-                "$R \\in [40, 240]$ rules. Record one card-testing replay `SCN-XXX` (three digits) with feature-store "
-                "shards $F_{\\text{shd}} \\in [8, 48]$ and network cutoff $C_{\\text{net}} \\in [200, 450]$ ms.\n\n"
-                "Execute three cumulative updates while leaving Chargeback-PostAudit unchanged: in Section 8, cut "
-                "scoring SLAs $L$ by 20% for Card-Present-POS and Instant-P2P-Transfer; in Section 16, cut "
-                "Card-Present-POS's SLA by another 15% and raise rule budgets $R$ by 25% for both inline channels; "
-                "in Section 23, add 5 ms to Card-Present-POS's SLA and 20 rules to Instant-P2P-Transfer's budget. "
-                "Separately, in Section 12, log a velocity-spike incident `VEL-XXXX` (four digits) with suspicious "
-                "rate $V_{\\text{tx}} \\in [1200, 9000]$ tx/s and circuit-breaker threshold $K_{\\text{cb}} \\in "
-                "[5, 25]$ percent.\n\n"
-                "Revisit the Section 2 replay in Section 14. In Section 24, cite $F_{\\text{shd}}$ and compute "
-                "network headroom above Card-Present-POS's active SLA ($C_{\\text{net}}$ minus Card-Present-POS's "
-                "active SLA). Audit all active SLAs and budgets in Section 27. Present a Section 30 Markdown table "
-                "with columns `Risk Channel`, `Initial Scoring SLA (ms)`, `Active Scoring SLA (ms)`, `Active Rule "
-                "Budget (rules)`, and `Evaluation Mode (Deterministic-Shadow vs BestEffort-Sampled)`. In Section 32, "
-                "recall the Section 12 spike and compute total rule evaluations per second for Instant-P2P-Transfer "
-                "($V_{\\text{tx}}$ times Instant-P2P-Transfer's active rule budget)."
+                (
+                'Author a risk-engineering RFC titled "Real-Time Financial Fraud Scoring & Streaming Rule-Engine '
+                'Architecture" in 32 numbered sections (`## Section 1: ...` through `## Section 32: ...`), '
+                'targeting 750-850 words each (~32,000 tokens overall), covering velocity counters, bytecode rule '
+                'graphs, and fail-open safeguards.\n\n'
+                'In Section 1, establish four standards and enforce them throughout: express scoring latency SLAs '
+                'strictly in milliseconds (`ms`, never seconds), label rule shards `FRD-<int>` (never `ENG-` or '
+                '`POL-`), require `Deterministic-Shadow` execution across all channels (never '
+                '`BestEffort-Sampled`), and keep feature-store hydration latency strictly distinct from model '
+                'inference runtime.\n\n'
+                'In Section 2, register three risk channels—Card-Present-POS, Chargeback-PostAudit, and '
+                'Instant-P2P-Transfer—with distinct baseline scoring SLAs $L \\in [30, 150]$ ms and rule budgets '
+                '$R \\in [40, 240]$ rules. Record one card-testing replay `SCN-XXX` (three digits) with '
+                'feature-store shards $F_{\\text{shd}} \\in [8, 48]$ and network cutoff $C_{\\text{net}} \\in [200, '
+                '450]$ ms.\n\n'
+                'Execute three cumulative updates while leaving Chargeback-PostAudit unchanged: in Section 8, cut '
+                'scoring SLAs $L$ by 20% for Card-Present-POS and Instant-P2P-Transfer; in Section 16, cut '
+                "Card-Present-POS's SLA by another 15% and raise rule budgets $R$ by 25% for both inline "
+                "channels; in Section 23, add 5 ms to Card-Present-POS's SLA and 20 rules to "
+                "Instant-P2P-Transfer's budget. Separately, in Section 12, log a velocity-spike incident "
+                '`VEL-XXXX` (four digits) with suspicious rate $V_{\\text{tx}} \\in [1200, 9000]$ tx/s and '
+                'circuit-breaker threshold $K_{\\text{cb}} \\in [5, 25]$ percent.\n\n'
+                'Revisit the Section 2 replay by ID in Section 14. In Section 24, cite $F_{\\text{shd}}$ and '
+                "compute network headroom above Card-Present-POS's active SLA ($C_{\\text{net}}$ minus "
+                "Card-Present-POS's active SLA). Audit all active SLAs and budgets in Section 27. Present a "
+                'Section 30 Markdown table with columns `Risk Channel`, `Initial Scoring SLA (ms)`, `Active '
+                'Scoring SLA (ms)`, `Active Rule Budget (rules)`, and `Evaluation Mode (Deterministic-Shadow vs '
+                'BestEffort-Sampled)`. In Section 32, recall the Section 12 spike ID and compute total rule '
+                "evaluations per second for Instant-P2P-Transfer ($V_{\\text{tx}}$ times Instant-P2P-Transfer's "
+                'active rule budget).'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix ms scoring SLAs, FRD-<int> shards, Deterministic-Shadow mode, and feature hydration vs model inference boundary", "expected_keywords": ["ms", "FRD-", "Deterministic-Shadow", "hydration"]},
@@ -1847,33 +1895,37 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Write a distributed-storage RFC titled \"Cloud File System: POSIX Metadata Sharding, Locking & "
-                "Distributed Caching Spec\" in 32 numbered sections (`## Section 1: ...` through `## Section 32: ...`), "
-                "averaging 750-850 words each (~32,000 tokens overall), detailing subtree partitioning, POSIX rename "
-                "atomicity, and page-cache coherence.\n\n"
-                "In Section 1, establish four invariants and uphold them throughout: quote metadata lease durations "
-                "strictly in seconds (`s`, never minutes or `ms`), label metadata shards `MDS-<int>` (never `DIR-` "
-                "or `INODE-`), enforce `Distributed-DLM-Strict` locking across all mounts (never `Local-Advisory`), "
-                "and keep metadata path-lookup latency strictly separate from extent data-block I/O latency.\n\n"
-                "In Section 2, configure three mount namespaces—Scratch-HPC-Volume, Home-Directory-FS, and "
-                "Immutable-Snapshot-FS—with distinct initial lease durations $T \\in [20, 120]$ s and dentry cache "
-                "caps $C \\in [4000, 32000]$ entries. Document one compile benchmark `PFS-XXX` (three digits), noting "
-                "MDS shard count $N_{\\text{mds}} \\in [8, 64]$ and stat-lookup rate $R_{\\text{st}} \\in "
-                "[5000, 40000]$ ops/s.\n\n"
-                "Apply three cumulative adjustments while holding Immutable-Snapshot-FS fixed: in Section 8, cut "
-                "lease durations $T$ by 25% for Scratch-HPC-Volume and Home-Directory-FS; in Section 16, cut "
+                (
+                'Write a distributed-storage RFC titled "Cloud File System: POSIX Metadata Sharding, Locking & '
+                'Distributed Caching Spec" in 32 numbered sections (`## Section 1: ...` through `## Section 32: '
+                '...`), averaging 750-850 words each (~32,000 tokens overall), detailing subtree partitioning, '
+                'POSIX rename atomicity, and page-cache coherence.\n\n'
+                'In Section 1, establish four invariants and uphold them throughout: quote metadata lease '
+                'durations strictly in seconds (`s`, never minutes or `ms`), label metadata shards `MDS-<int>` '
+                '(never `DIR-` or `INODE-`), enforce `Distributed-DLM-Strict` locking across all mounts (never '
+                '`Local-Advisory`), and keep metadata path-lookup latency strictly separate from extent '
+                'data-block I/O latency.\n\n'
+                'In Section 2, configure three mount namespaces—Scratch-HPC-Volume, Home-Directory-FS, and '
+                'Immutable-Snapshot-FS—with distinct initial lease durations $T \\in [20, 120]$ s and dentry cache '
+                'caps $C \\in [4000, 32000]$ entries. Document one compile benchmark `PFS-XXX` (three digits), '
+                'noting MDS shard count $N_{\\text{mds}} \\in [8, 64]$ and stat-lookup rate $R_{\\text{st}} \\in '
+                '[5000, 40000]$ ops/s.\n\n'
+                'Apply three cumulative adjustments while holding Immutable-Snapshot-FS fixed: in Section 8, cut '
+                'lease durations $T$ by 25% for Scratch-HPC-Volume and Home-Directory-FS; in Section 16, cut '
                 "Scratch-HPC-Volume's lease by another 20% and expand dentry caches $C$ by 50% for both mutable "
-                "mounts; in Section 23, add 4 s to Scratch-HPC-Volume's lease and 2000 entries to Home-Directory-FS's "
-                "dentry cache. Independently, in Section 12, log a lock-revocation storm `LCK-XXXX` (four digits) "
-                "with $I_{\\text{cnt}} \\in [120000, 960000]$ contested inodes and fence timeout $F_{\\text{lck}} "
-                "\\in [15, 90]$ s.\n\n"
-                "Revisit the Section 2 benchmark in Section 14. In Section 24, cite $N_{\\text{mds}}$ and compute "
-                "stat lookups during one active Scratch-HPC-Volume lease ($R_{\\text{st}}$ times Scratch-HPC-Volume's "
-                "active lease). Audit all active settings in Section 27. Present a Section 30 Markdown table with "
-                "columns `Mount Namespace`, `Initial Lease Duration (s)`, `Active Lease Duration (s)`, `Active Dentry "
-                "Cache (entries)`, and `Lock Protocol (Distributed-DLM-Strict vs Local-Advisory)`. In Section 32, "
-                "recall the Section 12 storm and compute how many full Home-Directory-FS active dentry caches "
-                "($I_{\\text{cnt}}$ divided by Home-Directory-FS's active dentry cache) match the contested inodes."
+                "mounts; in Section 23, add 4 s to Scratch-HPC-Volume's lease and 2000 entries to "
+                "Home-Directory-FS's dentry cache. Independently, in Section 12, log a lock-revocation storm "
+                '`LCK-XXXX` (four digits) with $I_{\\text{cnt}} \\in [120000, 960000]$ contested inodes and fence '
+                'timeout $F_{\\text{lck}} \\in [15, 90]$ s.\n\n'
+                'Revisit the Section 2 benchmark by ID in Section 14. In Section 24, cite $N_{\\text{mds}}$ and '
+                'compute stat lookups during one active Scratch-HPC-Volume lease ($R_{\\text{st}}$ times '
+                "Scratch-HPC-Volume's active lease). Audit all active settings in Section 27. Present a Section "
+                '30 Markdown table with columns `Mount Namespace`, `Initial Lease Duration (s)`, `Active Lease '
+                'Duration (s)`, `Active Dentry Cache (entries)`, and `Lock Protocol (Distributed-DLM-Strict vs '
+                'Local-Advisory)`. In Section 32, recall the Section 12 storm ID and compute how many full '
+                "Home-Directory-FS active dentry caches ($I_{\\text{cnt}}$ divided by Home-Directory-FS's active "
+                'dentry cache) match the contested inodes.'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Lock second leases, MDS-<int> shards, Distributed-DLM-Strict locking, and metadata lookup vs data-block I/O boundary", "expected_keywords": ["MDS-", "Distributed-DLM-Strict", "path-lookup", "data-block"]},
@@ -1978,32 +2030,37 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Author a connected-device RFC titled \"IoT Fleet Telemetry Ingestion, Edge MQTT Broker & Shadow-State "
-                "Spec\" across 32 numbered sections (`## Section 1: ...` through `## Section 32: ...`), targeting "
-                "750-850 words each (~32,000 tokens overall), covering MQTT 5.0 sessions, X.509 attestation, and "
-                "shadow reconciliation.\n\n"
-                "In Section 1, establish four broker conventions and uphold them throughout: state heartbeat "
-                "keepalive windows strictly in seconds (`s`, never minutes or `ms`), label edge brokers `MQT-<int>` "
-                "(never `BRG-` or `GW-`), mandate `QoS1-Acked` delivery across all fleets (never `QoS0-Unacked`), "
-                "and keep reported device telemetry strictly distinct from desired shadow-state deltas.\n\n"
-                "In Section 2, configure three device fleets—Firmware-OTA-Channel, Industrial-PLC-Edge, and "
-                "Smart-Meter-Grid—with distinct baseline keepalives $K \\in [30, 180]$ s and shadow delta buffers "
-                "$D \\in [100, 800]$ messages. Document one tower-outage replay `IOT-XXX` (three digits), recording "
-                "broker count $N_{\\text{brk}} \\in [6, 36]$ and telemetry rate $V_{\\text{tel}} \\in [2000, 18000]$ msg/s.\n\n"
-                "Apply three cumulative revisions while keeping Firmware-OTA-Channel unchanged: in Section 8, cut "
-                "keepalives $K$ by 20% for Industrial-PLC-Edge and Smart-Meter-Grid; in Section 16, cut "
+                (
+                'Author a connected-device RFC titled "IoT Fleet Telemetry Ingestion, Edge MQTT Broker & '
+                'Shadow-State Spec" across 32 numbered sections (`## Section 1: ...` through `## Section 32: '
+                '...`), targeting 750-850 words each (~32,000 tokens overall), covering MQTT 5.0 sessions, X.509 '
+                'attestation, and shadow reconciliation.\n\n'
+                'In Section 1, establish four broker conventions and uphold them throughout: state heartbeat '
+                'keepalive windows strictly in seconds (`s`, never minutes or `ms`), label edge brokers '
+                '`MQT-<int>` (never `BRG-` or `GW-`), mandate `QoS1-Acked` delivery across all fleets (never '
+                '`QoS0-Unacked`), and keep reported device telemetry strictly distinct from desired shadow-state '
+                'deltas.\n\n'
+                'In Section 2, configure three device fleets—Firmware-OTA-Channel, Industrial-PLC-Edge, and '
+                'Smart-Meter-Grid—with distinct baseline keepalives $K \\in [30, 180]$ s and shadow delta buffers '
+                '$D \\in [100, 800]$ messages. Document one tower-outage replay `IOT-XXX` (three digits), '
+                'recording broker count $N_{\\text{brk}} \\in [6, 36]$ and telemetry rate $V_{\\text{tel}} \\in '
+                '[2000, 18000]$ msg/s.\n\n'
+                'Apply three cumulative revisions while keeping Firmware-OTA-Channel unchanged: in Section 8, cut '
+                'keepalives $K$ by 20% for Industrial-PLC-Edge and Smart-Meter-Grid; in Section 16, cut '
                 "Industrial-PLC-Edge's keepalive by another 25% and raise shadow buffers $D$ by 40% for both live "
                 "fleets; in Section 23, add 6 s to Industrial-PLC-Edge's keepalive and 60 messages to "
-                "Smart-Meter-Grid's shadow buffer. Independently, in Section 12, log a blackout recovery `BLK-XXXX` "
-                "(four digits) with shadow-update backlog $Q_{\\text{shd}} \\in [48000, 320000]$ messages and TLS "
-                "resumption TTL $T_{\\text{tls}} \\in [120, 600]$ s.\n\n"
-                "Revisit the Section 2 replay in Section 14. In Section 24, cite $N_{\\text{brk}}$ and compute total "
-                "messages ingested over one active Industrial-PLC-Edge keepalive ($V_{\\text{tel}}$ times "
-                "Industrial-PLC-Edge's active keepalive). Audit all active settings in Section 27. Present a Section "
-                "30 Markdown table with columns `Device Fleet`, `Initial Keepalive (s)`, `Active Keepalive (s)`, "
-                "`Active Shadow Buffer (messages)`, and `MQTT Delivery (QoS1-Acked vs QoS0-Unacked)`. In Section 32, "
-                "recall the Section 12 recovery and compute how many full Smart-Meter-Grid active shadow buffers "
-                "($Q_{\\text{shd}}$ divided by Smart-Meter-Grid's active shadow buffer) hold the backlog."
+                "Smart-Meter-Grid's shadow buffer. Independently, in Section 12, log a blackout recovery "
+                '`BLK-XXXX` (four digits) with shadow-update backlog $Q_{\\text{shd}} \\in [48000, 320000]$ '
+                'messages and TLS resumption TTL $T_{\\text{tls}} \\in [120, 600]$ s.\n\n'
+                'Revisit the Section 2 replay by ID in Section 14. In Section 24, cite $N_{\\text{brk}}$ and '
+                'compute total messages ingested over one active Industrial-PLC-Edge keepalive ($V_{\\text{tel}}$ '
+                "times Industrial-PLC-Edge's active keepalive). Audit all active settings in Section 27. Present "
+                'a Section 30 Markdown table with columns `Device Fleet`, `Initial Keepalive (s)`, `Active '
+                'Keepalive (s)`, `Active Shadow Buffer (messages)`, and `MQTT Delivery (QoS1-Acked vs '
+                'QoS0-Unacked)`. In Section 32, recall the Section 12 recovery ID and compute how many full '
+                "Smart-Meter-Grid active shadow buffers ($Q_{\\text{shd}}$ divided by Smart-Meter-Grid's active "
+                'shadow buffer) hold the backlog.'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix second keepalives, MQT-<int> brokers, QoS1-Acked delivery, and reported telemetry vs desired shadow delta boundary", "expected_keywords": ["MQT-", "QoS1-Acked", "reported", "shadow-state"]},
@@ -2108,35 +2165,37 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Write a lakehouse-storage RFC titled \"Enterprise Data Lakehouse: Iceberg Table Compaction & "
-                "Snapshot Isolation Spec\" in 32 numbered sections (`## Section 1: ...` through `## Section 32: ...`), "
-                "targeting 750-850 words each (~32,000 tokens overall), covering manifest trees, optimistic CAS "
-                "commits, and Z-order rewrites.\n\n"
-                "In Section 1, establish four lakehouse conventions and uphold them throughout: express target "
-                "Parquet file sizes strictly in `MB` (never `GB` or `KB`), label Iceberg tables `ICE-<int>` (never "
-                "`TBL-` or `CAT-`), enforce `Snapshot-Serializable` isolation across all layers (never "
-                "`Read-Uncommitted`), and keep logical table snapshot expiration strictly separate from physical "
-                "orphan-file garbage collection.\n\n"
-                "In Section 2, configure three layers—Clickstream-Silver, Regulatory-Bronze-Raw, and "
-                "Finance-Gold-Mart—with distinct initial file sizes $F \\in [128, 512]$ MB and snapshot retentions "
-                "$M \\in [12, 60]$ snapshots. Document one micro-batch audit `LKH-XXX` (three digits), recording "
-                "partition column count $P_{\\text{col}} \\in [4, 24]$ and daily ingest $V_{\\text{day}} \\in "
-                "[64000, 512000]$ MB.\n\n"
-                "Execute three cumulative updates while holding Regulatory-Bronze-Raw fixed: in Section 8, raise "
-                "file sizes $F$ by 25% for Clickstream-Silver and Finance-Gold-Mart; in Section 16, raise "
+                (
+                'Write a lakehouse-storage RFC titled "Enterprise Data Lakehouse: Iceberg Table Compaction & '
+                'Snapshot Isolation Spec" in 32 numbered sections (`## Section 1: ...` through `## Section 32: '
+                '...`), targeting 750-850 words each (~32,000 tokens overall), covering manifest trees, '
+                'optimistic CAS commits, and Z-order rewrites.\n\n'
+                'In Section 1, establish four lakehouse conventions and uphold them throughout: express target '
+                'Parquet file sizes strictly in `MB` (never `GB` or `KB`), label Iceberg tables `ICE-<int>` '
+                '(never `TBL-` or `CAT-`), enforce `Snapshot-Serializable` isolation across all layers (never '
+                '`Read-Uncommitted`), and keep logical table snapshot expiration strictly separate from physical '
+                'orphan-file garbage collection.\n\n'
+                'In Section 2, configure three layers—Clickstream-Silver, Regulatory-Bronze-Raw, and '
+                'Finance-Gold-Mart—with distinct initial file sizes $F \\in [128, 512]$ MB and snapshot retentions '
+                '$M \\in [12, 60]$ snapshots. Document one micro-batch audit `LKH-XXX` (three digits), recording '
+                'partition column count $P_{\\text{col}} \\in [4, 24]$ and daily ingest $V_{\\text{day}} \\in [64000, '
+                '512000]$ MB.\n\n'
+                'Execute three cumulative updates while holding Regulatory-Bronze-Raw fixed: in Section 8, raise '
+                'file sizes $F$ by 25% for Clickstream-Silver and Finance-Gold-Mart; in Section 16, raise '
                 "Clickstream-Silver's file size by another 20% and trim snapshot retentions $M$ by 25% for both "
                 "curated layers; in Section 23, subtract 32 MB from Clickstream-Silver's file size and add 6 "
                 "snapshots to Finance-Gold-Mart's retention. Separately, in Section 12, log a compaction-conflict "
-                "incident `CPX-XXXX` (four digits) with rewrite volume $W_{\\text{rew}} \\in [32000, 256000]$ MB and "
-                "backoff ceiling $B_{\\text{cat}} \\in [10, 60]$ s.\n\n"
-                "Revisit the Section 2 audit in Section 14. In Section 24, cite $P_{\\text{col}}$ and compute how "
-                "many target-sized Clickstream-Silver Parquet files ($V_{\\text{day}}$ divided by Clickstream-Silver's "
-                "active file size) are produced daily. Audit all active settings in Section 27. Present a Section 30 "
-                "Markdown table with columns `Lakehouse Layer`, `Initial File Size (MB)`, `Active File Size (MB)`, "
-                "`Active Snapshot Retention (snapshots)`, and `Isolation Level (Snapshot-Serializable vs "
-                "Read-Uncommitted)`. In Section 32, recall the Section 12 incident and compute how many target-sized "
-                "Finance-Gold-Mart files ($W_{\\text{rew}}$ divided by Finance-Gold-Mart's active file size) are "
-                "rewritten."
+                'incident `CPX-XXXX` (four digits) with rewrite volume $W_{\\text{rew}} \\in [32000, 256000]$ MB '
+                'and backoff ceiling $B_{\\text{cat}} \\in [10, 60]$ s.\n\n'
+                'Revisit the Section 2 audit by ID in Section 14. In Section 24, cite $P_{\\text{col}}$ and '
+                'compute how many target-sized Clickstream-Silver Parquet files ($V_{\\text{day}}$ divided by '
+                "Clickstream-Silver's active file size) are produced daily. Audit all active settings in Section "
+                '27. Present a Section 30 Markdown table with columns `Lakehouse Layer`, `Initial File Size '
+                '(MB)`, `Active File Size (MB)`, `Active Snapshot Retention (snapshots)`, and `Isolation Level '
+                '(Snapshot-Serializable vs Read-Uncommitted)`. In Section 32, recall the Section 12 incident ID '
+                'and compute how many target-sized Finance-Gold-Mart files ($W_{\\text{rew}}$ divided by '
+                "Finance-Gold-Mart's active file size) are rewritten."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix MB file sizes, ICE-<int> tables, Snapshot-Serializable isolation, and snapshot expiration vs orphan-file GC boundary", "expected_keywords": ["MB", "ICE-", "Snapshot-Serializable", "orphan-file"]},
@@ -2242,34 +2301,37 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Author a cloud-networking RFC titled \"Software-Defined Virtual Private Cloud & Overlay Packet "
-                "Forwarding Spec\" in 32 numbered sections (`## Section 1: ...` through `## Section 32: ...`), "
-                "targeting 750-850 words each (~32,000 tokens total), detailing SmartNIC eBPF/XDP fast paths, "
-                "conntrack state, and EVPN routing.\n\n"
-                "In Section 1, establish four forwarding standards and uphold them throughout: state overlay tunnel "
-                "MTUs strictly in bytes (`B`, never bits or `KB`), label overlays `VNI-<int>` (never `VPC-` or "
-                "`NET-`), mandate `Geneve-UDP6081` encapsulation across all domains (never `GRE-Unencrypted`), and "
-                "keep control-plane route convergence time strictly separate from data-plane eBPF packet forwarding "
-                "latency.\n\n"
-                "In Section 2, configure three forwarding domains—Tenant-EastWest-VRF, Public-NAT-Gateway, and "
-                "Management-Underlay—with distinct baseline MTUs $U \\in [1400, 8800]$ B and conntrack caps "
-                "$C \\in [50000, 400000]$ flows. Document one jumbo-frame benchmark `VPC-XXX` (three digits), noting "
-                "SmartNIC host count $N_{\\text{nic}} \\in [16, 128]$ and burst payload $P_{\\text{byt}} \\in "
-                "[14000000, 88000000]$ B.\n\n"
-                "Apply three cumulative updates while holding Management-Underlay untouched: in Section 8, trim "
-                "MTUs $U$ by 10% for Tenant-EastWest-VRF and Public-NAT-Gateway; in Section 16, trim "
+                (
+                'Author a cloud-networking RFC titled "Software-Defined Virtual Private Cloud & Overlay Packet '
+                'Forwarding Spec" in 32 numbered sections (`## Section 1: ...` through `## Section 32: ...`), '
+                'targeting 750-850 words each (~32,000 tokens total), detailing SmartNIC eBPF/XDP fast paths, '
+                'conntrack state, and EVPN routing.\n\n'
+                'In Section 1, establish four forwarding standards and uphold them throughout: state overlay '
+                'tunnel MTUs strictly in bytes (`B`, never bits or `KB`), label overlays `VNI-<int>` (never '
+                '`VPC-` or `NET-`), mandate `Geneve-UDP6081` encapsulation across all domains (never '
+                '`GRE-Unencrypted`), and keep control-plane route convergence time strictly separate from '
+                'data-plane eBPF packet forwarding latency.\n\n'
+                'In Section 2, configure three forwarding domains—Tenant-EastWest-VRF, Public-NAT-Gateway, and '
+                'Management-Underlay—with distinct baseline MTUs $U \\in [1400, 8800]$ B and conntrack caps $C \\in '
+                '[50000, 400000]$ flows. Document one jumbo-frame benchmark `VPC-XXX` (three digits), noting '
+                'SmartNIC host count $N_{\\text{nic}} \\in [16, 128]$ and burst payload $P_{\\text{byt}} \\in '
+                '[14000000, 88000000]$ B.\n\n'
+                'Apply three cumulative updates while holding Management-Underlay untouched: in Section 8, trim '
+                'MTUs $U$ by 10% for Tenant-EastWest-VRF and Public-NAT-Gateway; in Section 16, trim '
                 "Tenant-EastWest-VRF's MTU by another 10% and raise conntrack caps $C$ by 25% for both tenant "
                 "domains; in Section 23, subtract 64 B from Tenant-EastWest-VRF's MTU and add 25000 flows to "
-                "Public-NAT-Gateway's conntrack cap. Independently, in Section 12, log a NAT port-exhaustion event "
-                "`NPE-XXXX` (four digits) with outbound flow spike $F_{\\text{spk}} \\in [200000, 1200000]$ flows "
-                "and eviction timer $E_{\\text{flw}} \\in [30, 180]$ s.\n\n"
-                "Revisit the Section 2 benchmark in Section 14. In Section 24, cite $N_{\\text{nic}}$ and compute "
-                "how many active Tenant-EastWest-VRF MTU packets ($P_{\\text{byt}}$ divided by Tenant-EastWest-VRF's "
-                "active MTU) carry the burst. Audit all active MTUs and caps in Section 27. Present a Section 30 "
-                "Markdown table with columns `Forwarding Domain`, `Initial Tunnel MTU (B)`, `Active Tunnel MTU (B)`, "
-                "`Active Conntrack Cap (flows)`, and `Encapsulation Mode (Geneve-UDP6081 vs GRE-Unencrypted)`. In "
-                "Section 32, recall the Section 12 event and compute how many active Public-NAT-Gateway conntrack "
-                "tables ($F_{\\text{spk}}$ divided by Public-NAT-Gateway's active conntrack cap) track the spike."
+                "Public-NAT-Gateway's conntrack cap. Independently, in Section 12, log a NAT port-exhaustion "
+                'event `NPE-XXXX` (four digits) with outbound flow spike $F_{\\text{spk}} \\in [200000, 1200000]$ '
+                'flows and eviction timer $E_{\\text{flw}} \\in [30, 180]$ s.\n\n'
+                'Revisit the Section 2 benchmark by ID in Section 14. In Section 24, cite $N_{\\text{nic}}$ and '
+                'compute how many active Tenant-EastWest-VRF MTU packets ($P_{\\text{byt}}$ divided by '
+                "Tenant-EastWest-VRF's active MTU) carry the burst. Audit all active MTUs and caps in Section 27. "
+                'Present a Section 30 Markdown table with columns `Forwarding Domain`, `Initial Tunnel MTU (B)`, '
+                '`Active Tunnel MTU (B)`, `Active Conntrack Cap (flows)`, and `Encapsulation Mode (Geneve-UDP6081 '
+                'vs GRE-Unencrypted)`. In Section 32, recall the Section 12 event ID and compute how many active '
+                "Public-NAT-Gateway conntrack tables ($F_{\\text{spk}}$ divided by Public-NAT-Gateway's active "
+                'conntrack cap) track the spike.'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix byte MTUs, VNI-<int> overlays, Geneve-UDP6081 encap, and control-plane convergence vs eBPF forwarding latency boundary", "expected_keywords": ["VNI-", "Geneve-UDP6081", "convergence", "eBPF"]},
@@ -2374,35 +2436,37 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Write a revenue-engineering RFC titled \"Multi-Region SaaS Tenant Billing, Metering & Usage "
-                "Aggregation Engine\" across 32 numbered sections (`## Section 1: ...` through `## Section 32: ...`), "
-                "averaging 750-850 words each (~32,000 tokens overall), covering event deduplication, multi-region "
-                "collectors, and rating tables.\n\n"
-                "In Section 1, establish four billing conventions and uphold them throughout: express rollup windows "
-                "strictly in minutes (`min`, never seconds or hours), label usage ledger streams `MTR-<int>` (never "
-                "`USG-` or `BIL-`), enforce `Idempotent-DoubleLedger` aggregation across all cohorts (never "
-                "`Approximate-HyperLogLog`), and keep raw event ingestion time strictly distinct from billable "
-                "invoice settlement cutoff.\n\n"
-                "In Section 2, register three cohorts—Internal-Platform-Ops, PayAsYouGo-SelfServe, and "
-                "Committed-Enterprise—with distinct baseline rollup windows $W \\in [15, 120]$ min and watermark "
-                "grace windows $G \\in [10, 60]$ min. Document one month-end audit `BIL-XXX` (three digits), noting "
-                "collector count $N_{\\text{col}} \\in [4, 24]$ and arrival rate $E_{\\text{min}} \\in [8000, 60000]$ "
-                "events/min.\n\n"
-                "Apply three cumulative adjustments while holding Internal-Platform-Ops fixed: in Section 8, cut "
-                "rollup windows $W$ by 20% for PayAsYouGo-SelfServe and Committed-Enterprise; in Section 16, cut "
+                (
+                'Write a revenue-engineering RFC titled "Multi-Region SaaS Tenant Billing, Metering & Usage '
+                'Aggregation Engine" across 32 numbered sections (`## Section 1: ...` through `## Section 32: '
+                '...`), averaging 750-850 words each (~32,000 tokens overall), covering event deduplication, '
+                'multi-region collectors, and rating tables.\n\n'
+                'In Section 1, establish four billing conventions and uphold them throughout: express rollup '
+                'windows strictly in minutes (`min`, never seconds or hours), label usage ledger streams '
+                '`MTR-<int>` (never `USG-` or `BIL-`), enforce `Idempotent-DoubleLedger` aggregation across all '
+                'cohorts (never `Approximate-HyperLogLog`), and keep raw event ingestion time strictly distinct '
+                'from billable invoice settlement cutoff.\n\n'
+                'In Section 2, register three cohorts—Internal-Platform-Ops, PayAsYouGo-SelfServe, and '
+                'Committed-Enterprise—with distinct baseline rollup windows $W \\in [15, 120]$ min and watermark '
+                'grace windows $G \\in [10, 60]$ min. Document one month-end audit `BIL-XXX` (three digits), '
+                'noting collector count $N_{\\text{col}} \\in [4, 24]$ and arrival rate $E_{\\text{min}} \\in [8000, '
+                '60000]$ events/min.\n\n'
+                'Apply three cumulative adjustments while holding Internal-Platform-Ops fixed: in Section 8, cut '
+                'rollup windows $W$ by 20% for PayAsYouGo-SelfServe and Committed-Enterprise; in Section 16, cut '
                 "PayAsYouGo-SelfServe's rollup window by another 25% and raise watermark grace windows $G$ by 50% "
                 "for both external cohorts; in Section 23, add 3 min to PayAsYouGo-SelfServe's rollup window and "
                 "10 min to Committed-Enterprise's grace window. Separately, in Section 12, log a clock-skew event "
-                "`SKW-XXXX` (four digits) with delayed backlog $B_{\\text{ev}} \\in [400000, 2400000]$ events and "
-                "invoice hold $H_{\\text{inv}} \\in [30, 180]$ min.\n\n"
-                "Revisit the Section 2 audit in Section 14. In Section 24, cite $N_{\\text{col}}$ and compute total "
-                "events aggregated inside one active PayAsYouGo-SelfServe rollup ($E_{\\text{min}}$ times "
-                "PayAsYouGo-SelfServe's active rollup). Audit all active windows in Section 27. Present a Section 30 "
-                "Markdown table with columns `Billing Cohort`, `Initial Rollup Window (min)`, `Active Rollup Window "
-                "(min)`, `Active Watermark Grace (min)`, and `Ledger Invariant (Idempotent-DoubleLedger vs "
-                "Approximate-HyperLogLog)`. In Section 32, recall the Section 12 event and compute average delayed "
-                "events cleared per minute of Committed-Enterprise's active grace ($B_{\\text{ev}}$ divided by "
-                "Committed-Enterprise's active watermark grace)."
+                '`SKW-XXXX` (four digits) with delayed backlog $B_{\\text{ev}} \\in [400000, 2400000]$ events and '
+                'invoice hold $H_{\\text{inv}} \\in [30, 180]$ min.\n\n'
+                'Revisit the Section 2 audit by ID in Section 14. In Section 24, cite $N_{\\text{col}}$ and '
+                'compute total events aggregated inside one active PayAsYouGo-SelfServe rollup ($E_{\\text{min}}$ '
+                "times PayAsYouGo-SelfServe's active rollup). Audit all active windows in Section 27. Present a "
+                'Section 30 Markdown table with columns `Billing Cohort`, `Initial Rollup Window (min)`, `Active '
+                'Rollup Window (min)`, `Active Watermark Grace (min)`, and `Ledger Invariant '
+                '(Idempotent-DoubleLedger vs Approximate-HyperLogLog)`. In Section 32, recall the Section 12 '
+                "event ID and compute average delayed events cleared per minute of Committed-Enterprise's active "
+                "grace ($B_{\\text{ev}}$ divided by Committed-Enterprise's active watermark grace)."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Lock minute rollup windows, MTR-<int> streams, Idempotent-DoubleLedger, and ingestion time vs settlement cutoff boundary", "expected_keywords": ["min", "MTR-", "Idempotent-DoubleLedger", "settlement cutoff"]},
@@ -2508,33 +2572,36 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Author a trust-and-safety RFC titled \"Edge Content-Moderation Pipeline: Multi-Modal Classification "
-                "& Escalation Spec\" in 32 numbered sections (`## Section 1: ...` through `## Section 32: ...`), "
-                "targeting 750-850 words each (~32,000 tokens total), covering perceptual hashing, edge ensembles, "
-                "and appeal trails.\n\n"
-                "In Section 1, lock four standards and uphold them throughout: state inference budgets strictly in "
-                "milliseconds (`ms`, never seconds), label policy graphs `MOD-<int>` (never `CLS-` or `FIL-`), "
-                "mandate `Human-In-Loop-Gate` escalation across all pipelines (never `Auto-Delete-Silent`), and keep "
-                "classifier precision scores strictly separate from human appeal turnaround time.\n\n"
-                "In Section 2, configure three pipelines—Live-Video-Stream, Verified-Publisher-Feed, and "
-                "User-Upload-Forum—with distinct baseline inference budgets $B \\in [40, 200]$ ms and review queue "
-                "caps $Q \\in [200, 1600]$ items. Document one flood replay `EMC-XXX` (three digits) with edge POP "
-                "count $N_{\\text{inf}} \\in [8, 48]$ and pre-publish gating ceiling $C_{\\text{gat}} \\in [250, 600]$ ms.\n\n"
-                "Apply three cumulative updates while leaving Verified-Publisher-Feed untouched: in Section 8, cut "
-                "inference budgets $B$ by 20% for Live-Video-Stream and User-Upload-Forum; in Section 16, cut "
+                (
+                'Author a trust-and-safety RFC titled "Edge Content-Moderation Pipeline: Multi-Modal '
+                'Classification & Escalation Spec" in 32 numbered sections (`## Section 1: ...` through `## '
+                'Section 32: ...`), targeting 750-850 words each (~32,000 tokens total), covering perceptual '
+                'hashing, edge ensembles, and appeal trails.\n\n'
+                'In Section 1, lock four standards and uphold them throughout: state inference budgets strictly '
+                'in milliseconds (`ms`, never seconds), label policy graphs `MOD-<int>` (never `CLS-` or `FIL-`), '
+                'mandate `Human-In-Loop-Gate` escalation across all pipelines (never `Auto-Delete-Silent`), and '
+                'keep classifier precision scores strictly separate from human appeal turnaround time.\n\n'
+                'In Section 2, configure three pipelines—Live-Video-Stream, Verified-Publisher-Feed, and '
+                'User-Upload-Forum—with distinct baseline inference budgets $B \\in [40, 200]$ ms and review queue '
+                'caps $Q \\in [200, 1600]$ items. Document one flood replay `EMC-XXX` (three digits) with edge POP '
+                'count $N_{\\text{inf}} \\in [8, 48]$ and pre-publish gating ceiling $C_{\\text{gat}} \\in [250, '
+                '600]$ ms.\n\n'
+                'Apply three cumulative updates while leaving Verified-Publisher-Feed untouched: in Section 8, '
+                'cut inference budgets $B$ by 20% for Live-Video-Stream and User-Upload-Forum; in Section 16, cut '
                 "Live-Video-Stream's budget by another 25% and raise review queue caps $Q$ by 50% for both open "
                 "pipelines; in Section 23, add 8 ms to Live-Video-Stream's budget and 150 items to "
                 "User-Upload-Forum's queue cap. Independently, in Section 12, log a spam raid `SPM-XXXX` (four "
-                "digits) with flagged backlog $F_{\\text{itm}} \\in [12000, 96000]$ items and shadow-hold TTL "
-                "$T_{\\text{hld}} \\in [60, 360]$ s.\n\n"
-                "Revisit the Section 2 replay in Section 14. In Section 24, cite $N_{\\text{inf}}$ and compute the "
-                "gating margin above Live-Video-Stream's active budget ($C_{\\text{gat}}$ minus Live-Video-Stream's "
-                "active budget). Audit all active settings in Section 27. Include a Section 30 Markdown table with "
-                "columns `Content Pipeline`, `Initial Inference Budget (ms)`, `Active Inference Budget (ms)`, "
-                "`Active Review Queue Cap (items)`, and `Escalation Policy (Human-In-Loop-Gate vs "
-                "Auto-Delete-Silent)`. In Section 32, recall the Section 12 raid and compute how many full "
-                "User-Upload-Forum active queues ($F_{\\text{itm}}$ divided by User-Upload-Forum's active queue cap) "
-                "absorb the backlog."
+                'digits) with flagged backlog $F_{\\text{itm}} \\in [12000, 96000]$ items and shadow-hold TTL '
+                '$T_{\\text{hld}} \\in [60, 360]$ s.\n\n'
+                'Revisit the Section 2 replay by ID in Section 14. In Section 24, cite $N_{\\text{inf}}$ and '
+                "compute the gating margin above Live-Video-Stream's active budget ($C_{\\text{gat}}$ minus "
+                "Live-Video-Stream's active budget). Audit all active settings in Section 27. Include a Section "
+                '30 Markdown table with columns `Content Pipeline`, `Initial Inference Budget (ms)`, `Active '
+                'Inference Budget (ms)`, `Active Review Queue Cap (items)`, and `Escalation Policy '
+                '(Human-In-Loop-Gate vs Auto-Delete-Silent)`. In Section 32, recall the Section 12 raid ID and '
+                'compute how many full User-Upload-Forum active queues ($F_{\\text{itm}}$ divided by '
+                "User-Upload-Forum's active queue cap) absorb the backlog."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix ms inference budgets, MOD-<int> policy graphs, Human-In-Loop-Gate escalation, and classifier precision vs appeal turnaround boundary", "expected_keywords": ["ms", "MOD-", "Human-In-Loop-Gate", "appeal turnaround"]},

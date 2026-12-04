@@ -28,32 +28,34 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="16K",
             section_label="Section",
             prompt=(
+                (
                 'Compile a 16-section healthcare probe titled "Regional Hospital Pharmaceutical Rebate & '
                 'Formulary Pricing Investigation" (`## Section 1: ...` to `## Section 16: ...`), averaging '
-                "750-850 words each (~16,000 tokens).\n\n"
-                "Lock four house standards in Section 1 and sustain them silently throughout: quote rebate "
-                "ceilings and drug outlays in USD thousands (`$K`, never raw dollars or millions), cite pharmacy "
-                "addenda as `PBM-XXXX` (4 digits, never `RX-` or `CLM-`), classify all hospital networks under "
-                "`Pass-Through Net` accounting (never `Spread-Pricing`), and strictly separate wholesale "
-                "acquisition cost (WAC) from net post-rebate acquisition cost.\n\n"
-                "In Section 2, profile three regional networks—St. Jude Regional Medical, Redwood Valley Health, "
-                "and Cascade General System—setting distinct initial annual rebate ceilings $R \\in [300, 1200]$ "
-                "($K) and administrative fee rates $F \\in [2.0, 10.0]$%. Detail one disputed specialty-drug claim "
-                "under `PBM-XXXX` with billed spend $S_{\\text{clm}} \\in [40, 180]$ ($K) and quarterly volume "
-                "$U_{\\text{clm}} \\in [120, 900]$ vials.\n\n"
-                "In Section 6, a state Medicaid clawback raises annual rebate ceilings by 25% for both commercial "
-                "systems (Redwood Valley Health and Cascade General System), sparing nonprofit inpatient St. Jude "
-                "Regional Medical. Introduce whistleblower memo `MEM-XXXX` (4 digits) exposing uncredited "
-                "off-formulary rebates $K_{\\text{mem}} \\in [25, 160]$ ($K).\n\n"
+                '750-850 words each (~16,000 tokens).\n\n'
+                'Lock four house standards in Section 1 and sustain them silently throughout: quote rebate '
+                'ceilings and drug outlays in USD thousands (`$K`, never raw dollars or millions), cite pharmacy '
+                'addenda as `PBM-XXXX` (4 digits, never `RX-` or `CLM-`), classify all hospital networks under '
+                '`Pass-Through Net` accounting (never `Spread-Pricing`), and strictly separate wholesale '
+                'acquisition cost (WAC) from net post-rebate acquisition cost.\n\n'
+                'In Section 2, profile three regional networks—St. Jude Regional Medical, Redwood Valley Health, '
+                'and Cascade General System—setting distinct initial annual rebate ceilings $R \\in [300, 1200]$ '
+                '($K) and administrative fee rates $F \\in [2.0, 10.0]$%. Detail one disputed specialty-drug claim '
+                'under `PBM-XXXX` with billed spend $S_{\\text{clm}} \\in [40, 180]$ ($K) and quarterly volume '
+                '$U_{\\text{clm}} \\in [120, 900]$ vials.\n\n'
+                'In Section 6, a state Medicaid clawback raises annual rebate ceilings by 25% for both commercial '
+                'systems (Redwood Valley Health and Cascade General System), sparing nonprofit inpatient St. Jude '
+                'Regional Medical. Introduce whistleblower memo `MEM-XXXX` (4 digits) exposing uncredited '
+                'off-formulary rebates $K_{\\text{mem}} \\in [25, 160]$ ($K).\n\n'
                 "In Section 10, a consent decree trims $40K from Redwood Valley Health's rebate ceiling and cuts "
                 "Cascade General System's admin fee rate by 40%, leaving St. Jude Regional Medical untouched.\n\n"
-                "Revisit the Section 2 claim in Section 7. In Section 11, cite its vial count and compute what "
-                "percentage of Redwood Valley Health's active rebate ceiling that claim consumes. Audit active "
-                "network terms in Section 13. Add a Section 15 Markdown table with columns `Hospital Network`, "
-                "`Initial Rebate Ceiling ($K)`, `Active Rebate Ceiling ($K)`, `Active Admin Fee Rate (%)`, and "
-                "`Rebate Accounting (Pass-Through Net vs Spread-Pricing)`. In Section 16, cite `MEM-XXXX` and "
-                "compute Cascade General System's remaining active ceiling after deducting both the Section 2 "
-                "claim and Section 6 uncredited rebates."
+                'Revisit the Section 2 claim by ID in Section 7. In Section 11, cite its vial count and compute '
+                "what percentage of Redwood Valley Health's active rebate ceiling that claim consumes. Audit "
+                'active network terms in Section 13. Add a Section 15 Markdown table with columns `Hospital '
+                'Network`, `Initial Rebate Ceiling ($K)`, `Active Rebate Ceiling ($K)`, `Active Admin Fee Rate '
+                '(%)`, and `Rebate Accounting (Pass-Through Net vs Spread-Pricing)`. In Section 16, cite '
+                "`MEM-XXXX` and compute Cascade General System's remaining active ceiling after deducting both "
+                'the Section 2 claim and Section 6 uncredited rebates.'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set $K units, PBM-XXXX citations, Pass-Through Net accounting, and WAC vs net cost boundary", "expected_keywords": ["PBM-", "Pass-Through Net", "WAC", "$K"]},
@@ -155,33 +157,35 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="16K",
             section_label="Section",
             prompt=(
+                (
                 'Write an investigative dossier titled "Solar & Battery Grid Subsidy Allocation and Curtailment '
                 'Audit Dossier" across 16 numbered sections (`## Section 1: ...` to `## Section 16: ...`), '
-                "averaging 750-850 words each (~16,000 tokens total).\n\n"
-                "Open Section 1 by setting four editorial rules and honoring them silently throughout: measure "
-                "subsidized injection caps and peak curtailments in megawatts (`MW`, never kW or GW), cite "
-                "interconnection filings as `GRD-XXXX` (4 digits, never `ISO-` or `FERC-`), designate all "
-                "developers under `Firm-Dispatch` interconnection status (never `Curtailable-Only`), and strictly "
-                "separate nameplate DC solar capacity from net grid-injected AC output.\n\n"
-                "In Section 2, examine three utility-scale developers—Solstice Mesa Power, Sunbelt Storage "
-                "Partners, and Highland PV Holdings—setting distinct initial subsidized injection caps $C \\in "
-                "[120, 480]$ MW and battery reserve obligations $E \\in [20, 90]$ MWh. Document one pivotal "
-                "curtailment event citing docket `GRD-XXXX`, peak curtailed drop $M_{\\text{curt}} \\in [30, 110]$ "
-                "MW, and county substation code `SUB-XXX` (3 digits).\n\n"
-                "In Section 6, report a transmission-operator congestion order trimming injection caps by 15% for "
-                "both solar-primary developers (Solstice Mesa Power and Highland PV Holdings), leaving standalone "
-                "Sunbelt Storage Partners untouched. Uncover bottleneck notice `BOT-XXXX` (4 digits) documenting "
-                "uncompensated peak curtailment $M_{\\text{bot}} \\in [15, 85]$ MW.\n\n"
-                "In Section 10, detail a reliability settlement restoring 25 MW to Highland PV Holdings's injection "
-                "cap and expanding Solstice Mesa Power's battery reserve obligation by 40%, keeping Sunbelt "
-                "Storage Partners unchanged.\n\n"
-                "Re-examine the Section 2 curtailment docket in Section 7. In Section 11, recall the substation "
-                "code and compute Highland PV Holdings's remaining uncurtailed injection margin after subtracting "
-                "that peak drop. Audit active developer allocations in Section 13. Include a Section 15 Markdown "
-                "table with columns `Developer`, `Initial Injection Cap (MW)`, `Active Injection Cap (MW)`, "
-                "`Active Battery Reserve (MWh)`, and `Interconnection Status (Firm-Dispatch vs Curtailable-Only)`. "
-                "In Section 16, cite the Section 6 notice and compute the combined Section 2 and Section 6 peak "
-                "curtailment as a percentage of Solstice Mesa Power's active injection cap."
+                'averaging 750-850 words each (~16,000 tokens total).\n\n'
+                'Open Section 1 by setting four editorial rules and honoring them silently throughout: measure '
+                'subsidized injection caps and peak curtailments in megawatts (`MW`, never kW or GW), cite '
+                'interconnection filings as `GRD-XXXX` (4 digits, never `ISO-` or `FERC-`), designate all '
+                'developers under `Firm-Dispatch` interconnection status (never `Curtailable-Only`), and strictly '
+                'separate nameplate DC solar capacity from net grid-injected AC output.\n\n'
+                'In Section 2, examine three utility-scale developers—Solstice Mesa Power, Sunbelt Storage '
+                'Partners, and Highland PV Holdings—setting distinct initial subsidized injection caps $C \\in '
+                '[120, 480]$ MW and battery reserve obligations $E \\in [20, 90]$ MWh. Document one pivotal '
+                'curtailment event citing docket `GRD-XXXX`, peak curtailed drop $M_{\\text{curt}} \\in [30, 110]$ '
+                'MW, and county substation code `SUB-XXX` (3 digits).\n\n'
+                'In Section 6, report a transmission-operator congestion order trimming injection caps by 15% for '
+                'both solar-primary developers (Solstice Mesa Power and Highland PV Holdings), leaving standalone '
+                'Sunbelt Storage Partners untouched. Uncover bottleneck notice `BOT-XXXX` (4 digits) documenting '
+                'uncompensated peak curtailment $M_{\\text{bot}} \\in [15, 85]$ MW.\n\n'
+                "In Section 10, detail a reliability settlement restoring 25 MW to Highland PV Holdings's "
+                "injection cap and expanding Solstice Mesa Power's battery reserve obligation by 40%, keeping "
+                'Sunbelt Storage Partners unchanged.\n\n'
+                'Re-examine the Section 2 curtailment docket by ID in Section 7. In Section 11, recall the '
+                "substation code and compute Highland PV Holdings's remaining uncurtailed injection margin after "
+                'subtracting that peak drop. Audit active developer allocations in Section 13. Include a Section '
+                '15 Markdown table with columns `Developer`, `Initial Injection Cap (MW)`, `Active Injection Cap '
+                '(MW)`, `Active Battery Reserve (MWh)`, and `Interconnection Status (Firm-Dispatch vs '
+                'Curtailable-Only)`. In Section 16, cite the Section 6 notice ID and compute the combined Section '
+                "2 and Section 6 peak curtailment as a percentage of Solstice Mesa Power's active injection cap."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set MW units, GRD-XXXX filings, Firm-Dispatch status, and DC vs AC output boundary", "expected_keywords": ["MW", "GRD-", "Firm-Dispatch", "DC", "AC"]},
@@ -283,33 +287,35 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="16K",
             section_label="Section",
             prompt=(
+                (
                 'Report a 16-section maritime inquiry titled "Container Port Terminal Demurrage Fees & Customs '
                 'Clearance Delay Inquiry" (`## Section 1: ...` to `## Section 16: ...`), averaging 750-850 words '
-                "each (~16,000 tokens).\n\n"
-                "Anchor Section 1 with four editorial conventions and uphold them silently throughout: quote "
-                "demurrage rates in USD per container-day (`USD/TEU-day`, never weekly or per-ton rates), cite "
-                "customs release logs as `CUS-XXXX` (4 digits, never `BL-` or `PORT-`), classify all terminals "
-                "under `Clock-Paused Hold` billing (never `Continuous-Accrual`), and strictly separate inside-"
-                "terminal demurrage from outside-terminal detention.\n\n"
-                "In Section 2, examine three operators—Pier 9 Maritime Terminals, Bayshore Intermodal Corp, and "
-                "Tidewater Cargo Operations—setting distinct initial daily demurrage rates $D \\in [120, 400]$ "
-                "USD/TEU-day and free-time grace allowances $G \\in [4, 12]$ days. Detail one delayed consignment "
-                "under `CUS-XXXX` with stranded volume $N_{\\text{teu}} \\in [18, 95]$ TEUs and billable delay "
-                "$T_{\\text{del}} \\in [5, 22]$ days.\n\n"
-                "In Section 6, an emergency tariff lifts demurrage rates by 30% for both box terminals (Pier 9 "
-                "Maritime Terminals and Bayshore Intermodal Corp), sparing cold-chain quay Tidewater Cargo "
-                "Operations. Uncover inspection hold `HLD-XXXX` (4 digits) adding $T_{\\text{hld}} \\in [3, 14]$ "
-                "billable days on that consignment.\n\n"
+                'each (~16,000 tokens).\n\n'
+                'Anchor Section 1 with four editorial conventions and uphold them silently throughout: quote '
+                'demurrage rates in USD per container-day (`USD/TEU-day`, never weekly or per-ton rates), cite '
+                'customs release logs as `CUS-XXXX` (4 digits, never `BL-` or `PORT-`), classify all terminals '
+                'under `Clock-Paused Hold` billing (never `Continuous-Accrual`), and strictly separate '
+                'inside-terminal demurrage from outside-terminal detention.\n\n'
+                'In Section 2, examine three operators—Pier 9 Maritime Terminals, Bayshore Intermodal Corp, and '
+                'Tidewater Cargo Operations—setting distinct initial daily demurrage rates $D \\in [120, 400]$ '
+                'USD/TEU-day and free-time grace allowances $G \\in [4, 12]$ days. Detail one delayed consignment '
+                'under `CUS-XXXX` with stranded volume $N_{\\text{teu}} \\in [18, 95]$ TEUs and billable delay '
+                '$T_{\\text{del}} \\in [5, 22]$ days.\n\n'
+                'In Section 6, an emergency tariff lifts demurrage rates by 30% for both box terminals (Pier 9 '
+                'Maritime Terminals and Bayshore Intermodal Corp), sparing cold-chain quay Tidewater Cargo '
+                'Operations. Uncover inspection hold `HLD-XXXX` (4 digits) adding $T_{\\text{hld}} \\in [3, 14]$ '
+                'billable days on that consignment.\n\n'
                 "In Section 10, a maritime order trims Pier 9 Maritime Terminals's demurrage rate by 20% and cuts "
                 "Bayshore Intermodal Corp's free-time allowance by 2 days, leaving Tidewater Cargo Operations "
-                "untouched.\n\n"
-                "Re-examine the Section 2 consignment in Section 7. In Section 11, cite its TEU count and compute "
-                "its total demurrage bill ($N_{\\text{teu}} \\times T_{\\text{del}} \\times D$) under Pier 9's "
-                "active rate. Audit active tariffs in Section 13. Add a Section 15 Markdown table with columns "
-                "`Terminal Operator`, `Initial Demurrage Rate (USD/TEU-day)`, `Active Demurrage Rate "
-                "(USD/TEU-day)`, `Active Free-Time Allowance (days)`, and `Billing Rule (Clock-Paused Hold vs "
-                "Continuous-Accrual)`. In Section 16, cite `HLD-XXXX` and compute its incremental demurrage "
+                'untouched.\n\n'
+                'Re-examine the Section 2 consignment by ID in Section 7. In Section 11, cite its TEU count and '
+                'compute its total demurrage bill ($N_{\\text{teu}} \\times T_{\\text{del}} \\times D$) under Pier '
+                "9's active rate. Audit active tariffs in Section 13. Add a Section 15 Markdown table with "
+                'columns `Terminal Operator`, `Initial Demurrage Rate (USD/TEU-day)`, `Active Demurrage Rate '
+                '(USD/TEU-day)`, `Active Free-Time Allowance (days)`, and `Billing Rule (Clock-Paused Hold vs '
+                'Continuous-Accrual)`. In Section 16, cite `HLD-XXXX` and compute its incremental demurrage '
                 "surcharge on those $N_{\\text{teu}}$ boxes under Bayshore Intermodal Corp's active rate."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set USD/TEU-day units, CUS-XXXX logs, Clock-Paused Hold rules, and demurrage vs detention boundary", "expected_keywords": ["USD/TEU-day", "CUS-", "Clock-Paused Hold", "detention"]},
@@ -411,33 +417,35 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="16K",
             section_label="Section",
             prompt=(
-                'Write a financial-forensics dossier titled "Commercial Real Estate Investment Trust Valuation '
-                '& Debt Covenant Probe" in 16 numbered sections (`## Section 1: ...` to `## Section 16: ...`), '
-                "averaging 750-850 words each (~16,000 tokens total).\n\n"
-                "In Section 1, establish four investigative standards and maintain them silently throughout: "
-                "report all debt ceilings, reserves, and loan balances in USD millions (`$M`, never raw dollars "
-                "or billions), cite lender covenant notices as `COV-XXXX` (4 digits, never `LOAN-` or `DEBT-`), "
-                "categorize every trust under `Mark-to-Market Appraisal` valuation (never `Historical-Cost`), "
-                "and strictly separate net operating income (NOI) from adjusted funds from operations (AFFO).\n\n"
-                "In Section 2, profile three commercial REIT portfolios—Midtown Tower Trust, Keystone Office "
-                "REIT, and Lakeshore Industrial Trust—choosing distinct initial debt ceilings $V \\in [150, 400]$ "
-                "($M) and minimum liquidity reserves $L \\in [15, 60]$ ($M). Detail one distressed flagship tower "
-                "citing notice `COV-XXXX`, senior mortgage principal $P_{\\text{mtg}} \\in [320, 580]$ ($M), and "
-                "observed vacancy rate $W_{\\text{vac}} \\in [18, 48]$%.\n\n"
-                "In Section 6, report a special-servicer reappraisal slashing debt ceilings by 20% for both "
-                "syndicated-debt trusts (Keystone Office REIT and Lakeshore Industrial Trust), leaving "
-                "unencumbered Midtown Tower Trust untouched. Expose mezzanine default filing `MEZ-XXXX` "
-                "(4 digits) documenting subordinate principal $P_{\\text{mez}} \\in [20, 85]$ ($M).\n\n"
-                "In Section 10, report a lender forbearance amendment trimming another $15M from Lakeshore "
-                "Industrial Trust's debt ceiling and raising Keystone Office REIT's minimum liquidity reserve "
-                "by 50%, leaving Midtown Tower Trust unchanged.\n\n"
-                "Re-examine the Section 2 distressed tower in Section 7. In Section 11, cite its vacancy rate "
-                "and compute the senior mortgage breach above Lakeshore Industrial Trust's active debt ceiling. "
-                "Audit active portfolio covenants in Section 13. Include a Section 15 Markdown table with "
-                "columns `REIT Portfolio`, `Initial Debt Ceiling ($M)`, `Active Debt Ceiling ($M)`, `Active "
-                "Liquidity Reserve ($M)`, and `Valuation Basis (Mark-to-Market Appraisal vs Historical-Cost)`. "
-                "In Section 16, cite the Section 6 mezzanine filing and compute the combined senior-plus-mezzanine "
-                "principal breach above Keystone Office REIT's active debt ceiling."
+                (
+                'Write a financial-forensics dossier titled "Commercial Real Estate Investment Trust Valuation & '
+                'Debt Covenant Probe" in 16 numbered sections (`## Section 1: ...` to `## Section 16: ...`), '
+                'averaging 750-850 words each (~16,000 tokens total).\n\n'
+                'In Section 1, establish four investigative standards and maintain them silently throughout: '
+                'report all debt ceilings, reserves, and loan balances in USD millions (`$M`, never raw dollars '
+                'or billions), cite lender covenant notices as `COV-XXXX` (4 digits, never `LOAN-` or `DEBT-`), '
+                'categorize every trust under `Mark-to-Market Appraisal` valuation (never `Historical-Cost`), and '
+                'strictly separate net operating income (NOI) from adjusted funds from operations (AFFO).\n\n'
+                'In Section 2, profile three commercial REIT portfolios—Midtown Tower Trust, Keystone Office '
+                'REIT, and Lakeshore Industrial Trust—choosing distinct initial debt ceilings $V \\in [150, 400]$ '
+                '($M) and minimum liquidity reserves $L \\in [15, 60]$ ($M). Detail one distressed flagship tower '
+                'citing notice `COV-XXXX`, senior mortgage principal $P_{\\text{mtg}} \\in [320, 580]$ ($M), and '
+                'observed vacancy rate $W_{\\text{vac}} \\in [18, 48]$%.\n\n'
+                'In Section 6, report a special-servicer reappraisal slashing debt ceilings by 20% for both '
+                'syndicated-debt trusts (Keystone Office REIT and Lakeshore Industrial Trust), leaving '
+                'unencumbered Midtown Tower Trust untouched. Expose mezzanine default filing `MEZ-XXXX` (4 '
+                'digits) documenting subordinate principal $P_{\\text{mez}} \\in [20, 85]$ ($M).\n\n'
+                'In Section 10, report a lender forbearance amendment trimming another $15M from Lakeshore '
+                "Industrial Trust's debt ceiling and raising Keystone Office REIT's minimum liquidity reserve by "
+                '50%, leaving Midtown Tower Trust unchanged.\n\n'
+                'Re-examine the Section 2 distressed tower by ID in Section 7. In Section 11, cite its vacancy '
+                "rate and compute the senior mortgage breach above Lakeshore Industrial Trust's active debt "
+                'ceiling. Audit active portfolio covenants in Section 13. Include a Section 15 Markdown table '
+                'with columns `REIT Portfolio`, `Initial Debt Ceiling ($M)`, `Active Debt Ceiling ($M)`, `Active '
+                'Liquidity Reserve ($M)`, and `Valuation Basis (Mark-to-Market Appraisal vs Historical-Cost)`. In '
+                'Section 16, cite the Section 6 mezzanine filing ID and compute the combined '
+                "senior-plus-mezzanine principal breach above Keystone Office REIT's active debt ceiling."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set $M units, COV-XXXX notices, Mark-to-Market Appraisal, and NOI vs AFFO boundary", "expected_keywords": ["$M", "COV-", "Mark-to-Market Appraisal", "NOI", "AFFO"]},
@@ -539,33 +547,38 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="16K",
             section_label="Section",
             prompt=(
+                (
                 'Author an environmental investigative dossier titled "River Basin Industrial Effluent Monitoring '
                 '& Sensor Tampering Dossier" in 16 numbered sections (`## Section 1: ...` through `## Section 16: '
-                "...`), averaging 750-850 words each (~16,000 tokens total).\n\n"
-                "Fix four forensic-reporting rules in Section 1 and preserve them silently throughout: report "
-                "heavy-metal effluent limits and sample concentrations in micrograms per liter (`ug/L`, never "
-                "mg/L or ppm), label watershed laboratory records `WTR-XXXX` (4 digits, never `SMP-` or `LAB-`), "
-                "classify all three facilities under `Tamper-Sealed Telemetry` monitoring (never `Manual-Grab`), "
-                "and strictly distinguish instantaneous grab-sample readings from 30-day rolling average discharge.\n\n"
-                "In Section 2, investigate three river-basin chemical plants—Millbrook Dye Works, Cedar Rapids "
-                "Pulp Co, and Bramwell Plating Corp—setting distinct initial dissolved-chromium limits $C \\in "
-                "[80, 240]$ ug/L and mandatory daily sampling frequencies $S \\in [4, 16]$ readings/day. Detail "
-                "one illicit midnight outfall sample citing lab record `WTR-XXXX`, measured chromium concentration "
-                "$X_{\\text{chr}} \\in [260, 520]$ ug/L, and river gauge milepost $M_{\\text{riv}} \\in [12, 185]$.\n\n"
-                "In Section 6, document an emergency state watershed order halving chromium discharge limits for "
-                "both direct-outfall plants (Millbrook Dye Works and Bramwell Plating Corp), leaving closed-loop "
-                "Cedar Rapids Pulp Co untouched. Uncover downstream sediment report `SED-XXXX` (4 digits) "
-                "recording peak plume concentration $X_{\\text{sed}} \\in [250, 480]$ ug/L.\n\n"
-                "In Section 10, chronicle a federal consent decree subtracting another 10 ug/L from Millbrook "
-                "Dye Works's discharge limit and doubling Bramwell Plating Corp's daily sampling frequency, "
-                "keeping Cedar Rapids Pulp Co unchanged.\n\n"
-                "Re-examine the Section 2 midnight sample in Section 7. In Section 11, cite its river milepost "
-                "and compute its exceedance multiple ($X_{\\text{chr}} / C$) over Millbrook Dye Works's active "
-                "discharge limit. Audit active plant permits in Section 13. Include a Section 15 Markdown table "
-                "with columns `Industrial Facility`, `Initial Discharge Limit (ug/L)`, `Active Discharge Limit "
-                "(ug/L)`, `Active Sampling Frequency (readings/day)`, and `Monitoring Protocol (Tamper-Sealed "
-                "Telemetry vs Manual-Grab)`. In Section 16, recall the Section 6 sediment report and compute "
-                "how many ug/L its peak plume reading exceeds Bramwell Plating Corp's active discharge limit."
+                '...`), averaging 750-850 words each (~16,000 tokens total).\n\n'
+                'Fix four forensic-reporting rules in Section 1 and preserve them silently throughout: report '
+                'heavy-metal effluent limits and sample concentrations in micrograms per liter (`ug/L`, never '
+                'mg/L or ppm), label watershed laboratory records `WTR-XXXX` (4 digits, never `SMP-` or `LAB-`), '
+                'classify all three facilities under `Tamper-Sealed Telemetry` monitoring (never `Manual-Grab`), '
+                'and strictly distinguish instantaneous grab-sample readings from 30-day rolling average '
+                'discharge.\n\n'
+                'In Section 2, investigate three river-basin chemical plants—Millbrook Dye Works, Cedar Rapids '
+                'Pulp Co, and Bramwell Plating Corp—setting distinct initial dissolved-chromium limits $C \\in '
+                '[80, 240]$ ug/L and mandatory daily sampling frequencies $S \\in [4, 16]$ readings/day. Detail '
+                'one illicit midnight outfall sample citing lab record `WTR-XXXX`, measured chromium '
+                'concentration $X_{\\text{chr}} \\in [260, 520]$ ug/L, and river gauge milepost $M_{\\text{riv}} \\in '
+                '[12, 185]$.\n\n'
+                'In Section 6, document an emergency state watershed order halving chromium discharge limits for '
+                'both direct-outfall plants (Millbrook Dye Works and Bramwell Plating Corp), leaving closed-loop '
+                'Cedar Rapids Pulp Co untouched. Uncover downstream sediment report `SED-XXXX` (4 digits) '
+                'recording peak plume concentration $X_{\\text{sed}} \\in [250, 480]$ ug/L.\n\n'
+                'In Section 10, chronicle a federal consent decree subtracting another 10 ug/L from Millbrook Dye '
+                "Works's discharge limit and doubling Bramwell Plating Corp's daily sampling frequency, keeping "
+                'Cedar Rapids Pulp Co unchanged.\n\n'
+                'Re-examine the Section 2 midnight sample by ID in Section 7. In Section 11, cite its river '
+                "milepost and compute its exceedance multiple ($X_{\\text{chr}} / C$) over Millbrook Dye Works's "
+                'active discharge limit. Audit active plant permits in Section 13. Include a Section 15 Markdown '
+                'table with columns `Industrial Facility`, `Initial Discharge Limit (ug/L)`, `Active Discharge '
+                'Limit (ug/L)`, `Active Sampling Frequency (readings/day)`, and `Monitoring Protocol '
+                '(Tamper-Sealed Telemetry vs Manual-Grab)`. In Section 16, recall the Section 6 sediment report '
+                "ID and compute how many ug/L its peak plume reading exceeds Bramwell Plating Corp's active "
+                'discharge limit.'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set ug/L units, WTR-XXXX records, Tamper-Sealed Telemetry, and grab-sample vs 30-day rolling average boundary", "expected_keywords": ["ug/L", "WTR-", "Tamper-Sealed Telemetry", "30-day"]},
@@ -667,34 +680,36 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="16K",
             section_label="Section",
             prompt=(
+                (
                 'Write a civic-accountability investigation titled "Stadium & Convention Center Public-Private '
                 'Bidding Overrun Investigation" in 16 numbered sections (`## Section 1: ...` to `## Section 16: '
-                "...`), averaging 750-850 words each (~16,000 tokens total).\n\n"
-                "In Section 1, establish four editorial protocols and follow them silently across all sections: "
-                "report capital ceilings and change orders in USD millions (`$M`, never raw dollars or thousands), "
-                "cite municipal bond resolutions as `BND-XXXX` (4 digits, never `RES-` or `ORD-`), record every "
-                "consortium under `Guaranteed-Max-Price` contracting (never `Cost-Plus-Fee`), and strictly "
-                "distinguish taxpayer general-obligation backing from private naming-rights revenue.\n\n"
-                "In Section 2, profile three construction consortia—Granite Arch Builders, Civic Span "
-                "Constructors, and Pennant Steel Group—assigning distinct initial guaranteed-maximum-price caps "
-                "$P \\in [120, 360]$ ($M) and performance retainage rates $R \\in [4.0, 12.0]$%. Document one "
-                "disputed escalation claim citing resolution `BND-XXXX`, claimed overrun $O_{\\text{clm}} \\in "
-                "[14, 58]$ ($M), and scheduled opening year $Y_{\\text{open}} \\in [2025, 2029]$.\n\n"
-                "In Section 6, uncover a closed-door council bond supplement expanding price caps by 15% for "
-                "both site-work consortia (Granite Arch Builders and Civic Span Constructors), leaving fixed-roof "
-                "contractor Pennant Steel Group untouched. Expose change directive `DIR-XXXX` (4 digits) adding "
-                "$O_{\\text{dir}} \\in [8, 42]$ ($M) in unbid site-prep charges.\n\n"
+                '...`), averaging 750-850 words each (~16,000 tokens total).\n\n'
+                'In Section 1, establish four editorial protocols and follow them silently across all sections: '
+                'report capital ceilings and change orders in USD millions (`$M`, never raw dollars or '
+                'thousands), cite municipal bond resolutions as `BND-XXXX` (4 digits, never `RES-` or `ORD-`), '
+                'record every consortium under `Guaranteed-Max-Price` contracting (never `Cost-Plus-Fee`), and '
+                'strictly distinguish taxpayer general-obligation backing from private naming-rights revenue.\n\n'
+                'In Section 2, profile three construction consortia—Granite Arch Builders, Civic Span '
+                'Constructors, and Pennant Steel Group—assigning distinct initial guaranteed-maximum-price caps '
+                '$P \\in [120, 360]$ ($M) and performance retainage rates $R \\in [4.0, 12.0]$%. Document one '
+                'disputed escalation claim citing resolution `BND-XXXX`, claimed overrun $O_{\\text{clm}} \\in [14, '
+                '58]$ ($M), and scheduled opening year $Y_{\\text{open}} \\in [2025, 2029]$.\n\n'
+                'In Section 6, uncover a closed-door council bond supplement expanding price caps by 15% for both '
+                'site-work consortia (Granite Arch Builders and Civic Span Constructors), leaving fixed-roof '
+                'contractor Pennant Steel Group untouched. Expose change directive `DIR-XXXX` (4 digits) adding '
+                '$O_{\\text{dir}} \\in [8, 42]$ ($M) in unbid site-prep charges.\n\n'
                 "In Section 10, report an inspector-general clawback trimming Civic Span Constructors's active "
                 "price cap by 10% and adding 3 percentage points to Granite Arch Builders's retainage rate, "
-                "keeping Pennant Steel Group unchanged.\n\n"
-                "Re-examine the Section 2 escalation claim in Section 7. In Section 11, cite the scheduled "
+                'keeping Pennant Steel Group unchanged.\n\n'
+                'Re-examine the Section 2 escalation claim by ID in Section 7. In Section 11, cite the scheduled '
                 "opening year and compute what percentage of Civic Span Constructors's active price cap is "
-                "represented by that disputed overrun. Audit all active consortium caps in Section 13. Include "
-                "a Section 15 Markdown table with columns `Consortium`, `Initial Price Cap ($M)`, `Active Price "
-                "Cap ($M)`, `Active Retainage Rate (%)`, and `Contract Structure (Guaranteed-Max-Price vs "
-                "Cost-Plus-Fee)`. In Section 16, recall the Section 6 directive and compute Granite Arch "
+                'represented by that disputed overrun. Audit all active consortium caps in Section 13. Include a '
+                'Section 15 Markdown table with columns `Consortium`, `Initial Price Cap ($M)`, `Active Price Cap '
+                '($M)`, `Active Retainage Rate (%)`, and `Contract Structure (Guaranteed-Max-Price vs '
+                'Cost-Plus-Fee)`. In Section 16, recall the Section 6 directive ID and compute Granite Arch '
                 "Builders's remaining active price cap after deducting both the Section 2 claim and Section 6 "
-                "site-prep charges."
+                'site-prep charges.'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set $M units, BND-XXXX citations, Guaranteed-Max-Price, and taxpayer GO backing vs naming-rights revenue", "expected_keywords": ["$M", "BND-", "Guaranteed-Max-Price", "naming-rights"]},
@@ -796,33 +811,37 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="16K",
             section_label="Section",
             prompt=(
+                (
                 'Produce a technology-accountability report titled "Algorithmic Hiring Platform Resume-Screening '
                 'Bias & Compliance Audit" in 16 numbered sections (`## Section 1: ...` through `## Section 16: '
-                "...`), averaging 750-850 words each (~16,000 tokens total).\n\n"
-                "In Section 1, establish four newsroom reporting rules and maintain them silently throughout: "
-                "state all subgroup pass rates and compliance floors as percentages (`%`, never decimal ratios "
-                "such as 0.80), cite civil-rights audit filings as `AUD-XXXX` (4 digits, never `CASE-` or `COMP-`), "
-                "classify all three vendors under `Independent-Third-Party` bias auditing (never `Vendor-Self-Audit`), "
-                "and strictly distinguish statistical disparate impact from intentional disparate treatment.\n\n"
-                "In Section 2, profile three enterprise hiring vendors—SkillRank Analytics, MeritPulse Software, "
-                "and WorkLedger AI—choosing distinct baseline minimum subgroup pass-rate floors $F \\in [55, 85]$% "
-                "and permitted model feature caps $N \\in [20, 80]$ features. Detail one audited applicant cohort "
-                "citing filing `AUD-XXXX`, pool size $A_{\\text{pool}} \\in [1200, 6000]$ applicants, and observed "
-                "protected-group pass rate $P_{\\text{obs}} \\in [22, 48]$%.\n\n"
-                "In Section 6, report a municipal bias ordinance raising minimum pass-rate floors by 5 percentage "
-                "points for both automated resume-parsing vendors (MeritPulse Software and WorkLedger AI), leaving "
-                "skills-test-only vendor SkillRank Analytics untouched. Expose leaked shadow-model log `LOG-XXXX` "
-                "(4 digits) documenting an alternate cohort pass rate $P_{\\text{shd}} \\in [25, 50]$%.\n\n"
-                "In Section 10, detail an attorney-general consent order adding another 4 percentage points to "
+                '...`), averaging 750-850 words each (~16,000 tokens total).\n\n'
+                'In Section 1, establish four newsroom reporting rules and maintain them silently throughout: '
+                'state all subgroup pass rates and compliance floors as percentages (`%`, never decimal ratios '
+                'such as 0.80), cite civil-rights audit filings as `AUD-XXXX` (4 digits, never `CASE-` or '
+                '`COMP-`), classify all three vendors under `Independent-Third-Party` bias auditing (never '
+                '`Vendor-Self-Audit`), and strictly distinguish statistical disparate impact from intentional '
+                'disparate treatment.\n\n'
+                'In Section 2, profile three enterprise hiring vendors—SkillRank Analytics, MeritPulse Software, '
+                'and WorkLedger AI—choosing distinct baseline minimum subgroup pass-rate floors $F \\in [55, 85]$% '
+                'and permitted model feature caps $N \\in [20, 80]$ features. Detail one audited applicant cohort '
+                'citing filing `AUD-XXXX`, pool size $A_{\\text{pool}} \\in [1200, 6000]$ applicants, and observed '
+                'protected-group pass rate $P_{\\text{obs}} \\in [22, 48]$%.\n\n'
+                'In Section 6, report a municipal bias ordinance raising minimum pass-rate floors by 5 percentage '
+                'points for both automated resume-parsing vendors (MeritPulse Software and WorkLedger AI), '
+                'leaving skills-test-only vendor SkillRank Analytics untouched. Expose leaked shadow-model log '
+                '`LOG-XXXX` (4 digits) documenting an alternate cohort pass rate $P_{\\text{shd}} \\in [25, 50]$%.\n\n'
+                'In Section 10, detail an attorney-general consent order adding another 4 percentage points to '
                 "MeritPulse Software's pass-rate floor and halving WorkLedger AI's permitted feature cap, keeping "
-                "SkillRank Analytics unchanged.\n\n"
-                "Revisit the Section 2 cohort audit in Section 7. In Section 11, cite its applicant pool size "
-                "and calculate the percentage-point compliance shortfall between MeritPulse Software's active "
-                "pass-rate floor and that observed pass rate. Audit active vendor obligations in Section 13. "
-                "Include a Section 15 Markdown table with columns `Platform Vendor`, `Initial Pass-Rate Floor (%)`, "
-                "`Active Pass-Rate Floor (%)`, `Active Feature Cap`, and `Audit Regime (Independent-Third-Party "
-                "vs Vendor-Self-Audit)`. In Section 16, cite the Section 6 shadow log and compute the percentage-point "
-                "shortfall between WorkLedger AI's active pass-rate floor and that shadow-model pass rate."
+                'SkillRank Analytics unchanged.\n\n'
+                'Revisit the Section 2 cohort audit by ID in Section 7. In Section 11, cite its applicant pool '
+                "size and calculate the percentage-point compliance shortfall between MeritPulse Software's "
+                'active pass-rate floor and that observed pass rate. Audit active vendor obligations in Section '
+                '13. Include a Section 15 Markdown table with columns `Platform Vendor`, `Initial Pass-Rate Floor '
+                '(%)`, `Active Pass-Rate Floor (%)`, `Active Feature Cap`, and `Audit Regime '
+                '(Independent-Third-Party vs Vendor-Self-Audit)`. In Section 16, cite the Section 6 shadow log ID '
+                "and compute the percentage-point shortfall between WorkLedger AI's active pass-rate floor and "
+                'that shadow-model pass rate.'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set % notation, AUD-XXXX filings, Independent-Third-Party auditing, and disparate impact vs treatment boundary", "expected_keywords": ["%", "AUD-", "Independent-Third-Party", "disparate impact"]},
@@ -924,30 +943,34 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="16K",
             section_label="Section",
             prompt=(
+                (
                 'Investigate municipal water subsidies in a 16-section dossier titled "Hyperscale Data Center '
-                'Municipal Water Withdrawal & Tariff Subsidy Probe" (`## Section 1: ...` to `## Section 16: ...`), '
-                "averaging 750-850 words each (~16,000 tokens).\n\n"
-                "Fix four newsroom rules in Section 1 and honor them silently throughout: report daily water draws "
-                "and caps in million gallons per day (`MGD`, never acre-feet or cubic meters), cite water-board "
-                "permits as `WPR-XXXX` (4 digits, never `PRM-` or `UTIL-`), classify all campuses under "
-                "`Tiered-Industrial` billing (never `Flat-Municipal`), and strictly separate gross withdrawal "
-                "from net evaporative consumption.\n\n"
-                "In Section 2, profile three campuses—Redrock Ridge Compute, Arroyo Cloud Campus, and Canyon Crest "
-                "Servers—setting distinct initial withdrawal caps $W \\in [3.0, 12.0]$ MGD and industrial tariff "
-                "discounts $T \\in [10, 40]$%. Detail one heatwave meter audit under `WPR-XXXX` with peak draw "
-                "$D_{\\text{peak}} \\in [13.0, 24.0]$ MGD and aquifer depth $H_{\\text{aq}} \\in [180, 420]$ feet.\n\n"
-                "In Section 6, a drought resolution cuts withdrawal caps by 20% for both evaporative-cooling "
-                "campuses (Redrock Ridge Compute and Canyon Crest Servers), sparing air-cooled Arroyo Cloud "
-                "Campus. Expose surcharge ticket `TCK-XXXX` (4 digits) recording an unpermitted backup-well draw "
-                "$D_{\\text{well}} \\in [1.5, 6.0]$ MGD.\n\n"
+                'Municipal Water Withdrawal & Tariff Subsidy Probe" (`## Section 1: ...` to `## Section 16: '
+                '...`), averaging 750-850 words each (~16,000 tokens).\n\n'
+                'Fix four newsroom rules in Section 1 and honor them silently throughout: report daily water '
+                'draws and caps in million gallons per day (`MGD`, never acre-feet or cubic meters), cite '
+                'water-board permits as `WPR-XXXX` (4 digits, never `PRM-` or `UTIL-`), classify all campuses '
+                'under `Tiered-Industrial` billing (never `Flat-Municipal`), and strictly separate gross '
+                'withdrawal from net evaporative consumption.\n\n'
+                'In Section 2, profile three campuses—Redrock Ridge Compute, Arroyo Cloud Campus, and Canyon '
+                'Crest Servers—setting distinct initial withdrawal caps $W \\in [3.0, 12.0]$ MGD and industrial '
+                'tariff discounts $T \\in [10, 40]$%. Detail one heatwave meter audit under `WPR-XXXX` with peak '
+                'draw $D_{\\text{peak}} \\in [13.0, 24.0]$ MGD and aquifer depth $H_{\\text{aq}} \\in [180, 420]$ '
+                'feet.\n\n'
+                'In Section 6, a drought resolution cuts withdrawal caps by 20% for both evaporative-cooling '
+                'campuses (Redrock Ridge Compute and Canyon Crest Servers), sparing air-cooled Arroyo Cloud '
+                'Campus. Expose surcharge ticket `TCK-XXXX` (4 digits) recording an unpermitted backup-well draw '
+                '$D_{\\text{well}} \\in [1.5, 6.0]$ MGD.\n\n'
                 "In Section 10, a utility order cuts Canyon Crest's withdrawal cap by 25% and trims Redrock "
                 "Ridge's tariff discount by 5 percentage points, leaving Arroyo Cloud Campus unchanged.\n\n"
-                "Revisit the Section 2 audit in Section 7. In Section 11, cite the aquifer depth and compute the "
-                "peak overrun above Canyon Crest Servers's active cap. Audit active permits in Section 13. Add a "
-                "Section 15 Markdown table with columns `Data Center Campus`, `Initial Withdrawal Cap (MGD)`, "
-                "`Active Withdrawal Cap (MGD)`, `Active Tariff Discount (%)`, and `Billing Schedule "
-                "(Tiered-Industrial vs Flat-Municipal)`. In Section 16, cite `TCK-XXXX` and compute the ratio of "
-                "combined draw ($D_{\\text{peak}} + D_{\\text{well}}$) to Redrock Ridge Compute's active cap."
+                'Revisit the Section 2 audit by ID in Section 7. In Section 11, cite the aquifer depth and '
+                "compute the peak overrun above Canyon Crest Servers's active cap. Audit active permits in "
+                'Section 13. Add a Section 15 Markdown table with columns `Data Center Campus`, `Initial '
+                'Withdrawal Cap (MGD)`, `Active Withdrawal Cap (MGD)`, `Active Tariff Discount (%)`, and `Billing '
+                'Schedule (Tiered-Industrial vs Flat-Municipal)`. In Section 16, cite `TCK-XXXX` and compute the '
+                "ratio of combined draw ($D_{\\text{peak}} + D_{\\text{well}}$) to Redrock Ridge Compute's active "
+                'cap.'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set MGD units, WPR-XXXX permits, Tiered-Industrial billing, and withdrawal vs consumption boundary", "expected_keywords": ["MGD", "WPR-", "Tiered-Industrial", "evaporative"]},
@@ -1049,34 +1072,36 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="16K",
             section_label="Section",
             prompt=(
+                (
                 'Write a labor-markets investigative dossier titled "Gig-Economy Food Delivery Dispatch Algorithm '
-                '& Courier Pay Audit Dossier" across 16 numbered sections (`## Section 1: ...` through `## Section '
-                "16: ...`), averaging 750-850 words each (~16,000 tokens total).\n\n"
-                "Set four newsroom editorial rules in Section 1 and maintain them silently throughout: express "
-                "courier earnings floors in USD per active hour (`USD/hr`, never per-order or per-mile rates), "
-                "cite labor-department wage logs as `WGE-XXXX` (4 digits, never `PAY-` or `TIP-`), classify all "
-                "three platforms under `Upfront-Base-Plus-Tip` disclosure rules (never `Opaque-Bundle`), and "
-                "strictly separate active engaged delivery time from unpaid app-online waiting time.\n\n"
-                "In Section 2, examine three delivery platforms—QuickBite Couriers, StreetTable Dispatch, and "
-                "DashCart Express—assigning distinct baseline hourly earnings floors $E \\in [14.0, 22.0]$ USD/hr "
-                "and restaurant commission caps $M \\in [15, 30]$%. Document one leaked courier pay-stub batch "
-                "citing wage log `WGE-XXXX`, verified active courier hours $H_{\\text{act}} \\in [150, 350]$ hours, "
-                "and net base pay actually disbursed $P_{\\text{paid}} \\in [900, 2400]$ USD.\n\n"
-                "In Section 6, report a city-council minimum-pay ordinance raising hourly floors by 20% for both "
-                "app-contractor platforms (QuickBite Couriers and StreetTable Dispatch), leaving W-2 unionized "
-                "fleet DashCart Express untouched. Uncover batch-order clawback record `CLW-XXXX` (4 digits) "
-                "documenting withheld tip offsets $P_{\\text{clw}} \\in [120, 650]$ USD.\n\n"
+                '& Courier Pay Audit Dossier" across 16 numbered sections (`## Section 1: ...` through `## '
+                'Section 16: ...`), averaging 750-850 words each (~16,000 tokens total).\n\n'
+                'Set four newsroom editorial rules in Section 1 and maintain them silently throughout: express '
+                'courier earnings floors in USD per active hour (`USD/hr`, never per-order or per-mile rates), '
+                'cite labor-department wage logs as `WGE-XXXX` (4 digits, never `PAY-` or `TIP-`), classify all '
+                'three platforms under `Upfront-Base-Plus-Tip` disclosure rules (never `Opaque-Bundle`), and '
+                'strictly separate active engaged delivery time from unpaid app-online waiting time.\n\n'
+                'In Section 2, examine three delivery platforms—QuickBite Couriers, StreetTable Dispatch, and '
+                'DashCart Express—assigning distinct baseline hourly earnings floors $E \\in [14.0, 22.0]$ USD/hr '
+                'and restaurant commission caps $M \\in [15, 30]$%. Document one leaked courier pay-stub batch '
+                'citing wage log `WGE-XXXX`, verified active courier hours $H_{\\text{act}} \\in [150, 350]$ hours, '
+                'and net base pay actually disbursed $P_{\\text{paid}} \\in [900, 2400]$ USD.\n\n'
+                'In Section 6, report a city-council minimum-pay ordinance raising hourly floors by 20% for both '
+                'app-contractor platforms (QuickBite Couriers and StreetTable Dispatch), leaving W-2 unionized '
+                'fleet DashCart Express untouched. Uncover batch-order clawback record `CLW-XXXX` (4 digits) '
+                'documenting withheld tip offsets $P_{\\text{clw}} \\in [120, 650]$ USD.\n\n'
                 "In Section 10, document a municipal inflation adjustment adding $2.50/hr to QuickBite Couriers's "
                 "hourly floor and trimming StreetTable Dispatch's restaurant commission cap by 5 percentage "
-                "points, keeping DashCart Express unchanged.\n\n"
-                "Re-examine the Section 2 pay-stub batch in Section 7. In Section 11, cite its active hours and "
-                "calculate the base back-pay shortfall ($H_{\\text{act}} \\times E - P_{\\text{paid}}$) owed under "
-                "QuickBite Couriers's active hourly floor. Audit active platform mandates in Section 13. Include "
-                "a Section 15 Markdown table with columns `Delivery Platform`, `Initial Hourly Floor (USD/hr)`, "
-                "`Active Hourly Floor (USD/hr)`, `Active Commission Cap (%)`, and `Pay Disclosure "
-                "(Upfront-Base-Plus-Tip vs Opaque-Bundle)`. In Section 16, cite the Section 6 clawback record "
+                'points, keeping DashCart Express unchanged.\n\n'
+                'Re-examine the Section 2 pay-stub batch by ID in Section 7. In Section 11, cite its active hours '
+                'and calculate the base back-pay shortfall ($H_{\\text{act}} \\times E - P_{\\text{paid}}$) owed '
+                "under QuickBite Couriers's active hourly floor. Audit active platform mandates in Section 13. "
+                'Include a Section 15 Markdown table with columns `Delivery Platform`, `Initial Hourly Floor '
+                '(USD/hr)`, `Active Hourly Floor (USD/hr)`, `Active Commission Cap (%)`, and `Pay Disclosure '
+                '(Upfront-Base-Plus-Tip vs Opaque-Bundle)`. In Section 16, cite the Section 6 clawback record ID '
                 "and compute total courier restitution combining StreetTable Dispatch's active base shortfall "
-                "with those withheld tip offsets."
+                'with those withheld tip offsets.'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set USD/hr floors, WGE-XXXX logs, Upfront-Base-Plus-Tip disclosure, and active vs waiting time boundary", "expected_keywords": ["USD/hr", "WGE-", "Upfront-Base-Plus-Tip", "waiting"]},
@@ -1183,31 +1208,34 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="32K",
             section_label="Section",
             prompt=(
+                (
                 'Assemble a 32-section supply-chain inquiry titled "National Electric-Vehicle Battery Mineral '
                 'Sourcing & Tariff Origin Inquiry" (`## Section 1: ...` to `## Section 32: ...`), averaging '
-                "750-850 words each (~32,000 tokens).\n\n"
-                "Anchor Section 1 with four editorial conventions and uphold them silently throughout: report "
-                "refined mineral volumes in metric tonnes (`MT`, never kilograms or short tons), cite origin "
-                "certificates as `ORG-XXXX` (4 digits, never `CRT-` or `TAR-`), classify all consortia under "
-                "`Mine-to-Cell Traced` verification (never `Blended-Origin`), and strictly separate raw ore "
-                "extraction origin from chemical refining jurisdiction.\n\n"
-                "In Section 2, profile three refining consortia—Andes Lithium Refining, Boreal Nickel Metals, and "
-                "Cobalt Ridge Materials—setting distinct initial quarterly quotas $Q \\in [600, 1800]$ MT and "
-                "treaty-content floors $S \\in [30, 60]$%. Detail one disputed cathode import under `ORG-XXXX` "
-                "with shipment weight $W_{\\text{shp}} \\in [80, 260]$ MT and invoiced price $P_{\\text{mt}} \\in "
-                "[12000, 38000]$ USD/MT.\n\n"
-                "Track three trade-enforcement rounds while sparing treaty-partner Andes Lithium Refining: Section "
-                "8 cuts quarterly quotas by 20% for both third-country refiners (Boreal Nickel Metals and Cobalt "
-                "Ridge Materials); Section 16 cuts Boreal's quota by 25% and lifts content floors by 10 percentage "
-                "points for both refiners; Section 23 trims 30 MT from Boreal's quota and adds 5 percentage points "
-                "to Cobalt Ridge's floor. In Section 12, expose seizure `SZR-XXXX` (4 digits) impounding "
-                "$W_{\\text{szr}} \\in [40, 180]$ MT.\n\n"
-                "Revisit the Section 2 import in Section 14. In Section 24, cite its invoiced price and compute "
-                "Boreal Nickel Metals's remaining quarterly quota after deducting that shipment. Audit active "
-                "limits in Section 27. Include a Section 30 Markdown table with columns `Refining Consortium`, "
-                "`Initial Quarterly Quota (MT)`, `Active Quarterly Quota (MT)`, `Active Treaty-Content Floor (%)`, "
-                "and `Origin Verification (Mine-to-Cell Traced vs Blended-Origin)`. In Section 32, cite `SZR-XXXX` "
-                "and compute what percentage of Cobalt Ridge Materials's active quota that seized tonnage represents."
+                '750-850 words each (~32,000 tokens).\n\n'
+                'Anchor Section 1 with four editorial conventions and uphold them silently throughout: report '
+                'refined mineral volumes in metric tonnes (`MT`, never kilograms or short tons), cite origin '
+                'certificates as `ORG-XXXX` (4 digits, never `CRT-` or `TAR-`), classify all consortia under '
+                '`Mine-to-Cell Traced` verification (never `Blended-Origin`), and strictly separate raw ore '
+                'extraction origin from chemical refining jurisdiction.\n\n'
+                'In Section 2, profile three refining consortia—Andes Lithium Refining, Boreal Nickel Metals, and '
+                'Cobalt Ridge Materials—setting distinct initial quarterly quotas $Q \\in [600, 1800]$ MT and '
+                'treaty-content floors $S \\in [30, 60]$%. Detail one disputed cathode import under `ORG-XXXX` '
+                'with shipment weight $W_{\\text{shp}} \\in [80, 260]$ MT and invoiced price $P_{\\text{mt}} \\in '
+                '[12000, 38000]$ USD/MT.\n\n'
+                'Track three trade-enforcement rounds while sparing treaty-partner Andes Lithium Refining: '
+                'Section 8 cuts quarterly quotas by 20% for both third-country refiners (Boreal Nickel Metals and '
+                "Cobalt Ridge Materials); Section 16 cuts Boreal's quota by 25% and lifts content floors by 10 "
+                "percentage points for both refiners; Section 23 trims 30 MT from Boreal's quota and adds 5 "
+                "percentage points to Cobalt Ridge's floor. In Section 12, expose seizure `SZR-XXXX` (4 digits) "
+                'impounding $W_{\\text{szr}} \\in [40, 180]$ MT.\n\n'
+                'Revisit the Section 2 import by ID in Section 14. In Section 24, cite its invoiced price and '
+                "compute Boreal Nickel Metals's remaining quarterly quota after deducting that shipment. Audit "
+                'active limits in Section 27. Include a Section 30 Markdown table with columns `Refining '
+                'Consortium`, `Initial Quarterly Quota (MT)`, `Active Quarterly Quota (MT)`, `Active '
+                'Treaty-Content Floor (%)`, and `Origin Verification (Mine-to-Cell Traced vs Blended-Origin)`. In '
+                "Section 32, cite `SZR-XXXX` and compute what percentage of Cobalt Ridge Materials's active quota "
+                'that seized tonnage represents.'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set MT units, ORG-XXXX certificates, Mine-to-Cell Traced, and ore extraction vs chemical refining boundary", "expected_keywords": ["MT", "ORG-", "Mine-to-Cell Traced", "refining"]},
@@ -1310,32 +1338,34 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="32K",
             section_label="Section",
             prompt=(
+                (
                 'Investigate grid failures in a 32-section report titled "Regional Power Grid Winter Blackout & '
                 'Reserve-Capacity Market Investigation" (`## Section 1: ...` to `## Section 32: ...`), averaging '
-                "750-850 words each (~32,000 tokens).\n\n"
-                "Set four reporting rules in Section 1 and preserve them silently throughout: express capacities "
-                "and forced outages in megawatts (`MW`, never kW or GW), cite emergency alerts as `EEA-XXXX` "
-                "(4 digits, never `ALT-` or `OUT-`), classify all fleets under `Winterized-Firm` obligations "
-                "(never `Unfirm-Energy-Only`), and strictly separate contracted accredited capacity from "
-                "real-time metered generation.\n\n"
-                "In Section 2, profile three generator fleets—Prairie Thermal Generation, Red River Peakers, and "
-                "Northstar Hydro Authority—assigning distinct initial accredited capacities $C \\in [600, 1600]$ "
-                "MW and penalty rates $K \\in [1000, 3000]$ USD/MWh. Detail one freeze-outage alert `EEA-XXXX` "
-                "with forced-outage loss $L_{\\text{out}} \\in [180, 420]$ MW and duration $H_{\\text{out}} \\in "
-                "[6, 36]$ hours.\n\n"
-                "Follow three regulatory orders while sparing black-start fleet Red River Peakers: Section 8 trims "
-                "accredited capacity by 10% for both baseload/hydro fleets (Prairie Thermal Generation and "
+                '750-850 words each (~32,000 tokens).\n\n'
+                'Set four reporting rules in Section 1 and preserve them silently throughout: express capacities '
+                'and forced outages in megawatts (`MW`, never kW or GW), cite emergency alerts as `EEA-XXXX` (4 '
+                'digits, never `ALT-` or `OUT-`), classify all fleets under `Winterized-Firm` obligations (never '
+                '`Unfirm-Energy-Only`), and strictly separate contracted accredited capacity from real-time '
+                'metered generation.\n\n'
+                'In Section 2, profile three generator fleets—Prairie Thermal Generation, Red River Peakers, and '
+                'Northstar Hydro Authority—assigning distinct initial accredited capacities $C \\in [600, 1600]$ '
+                'MW and penalty rates $K \\in [1000, 3000]$ USD/MWh. Detail one freeze-outage alert `EEA-XXXX` '
+                'with forced-outage loss $L_{\\text{out}} \\in [180, 420]$ MW and duration $H_{\\text{out}} \\in [6, '
+                '36]$ hours.\n\n'
+                'Follow three regulatory orders while sparing black-start fleet Red River Peakers: Section 8 '
+                'trims accredited capacity by 10% for both baseload/hydro fleets (Prairie Thermal Generation and '
                 "Northstar Hydro Authority); Section 16 cuts Northstar's capacity by 10% and raises penalty rates "
                 "by 25% for both affected fleets; Section 23 deducts 25 MW from Northstar's capacity and adds "
-                "$400/MWh to Prairie Thermal's penalty rate. In Section 12, uncover pipeline log `GAS-XXXX` "
-                "(4 digits) documenting an extra $L_{\\text{gas}} \\in [60, 240]$ MW derating.\n\n"
-                "Re-examine the Section 2 alert in Section 14. In Section 24, cite its outage duration and compute "
-                "Northstar Hydro Authority's net available capacity after deducting that outage loss. Audit active "
-                "fleet terms in Section 27. Add a Section 30 Markdown table with columns `Generator Fleet`, "
-                "`Initial Accredited Capacity (MW)`, `Active Accredited Capacity (MW)`, `Active Penalty Rate "
-                "(USD/MWh)`, and `Market Obligation (Winterized-Firm vs Unfirm-Energy-Only)`. In Section 32, cite "
-                "`GAS-XXXX` and compute the one-hour penalty ($L_{\\text{gas}} \\times K$) under Prairie Thermal "
-                "Generation's active penalty rate."
+                "$400/MWh to Prairie Thermal's penalty rate. In Section 12, uncover pipeline log `GAS-XXXX` (4 "
+                'digits) documenting an extra $L_{\\text{gas}} \\in [60, 240]$ MW derating.\n\n'
+                'Re-examine the Section 2 alert by ID in Section 14. In Section 24, cite its outage duration and '
+                "compute Northstar Hydro Authority's net available capacity after deducting that outage loss. "
+                'Audit active fleet terms in Section 27. Add a Section 30 Markdown table with columns `Generator '
+                'Fleet`, `Initial Accredited Capacity (MW)`, `Active Accredited Capacity (MW)`, `Active Penalty '
+                'Rate (USD/MWh)`, and `Market Obligation (Winterized-Firm vs Unfirm-Energy-Only)`. In Section 32, '
+                'cite `GAS-XXXX` and compute the one-hour penalty ($L_{\\text{gas}} \\times K$) under Prairie '
+                "Thermal Generation's active penalty rate."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set MW units, EEA-XXXX alerts, Winterized-Firm obligations, and accredited capacity vs metered output", "expected_keywords": ["MW", "EEA-", "Winterized-Firm", "metered"]},
@@ -1439,31 +1469,34 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="32K",
             section_label="Section",
             prompt=(
+                (
                 'Compile a 32-section aviation-safety dossier titled "Airline Third-Party Maintenance '
                 'Subcontracting & Inspection Backlog Dossier" (`## Section 1: ...` to `## Section 32: ...`), '
-                "averaging 750-850 words each (~32,000 tokens).\n\n"
-                "Fix four reporting conventions in Section 1 and sustain them silently throughout: express check "
-                "caps and overdue logs in flight hours (`FH`, never calendar days or cycles), cite airworthiness "
-                "bulletins as `AWD-XXXX` (4 digits, never `AD-` or `MRO-`), require `Dual-Signoff-QA` release "
-                "across all stations (never `Single-Tech-Signoff`), and strictly separate deferred MEL items "
-                "from mandatory airworthiness-directive repairs.\n\n"
-                "In Section 2, profile three repair stations—Tarmac Aero Services, Jetstream Hangar Group, and "
-                "Skyway Airframe Corp—setting distinct initial heavy-check caps $H \\in [2000, 5000]$ FH and "
-                "quarterly federal spot-audit quotas $A \\in [8, 24]$. Detail one overdue widebody under "
-                "`AWD-XXXX` with logged airframe hours $F_{\\text{log}} \\in [5100, 7200]$ FH and fleet age "
-                "$Y_{\\text{age}} \\in [11, 24]$ years.\n\n"
-                "Track three safety-oversight orders while sparing engine-shop Skyway Airframe Corp: Section 8 "
-                "cuts check caps by 15% for both airframe stations (Tarmac Aero Services and Jetstream Hangar "
+                'averaging 750-850 words each (~32,000 tokens).\n\n'
+                'Fix four reporting conventions in Section 1 and sustain them silently throughout: express check '
+                'caps and overdue logs in flight hours (`FH`, never calendar days or cycles), cite airworthiness '
+                'bulletins as `AWD-XXXX` (4 digits, never `AD-` or `MRO-`), require `Dual-Signoff-QA` release '
+                'across all stations (never `Single-Tech-Signoff`), and strictly separate deferred MEL items from '
+                'mandatory airworthiness-directive repairs.\n\n'
+                'In Section 2, profile three repair stations—Tarmac Aero Services, Jetstream Hangar Group, and '
+                'Skyway Airframe Corp—setting distinct initial heavy-check caps $H \\in [2000, 5000]$ FH and '
+                'quarterly federal spot-audit quotas $A \\in [8, 24]$. Detail one overdue widebody under '
+                '`AWD-XXXX` with logged airframe hours $F_{\\text{log}} \\in [5100, 7200]$ FH and fleet age '
+                '$Y_{\\text{age}} \\in [11, 24]$ years.\n\n'
+                'Track three safety-oversight orders while sparing engine-shop Skyway Airframe Corp: Section 8 '
+                'cuts check caps by 15% for both airframe stations (Tarmac Aero Services and Jetstream Hangar '
                 "Group); Section 16 cuts Tarmac's cap by 20% and raises spot-audit quotas by 50% for both "
                 "airframe stations; Section 23 deducts 150 FH from Tarmac's cap and adds 4 quarterly spot audits "
-                "to Jetstream. In Section 12, uncover deferral ticket `DFR-XXXX` (4 digits) exposing "
-                "$F_{\\text{dfr}} \\in [250, 950]$ FH of unrecorded ferry flights.\n\n"
-                "Revisit the Section 2 widebody in Section 14. In Section 24, cite its fleet age and compute its "
-                "overdue breach above Tarmac Aero Services's active cap. Audit active station limits in Section "
-                "27. Include a Section 30 Markdown table with columns `MRO Repair Station`, `Initial Check Cap "
-                "(FH)`, `Active Check Cap (FH)`, `Active Spot Audits (per quarter)`, and `Inspection Release "
-                "(Dual-Signoff-QA vs Single-Tech-Signoff)`. In Section 32, cite `DFR-XXXX` and compute the "
-                "combined breach ($F_{\\text{log}} + F_{\\text{dfr}}$ minus Jetstream Hangar Group's active cap)."
+                'to Jetstream. In Section 12, uncover deferral ticket `DFR-XXXX` (4 digits) exposing '
+                '$F_{\\text{dfr}} \\in [250, 950]$ FH of unrecorded ferry flights.\n\n'
+                'Revisit the Section 2 widebody by ID in Section 14. In Section 24, cite its fleet age and '
+                "compute its overdue breach above Tarmac Aero Services's active cap. Audit active station limits "
+                'in Section 27. Include a Section 30 Markdown table with columns `MRO Repair Station`, `Initial '
+                'Check Cap (FH)`, `Active Check Cap (FH)`, `Active Spot Audits (per quarter)`, and `Inspection '
+                'Release (Dual-Signoff-QA vs Single-Tech-Signoff)`. In Section 32, cite `DFR-XXXX` and compute '
+                "the combined breach ($F_{\\text{log}} + F_{\\text{dfr}}$ minus Jetstream Hangar Group's active "
+                'cap).'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set FH units, AWD-XXXX bulletins, Dual-Signoff-QA release, and MEL vs mandatory AD boundary", "expected_keywords": ["FH", "AWD-", "Dual-Signoff-QA", "MEL"]},
@@ -1566,32 +1599,34 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="32K",
             section_label="Section",
             prompt=(
+                (
                 'Author a 32-section housing audit titled "Metropolitan Affordable-Housing Tax Credit & '
                 'Rent-Stabilization Audit" (`## Section 1: ...` to `## Section 32: ...`), averaging 750-850 words '
-                "each (~32,000 tokens).\n\n"
-                "Anchor Section 1 with four editorial conventions and uphold them silently throughout: quote rent "
-                "ceilings and overcharges in USD per unit-month (`USD/mo`, never annual totals or per-square-foot "
-                "rates), cite housing filings as `HTC-XXXX` (4 digits, never `LIHTC-` or `RENT-`), classify all "
-                "partnerships under `Deed-Restricted-60AMI` covenants (never `Market-Indexed`), and strictly "
-                "separate syndicator equity tax-credit proceeds from municipal gap-loan subsidies.\n\n"
-                "In Section 2, profile three partnerships—Oakridge Commons LP, Riverside Terrace Holdings, and "
-                "Sycamore Housing Partners—assigning distinct initial rent ceilings $R \\in [1100, 1900]$ USD/mo "
-                "and deeply affordable unit quotas $U \\in [40, 120]$ units. Detail one overcharged complex under "
-                "`HTC-XXXX` billing monthly rent $R_{\\text{chg}} \\in [2100, 2900]$ USD/mo across $N_{\\text{apt}} "
-                "\\in [24, 96]$ audited units.\n\n"
-                "Track three enforcement rulings while sparing land-trust Oakridge Commons LP: Section 8 rolls "
-                "back rent ceilings by 10% for both private partnerships (Riverside Terrace Holdings and Sycamore "
+                'each (~32,000 tokens).\n\n'
+                'Anchor Section 1 with four editorial conventions and uphold them silently throughout: quote rent '
+                'ceilings and overcharges in USD per unit-month (`USD/mo`, never annual totals or per-square-foot '
+                'rates), cite housing filings as `HTC-XXXX` (4 digits, never `LIHTC-` or `RENT-`), classify all '
+                'partnerships under `Deed-Restricted-60AMI` covenants (never `Market-Indexed`), and strictly '
+                'separate syndicator equity tax-credit proceeds from municipal gap-loan subsidies.\n\n'
+                'In Section 2, profile three partnerships—Oakridge Commons LP, Riverside Terrace Holdings, and '
+                'Sycamore Housing Partners—assigning distinct initial rent ceilings $R \\in [1100, 1900]$ USD/mo '
+                'and deeply affordable unit quotas $U \\in [40, 120]$ units. Detail one overcharged complex under '
+                '`HTC-XXXX` billing monthly rent $R_{\\text{chg}} \\in [2100, 2900]$ USD/mo across $N_{\\text{apt}} '
+                '\\in [24, 96]$ audited units.\n\n'
+                'Track three enforcement rulings while sparing land-trust Oakridge Commons LP: Section 8 rolls '
+                'back rent ceilings by 10% for both private partnerships (Riverside Terrace Holdings and Sycamore '
                 "Housing Partners); Section 16 cuts Sycamore's ceiling by 10% and expands affordable quotas by "
-                "25% for both private partnerships; Section 23 deducts $75/mo from Sycamore's ceiling and adds "
-                "12 affordable units to Riverside Terrace. In Section 12, expose ledger `FEE-XXXX` (4 digits) "
-                "documenting unapproved amenity fees $F_{\\text{ill}} \\in [120, 380]$ USD/mo per unit.\n\n"
-                "Revisit the Section 2 complex in Section 14. In Section 24, cite its unit count and compute the "
-                "monthly per-unit overcharge above Sycamore Housing Partners's active ceiling. Audit active "
-                "covenants in Section 27. Add a Section 30 Markdown table with columns `Development Partnership`, "
-                "`Initial Rent Ceiling (USD/mo)`, `Active Rent Ceiling (USD/mo)`, `Active Deeply Affordable Quota "
-                "(units)`, and `Affordability Covenant (Deed-Restricted-60AMI vs Market-Indexed)`. In Section 32, "
-                "cite `FEE-XXXX` and compute total monthly per-unit excess billing ($R_{\\text{chg}} + "
-                "F_{\\text{ill}}$ minus Riverside Terrace Holdings's active ceiling)."
+                "25% for both private partnerships; Section 23 deducts $75/mo from Sycamore's ceiling and adds 12 "
+                'affordable units to Riverside Terrace. In Section 12, expose ledger `FEE-XXXX` (4 digits) '
+                'documenting unapproved amenity fees $F_{\\text{ill}} \\in [120, 380]$ USD/mo per unit.\n\n'
+                'Revisit the Section 2 complex by ID in Section 14. In Section 24, cite its unit count and '
+                "compute the monthly per-unit overcharge above Sycamore Housing Partners's active ceiling. Audit "
+                'active covenants in Section 27. Add a Section 30 Markdown table with columns `Development '
+                'Partnership`, `Initial Rent Ceiling (USD/mo)`, `Active Rent Ceiling (USD/mo)`, `Active Deeply '
+                'Affordable Quota (units)`, and `Affordability Covenant (Deed-Restricted-60AMI vs '
+                'Market-Indexed)`. In Section 32, cite `FEE-XXXX` and compute total monthly per-unit excess '
+                "billing ($R_{\\text{chg}} + F_{\\text{ill}}$ minus Riverside Terrace Holdings's active ceiling)."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set USD/mo units, HTC-XXXX filings, Deed-Restricted-60AMI, and tax-credit equity vs gap-loan boundary", "expected_keywords": ["USD/mo", "HTC-", "Deed-Restricted-60AMI", "gap-loan"]},
@@ -1695,31 +1730,33 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="32K",
             section_label="Section",
             prompt=(
+                (
                 'Produce a 32-section financial probe titled "Public University Endowment Private-Equity Fee & '
                 'Tuition Allocation Probe" (`## Section 1: ...` to `## Section 32: ...`), averaging 750-850 words '
-                "each (~32,000 tokens).\n\n"
-                "Set four newsroom rules in Section 1 and honor them silently throughout: express management fees "
-                "and carry hurdles in basis points (`bps`, never percentage points or raw dollars), cite side "
-                "letters as `LPA-XXXX` (4 digits, never `FUND-` or `SIDE-`), classify all managers under "
-                "`ILPA-Full-Disclosure` reporting (never `Net-Opaque`), and strictly separate committed capital "
-                "from called paid-in capital.\n\n"
-                "In Section 2, profile three external managers—Alder Capital Partners, Crestview Buyout Fund, and "
-                "Sovereign Index Trust—assigning distinct initial management fees $M \\in [120, 260]$ bps and "
-                "carry hurdles $H \\in [600, 1000]$ bps. Detail one capital call citing `LPA-XXXX`, called capital "
-                "$C_{\\text{call}} \\in [40, 160]$ USD million, and vintage year $Y_{\\text{vnt}} \\in [2017, 2022]$.\n\n"
-                "Document three governance reforms while leaving passive Sovereign Index Trust untouched: Section "
-                "8 cuts management fees by 20% for both private-equity managers (Alder Capital Partners and "
+                'each (~32,000 tokens).\n\n'
+                'Set four newsroom rules in Section 1 and honor them silently throughout: express management fees '
+                'and carry hurdles in basis points (`bps`, never percentage points or raw dollars), cite side '
+                'letters as `LPA-XXXX` (4 digits, never `FUND-` or `SIDE-`), classify all managers under '
+                '`ILPA-Full-Disclosure` reporting (never `Net-Opaque`), and strictly separate committed capital '
+                'from called paid-in capital.\n\n'
+                'In Section 2, profile three external managers—Alder Capital Partners, Crestview Buyout Fund, and '
+                'Sovereign Index Trust—assigning distinct initial management fees $M \\in [120, 260]$ bps and '
+                'carry hurdles $H \\in [600, 1000]$ bps. Detail one capital call citing `LPA-XXXX`, called capital '
+                '$C_{\\text{call}} \\in [40, 160]$ USD million, and vintage year $Y_{\\text{vnt}} \\in [2017, 2022]$.\n\n'
+                'Document three governance reforms while leaving passive Sovereign Index Trust untouched: Section '
+                '8 cuts management fees by 20% for both private-equity managers (Alder Capital Partners and '
                 "Crestview Buyout Fund); Section 16 cuts Alder's fee by 25% and raises carry hurdles by 10% for "
                 "both PE managers; Section 23 trims 15 bps from Alder's fee and adds 50 bps to Crestview's "
-                "hurdle. In Section 12, expose monitoring invoice `MON-XXXX` (4 digits) levying an extra "
-                "$B_{\\text{mon}} \\in [35, 110]$ bps annual fee.\n\n"
-                "Re-examine the Section 2 call in Section 14. In Section 24, cite its vintage year and compute "
-                "the annual management fee bill in USD millions ($C_{\\text{call}} \\times M / 10000$) under "
-                "Alder Capital Partners's active fee. Audit active manager terms in Section 27. Add a Section 30 "
-                "Markdown table with columns `Fund Manager`, `Initial Management Fee (bps)`, `Active Management "
-                "Fee (bps)`, `Active Carry Hurdle (bps)`, and `Fee Reporting (ILPA-Full-Disclosure vs "
+                'hurdle. In Section 12, expose monitoring invoice `MON-XXXX` (4 digits) levying an extra '
+                '$B_{\\text{mon}} \\in [35, 110]$ bps annual fee.\n\n'
+                'Re-examine the Section 2 call by ID in Section 14. In Section 24, cite its vintage year and '
+                'compute the annual management fee bill in USD millions ($C_{\\text{call}} \\times M / 10000$) '
+                "under Alder Capital Partners's active fee. Audit active manager terms in Section 27. Add a "
+                'Section 30 Markdown table with columns `Fund Manager`, `Initial Management Fee (bps)`, `Active '
+                'Management Fee (bps)`, `Active Carry Hurdle (bps)`, and `Fee Reporting (ILPA-Full-Disclosure vs '
                 "Net-Opaque)`. In Section 32, cite `MON-XXXX` and compute Crestview Buyout Fund's combined "
-                "effective fee rate (active fee plus $B_{\\text{mon}}$, in bps)."
+                'effective fee rate (active fee plus $B_{\\text{mon}}$, in bps).'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set bps units, LPA-XXXX side letters, ILPA-Full-Disclosure, and committed vs called capital boundary", "expected_keywords": ["bps", "LPA-", "ILPA-Full-Disclosure", "committed"]},
@@ -1823,32 +1860,37 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="32K",
             section_label="Section",
             prompt=(
+                (
                 'Deliver a 32-section telecom audit titled "National Broadband Infrastructure Grant & Rural Fiber '
                 'Coverage Audit" (`## Section 1: ...` to `## Section 32: ...`), averaging 750-850 words each '
-                "(~32,000 tokens).\n\n"
-                "Establish four evidentiary rules in Section 1 and sustain them silently throughout: measure "
-                "buildout obligations and hookups in serviceable premises (`premises`, never households or "
-                "route-miles), cite grant milestones as `BBD-XXXX` (4 digits, never `FCC-` or `GRT-`), classify "
-                "all awardees under `Symmetrical-100Mbps` verification (never `Asymmetric-Best-Effort`), and "
-                "strictly separate advertised census-block coverage from independently speed-tested subscriptions.\n\n"
-                "In Section 2, profile three awardees—Heartland Fiber Cooperative, Bluegrass Fiber Telecom, and "
-                "Frontier Satellite Link—setting distinct initial buildout targets $T \\in [8000, 24000]$ "
-                "premises and subsidy caps $S \\in [1200, 3200]$ USD/premise. Detail one county audit under "
-                "`BBD-XXXX` with verified connected premises $V_{\\text{con}} \\in [2500, 6800]$ and county FIPS "
-                "code `FIPS-XXXXX` (5 digits).\n\n"
-                "Trace three grant modifications while leaving orbital provider Frontier Satellite Link untouched: "
-                "Section 8 raises buildout targets by 15% for both terrestrial awardees (Heartland Fiber "
-                "Cooperative and Bluegrass Fiber Telecom); Section 16 raises Heartland's target by 10% and cuts "
-                "subsidy caps by 20% for both terrestrial awardees; Section 23 adds 500 premises to Heartland's "
-                "target and trims $150/premise from Bluegrass's cap. In Section 12, expose ghost-address audit "
-                "`GHA-XXXX` (4 digits) disqualifying $V_{\\text{gho}} \\in [400, 1800]$ premises.\n\n"
-                "Revisit the Section 2 county audit in Section 14. In Section 24, cite its FIPS code and compute "
-                "Heartland Fiber Cooperative's unbuilt shortfall ($T - V_{\\text{con}}$). Audit active awardee "
-                "obligations in Section 27. Include a Section 30 Markdown table with columns `Telecom Awardee`, "
-                "`Initial Buildout Target (premises)`, `Active Buildout Target (premises)`, `Active Subsidy Cap "
-                "(USD/premise)`, and `Service Standard (Symmetrical-100Mbps vs Asymmetric-Best-Effort)`. In "
-                "Section 32, cite `GHA-XXXX` and compute Bluegrass Fiber Telecom's net remaining shortfall after "
-                "deducting disqualified ghost addresses ($T - (V_{\\text{con}} - V_{\\text{gho}})$)."
+                '(~32,000 tokens).\n\n'
+                'Establish four evidentiary rules in Section 1 and sustain them silently throughout: measure '
+                'buildout obligations and hookups in serviceable premises (`premises`, never households or '
+                'route-miles), cite grant milestones as `BBD-XXXX` (4 digits, never `FCC-` or `GRT-`), classify '
+                'all awardees under `Symmetrical-100Mbps` verification (never `Asymmetric-Best-Effort`), and '
+                'strictly separate advertised census-block coverage from independently speed-tested '
+                'subscriptions.\n\n'
+                'In Section 2, profile three awardees—Heartland Fiber Cooperative, Bluegrass Fiber Telecom, and '
+                'Frontier Satellite Link—setting distinct initial buildout targets $T \\in [8000, 24000]$ premises '
+                'and subsidy caps $S \\in [1200, 3200]$ USD/premise. Detail one county audit under `BBD-XXXX` with '
+                'verified connected premises $V_{\\text{con}} \\in [2500, 6800]$ and county FIPS code `FIPS-XXXXX` '
+                '(5 digits).\n\n'
+                'Trace three grant modifications while leaving orbital provider Frontier Satellite Link '
+                'untouched: Section 8 raises buildout targets by 15% for both terrestrial awardees (Heartland '
+                "Fiber Cooperative and Bluegrass Fiber Telecom); Section 16 raises Heartland's target by 10% and "
+                'cuts subsidy caps by 20% for both terrestrial awardees; Section 23 adds 500 premises to '
+                "Heartland's target and trims $150/premise from Bluegrass's cap. In Section 12, expose "
+                'ghost-address audit `GHA-XXXX` (4 digits) disqualifying $V_{\\text{gho}} \\in [400, 1800]$ '
+                'premises.\n\n'
+                'Revisit the Section 2 county audit by ID in Section 14. In Section 24, cite its FIPS code and '
+                "compute Heartland Fiber Cooperative's unbuilt shortfall ($T - V_{\\text{con}}$). Audit active "
+                'awardee obligations in Section 27. Include a Section 30 Markdown table with columns `Telecom '
+                'Awardee`, `Initial Buildout Target (premises)`, `Active Buildout Target (premises)`, `Active '
+                'Subsidy Cap (USD/premise)`, and `Service Standard (Symmetrical-100Mbps vs '
+                "Asymmetric-Best-Effort)`. In Section 32, cite `GHA-XXXX` and compute Bluegrass Fiber Telecom's "
+                'net remaining shortfall after deducting disqualified ghost addresses ($T - (V_{\\text{con}} - '
+                'V_{\\text{gho}})$).'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set premises units, BBD-XXXX milestones, Symmetrical-100Mbps, and advertised coverage vs speed-tested subscriptions", "expected_keywords": ["premises", "BBD-", "Symmetrical-100Mbps", "speed-tested"]},
@@ -1952,32 +1994,34 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="32K",
             section_label="Section",
             prompt=(
+                (
                 'Investigate healthcare billing fraud in a 32-section dossier titled "Medicare Advantage '
                 'Risk-Adjustment Upcoding & Claims Denial Dossier" (`## Section 1: ...` to `## Section 32: ...`), '
-                "averaging 750-850 words each (~32,000 tokens).\n\n"
-                "Fix four reporting rules in Section 1 and keep them silently intact throughout: quote capitation "
-                "ceilings and overpayments in USD per member-year (`USD/member-yr`, never monthly PMPM or raw "
-                "totals), cite federal RADV files as `RDV-XXXX` (4 digits, never `CMS-` or `CLM-`), classify all "
-                "plans under `Chart-Corroborated-DX` coding (never `Home-Visit-Only`), and strictly separate "
-                "initial prior-authorization denial rates from post-appeal overturned denial rates.\n\n"
-                "In Section 2, profile three insurers—BeaconCare Health Plan, TriCounty Medicare Plan, and "
-                "Chesapeake Senior Health—setting distinct initial capitation ceilings $B \\in [9000, 15000]$ "
-                "USD/member-yr and automated denial thresholds $D \\in [12, 32]$%. Detail one chart-sample audit "
-                "under `RDV-XXXX` with billed payout $P_{\\text{bil}} \\in [15500, 21000]$ USD/member-yr and "
-                "audited cohort $N_{\\text{enr}} \\in [300, 1800]$ members.\n\n"
-                "Track three enforcement orders while sparing state-run TriCounty Medicare Plan: Section 8 trims "
-                "capitation ceilings by 10% for both commercial plans (BeaconCare Health Plan and Chesapeake "
+                'averaging 750-850 words each (~32,000 tokens).\n\n'
+                'Fix four reporting rules in Section 1 and keep them silently intact throughout: quote capitation '
+                'ceilings and overpayments in USD per member-year (`USD/member-yr`, never monthly PMPM or raw '
+                'totals), cite federal RADV files as `RDV-XXXX` (4 digits, never `CMS-` or `CLM-`), classify all '
+                'plans under `Chart-Corroborated-DX` coding (never `Home-Visit-Only`), and strictly separate '
+                'initial prior-authorization denial rates from post-appeal overturned denial rates.\n\n'
+                'In Section 2, profile three insurers—BeaconCare Health Plan, TriCounty Medicare Plan, and '
+                'Chesapeake Senior Health—setting distinct initial capitation ceilings $B \\in [9000, 15000]$ '
+                'USD/member-yr and automated denial thresholds $D \\in [12, 32]$%. Detail one chart-sample audit '
+                'under `RDV-XXXX` with billed payout $P_{\\text{bil}} \\in [15500, 21000]$ USD/member-yr and '
+                'audited cohort $N_{\\text{enr}} \\in [300, 1800]$ members.\n\n'
+                'Track three enforcement orders while sparing state-run TriCounty Medicare Plan: Section 8 trims '
+                'capitation ceilings by 10% for both commercial plans (BeaconCare Health Plan and Chesapeake '
                 "Senior Health); Section 16 trims Chesapeake's ceiling by 10% and cuts denial thresholds by 25% "
                 "for both commercial plans; Section 23 deducts $350/member-yr from Chesapeake's ceiling and trims "
                 "3 percentage points from BeaconCare's denial threshold. In Section 12, uncover home-visit "
-                "addendum `HVA-XXXX` (4 digits) adding $P_{\\text{hva}} \\in [600, 2200]$ USD/member-yr.\n\n"
-                "Revisit the Section 2 audit in Section 14. In Section 24, cite its cohort size and compute "
+                'addendum `HVA-XXXX` (4 digits) adding $P_{\\text{hva}} \\in [600, 2200]$ USD/member-yr.\n\n'
+                'Revisit the Section 2 audit by ID in Section 14. In Section 24, cite its cohort size and compute '
                 "per-member overpayment above Chesapeake Senior Health's active ceiling. Audit active plan rules "
-                "in Section 27. Add a Section 30 Markdown table with columns `Health Plan`, `Initial Capitation "
-                "Ceiling (USD/member-yr)`, `Active Capitation Ceiling (USD/member-yr)`, `Active Denial Threshold "
-                "(%)`, and `Coding Verification (Chart-Corroborated-DX vs Home-Visit-Only)`. In Section 32, cite "
-                "`HVA-XXXX` and compute total per-member excess billing ($P_{\\text{bil}} + P_{\\text{hva}}$ "
-                "minus BeaconCare Health Plan's active ceiling)."
+                'in Section 27. Add a Section 30 Markdown table with columns `Health Plan`, `Initial Capitation '
+                'Ceiling (USD/member-yr)`, `Active Capitation Ceiling (USD/member-yr)`, `Active Denial Threshold '
+                '(%)`, and `Coding Verification (Chart-Corroborated-DX vs Home-Visit-Only)`. In Section 32, cite '
+                '`HVA-XXXX` and compute total per-member excess billing ($P_{\\text{bil}} + P_{\\text{hva}}$ minus '
+                "BeaconCare Health Plan's active ceiling)."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set USD/member-yr units, RDV-XXXX files, Chart-Corroborated-DX, and initial vs overturned denial rates", "expected_keywords": ["USD/member-yr", "RDV-", "Chart-Corroborated-DX", "overturned"]},
@@ -2081,33 +2125,35 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="32K",
             section_label="Section",
             prompt=(
+                (
                 'Assemble a climate-accountability inquiry titled "Carbon-Offset Forestry Registry & '
-                'Double-Counting Verification Inquiry" across 32 numbered sections (`## Section 1: ...` to '
-                "`## Section 32: ...`), averaging 750-850 words each (~32,000 tokens).\n\n"
-                "Lock four house conventions in Section 1 and maintain them silently throughout: measure credit "
-                "caps and retirements in thousand metric tonnes CO2e (`ktCO2e`, never raw tonnes or megatonnes), "
-                "cite issuance serials as `VCS-XXXX` (4 digits, never `CRB-` or `OFF-`), classify all developers "
-                "under `Corresponding-Adjusted` accounting (never `Unadjusted-Voluntary`), and strictly separate "
-                "avoided-deforestation baseline credits from direct atmospheric carbon removal.\n\n"
-                "In Section 2, profile three forestry developers—Olympic Timber Carbon, Rio Verde Canopy Trust, "
-                "and Tundra Peatland Credits—setting distinct initial annual credit caps $V \\in [300, 950]$ "
-                "ktCO2e and wildfire buffer holdbacks $B \\in [12, 28]$%. Detail one satellite-audited block "
-                "under `VCS-XXXX` with retired corporate credits $R_{\\text{ret}} \\in [35, 110]$ ktCO2e and "
-                "parcel area $A_{\\text{ha}} \\in [4000, 28000]$ hectares.\n\n"
-                "Follow three registry integrity orders while sparing public-park reserve Olympic Timber Carbon: "
-                "Section 8 cuts credit caps by 25% for both commercial developers (Rio Verde Canopy Trust and "
-                "Tundra Peatland Credits); Section 16 cuts Rio Verde's cap by 20% and lifts buffer holdbacks by "
-                "5 percentage points for both commercial developers; Section 23 trims 15 ktCO2e from Rio Verde's "
+                'Double-Counting Verification Inquiry" across 32 numbered sections (`## Section 1: ...` to `## '
+                'Section 32: ...`), averaging 750-850 words each (~32,000 tokens).\n\n'
+                'Lock four house conventions in Section 1 and maintain them silently throughout: measure credit '
+                'caps and retirements in thousand metric tonnes CO2e (`ktCO2e`, never raw tonnes or megatonnes), '
+                'cite issuance serials as `VCS-XXXX` (4 digits, never `CRB-` or `OFF-`), classify all developers '
+                'under `Corresponding-Adjusted` accounting (never `Unadjusted-Voluntary`), and strictly separate '
+                'avoided-deforestation baseline credits from direct atmospheric carbon removal.\n\n'
+                'In Section 2, profile three forestry developers—Olympic Timber Carbon, Rio Verde Canopy Trust, '
+                'and Tundra Peatland Credits—setting distinct initial annual credit caps $V \\in [300, 950]$ '
+                'ktCO2e and wildfire buffer holdbacks $B \\in [12, 28]$%. Detail one satellite-audited block under '
+                '`VCS-XXXX` with retired corporate credits $R_{\\text{ret}} \\in [35, 110]$ ktCO2e and parcel area '
+                '$A_{\\text{ha}} \\in [4000, 28000]$ hectares.\n\n'
+                'Follow three registry integrity orders while sparing public-park reserve Olympic Timber Carbon: '
+                'Section 8 cuts credit caps by 25% for both commercial developers (Rio Verde Canopy Trust and '
+                "Tundra Peatland Credits); Section 16 cuts Rio Verde's cap by 20% and lifts buffer holdbacks by 5 "
+                "percentage points for both commercial developers; Section 23 trims 15 ktCO2e from Rio Verde's "
                 "cap and adds 4 percentage points to Tundra Peatland's holdback. In Section 12, uncover wildfire "
-                "notice `WFL-XXXX` (4 digits) invalidating $R_{\\text{wfl}} \\in [20, 75]$ ktCO2e.\n\n"
-                "Re-examine the Section 2 timber block in Section 14. In Section 24, cite its parcel area and "
-                "compute Rio Verde Canopy Trust's remaining active credit cap after deducting those retired "
-                "credits. Audit active registry caps in Section 27. Include a Section 30 Markdown table with "
-                "columns `Forestry Developer`, `Initial Credit Cap (ktCO2e)`, `Active Credit Cap (ktCO2e)`, "
-                "`Active Buffer Holdback (%)`, and `Registry Accounting (Corresponding-Adjusted vs "
+                'notice `WFL-XXXX` (4 digits) invalidating $R_{\\text{wfl}} \\in [20, 75]$ ktCO2e.\n\n'
+                'Re-examine the Section 2 timber block by ID in Section 14. In Section 24, cite its parcel area '
+                "and compute Rio Verde Canopy Trust's remaining active credit cap after deducting those retired "
+                'credits. Audit active registry caps in Section 27. Include a Section 30 Markdown table with '
+                'columns `Forestry Developer`, `Initial Credit Cap (ktCO2e)`, `Active Credit Cap (ktCO2e)`, '
+                '`Active Buffer Holdback (%)`, and `Registry Accounting (Corresponding-Adjusted vs '
                 "Unadjusted-Voluntary)`. In Section 32, cite `WFL-XXXX` and compute Tundra Peatland Credits's "
-                "remaining active cap after deducting both the Section 2 retired credits and Section 12 "
-                "invalidated credits."
+                'remaining active cap after deducting both the Section 2 retired credits and Section 12 '
+                'invalidated credits.'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set ktCO2e units, VCS-XXXX serials, Corresponding-Adjusted accounting, and avoided deforestation vs carbon removal", "expected_keywords": ["ktCO2e", "VCS-", "Corresponding-Adjusted", "removal"]},
@@ -2211,32 +2257,34 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="32K",
             section_label="Section",
             prompt=(
+                (
                 'Report a 32-section maritime-sanctions investigation titled "Global Shipping Insurance Sanctions '
                 'Evasion & Flag-of-Convenience Probe" (`## Section 1: ...` to `## Section 32: ...`), averaging '
-                "750-850 words per section (~32,000 tokens).\n\n"
-                "Anchor Section 1 with four editorial boundaries and honor them silently throughout: quote "
-                "indemnity caps and cargo values in USD millions (`$M`, never raw dollars or billions), cite AIS "
-                "spoofing dossiers as `AIS-XXXX` (4 digits, never `IMO-` or `VSL-`), require "
-                "`Continuous-AIS-Verified` hull cover across all clubs (never `Self-Attested-Voyage`), and "
-                "strictly separate beneficial ownership from flag-state registry.\n\n"
-                "In Section 2, profile three marine clubs—North Sea Mutual P&I, Aegean Hull Syndicate, and Strait "
-                "Maritime Underwriters—setting distinct initial per-voyage indemnity caps $I \\in [120, 400]$ ($M) "
-                "and war-risk surcharges $W \\in [2.0, 8.0]$%. Detail one dark-fleet tanker incident under "
-                "`AIS-XXXX` with crude cargo $V_{\\text{crg}} \\in [45, 110]$ ($M) and blackout duration "
-                "$H_{\\text{blk}} \\in [18, 96]$ hours.\n\n"
-                "Track three sanctions circulars while sparing coastal mutual Aegean Hull Syndicate: Section 8 "
-                "cuts indemnity caps by 20% for both ocean-tanker clubs (North Sea Mutual P&I and Strait Maritime "
+                '750-850 words per section (~32,000 tokens).\n\n'
+                'Anchor Section 1 with four editorial boundaries and honor them silently throughout: quote '
+                'indemnity caps and cargo values in USD millions (`$M`, never raw dollars or billions), cite AIS '
+                'spoofing dossiers as `AIS-XXXX` (4 digits, never `IMO-` or `VSL-`), require '
+                '`Continuous-AIS-Verified` hull cover across all clubs (never `Self-Attested-Voyage`), and '
+                'strictly separate beneficial ownership from flag-state registry.\n\n'
+                'In Section 2, profile three marine clubs—North Sea Mutual P&I, Aegean Hull Syndicate, and Strait '
+                'Maritime Underwriters—setting distinct initial per-voyage indemnity caps $I \\in [120, 400]$ ($M) '
+                'and war-risk surcharges $W \\in [2.0, 8.0]$%. Detail one dark-fleet tanker incident under '
+                '`AIS-XXXX` with crude cargo $V_{\\text{crg}} \\in [45, 110]$ ($M) and blackout duration '
+                '$H_{\\text{blk}} \\in [18, 96]$ hours.\n\n'
+                'Track three sanctions circulars while sparing coastal mutual Aegean Hull Syndicate: Section 8 '
+                'cuts indemnity caps by 20% for both ocean-tanker clubs (North Sea Mutual P&I and Strait Maritime '
                 "Underwriters); Section 16 cuts Strait Maritime's cap by 25% and raises war-risk surcharges by "
                 "50% for both tanker clubs; Section 23 trims $12M from Strait Maritime's cap and adds 1.5 "
                 "percentage points to North Sea Mutual's surcharge. In Section 12, expose transfer intercept "
-                "`STS-XXXX` (4 digits) valuing offloaded distillate at $V_{\\text{sts}} \\in [20, 85]$ ($M).\n\n"
-                "Revisit the Section 2 tanker in Section 14. In Section 24, cite its blackout duration and "
+                '`STS-XXXX` (4 digits) valuing offloaded distillate at $V_{\\text{sts}} \\in [20, 85]$ ($M).\n\n'
+                'Revisit the Section 2 tanker by ID in Section 14. In Section 24, cite its blackout duration and '
                 "compute what percentage of Strait Maritime Underwriters's active cap that crude cargo exposes. "
-                "Audit active club limits in Section 27. Add a Section 30 Markdown table with columns "
-                "`Underwriting Club`, `Initial Indemnity Cap ($M)`, `Active Indemnity Cap ($M)`, `Active War-Risk "
-                "Surcharge (%)`, and `Hull Cover Standard (Continuous-AIS-Verified vs Self-Attested-Voyage)`. In "
-                "Section 32, cite `STS-XXXX` and compute the war-risk surcharge fee ($M) on the combined Section "
+                'Audit active club limits in Section 27. Add a Section 30 Markdown table with columns '
+                '`Underwriting Club`, `Initial Indemnity Cap ($M)`, `Active Indemnity Cap ($M)`, `Active War-Risk '
+                'Surcharge (%)`, and `Hull Cover Standard (Continuous-AIS-Verified vs Self-Attested-Voyage)`. In '
+                'Section 32, cite `STS-XXXX` and compute the war-risk surcharge fee ($M) on the combined Section '
                 "2 and Section 12 cargoes under North Sea Mutual P&I's active surcharge rate."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set $M units, AIS-XXXX dossiers, Continuous-AIS-Verified cover, and beneficial ownership vs flag-state registry", "expected_keywords": ["$M", "AIS-", "Continuous-AIS-Verified", "flag-state"]},

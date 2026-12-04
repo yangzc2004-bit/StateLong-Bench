@@ -15,7 +15,7 @@ In Section 6, halve $c$ for every optimizer using a momentum buffer (leaving Van
 
 In Section 10, cut $c$ by another 20% for any momentum optimizer without second-moment adaptivity, and double $\lambda$ for Adam only, keeping Vanilla SGD untouched.
 
-Revisit the Section 2 quadratic in Section 7; compute its initial gradient norm and clipped Heavy-Ball gradient norm in Section 11. Audit all active hyperparameters in Section 13. Include a Section 15 Markdown table with columns `Optimizer`, `Initial Clipping Threshold c`, `Active Clipping Threshold c`, `Active Weight Decay lambda`, and `Mini-Batch Reduction (Mean vs Sum)`. In Section 16, resolve the Section 6 diagnostic under Adam's active clipping rule and state the clipped step magnitude.
+Revisit the Section 2 quadratic (citing curvature $b$) in Section 7; compute its initial gradient norm and clipped Heavy-Ball gradient norm in Section 11. Audit all active hyperparameters in Section 13. Include a Section 15 Markdown table with columns `Optimizer`, `Initial Clipping Threshold c`, `Active Clipping Threshold c`, `Active Weight Decay lambda`, and `Mini-Batch Reduction (Mean vs Sum)`. In Section 16, citing $B_{\text{diag}}$, resolve the Section 6 diagnostic under Adam's active clipping rule and state the clipped step magnitude.
 
 ---
 
@@ -36,7 +36,7 @@ During Section 6, raise the iteration cap $K$ by 50% for both dense non-Krylov m
 
 In Section 10, add 30 sweeps to Power Iteration's cap $K$ and increase QR Algorithm's deflation safety factor $\rho$ by 25%, still preserving Lanczos Tridiagonalization at its original baseline.
 
-Re-examine the Section 2 matrix in Section 7. In Section 11, compute its 2-norm condition number $\kappa_2 = \sigma_{\max} / \sigma_{\min}$ together with the sweep-to-condition ratio ($K_{\text{active}} / \kappa_2$) for Power Iteration. Audit all active solver settings in Section 13. Place a Markdown summary table in Section 15 with columns `Solver`, `Initial Iteration Cap K`, `Active Iteration Cap K`, `Active Deflation Safety Factor`, and `Vector Normalization (Euclidean-L2 vs Max-Linf)`. Close Section 16 by computing the scaled residual ($r_{\text{pert}} \cdot \rho_{\text{active}}$) for the Section 6 perturbation test under QR Algorithm's active safety factor.
+Re-examine the Section 2 matrix by ID in Section 7. In Section 11, compute its 2-norm condition number $\kappa_2 = \sigma_{\max} / \sigma_{\min}$ together with the sweep-to-condition ratio ($K_{\text{active}} / \kappa_2$) for Power Iteration. Audit all active solver settings in Section 13. Place a Markdown summary table in Section 15 with columns `Solver`, `Initial Iteration Cap K`, `Active Iteration Cap K`, `Active Deflation Safety Factor`, and `Vector Normalization (Euclidean-L2 vs Max-Linf)`. Close Section 16 by computing the scaled residual ($r_{\text{pert}} \cdot \rho_{\text{active}}$) for the Section 6 perturbation test under QR Algorithm's active safety factor.
 
 ---
 
@@ -57,7 +57,7 @@ In Section 6, double $\beta$ for both equality/barrier constrained schemes (Inte
 
 In Section 10, lower ADMM Splitting's $\beta$ by 25% and add 4 evaluations to Interior-Point Barrier's backtracking budget $M$, leaving Proximal Gradient unchanged.
 
-Revisit the Section 2 Lasso benchmark in Section 7. In Section 11, evaluate its baseline duality gap ($p_0 - d_0$) and divide that gap by ADMM Splitting's active scaling parameter $\beta$. Audit all active algorithmic parameters in Section 13. Present a Section 15 Markdown table with columns `Algorithm`, `Initial Scaling Parameter beta`, `Active Scaling Parameter beta`, `Active Backtracking Budget M`, and `Stopping Criterion (Primal-Dual-Gap vs Primal-Only-Step)`. In Section 16, compute the weighted conic residual ($r_p + r_d \cdot \beta_{\text{active}}$) for the Section 6 problem using Interior-Point Barrier's active $\beta$.
+Revisit the Section 2 Lasso benchmark by ID in Section 7. In Section 11, evaluate its baseline duality gap ($p_0 - d_0$) and divide that gap by ADMM Splitting's active scaling parameter $\beta$. Audit all active algorithmic parameters in Section 13. Present a Section 15 Markdown table with columns `Algorithm`, `Initial Scaling Parameter beta`, `Active Scaling Parameter beta`, `Active Backtracking Budget M`, and `Stopping Criterion (Primal-Dual-Gap vs Primal-Only-Step)`. In Section 16, compute the weighted conic residual ($r_p + r_d \cdot \beta_{\text{active}}$) for the Section 6 problem using Interior-Point Barrier's active $\beta$.
 
 ---
 
@@ -78,7 +78,7 @@ In Section 6, tighten the mixing horizon $T_{\text{mix}}$ by 20% for both drifte
 
 In Section 10, cut Birth-Death Queue Chain's $T_{\text{mix}}$ by another 25% and halve Ehrenfest Urn Chain's variance proxy $\sigma^2$, leaving Random Walk on Cycle untouched.
 
-Revisit the Section 2 ergodic chain in Section 7. In Section 11, compute its relaxation time $t_{\text{rel}} = 1 / \gamma_{\text{gap}}$ and the effective independent sample count ($n_{\text{emp}} / T_{\text{mix,active}}$) under Birth-Death Queue Chain's active mixing horizon. Audit all active chain parameters in Section 13. Include a Section 15 Markdown table with columns `Markov Chain Model`, `Initial Mixing Horizon`, `Active Mixing Horizon`, `Active Variance Proxy`, and `Transition Matrix Convention (Row-Stochastic vs Column-Stochastic)`. In Section 16, evaluate the Section 6 Hoeffding tail exponent ($n_{\text{aud}} \epsilon_{\text{aud}}^2 / (2 \sigma^2_{\text{active}})$) under Ehrenfest Urn Chain's active variance proxy.
+Revisit the Section 2 ergodic chain (citing state count $N_s$) in Section 7. In Section 11, compute its relaxation time $t_{\text{rel}} = 1 / \gamma_{\text{gap}}$ and the effective independent sample count ($n_{\text{emp}} / T_{\text{mix,active}}$) under Birth-Death Queue Chain's active mixing horizon. Audit all active chain parameters in Section 13. Include a Section 15 Markdown table with columns `Markov Chain Model`, `Initial Mixing Horizon`, `Active Mixing Horizon`, `Active Variance Proxy`, and `Transition Matrix Convention (Row-Stochastic vs Column-Stochastic)`. In Section 16, citing the tail audit ID, evaluate the Section 6 Hoeffding tail exponent ($n_{\text{aud}} \epsilon_{\text{aud}}^2 / (2 \sigma^2_{\text{active}})$) under Ehrenfest Urn Chain's active variance proxy.
 
 ---
 
@@ -99,7 +99,7 @@ In Section 6, widen base channel count $C$ by 25% for both standard-convolution 
 
 In Section 10, add 16 channels to Residual Bottleneck Block's width $C$ and halve Plain VGG-Style Stack's BatchNorm momentum $\alpha$, keeping Depthwise-Separable Block untouched.
 
-Revisit the Section 2 feature map in Section 7. In Section 11, calculate its downsampled height ($H_0 / s_0$) and the channel-by-height slice size ($C_{\text{active}} \cdot H_0 / s_0$) under Residual Bottleneck Block's active channel width. Audit all active block hyperparameters in Section 13. Build a Section 15 Markdown table with columns `CNN Building Block`, `Initial Channel Width C`, `Active Channel Width C`, `Active BatchNorm Momentum`, and `Boundary Padding Mode (Reflect-Padding vs Zero-Padding)`. In Section 16, compute total probe activation energy ($C_{\text{active}} \cdot e_{\text{probe}} \cdot H_{\text{probe}}$) for the Section 6 probe under Plain VGG-Style Stack's active channel width.
+Revisit the Section 2 feature map by ID in Section 7. In Section 11, calculate its downsampled height ($H_0 / s_0$) and the channel-by-height slice size ($C_{\text{active}} \cdot H_0 / s_0$) under Residual Bottleneck Block's active channel width. Audit all active block hyperparameters in Section 13. Build a Section 15 Markdown table with columns `CNN Building Block`, `Initial Channel Width C`, `Active Channel Width C`, `Active BatchNorm Momentum`, and `Boundary Padding Mode (Reflect-Padding vs Zero-Padding)`. In Section 16, compute total probe activation energy ($C_{\text{active}} \cdot e_{\text{probe}} \cdot H_{\text{probe}}$) for the Section 6 probe under Plain VGG-Style Stack's active channel width.
 
 ---
 
@@ -120,7 +120,7 @@ During Section 6, tighten $W_{\max}$ by 20% for both non-negative-weight algorit
 
 In Section 10, cut Dinic Blocking Flow's $W_{\max}$ by another 25% and raise Dijkstra Binary Heap's batch factor $B$ by 50%, keeping Bellman-Ford Relaxation untouched.
 
-Revisit the Section 2 network in Section 7. In Section 11, compute its average out-degree ($|E|_0 / |V|_0$) and the ratio of bottleneck cut capacity $F_{\text{cut}}$ to Dinic Blocking Flow's active cap $W_{\max}$. Audit every active parameter in Section 13. Include a Section 15 Markdown table with columns `Graph Algorithm`, `Initial Edge-Weight Cap`, `Active Edge-Weight Cap`, `Active Batch Factor B`, and `Graph Representation (Adjacency-List vs Adjacency-Matrix)`. In Section 16, evaluate the excess of the Section 6 observed path cost $P_{\text{obs}}$ over Dijkstra Binary Heap's active edge-weight cap.
+Revisit the Section 2 network by ID in Section 7. In Section 11, compute its average out-degree ($|E|_0 / |V|_0$) and the ratio of bottleneck cut capacity $F_{\text{cut}}$ to Dinic Blocking Flow's active cap $W_{\max}$. Audit every active parameter in Section 13. Include a Section 15 Markdown table with columns `Graph Algorithm`, `Initial Edge-Weight Cap`, `Active Edge-Weight Cap`, `Active Batch Factor B`, and `Graph Representation (Adjacency-List vs Adjacency-Matrix)`. In Section 16, evaluate the excess of the Section 6 observed path cost $P_{\text{obs}}$ over Dijkstra Binary Heap's active edge-weight cap.
 
 ---
 
@@ -141,7 +141,7 @@ In Section 6, halve $q$ for Interactive Shell Class and Background Batch Class, 
 
 In Section 10, add 5 ms to Interactive Shell Class's $q$ and expand Background Batch Class's frame quota $F$ by 25%, leaving Real-Time Audio Class untouched.
 
-Revisit `SYS-XXX` in Section 7. In Section 11, recall $B_{\text{cpu}}$ and compute required quanta ($B_{\text{cpu}} / q_{\text{active}}$) under Interactive Shell Class. Audit active settings in Section 13. Include a Section 15 Markdown table with columns `Workload Class`, `Initial Quantum (ms)`, `Active Quantum (ms)`, `Active Frame Quota`, and `Page Replacement Policy (Clock-Pro vs Random-Evict)`. In Section 16, compute the frame deficit ($M_{\text{spk}} - F_{\text{active}}$) for the Section 6 incident under Background Batch Class.
+Revisit `SYS-XXX` in Section 7. In Section 11, recall $B_{\text{cpu}}$ and compute required quanta ($B_{\text{cpu}} / q_{\text{active}}$) under Interactive Shell Class. Audit active settings in Section 13. Include a Section 15 Markdown table with columns `Workload Class`, `Initial Quantum (ms)`, `Active Quantum (ms)`, `Active Frame Quota`, and `Page Replacement Policy (Clock-Pro vs Random-Evict)`. In Section 16, citing the thrashing incident ID, compute the frame deficit ($M_{\text{spk}} - F_{\text{active}}$) for the Section 6 incident under Background Batch Class.
 
 ---
 
@@ -204,7 +204,7 @@ In Section 6, cut `ssthresh` ceiling $H$ by 25% for both non-cubic deployments (
 
 In Section 10, lower TCP Reno AIMD's `ssthresh` $H$ by another 20% and expand BBR Pacing's router buffer cap $Q$ by 50%, keeping TCP Cubic untouched.
 
-Revisit the Section 2 bottleneck link in Section 7. In Section 11, compute its bandwidth-delay product in kilobits ($C_{\text{bw}} \cdot R_0$) and TCP Reno AIMD's active ceiling-per-RTT rate ($H_{\text{active}} / R_0$, packets per ms). Audit every active protocol setting in Section 13. Include a Section 15 Markdown table with columns `Congestion Control Protocol`, `Initial ssthresh (MSS)`, `Active ssthresh (MSS)`, `Active Buffer Cap (pkts)`, and `Queue Signaling (ECN-Marking vs Tail-Drop)`. In Section 16, compute the microburst overflow ($B_{\text{pkt}} - Q_{\text{active}}$) above BBR Pacing's active router buffer cap.
+Revisit the Section 2 bottleneck link by ID in Section 7. In Section 11, compute its bandwidth-delay product in kilobits ($C_{\text{bw}} \cdot R_0$) and TCP Reno AIMD's active ceiling-per-RTT rate ($H_{\text{active}} / R_0$, packets per ms). Audit every active protocol setting in Section 13. Include a Section 15 Markdown table with columns `Congestion Control Protocol`, `Initial ssthresh (MSS)`, `Active ssthresh (MSS)`, `Active Buffer Cap (pkts)`, and `Queue Signaling (ECN-Marking vs Tail-Drop)`. In Section 16, compute the microburst overflow ($B_{\text{pkt}} - Q_{\text{active}}$) above BBR Pacing's active router buffer cap.
 
 ---
 
@@ -223,7 +223,7 @@ In Section 2, configure three variants—Encoder-Only, Decoder-Only, and Encoder
 
 Apply three sequential revisions while leaving Encoder-Only untouched: in Section 8, halve $p$ for decoder-bearing variants (Decoder-Only and Encoder-Decoder); in Section 16, cut Decoder-Only's $p$ by 20% and cut $g$ by 25% for both decoder variants; in Section 23, cut Decoder-Only's $p$ by another 25% and cut Encoder-Decoder's $g$ by another 20%. Separately, in Section 12, log a long-context stress profile `PRF-XXX` (3 digits) with $L_{\text{ext}} \in [4096, 16384]$ and unclipped gradient norm $G_{\text{ext}} \in [5.0, 20.0]$.
 
-Revisit the Section 2 geometry in Section 14. In Section 24, compute expected retained entries per head in an $L_{\text{ref}} \times L_{\text{ref}}$ attention matrix under Decoder-Only's active dropout. Audit active parameters in Section 27. Include a Section 30 Markdown table with columns `Model Variant`, `Initial Attention Dropout`, `Active Attention Dropout`, `Active Gradient Clip Norm`, and `LayerNorm Placement (Pre-LN vs Post-LN)`. In Section 32, compute the gradient rescaling factor for the Section 12 profile under Encoder-Decoder's active clip norm.
+Revisit the Section 2 geometry (citing $d_{\text{model}}$) in Section 14. In Section 24, state per-head width $d_k$ and compute expected retained entries per head in an $L_{\text{ref}} \times L_{\text{ref}}$ attention matrix under Decoder-Only's active dropout. Audit active parameters in Section 27. Include a Section 30 Markdown table with columns `Model Variant`, `Initial Attention Dropout`, `Active Attention Dropout`, `Active Gradient Clip Norm`, and `LayerNorm Placement (Pre-LN vs Post-LN)`. In Section 32, citing the Section 12 profile ID, compute the gradient rescaling factor for the Section 12 profile under Encoder-Decoder's active clip norm.
 
 ---
 
@@ -242,7 +242,7 @@ In Section 2, parameterize three methods—Value Iteration, REINFORCE Policy Gra
 
 Apply three cumulative revisions while leaving Value Iteration untouched: in Section 8, extend $H$ by 50% for REINFORCE Policy Gradient and Proximal Actor-Critic; in Section 16, cut Proximal Actor-Critic's $H$ by 20% and tighten $\delta_{\text{KL}}$ by 25% for both policy-gradient learners; in Section 23, add 20 steps to Proximal Actor-Critic's $H$ and halve REINFORCE Policy Gradient's $\delta_{\text{KL}}$. In Section 12, log a transfer benchmark `ENV-XXXX` (4 digits) with episode return $R_{\text{tr}} \in [100.0, 600.0]$ and KL divergence $D_{\text{obs}} \in [45.0, 120.0]$ milli-nats.
 
-Revisit `MDP-XXX` in Section 14. In Section 24, compute its infinite-horizon bound ($r_0 / (1 - \gamma_0)$) and Proximal Actor-Critic's active undiscounted ceiling ($H_{\text{active}} \cdot r_0$). Audit active settings in Section 27. Include a Section 30 Markdown table with columns `RL Algorithm`, `Initial Rollout Horizon`, `Active Rollout Horizon`, `Active KL Budget (milli-nats)`, and `Advantage Estimator (GAE-Lambda vs Monte-Carlo-Raw)`. In Section 32, compute $D_{\text{obs}} / \delta_{\text{KL,active}}$ for the Section 12 benchmark under REINFORCE Policy Gradient.
+Revisit `MDP-XXX` in Section 14. In Section 24, compute its infinite-horizon bound ($r_0 / (1 - \gamma_0)$) and Proximal Actor-Critic's active undiscounted ceiling ($H_{\text{active}} \cdot r_0$). Audit active settings in Section 27. Include a Section 30 Markdown table with columns `RL Algorithm`, `Initial Rollout Horizon`, `Active Rollout Horizon`, `Active KL Budget (milli-nats)`, and `Advantage Estimator (GAE-Lambda vs Monte-Carlo-Raw)`. In Section 32, citing the transfer benchmark ID, compute $D_{\text{obs}} / \delta_{\text{KL,active}}$ for the Section 12 benchmark under REINFORCE Policy Gradient.
 
 ---
 
@@ -261,7 +261,7 @@ In Section 2, examine three hypothesis classes—Linear Halfspaces, Axis-Aligned
 
 Apply three cumulative adjustments while keeping Axis-Aligned Rectangles completely fixed: in Section 8, double $d_C$ for both inner-product classes (Linear Halfspaces and Kernel Margin Classifiers); in Section 16, cut Kernel Margin Classifiers' $d_C$ by 25% and raise $B_\delta$ by 50% for both inner-product classes; in Section 23, subtract 4 from Kernel Margin Classifiers' $d_C$ and lower Linear Halfspaces' $B_\delta$ by 20%. Separately, in Section 12, log a distribution-shift audit `SHF-XXXX` (4 digits) with validation size $n_{\text{val}} \in [200, 1600]$ and observed test error gap $\Delta_{\text{err}} \in [1.0, 12.0]$%.
 
-Revisit the Section 2 benchmark in Section 14. In Section 24, compute its sample-to-dimension ratio ($n_0 / p_0$) and the square-root complexity factor ($\sqrt{d_{C,\text{active}} / n_0}$) for Kernel Margin Classifiers. Audit all active class parameters in Section 27. Provide a Section 30 Markdown table with columns `Hypothesis Class`, `Initial Capacity Index`, `Active Capacity Index`, `Active Confidence Budget`, and `Proof Technique (Symmetrization-Ghost vs Covering-Only)`. In Section 32, compute the validation generalization penalty term ($\sqrt{(d_{C,\text{active}} + B_{\delta,\text{active}}) / n_{\text{val}}}$) for Linear Halfspaces on the Section 12 audit.
+Revisit the Section 2 benchmark by ID in Section 14. In Section 24, compute its sample-to-dimension ratio ($n_0 / p_0$) and the square-root complexity factor ($\sqrt{d_{C,\text{active}} / n_0}$) for Kernel Margin Classifiers. Audit all active class parameters in Section 27. Provide a Section 30 Markdown table with columns `Hypothesis Class`, `Initial Capacity Index`, `Active Capacity Index`, `Active Confidence Budget`, and `Proof Technique (Symmetrization-Ghost vs Covering-Only)`. In Section 32, citing the distribution-shift audit ID, compute the validation generalization penalty term ($\sqrt{(d_{C,\text{active}} + B_{\delta,\text{active}}) / n_{\text{val}}}$) for Linear Halfspaces on the Section 12 audit.
 
 ---
 
@@ -280,7 +280,7 @@ In Section 2, configure three tiers—O1 Scalar Pass, O2 Loop-Vector Pass, and O
 
 Apply three cumulative revisions while leaving O3 Interprocedural Pass untouched: in Section 8, double $U$ for O1 Scalar Pass and O2 Loop-Vector Pass; in Section 16, cut O2 Loop-Vector Pass's $U$ by 25% and raise $S$ by 25% for both intraprocedural tiers; in Section 23, add 4 to O2 Loop-Vector Pass's $U$ and cut O1 Scalar Pass's $S$ by 20%. In Section 12, log a register stress kernel `REG-XXXX` (4 digits) with $V_{\text{sp}} \in [4, 24]$ spilled temporaries at loop depth $D_{\text{nest}} \in [2, 6]$.
 
-Revisit `IRK-XXX` in Section 14. In Section 24, compute iterations per block ($N_{\text{trip}} / B_{\text{cfg}}$) and unrolled chunk count ($N_{\text{trip}} / U_{\text{active}}$) under O2 Loop-Vector Pass. Audit active parameters in Section 27. Provide a Section 30 Markdown table with columns `Optimization Tier`, `Initial Unroll Budget`, `Active Unroll Budget`, `Active Spill-Cost Weight`, and `Register Allocator (Graph-Coloring vs Linear-Scan)`. In Section 32, compute spill penalty ($V_{\text{sp}} \cdot D_{\text{nest}} \cdot S_{\text{active}}$) for the Section 12 kernel under O1 Scalar Pass.
+Revisit `IRK-XXX` in Section 14. In Section 24, compute iterations per block ($N_{\text{trip}} / B_{\text{cfg}}$) and unrolled chunk count ($N_{\text{trip}} / U_{\text{active}}$) under O2 Loop-Vector Pass. Audit active parameters in Section 27. Provide a Section 30 Markdown table with columns `Optimization Tier`, `Initial Unroll Budget`, `Active Unroll Budget`, `Active Spill-Cost Weight`, and `Register Allocator (Graph-Coloring vs Linear-Scan)`. In Section 32, citing the stress kernel ID, compute spill penalty ($V_{\text{sp}} \cdot D_{\text{nest}} \cdot S_{\text{active}}$) for the Section 12 kernel under O1 Scalar Pass.
 
 ---
 
@@ -299,7 +299,7 @@ In Section 2, configure three solvers—Conjugate Gradient, Restarted GMRES, and
 
 Apply three cumulative updates while leaving Conjugate Gradient untouched: in Section 8, cut $m$ by 20% for Restarted GMRES and BiCGSTAB; in Section 16, add 10 vectors to Restarted GMRES's $m$ and double $\ell$ for both nonsymmetric solvers; in Section 23, expand Restarted GMRES's $m$ by 25% and trim BiCGSTAB's $\ell$ by 25%. In Section 12, log a convection-diffusion benchmark `CNV-XXXX` (4 digits) with Peclet number $\mathrm{Pe} \in [50.0, 400.0]$ and matvec cost $c_{\text{mv}} \in [1.5, 10.0]$ ms.
 
-Revisit `FEM-XXX` in Section 14. In Section 24, compute total nonzeros ($N_{\text{dof}} \cdot z_{\text{row}}$) and Restarted GMRES's active Arnoldi storage ($N_{\text{dof}} \cdot m_{\text{active}}$). Audit active settings in Section 27. Include a Section 30 Markdown table with columns `Krylov Solver`, `Initial Basis Window m`, `Active Basis Window m`, `Active ILU Fill Factor`, and `Orthogonalization Scheme (Modified-Gram-Schmidt vs Classical-Gram-Schmidt)`. In Section 32, compute BiCGSTAB's active preconditioned step cost ($c_{\text{mv}} \cdot \ell_{\text{active}}$) on the Section 12 benchmark.
+Revisit `FEM-XXX` in Section 14. In Section 24, compute total nonzeros ($N_{\text{dof}} \cdot z_{\text{row}}$) and Restarted GMRES's active Arnoldi storage ($N_{\text{dof}} \cdot m_{\text{active}}$). Audit active settings in Section 27. Include a Section 30 Markdown table with columns `Krylov Solver`, `Initial Basis Window m`, `Active Basis Window m`, `Active ILU Fill Factor`, and `Orthogonalization Scheme (Modified-Gram-Schmidt vs Classical-Gram-Schmidt)`. In Section 32, citing the convection-diffusion benchmark ID, compute BiCGSTAB's active preconditioned step cost ($c_{\text{mv}} \cdot \ell_{\text{active}}$) on the Section 12 benchmark.
 
 ---
 
@@ -318,7 +318,7 @@ In Section 2, configure three channels—Binary Symmetric Channel, Binary Erasur
 
 Apply three cumulative updates while leaving Binary Erasure Channel untouched: in Section 8, increase $N$ by 50% for Binary Symmetric Channel and Additive Gaussian Channel; in Section 16, cut Binary Symmetric Channel's $N$ by 20% and raise $M_{\text{rel}}$ by 25% for both noisy channels; in Section 23, add 64 symbols to Binary Symmetric Channel's $N$ and subtract 2 dB from Additive Gaussian Channel's $M_{\text{rel}}$. In Section 12, log a deep-space link `DSL-XXXX` (4 digits) carrying $P_{\text{bits}} \in [2000.0, 12000.0]$ bits at rate $R_{\text{ch}} \in [0.25, 0.80]$ bits/use.
 
-Revisit `CHN-XXX` in Section 14. In Section 24, compute minimum channel uses per source symbol ($H_s / C_0$) and max bits per active Binary Symmetric Channel frame ($N_{\text{active}} \cdot C_0$). Audit active parameters in Section 27. Include a Section 30 Markdown table with columns `Channel Model`, `Initial Blocklength N`, `Active Blocklength N`, `Active Reliability Margin (dB)`, and `Code Structure (Prefix-Free vs Fixed-Block-Uncompressed)`. In Section 32, compute active Additive Gaussian frames needed for the Section 12 payload ($P_{\text{bits}} / (N_{\text{active}} \cdot R_{\text{ch}})$).
+Revisit `CHN-XXX` in Section 14. In Section 24, compute minimum channel uses per source symbol ($H_s / C_0$) and max bits per active Binary Symmetric Channel frame ($N_{\text{active}} \cdot C_0$). Audit active parameters in Section 27. Include a Section 30 Markdown table with columns `Channel Model`, `Initial Blocklength N`, `Active Blocklength N`, `Active Reliability Margin (dB)`, and `Code Structure (Prefix-Free vs Fixed-Block-Uncompressed)`. In Section 32, citing the deep-space burst link ID, compute active Additive Gaussian frames needed for the Section 12 payload ($P_{\text{bits}} / (N_{\text{active}} \cdot R_{\text{ch}})$).
 
 ---
 
@@ -337,7 +337,7 @@ In Section 2, define three families—Gaussian VAE, Denoising Diffusion Model, a
 
 Apply three cumulative revisions while leaving Coupling Normalizing Flow untouched: in Section 8, halve $d_z$ for Gaussian VAE and Denoising Diffusion Model; in Section 16, raise Denoising Diffusion Model's $d_z$ by 50% and cut $\beta_{\text{reg}}$ by 20% for both ELBO-trained families; in Section 23, add 16 dimensions to Denoising Diffusion Model's $d_z$ and halve Gaussian VAE's $\beta_{\text{reg}}$. In Section 12, log an OOD sample audit `OOD-XXXX` (4 digits) with reconstruction loss $L_{\text{rec}} \in [40.0, 240.0]$ and KL penalty $K_{\text{ood}} \in [5.0, 30.0]$.
 
-Revisit `GEN-XXX` in Section 14. In Section 24, compute total baseline description length ($D_x \cdot b_0$) and compression ratio ($D_x / d_{z,\text{active}}$) under Denoising Diffusion Model. Audit active settings in Section 27. Provide a Section 30 Markdown table with columns `Generative Family`, `Initial Latent Dimension`, `Active Latent Dimension`, `Active Regularization Weight`, and `Reverse Prediction Target (Epsilon-Noise vs Direct-X0)`. In Section 32, compute $L_{\text{rec}} + \beta_{\text{reg,active}} \cdot K_{\text{ood}}$ for Gaussian VAE on the Section 12 audit.
+Revisit `GEN-XXX` in Section 14. In Section 24, compute total baseline description length ($D_x \cdot b_0$) and compression ratio ($D_x / d_{z,\text{active}}$) under Denoising Diffusion Model. Audit active settings in Section 27. Provide a Section 30 Markdown table with columns `Generative Family`, `Initial Latent Dimension`, `Active Latent Dimension`, `Active Regularization Weight`, and `Reverse Prediction Target (Epsilon-Noise vs Direct-X0)`. In Section 32, citing the OOD sample audit ID, compute $L_{\text{rec}} + \beta_{\text{reg,active}} \cdot K_{\text{ood}}$ for Gaussian VAE on the Section 12 audit.
 
 ---
 
@@ -356,7 +356,7 @@ In Section 2, parameterize three structures—Rectangular Metallic Waveguide, Co
 
 Apply three cumulative revisions while leaving Coaxial TEM Line unchanged: in Section 8, raise $f_{\text{op}}$ by 25% for Rectangular Metallic Waveguide and Dielectric Slab Guide; in Section 16, cut Dielectric Slab Guide's $f_{\text{op}}$ by 20% and increase $\alpha_{\text{m}}$ by 50% for both dispersive guides; in Section 23, add 4 GHz to Dielectric Slab Guide's $f_{\text{op}}$ and cut Rectangular Metallic Waveguide's $\alpha_{\text{m}}$ by 25%. In Section 12, log a radiation feed test `RAD-XXXX` (4 digits) with run distance $D_{\text{run}} \in [2.0, 12.0]$ m and radiated flux $S_{\text{rad}} \in [10.0, 90.0]$ W/m$^2$.
 
-Revisit `WVG-XXX` in Section 14. In Section 24, compute power per unit length ($P_{\text{in}} / L_g$) and frequency ratio ($f_{\text{op,active}} / f_c$) for Dielectric Slab Guide. Audit active parameters in Section 27. Include a Section 30 Markdown table with columns `Guiding Structure`, `Initial Carrier Frequency (GHz)`, `Active Carrier Frequency (GHz)`, `Active Attenuation Margin (dB/m)`, and `Maxwell Formulation (Differential-Form vs Integral-Only)`. In Section 32, compute total run attenuation ($\alpha_{\text{m,active}} \cdot D_{\text{run}}$, dB) for the Section 12 test under Rectangular Metallic Waveguide.
+Revisit `WVG-XXX` in Section 14. In Section 24, compute power per unit length ($P_{\text{in}} / L_g$) and frequency ratio ($f_{\text{op,active}} / f_c$) for Dielectric Slab Guide. Audit active parameters in Section 27. Include a Section 30 Markdown table with columns `Guiding Structure`, `Initial Carrier Frequency (GHz)`, `Active Carrier Frequency (GHz)`, `Active Attenuation Margin (dB/m)`, and `Maxwell Formulation (Differential-Form vs Integral-Only)`. In Section 32, citing the radiation feed test ID, compute total run attenuation ($\alpha_{\text{m,active}} \cdot D_{\text{run}}$, dB) for the Section 12 test under Rectangular Metallic Waveguide.
 
 ---
 
@@ -375,7 +375,7 @@ In Section 2, calibrate three regimes—Hawkish Taylor Rule, Flexible Inflation 
 
 Apply three cumulative updates while leaving Fixed Exchange Peg unchanged: in Section 8, raise $\phi_\pi$ by 25% for both autonomous regimes (Hawkish Taylor Rule and Flexible Inflation Targeting); in Section 16, cut Flexible Inflation Targeting's $\phi_\pi$ by 20% and reduce $m_G$ by 25% for both autonomous regimes; in Section 23, add 0.50 to Flexible Inflation Targeting's $\phi_\pi$ and raise Hawkish Taylor Rule's $m_G$ by 20%. In Section 12, log a fiscal shock `FSC-XXXX` (4 digits) with spending impulse $\Delta G \in [2.0, 8.0]$ (% of GDP) and initial output gap $\tilde{y}_{\text{shk}} \in [-5.0, -1.0]$%.
 
-Revisit `ECO-XXX` in Section 14. In Section 24, compute its neutral nominal rate ($r^* + \pi^*$) and implied nominal policy rate ($r^* + \pi^* + \phi_{\pi,\text{active}} \cdot \Delta\pi_0$) under Flexible Inflation Targeting. Audit active parameters in Section 27. Place a Section 30 Markdown table with columns `Policy Regime`, `Initial Inflation Coefficient`, `Active Inflation Coefficient`, `Active Fiscal Multiplier`, and `Expectation Regime (Rational-Forward vs Adaptive-Backward)`. In Section 32, compute GDP lift ($\Delta G \cdot m_{G,\text{active}}$) for the Section 12 shock under Hawkish Taylor Rule.
+Revisit `ECO-XXX` in Section 14. In Section 24, compute its neutral nominal rate ($r^* + \pi^*$) and implied nominal policy rate ($r^* + \pi^* + \phi_{\pi,\text{active}} \cdot \Delta\pi_0$) under Flexible Inflation Targeting. Audit active parameters in Section 27. Place a Section 30 Markdown table with columns `Policy Regime`, `Initial Inflation Coefficient`, `Active Inflation Coefficient`, `Active Fiscal Multiplier`, and `Expectation Regime (Rational-Forward vs Adaptive-Backward)`. In Section 32, citing the fiscal stimulus shock ID, compute GDP lift ($\Delta G \cdot m_{G,\text{active}}$) for the Section 12 shock under Hawkish Taylor Rule.
 
 ---
 
@@ -394,7 +394,7 @@ In Section 2, benchmark three platforms—Trapped-Ion Processor, Superconducting
 
 Apply three cumulative revisions while leaving Trapped-Ion Processor untouched: in Section 8, halve $\epsilon_{2q}$ for Superconducting Transmon and Neutral-Atom Array; in Section 16, cut Neutral-Atom Array's $\epsilon_{2q}$ by 20% and extend $T_2$ by 50% for both; in Section 23, cut Neutral-Atom Array's $\epsilon_{2q}$ by another 25% and extend Superconducting Transmon's $T_2$ by 20%. In Section 12, log a syndrome benchmark `SYN-XXXX` (4 digits) with cycle time $t_{\text{cyc}} \in [0.5, 4.0]$ $\mu\text{s}$ and gate count $G_{\text{syn}} \in [40, 200]$.
 
-Revisit `QCT-XXX` in Section 14. In Section 24, compute $\sqrt{N_{\text{db}}}$ and cumulative oracle infidelity ($D_{\text{or}} \cdot \epsilon_{2q,\text{active}}$, in $10^{-4}$) under Neutral-Atom Array's active rate. Audit active budgets in Section 27. Include a Section 30 Markdown table with columns `Hardware Platform`, `Initial 2Q Infidelity (1e-4)`, `Active 2Q Infidelity (1e-4)`, `Active Coherence T2 (us)`, and `Error-Correction Layout (Surface-Code vs Repetition-1D)`. In Section 32, compute how many Section 12 syndrome cycles fit inside Superconducting Transmon's active $T_2$ ($T_{2,\text{active}} / t_{\text{cyc}}$).
+Revisit `QCT-XXX` in Section 14. In Section 24, compute $\sqrt{N_{\text{db}}}$ and cumulative oracle infidelity ($D_{\text{or}} \cdot \epsilon_{2q,\text{active}}$, in $10^{-4}$) under Neutral-Atom Array's active rate. Audit active budgets in Section 27. Include a Section 30 Markdown table with columns `Hardware Platform`, `Initial 2Q Infidelity (1e-4)`, `Active 2Q Infidelity (1e-4)`, `Active Coherence T2 (us)`, and `Error-Correction Layout (Surface-Code vs Repetition-1D)`. In Section 32, citing the syndrome benchmark ID, compute how many Section 12 syndrome cycles fit inside Superconducting Transmon's active $T_2$ ($T_{2,\text{active}} / t_{\text{cyc}}$).
 
 ---
 
@@ -415,7 +415,7 @@ In Section 6, cut the p99 cap by 25% for every autoregressive generation pool (I
 
 In Section 10, cut Interactive Pool's p99 cap by another 20% and expand Batch Pool's KV-cache quota by 50%, keeping Embedding Pool untouched.
 
-Revisit the Section 2 incident in Section 7; compute its overrun above Interactive Pool's active p99 cap in Section 11. Audit all active budgets in Section 13. Include a Section 15 Markdown table with columns `Serving Pool`, `Initial p99 Cap (ms)`, `Active p99 Cap (ms)`, `Active KV-Cache Quota (GB)`, and `Eviction Policy (Paged-Preemption vs FIFO-Drop)`. In Section 16, compute the Section 6 trace's overrun above Batch Pool's active p99 cap.
+Revisit the Section 2 incident by ID in Section 7; compute its overrun above Interactive Pool's active p99 cap in Section 11. Audit all active budgets in Section 13. Include a Section 15 Markdown table with columns `Serving Pool`, `Initial p99 Cap (ms)`, `Active p99 Cap (ms)`, `Active KV-Cache Quota (GB)`, and `Eviction Policy (Paged-Preemption vs FIFO-Drop)`. In Section 16, citing the Section 6 trace by ID, compute its overrun above Batch Pool's active p99 cap.
 
 ---
 
@@ -436,7 +436,7 @@ In Section 6, raise the throughput cap $B$ by 25% for both live streaming tiers 
 
 In Section 10, grant Order-Critical an additional 20 MB/s throughput headroom and shorten Telemetry-Ingest's retention window by 25%, leaving Dead-Letter-Archive untouched.
 
-Revisit the Section 2 surge event in Section 7. In Section 11, carry forward $P_{\text{cnt}}$ and calculate how many active Order-Critical partitions ($G_{\text{peak}}$ divided by Order-Critical's active throughput cap) are needed to absorb the peak ingress. Audit all active tier caps and retentions in Section 13. Present a Section 15 Markdown table with columns `Broker Tier`, `Initial Throughput Cap (MB/s)`, `Active Throughput Cap (MB/s)`, `Active Retention Window (hr)`, and `Ack Mode (ISR-Quorum vs Leader-Only)`. In Section 16, revisit the Section 6 rebalance incident and compute how many seconds Telemetry-Ingest requires to drain $Q_{\text{back}}$ at its active cap.
+Revisit the Section 2 surge event by ID in Section 7. In Section 11, carry forward $P_{\text{cnt}}$ and calculate how many active Order-Critical partitions ($G_{\text{peak}}$ divided by Order-Critical's active throughput cap) are needed to absorb the peak ingress. Audit all active tier caps and retentions in Section 13. Present a Section 15 Markdown table with columns `Broker Tier`, `Initial Throughput Cap (MB/s)`, `Active Throughput Cap (MB/s)`, `Active Retention Window (hr)`, and `Ack Mode (ISR-Quorum vs Leader-Only)`. In Section 16, revisit the Section 6 rebalance incident ID and compute how many seconds Telemetry-Ingest requires to drain $Q_{\text{back}}$ at its active cap.
 
 ---
 
@@ -457,7 +457,7 @@ In Section 6, tighten sustained rate quotas $Q$ by 20% for both external custome
 
 In Section 10, halve Public-Free's sustained rate quota again and expand Enterprise-Partner's burst capacity by 25%, keeping Internal-Control unchanged.
 
-Revisit the Section 2 replay trace in Section 7. In Section 11, cite $N_{\text{pop}}$ and compute the excess request rate dropped above Public-Free's active sustained quota ($A_{\text{spike}}$ minus Public-Free's active quota). Audit all active quotas and burst capacities in Section 13. Include a Section 15 Markdown table with columns `Traffic Class`, `Initial Rate Quota (req/s)`, `Active Rate Quota (req/s)`, `Active Burst Capacity (tokens)`, and `Rate Limiter Mode (Token-Bucket-Strict vs Leaky-BestEffort)`. In Section 16, cite the Section 6 failover probe and compute how many seconds Enterprise-Partner takes to drain $B_{\text{prb}}$ at its active sustained rate.
+Revisit the Section 2 replay trace by ID in Section 7. In Section 11, cite $N_{\text{pop}}$ and compute the excess request rate dropped above Public-Free's active sustained quota ($A_{\text{spike}}$ minus Public-Free's active quota). Audit all active quotas and burst capacities in Section 13. Include a Section 15 Markdown table with columns `Traffic Class`, `Initial Rate Quota (req/s)`, `Active Rate Quota (req/s)`, `Active Burst Capacity (tokens)`, and `Rate Limiter Mode (Token-Bucket-Strict vs Leaky-BestEffort)`. In Section 16, cite the Section 6 failover probe ID and compute how many seconds Enterprise-Partner takes to drain $B_{\text{prb}}$ at its active sustained rate.
 
 ---
 
@@ -478,7 +478,7 @@ In Section 6, shorten the flush interval $F$ by 30% for both query-active tiers 
 
 In Section 10, trim another 2 s from Hot-Realtime's flush interval and raise Warm-Analytics's compaction fan-in limit by 4 blocks, leaving Cold-Compliance untouched.
 
-Revisit the Section 2 ingest benchmark in Section 7. In Section 11, report $N_{\text{ser}}$ and calculate the total raw points buffered during one active Hot-Realtime flush window ($W_{\text{pts}}$ multiplied by Hot-Realtime's active flush interval). Audit all active tier parameters in Section 13. Include a Section 15 Markdown table with columns `Retention Tier`, `Initial Flush Interval (s)`, `Active Flush Interval (s)`, `Active Compaction Fan-In (blocks)`, and `Compression Codec (LZ4-Delta vs Raw-Uncompressed)`. In Section 16, revisit the Section 6 compaction storm and calculate the average WAL megabytes assigned per input block under Warm-Analytics's active fan-in limit ($V_{\text{wal}}$ divided by Warm-Analytics's active fan-in).
+Revisit the Section 2 ingest benchmark by ID in Section 7. In Section 11, report $N_{\text{ser}}$ and calculate the total raw points buffered during one active Hot-Realtime flush window ($W_{\text{pts}}$ multiplied by Hot-Realtime's active flush interval). Audit all active tier parameters in Section 13. Include a Section 15 Markdown table with columns `Retention Tier`, `Initial Flush Interval (s)`, `Active Flush Interval (s)`, `Active Compaction Fan-In (blocks)`, and `Compression Codec (LZ4-Delta vs Raw-Uncompressed)`. In Section 16, revisit the Section 6 compaction storm ID and calculate the average WAL megabytes assigned per input block under Warm-Analytics's active fan-in limit ($V_{\text{wal}}$ divided by Warm-Analytics's active fan-in).
 
 ---
 
@@ -499,7 +499,7 @@ In Section 6, tighten the query timeout cap $T$ by 20% for both user-facing indi
 
 In Section 10, cut Autocomplete-Edge's query timeout cap by another 25% and add 8 GB to Catalog-Primary's shard memory budget, keeping Archive-Audit untouched.
 
-Revisit the Section 2 corpus benchmark in Section 7. In Section 11, cite $D_{\text{docs}}$ and compute Autocomplete-Edge's remaining timeout headroom above baseline p95 latency (Autocomplete-Edge's active timeout cap minus $L_{\text{base}}$). Audit all active index timeouts and shard memory budgets in Section 13. Include a Section 15 Markdown table with columns `Search Index`, `Initial Query Timeout (ms)`, `Active Query Timeout (ms)`, `Active Shard Memory (GB)`, and `Pruning Strategy (BlockMax-WAND vs Exhaustive-Scan)`. In Section 16, recall the Section 6 skew profile and calculate how many full posting-list transfers of size $P_{\text{gb}}$ fit into one active Catalog-Primary shard memory budget.
+Revisit the Section 2 corpus benchmark by ID in Section 7. In Section 11, cite $D_{\text{docs}}$ and compute Autocomplete-Edge's remaining timeout headroom above baseline p95 latency (Autocomplete-Edge's active timeout cap minus $L_{\text{base}}$). Audit all active index timeouts and shard memory budgets in Section 13. Include a Section 15 Markdown table with columns `Search Index`, `Initial Query Timeout (ms)`, `Active Query Timeout (ms)`, `Active Shard Memory (GB)`, and `Pruning Strategy (BlockMax-WAND vs Exhaustive-Scan)`. In Section 16, recall the Section 6 skew profile ID and calculate how many full posting-list transfers of size $P_{\text{gb}}$ fit into one active Catalog-Primary shard memory budget.
 
 ---
 
@@ -520,7 +520,7 @@ In Section 6, raise the tenant quota ceiling $K$ by 40% for both active-access t
 
 In Section 10, grant Standard-Hot an extra 25 TB quota ceiling and double Infrequent-Warm's daily scrub throughput cap, leaving Glacier-Immutable untouched.
 
-Revisit the Section 2 rebuild drill in Section 7. In Section 11, report $N_{\text{drv}}$ and compute Standard-Hot's remaining intact quota capacity after subtracting the damaged payload (Standard-Hot's active quota minus $D_{\text{dmg}}$). Audit all active quotas and scrub caps in Section 13. Include a Section 15 Markdown table with columns `Storage Class`, `Initial Tenant Quota (TB)`, `Active Tenant Quota (TB)`, `Active Scrub Cap (TB/day)`, and `Redundancy Scheme (Reed-Solomon-8+4 vs Triple-Replica)`. In Section 16, recall the Section 6 migration batch and calculate how many days Infrequent-Warm needs to scrub $U_{\text{mig}}$ at its active daily cap.
+Revisit the Section 2 rebuild drill by ID in Section 7. In Section 11, report $N_{\text{drv}}$ and compute Standard-Hot's remaining intact quota capacity after subtracting the damaged payload (Standard-Hot's active quota minus $D_{\text{dmg}}$). Audit all active quotas and scrub caps in Section 13. Include a Section 15 Markdown table with columns `Storage Class`, `Initial Tenant Quota (TB)`, `Active Tenant Quota (TB)`, `Active Scrub Cap (TB/day)`, and `Redundancy Scheme (Reed-Solomon-8+4 vs Triple-Replica)`. In Section 16, recall the Section 6 migration batch ID and calculate how many days Infrequent-Warm needs to scrub $U_{\text{mig}}$ at its active daily cap.
 
 ---
 
@@ -541,7 +541,7 @@ In Section 6, halve the freshness TTL $T$ for both dynamic feature groups (User-
 
 In Section 10, cut User-Session's freshness TTL by another 20% and boost Item-Embedding's online read QPS cap by 30%, keeping Static-Demographic untouched.
 
-Revisit the Section 2 ranking deployment in Section 7. In Section 11, report $K_{\text{cand}}$ and compute the burst-to-capacity ratio of $Q_{\text{burst}}$ divided by Item-Embedding's active online QPS cap. Audit all active freshness TTLs and QPS caps in Section 13. Present a Section 15 Markdown table with columns `Feature Group`, `Initial Freshness TTL (s)`, `Active Freshness TTL (s)`, `Active Online QPS Cap (qps)`, and `Join Semantics (Point-In-Time-Join vs Latest-Overwrite)`. In Section 16, cite the Section 6 stampede trace and calculate how many active User-Session TTL cycles elapse during $D_{\text{miss}}$ ($D_{\text{miss}}$ divided by User-Session's active TTL).
+Revisit the Section 2 ranking deployment by ID in Section 7. In Section 11, report $K_{\text{cand}}$ and compute the burst-to-capacity ratio of $Q_{\text{burst}}$ divided by Item-Embedding's active online QPS cap. Audit all active freshness TTLs and QPS caps in Section 13. Present a Section 15 Markdown table with columns `Feature Group`, `Initial Freshness TTL (s)`, `Active Freshness TTL (s)`, `Active Online QPS Cap (qps)`, and `Join Semantics (Point-In-Time-Join vs Latest-Overwrite)`. In Section 16, cite the Section 6 stampede trace ID and calculate how many active User-Session TTL cycles elapse during $D_{\text{miss}}$ ($D_{\text{miss}}$ divided by User-Session's active TTL).
 
 ---
 
@@ -562,7 +562,7 @@ In Section 6, lengthen the canary bake duration $B$ by 50% for both cloud-deploy
 
 In Section 10, add 10 min to Core-API-Fleet's canary bake duration and trim Edge-Worker-Fleet's concurrent runner slots by 25%, keeping Firmware-Release fixed.
 
-Revisit the Section 2 regression incident in Section 7. In Section 11, report $E_{\text{burn}}$ and calculate how many dispatch waves ($J_{\text{q}}$ divided by Edge-Worker-Fleet's active runner slots) are needed to drain the pending build queue. Audit all active bake durations and runner slots in Section 13. Include a Section 15 Markdown table with columns `Runner Pool`, `Initial Bake Duration (min)`, `Active Bake Duration (min)`, `Active Runner Slots`, and `Isolation Mode (Hermetic-Sandbox vs Shared-Host)`. In Section 16, revisit the Section 6 rollback drill and compute how many active Core-API-Fleet canary bake intervals fit inside $W_{\text{soak}}$.
+Revisit the Section 2 regression incident by ID in Section 7. In Section 11, report $E_{\text{burn}}$ and calculate how many dispatch waves ($J_{\text{q}}$ divided by Edge-Worker-Fleet's active runner slots) are needed to drain the pending build queue. Audit all active bake durations and runner slots in Section 13. Include a Section 15 Markdown table with columns `Runner Pool`, `Initial Bake Duration (min)`, `Active Bake Duration (min)`, `Active Runner Slots`, and `Isolation Mode (Hermetic-Sandbox vs Shared-Host)`. In Section 16, revisit the Section 6 rollback drill ID and compute how many active Core-API-Fleet canary bake intervals fit inside $W_{\text{soak}}$.
 
 ---
 
@@ -583,7 +583,7 @@ In Section 6, expand the per-node memory slab $M$ by 25% for both high-churn clu
 
 In Section 10, add 16 GB to Feed-Hotset's per-node memory slab and trim Session-Store's maximum TTL ceiling by 40%, keeping Config-Static untouched.
 
-Revisit the Section 2 hot-key event in Section 7. In Section 11, report $S_{\text{ring}}$ and compute how many active Feed-Hotset nodes ($F_{\text{ws}}$ divided by Feed-Hotset's active memory slab) are required to hold the working set. Audit all active memory slabs and max TTLs in Section 13. Include a Section 15 Markdown table with columns `Cache Cluster`, `Initial Memory Slab (GB)`, `Active Memory Slab (GB)`, `Active Max TTL (s)`, and `Eviction Policy (W-TinyLFU vs Random-Evict)`. In Section 16, recall the Section 6 warmup snapshot and compute how many active Session-Store node slabs are needed to store $D_{\text{pre}}$.
+Revisit the Section 2 hot-key event by ID in Section 7. In Section 11, report $S_{\text{ring}}$ and compute how many active Feed-Hotset nodes ($F_{\text{ws}}$ divided by Feed-Hotset's active memory slab) are required to hold the working set. Audit all active memory slabs and max TTLs in Section 13. Include a Section 15 Markdown table with columns `Cache Cluster`, `Initial Memory Slab (GB)`, `Active Memory Slab (GB)`, `Active Max TTL (s)`, and `Eviction Policy (W-TinyLFU vs Random-Evict)`. In Section 16, recall the Section 6 warmup snapshot ID and compute how many active Session-Store node slabs are needed to store $D_{\text{pre}}$.
 
 ---
 
@@ -604,7 +604,7 @@ In Section 6, reduce the peak bitrate cap $R$ by 15% for both video-bearing prof
 
 In Section 10, cut Sports-4K's peak bitrate cap by another 10% and trim Esports-1080p's edge buffer depth by 2 s, leaving Radio-AudioOnly untouched.
 
-Revisit the Section 2 broadcast event in Section 7. In Section 11, report $V_{\text{k}}$ and compute how many concurrent Sports-4K mezzanine streams ($E_{\text{cap}}$ divided by Sports-4K's active bitrate cap) the origin egress ceiling supports. Audit all active bitrate caps and edge buffers in Section 13. Include a Section 15 Markdown table with columns `Channel Profile`, `Initial Peak Bitrate (Mbps)`, `Active Peak Bitrate (Mbps)`, `Active Edge Buffer (s)`, and `Packaging Format (CMAF-LowLatency vs Legacy-TS)`. In Section 16, recall the Section 6 congestion event and compute how many concurrent Esports-1080p streams $L_{\text{pop}}$ sustains at Esports-1080p's active peak bitrate.
+Revisit the Section 2 broadcast event by ID in Section 7. In Section 11, report $V_{\text{k}}$ and compute how many concurrent Sports-4K mezzanine streams ($E_{\text{cap}}$ divided by Sports-4K's active bitrate cap) the origin egress ceiling supports. Audit all active bitrate caps and edge buffers in Section 13. Include a Section 15 Markdown table with columns `Channel Profile`, `Initial Peak Bitrate (Mbps)`, `Active Peak Bitrate (Mbps)`, `Active Edge Buffer (s)`, and `Packaging Format (CMAF-LowLatency vs Legacy-TS)`. In Section 16, recall the Section 6 congestion event ID and compute how many concurrent Esports-1080p streams $L_{\text{pop}}$ sustains at Esports-1080p's active peak bitrate.
 
 ---
 
@@ -623,7 +623,7 @@ In Section 2, configure three node classes—Voter-Primary, Voter-Standby, and L
 
 Apply three sequential revisions while leaving Learner-ReadOnly untouched: in Section 8, cut election timeouts by 20% for both voting classes; in Section 16, cut Voter-Primary's timeout by another 25% and raise WAL caps by 50% for both voting classes; in Section 23, add a 50 ms stability floor to Voter-Primary's timeout and double Voter-Standby's WAL cap. Separately, in Section 12, log a recovery fault `FLT-XXXX` (4 digits) with RTT $R_{\text{flt}} \in [40, 180]$ ms and WAL backlog $B_{\text{wal}} \in [100, 1500]$ MB.
 
-Revisit the Section 2 cluster in Section 14. In Section 24, compute Voter-Primary's active timeout margin above baseline commit latency. Audit active settings in Section 27. Include a Section 30 Markdown table with columns `Node Class`, `Initial Election Timeout (ms)`, `Active Election Timeout (ms)`, `Active WAL Segment Cap (MB)`, and `Read Consistency Mode (Quorum-Linearizable vs Eventual-Local)`. In Section 32, compute how many active Voter-Standby WAL segments absorb the Section 12 backlog.
+Revisit the Section 2 cluster by ID in Section 14. In Section 24, compute Voter-Primary's active timeout margin above baseline commit latency. Audit active settings in Section 27. Include a Section 30 Markdown table with columns `Node Class`, `Initial Election Timeout (ms)`, `Active Election Timeout (ms)`, `Active WAL Segment Cap (MB)`, and `Read Consistency Mode (Quorum-Linearizable vs Eventual-Local)`. In Section 32, citing the Section 12 fault ID, compute how many active Voter-Standby WAL segments absorb the Section 12 backlog.
 
 ---
 
@@ -642,7 +642,7 @@ In Section 2, configure three workload tiers—Daemon-System, Stateless-Web, and
 
 Apply three cumulative updates while leaving Daemon-System untouched: in Section 8, cut CPU reservations $C$ by 15% for Stateless-Web and Stateful-Worker; in Section 16, cut Stateless-Web's CPU reservation by another 20% and raise max replica ceilings $M$ by 25% for both application tiers; in Section 23, add 100 mCPU to Stateless-Web's CPU reservation and 15 pods to Stateful-Worker's max replica ceiling. Independently, in Section 12, log a node-drain incident `DRN-XXXX` (4 digits) with evicted load $L_{\text{evict}} \in [30000, 120000]$ mCPU and drain deadline $T_{\text{drn}} \in [60, 300]$ s.
 
-Revisit the Section 2 exercise in Section 14. In Section 24, cite $N_{\text{nod}}$ and compute how many active Stateless-Web pods ($D_{\text{mcpu}}$ divided by Stateless-Web's active CPU reservation) cover the surge. Audit all active settings in Section 27. Present a Section 30 Markdown table with columns `Workload Tier`, `Initial CPU Reservation (mCPU)`, `Active CPU Reservation (mCPU)`, `Active Max Replicas (pods)`, and `Placement Policy (Topology-Spread-Strict vs BestEffort-Pack)`. In Section 32, recall the Section 12 incident and compute how many active Stateful-Worker pod reservations absorb $L_{\text{evict}}$.
+Revisit the Section 2 exercise by ID in Section 14. In Section 24, cite $N_{\text{nod}}$ and compute how many active Stateless-Web pods ($D_{\text{mcpu}}$ divided by Stateless-Web's active CPU reservation) cover the surge. Audit all active settings in Section 27. Present a Section 30 Markdown table with columns `Workload Tier`, `Initial CPU Reservation (mCPU)`, `Active CPU Reservation (mCPU)`, `Active Max Replicas (pods)`, and `Placement Policy (Topology-Spread-Strict vs BestEffort-Pack)`. In Section 32, recall the Section 12 incident ID and compute how many active Stateful-Worker pod reservations absorb $L_{\text{evict}}$.
 
 ---
 
@@ -661,7 +661,7 @@ In Section 2, register three stream topologies—Fraud-Window, Audit-Passthrough
 
 Execute three sequential policy revisions while holding Audit-Passthrough untouched: in Section 8, cut checkpoint intervals $I$ by 20% for both stateful window topologies (Fraud-Window and Clickstream-Join); in Section 16, cut Fraud-Window's checkpoint interval by another 25% and expand operator state caps $S$ by 50% for both stateful topologies; in Section 23, add a 6 s stability cushion to Fraud-Window's checkpoint interval and add 16 GB to Clickstream-Join's state cap. Separately, in Section 12, log a backpressure incident `BKP-XXXX` (four digits) with snapshot state dump size $D_{\text{snp}} \in [120, 960]$ GB and late-event drops $E_{\text{late}} \in [500, 9000]$.
 
-Revisit the Section 2 watermark study in Section 14. In Section 24, cite $P_{\text{sub}}$ and compute Fraud-Window's active checkpoint headroom above barrier latency (Fraud-Window's active checkpoint interval minus $L_{\text{bar}}$). Audit all active intervals and state caps in Section 27. Include a Section 30 Markdown table with columns `Stream Topology`, `Initial Checkpoint Interval (s)`, `Active Checkpoint Interval (s)`, `Active State Cap (GB)`, and `Snapshot Guarantee (Exactly-Once-ChandyLamport vs At-Least-Once)`. In Section 32, recall the Section 12 incident and compute how many active Clickstream-Join state caps are required to store $D_{\text{snp}}$.
+Revisit the Section 2 watermark study by ID in Section 14. In Section 24, cite $P_{\text{sub}}$ and compute Fraud-Window's active checkpoint headroom above barrier latency (Fraud-Window's active checkpoint interval minus $L_{\text{bar}}$). Audit all active intervals and state caps in Section 27. Include a Section 30 Markdown table with columns `Stream Topology`, `Initial Checkpoint Interval (s)`, `Active Checkpoint Interval (s)`, `Active State Cap (GB)`, and `Snapshot Guarantee (Exactly-Once-ChandyLamport vs At-Least-Once)`. In Section 32, recall the Section 12 incident ID and compute how many active Clickstream-Join state caps are required to store $D_{\text{snp}}$.
 
 ---
 
@@ -680,7 +680,7 @@ In Section 2, configure three telemetry pipelines—Payment-Critical, Search-Int
 
 Apply three sequential revisions while leaving Batch-Backoffice fixed: in Section 8, raise trace sampling ceilings $R$ by 25% for both customer-facing pipelines (Payment-Critical and Search-Interactive); in Section 16, raise Payment-Critical's sampling ceiling by another 20% and shorten metric retention $D$ by 25% for both customer-facing pipelines; in Section 23, add 1500 spans/s burst capacity to Payment-Critical's sampling ceiling and extend Search-Interactive's metric retention by 15 days. Separately, in Section 12, log an alert-flap incident `FLP-XXXX` (four digits) with span burst rate $B_{\text{spn}} \in [12000, 60000]$ spans/s across $K_{\text{rul}} \in [5, 40]$ noisy rules.
 
-Revisit the Section 2 telemetry storm in Section 14. In Section 24, report $N_{\text{svc}}$ and calculate Payment-Critical's flood overload ratio ($F_{\text{spn}}$ divided by Payment-Critical's active sampling ceiling). Audit all active ceilings and retentions in Section 27. Present a Section 30 Markdown table with columns `Telemetry Pipeline`, `Initial Sampling Ceiling (spans/s)`, `Active Sampling Ceiling (spans/s)`, `Active Metric Retention (days)`, and `Sampling Mode (Tail-Based-Sampling vs Head-Random)`. In Section 32, cite the Section 12 alert-flap incident and compute Search-Interactive's saturation ratio ($B_{\text{spn}}$ divided by Search-Interactive's active sampling ceiling).
+Revisit the Section 2 telemetry storm by ID in Section 14. In Section 24, report $N_{\text{svc}}$ and calculate Payment-Critical's flood overload ratio ($F_{\text{spn}}$ divided by Payment-Critical's active sampling ceiling). Audit all active ceilings and retentions in Section 27. Present a Section 30 Markdown table with columns `Telemetry Pipeline`, `Initial Sampling Ceiling (spans/s)`, `Active Sampling Ceiling (spans/s)`, `Active Metric Retention (days)`, and `Sampling Mode (Tail-Based-Sampling vs Head-Random)`. In Section 32, cite the Section 12 alert-flap incident ID and compute Search-Interactive's saturation ratio ($B_{\text{spn}}$ divided by Search-Interactive's active sampling ceiling).
 
 ---
 
@@ -699,7 +699,7 @@ In Section 2, configure three clearing rails—Batch-ACH, Card-Realtime, and Wir
 
 Apply three cumulative adjustments while keeping Batch-ACH completely fixed: in Section 8, tighten finality windows $W$ by 20% for both real-time rails (Card-Realtime and Wire-CrossBorder); in Section 16, tighten Card-Realtime's finality window by another 10% and expand batch clearing caps $V$ by 25% for both real-time rails; in Section 23, add a 25 ms quorum cushion to Card-Realtime's finality window and raise Wire-CrossBorder's batch clearing cap by 500 tx/batch. Independently, in Section 12, log a settlement reconciliation anomaly `REC-XXXX` (four digits) with queued cross-border postings $Q_{\text{tx}} \in [15000, 90000]$ transactions and unsettled discrepancy $U_{\text{usd}} \in [5000, 50000]$ USD.
 
-Revisit the Section 2 clearing benchmark in Section 14. In Section 24, cite $N_{\text{cor}}$ and compute Card-Realtime's active finality headroom above network round-trip latency (Card-Realtime's active finality window minus $L_{\text{net}}$). Audit all active finality windows and batch caps in Section 27. Include a Section 30 Markdown table with columns `Clearing Rail`, `Initial Finality Window (ms)`, `Active Finality Window (ms)`, `Active Batch Cap (tx/batch)`, and `Commit Protocol (Serializable-TwoPhase vs Read-Committed)`. In Section 32, recall the Section 12 anomaly and compute how many active Wire-CrossBorder batches clear $Q_{\text{tx}}$.
+Revisit the Section 2 clearing benchmark by ID in Section 14. In Section 24, cite $N_{\text{cor}}$ and compute Card-Realtime's active finality headroom above network round-trip latency (Card-Realtime's active finality window minus $L_{\text{net}}$). Audit all active finality windows and batch caps in Section 27. Include a Section 30 Markdown table with columns `Clearing Rail`, `Initial Finality Window (ms)`, `Active Finality Window (ms)`, `Active Batch Cap (tx/batch)`, and `Commit Protocol (Serializable-TwoPhase vs Read-Committed)`. In Section 32, recall the Section 12 anomaly ID and compute how many active Wire-CrossBorder batches clear $Q_{\text{tx}}$.
 
 ---
 
@@ -718,7 +718,7 @@ In Section 2, configure three vector collections—RAG-Live, Archive-Reference, 
 
 Apply three cumulative tuning passes while leaving Archive-Reference untouched: in Section 8, raise `efSearch` beam width $E$ by 25% for both online collections (RAG-Live and Multimodal-Media); in Section 16, cut RAG-Live's `efSearch` beam width by 20% and expand per-shard memory budgets $M$ by 25% for both online collections; in Section 23, add 24 candidates to RAG-Live's `efSearch` beam width and add 12 GB to Multimodal-Media's shard memory budget. Separately, in Section 12, log a hybrid-filter selectivity trace `FLT-XXX` (three digits) with filtered index footprint $S_{\text{flt}} \in [120, 720]$ GB and predicate selectivity $P_{\text{sel}} \in [5, 45]$%.
 
-Revisit the Section 2 indexing benchmark in Section 14. In Section 24, report $D_{\text{dim}}$ and compute RAG-Live's active oversampling factor (RAG-Live's active `efSearch` width divided by $K_{\text{top}}$). Audit all active beam widths and shard memory budgets in Section 27. Present a Section 30 Markdown table with columns `Vector Collection`, `Initial efSearch Width`, `Active efSearch Width`, `Active Shard Memory (GB)`, and `Compression Mode (Product-Quantized-IVF vs Float32-Uncompressed)`. In Section 32, recall the Section 12 selectivity trace and compute how many active Multimodal-Media shards house $S_{\text{flt}}$.
+Revisit the Section 2 indexing benchmark by ID in Section 14. In Section 24, report $D_{\text{dim}}$ and compute RAG-Live's active oversampling factor (RAG-Live's active `efSearch` width divided by $K_{\text{top}}$). Audit all active beam widths and shard memory budgets in Section 27. Present a Section 30 Markdown table with columns `Vector Collection`, `Initial efSearch Width`, `Active efSearch Width`, `Active Shard Memory (GB)`, and `Compression Mode (Product-Quantized-IVF vs Float32-Uncompressed)`. In Section 32, recall the Section 12 selectivity trace ID and compute how many active Multimodal-Media shards house $S_{\text{flt}}$.
 
 ---
 
@@ -737,7 +737,7 @@ In Section 2, configure three mesh zones—Ingress-DMZ, Core-EastWest, and Legac
 
 Apply three cumulative security hardenings while leaving Legacy-Sandbox unchanged: in Section 8, cut certificate lifetimes $L$ by 25% for both production zones (Ingress-DMZ and Core-EastWest); in Section 16, cut Ingress-DMZ's certificate lifetime by another 20% and expand connection-pool caps $P$ by 50% for both production zones; in Section 23, subtract 12 min from Ingress-DMZ's certificate lifetime and add 200 connections to Core-EastWest's pool cap. Separately, in Section 12, log a lateral-movement containment drill `DRL-XXXX` (four digits) with simultaneous east-west sockets $S_{\text{ew}} \in [3000, 18000]$ connections and revocation grace window $G_{\text{min}} \in [5, 30]$ min.
 
-Revisit the Section 2 stress test in Section 14. In Section 24, report $N_{\text{env}}$ and compute the average certificate rotations per minute ($N_{\text{env}}$ divided by Ingress-DMZ's active certificate lifetime). Audit all active lifetimes and pool caps in Section 27. Include a Section 30 Markdown table with columns `Mesh Zone`, `Initial Cert Lifetime (min)`, `Active Cert Lifetime (min)`, `Active Pool Cap (conns)`, and `Transport Security (Strict-mTLS-Enforce vs Permissive-Plaintext)`. In Section 32, cite the Section 12 drill and calculate how many active Core-EastWest sidecar pools are saturated by $S_{\text{ew}}$.
+Revisit the Section 2 stress test by ID in Section 14. In Section 24, report $N_{\text{env}}$ and compute the average certificate rotations per minute ($N_{\text{env}}$ divided by Ingress-DMZ's active certificate lifetime). Audit all active lifetimes and pool caps in Section 27. Include a Section 30 Markdown table with columns `Mesh Zone`, `Initial Cert Lifetime (min)`, `Active Cert Lifetime (min)`, `Active Pool Cap (conns)`, and `Transport Security (Strict-mTLS-Enforce vs Permissive-Plaintext)`. In Section 32, cite the Section 12 drill ID and calculate how many active Core-EastWest sidecar pools are saturated by $S_{\text{ew}}$.
 
 ---
 
@@ -756,7 +756,7 @@ In Section 2, define three workload queues—ETL-Nightly, BI-Interactive, and Ad
 
 Apply three cumulative revisions while leaving ETL-Nightly untouched: in Section 8, raise memory caps $M$ by 25% for BI-Interactive and AdHoc-Explorer; in Section 16, cut AdHoc-Explorer's memory cap by 20% and expand concurrency slots $K$ by 50% for both interactive queues; in Section 23, add 8 GB to AdHoc-Explorer's memory cap and 6 slots to BI-Interactive. Separately, in Section 12, log a spill-to-disk incident `SPL-XXXX` (4 digits) with shuffle volume $V_{\text{shf}} \in [240, 1440]$ GB and straggler count $T_{\text{str}} \in [4, 32]$.
 
-Revisit the Section 2 benchmark in Section 14. In Section 24, cite $N_{\text{ex}}$ and compute how many active AdHoc-Explorer query memory caps ($H_{\text{gb}}$ divided by AdHoc-Explorer's active cap) hold the hash build. Audit active settings in Section 27. Present a Section 30 Markdown table with columns `Workload Queue`, `Initial Memory Cap (GB)`, `Active Memory Cap (GB)`, `Active Concurrency Slots`, and `Execution Engine (Vectorized-Columnar vs Row-Volcano)`. In Section 32, recall the Section 12 incident and compute how many active BI-Interactive memory caps span $V_{\text{shf}}$.
+Revisit the Section 2 benchmark by ID in Section 14. In Section 24, cite $N_{\text{ex}}$ and compute how many active AdHoc-Explorer query memory caps ($H_{\text{gb}}$ divided by AdHoc-Explorer's active cap) hold the hash build. Audit active settings in Section 27. Present a Section 30 Markdown table with columns `Workload Queue`, `Initial Memory Cap (GB)`, `Active Memory Cap (GB)`, `Active Concurrency Slots`, and `Execution Engine (Vectorized-Columnar vs Row-Volcano)`. In Section 32, recall the Section 12 incident ID and compute how many active BI-Interactive memory caps span $V_{\text{shf}}$.
 
 ---
 
@@ -775,7 +775,7 @@ In Section 2, configure three perception pipelines—LiDAR-3D, Calibration-Diagn
 
 Execute three sequential safety revisions while holding Calibration-Diagnostic fixed: in Section 8, tighten deadlines $D$ by 20% for LiDAR-3D and Vision-Surround; in Section 16, tighten LiDAR-3D's deadline by another 10% and expand GPU memory caps $G$ by 25% for both real-time pipelines; in Section 23, add 4 ms slack to LiDAR-3D's deadline and 2 GB to Vision-Surround's GPU cap. Independently, in Section 12, log a weather trace `WTH-XXXX` (4 digits) with ring-buffer footprint $F_{\text{mem}} \in [12, 48]$ GB and dropped radar rate $R_{\text{drp}} \in [2, 20]$%.
 
-Revisit the Section 2 scenario in Section 14. In Section 24, report $N_{\text{act}}$ and compute LiDAR-3D's active slack above inference latency (LiDAR-3D's active deadline minus $L_{\text{inf}}$). Audit active settings in Section 27. Include a Section 30 Markdown table with columns `Perception Pipeline`, `Initial Frame Deadline (ms)`, `Active Frame Deadline (ms)`, `Active GPU Memory Cap (GB)`, and `Scheduler Policy (Deterministic-Cyclic vs BestEffort-Async)`. In Section 32, recall the Section 12 trace and calculate how many active Vision-Surround GPU caps stage $F_{\text{mem}}$.
+Revisit the Section 2 scenario by ID in Section 14. In Section 24, report $N_{\text{act}}$ and compute LiDAR-3D's active slack above inference latency (LiDAR-3D's active deadline minus $L_{\text{inf}}$). Audit active settings in Section 27. Include a Section 30 Markdown table with columns `Perception Pipeline`, `Initial Frame Deadline (ms)`, `Active Frame Deadline (ms)`, `Active GPU Memory Cap (GB)`, and `Scheduler Policy (Deterministic-Cyclic vs BestEffort-Async)`. In Section 32, recall the Section 12 trace ID and calculate how many active Vision-Surround GPU caps stage $F_{\text{mem}}$.
 
 ---
 
@@ -794,7 +794,7 @@ In Section 2, define three resilience tiers—Tier0-Identity, Tier1-Checkout, an
 
 Apply three cumulative upgrades while holding Tier2-Reporting untouched: in Section 8, tighten RTO budgets $T$ by 25% for Tier0-Identity and Tier1-Checkout; in Section 16, tighten Tier0-Identity's RTO by another 20% and raise bandwidth caps $B$ by 50% for both critical tiers; in Section 23, add 8 s to Tier0-Identity's RTO and 15 Gbps to Tier1-Checkout's bandwidth cap. Separately, in Section 12, log a fiber-cut event `FBR-XXXX` (4 digits) with dirty replication backlog $D_{\text{gb}} \in [600, 3600]$ Gb (gigabits) and link loss $P_{\text{loss}} \in [5, 35]$%.
 
-Revisit the Section 2 drill in Section 14. In Section 24, report $N_{\text{reg}}$ and compute Tier0-Identity's orchestration headroom above DNS propagation (Tier0-Identity's active RTO minus $L_{\text{dns}}$). Audit active budgets in Section 27. Present a Section 30 Markdown table with columns `Resilience Tier`, `Initial RTO Budget (s)`, `Active RTO Budget (s)`, `Active Replication Bandwidth (Gbps)`, and `Failover Topology (Active-Active-Mesh vs Cold-Manual-Restore)`. In Section 32, cite the Section 12 fiber-cut and compute how many seconds Tier1-Checkout needs to drain $D_{\text{gb}}$ at its active bandwidth cap.
+Revisit the Section 2 drill by ID in Section 14. In Section 24, report $N_{\text{reg}}$ and compute Tier0-Identity's orchestration headroom above DNS propagation (Tier0-Identity's active RTO minus $L_{\text{dns}}$). Audit active budgets in Section 27. Present a Section 30 Markdown table with columns `Resilience Tier`, `Initial RTO Budget (s)`, `Active RTO Budget (s)`, `Active Replication Bandwidth (Gbps)`, and `Failover Topology (Active-Active-Mesh vs Cold-Manual-Restore)`. In Section 32, cite the Section 12 fiber-cut ID and compute how many seconds Tier1-Checkout needs to drain $D_{\text{gb}}$ at its active bandwidth cap.
 
 ---
 
@@ -815,7 +815,7 @@ In Chapter 6, a generator-log discrepancy halves the accounted alibi of every Do
 
 In Chapter 10, a radio transcript restores 15 minutes to Nadia's alibi only, and a security audit lowers Tomasz's clearance tier by 1, leaving Henrik unchanged.
 
-Re-examine the Chapter 2 exhibit in Chapter 7; in Chapter 11, compute Tomasz's voucher rate (CHF per remaining accounted alibi minute). Audit all suspects in Chapter 13. Include a Chapter 15 Markdown table with columns `Suspect`, `Initial Alibi Window (min)`, `Active Accounted Alibi (min)`, `Active Clearance Tier`, and `Primary Dome Reference (Dome B vs North Cupola)`. In Chapter 16, reconcile the combined CHF discrepancy across the Chapter 2 voucher and Chapter 6 receipt.
+Re-examine the Chapter 2 exhibit by serial number in Chapter 7; in Chapter 11, compute Tomasz's voucher rate (CHF per remaining accounted alibi minute). Audit all suspects in Chapter 13. Include a Chapter 15 Markdown table with columns `Suspect`, `Initial Alibi Window (min)`, `Active Accounted Alibi (min)`, `Active Clearance Tier`, and `Primary Dome Reference (Dome B vs North Cupola)`. In Chapter 16, citing the Chapter 6 receipt code, reconcile the combined CHF discrepancy across the Chapter 2 voucher and Chapter 6 receipt.
 
 ---
 
@@ -834,7 +834,7 @@ In Chapter 2, profile three suspects—Clara Lindner (Coach 4), Matteo Conti (Co
 
 In Chapter 6, a galley receipt cuts verified absence windows by 25% for both Coach 4 passengers while leaving Matteo Conti untouched; also uncover customs slip `CST-XXXX` (4 digits) recording recovered gold coins worth $V_{\text{coin}} \in [2000, 8000]$ EUR. In Chapter 10, a porter's sighting adds 10 min to Clara's absence window and a Graz reweigh adds 4 kg to Soren's luggage, keeping Matteo unchanged.
 
-Re-examine the Chapter 2 key in Chapter 7. In Chapter 11, compute $F_{\text{bond}}$ per kilogram of Soren's active luggage weight. Audit all suspects in Chapter 13. Include a Chapter 15 Markdown table with columns `Passenger`, `Initial Verified Absence (min)`, `Active Verified Absence (min)`, `Active Luggage Weight (kg)`, and `Dining Protocol (Sealed-Service vs Open-Corridor)`. In Chapter 16, reconcile the net unrecovered EUR shortfall ($F_{\text{bond}} - V_{\text{coin}}$).
+Re-examine the Chapter 2 key by ID in Chapter 7. In Chapter 11, compute $F_{\text{bond}}$ per kilogram of Soren's active luggage weight. Audit all suspects in Chapter 13. Include a Chapter 15 Markdown table with columns `Passenger`, `Initial Verified Absence (min)`, `Active Verified Absence (min)`, `Active Luggage Weight (kg)`, and `Dining Protocol (Sealed-Service vs Open-Corridor)`. In Chapter 16, citing the Chapter 6 customs slip ID, reconcile the net unrecovered EUR shortfall ($F_{\text{bond}} - V_{\text{coin}}$).
 
 ---
 
@@ -853,7 +853,7 @@ In Chapter 2, detail three conservatory galleries—Gallery East-Orchid (blackou
 
 In Chapter 6, auxiliary generator cycling lengthens alarm-rearm delays by 25% in both blackout-linked galleries while leaving Gallery North-Cycad untouched; also uncover maintenance work-order `WRK-XXXX` (4 digits) carrying a replacement glazing surcharge of $S_{\text{pane}} \in [15, 75]$ GBP K. In Chapter 10, an emergency firmware patch cuts Gallery West-Fern's rearm delay by 20% and adds 2 supplemental lock bolts to Gallery East-Orchid's vitrines, keeping Gallery North-Cycad unchanged.
 
-Re-examine the Chapter 2 reliquary record in Chapter 7. In Chapter 11, compute the appraisal exposure per second of Gallery East-Orchid's active rearm window. Audit all gallery defenses in Chapter 13. Include a Chapter 15 Markdown table with columns `Gallery Wing`, `Initial Rearm Delay (s)`, `Active Rearm Delay (s)`, `Active Vitrine Bolts`, and `Case Glazing (Laminated-Borosilicate vs Tempered-Acrylic)`. In Chapter 16, reconcile the combined GBP K insurance claim covering the Chapter 2 reliquary and Chapter 6 glazing surcharge.
+Re-examine the Chapter 2 reliquary record by ID in Chapter 7. In Chapter 11, compute the appraisal exposure per second of Gallery East-Orchid's active rearm window. Audit all gallery defenses in Chapter 13. Include a Chapter 15 Markdown table with columns `Gallery Wing`, `Initial Rearm Delay (s)`, `Active Rearm Delay (s)`, `Active Vitrine Bolts`, and `Case Glazing (Laminated-Borosilicate vs Tempered-Acrylic)`. In Chapter 16, citing the maintenance work-order ID, reconcile the combined GBP K insurance claim covering the Chapter 2 reliquary and Chapter 6 glazing surcharge.
 
 ---
 
@@ -872,7 +872,7 @@ In Chapter 2, detail three ballast groups—Forepeak Trim Group (isolated bow bu
 
 In Chapter 6, storm flooding raises ballast loads by 20% in both midship groups while leaving Forepeak Trim Group untouched; also log bilge alarm `BLG-XXX` (3 digits) recording seawater ingress of $V_{\text{ing}} \in [60, 180]$ t. In Chapter 10, transfer pumping removes 30 t from Midship Port Group and cuts Midship Starboard Group's pump rate by 25%, keeping Forepeak unchanged.
 
-Revisit the Chapter 2 manifest in Chapter 7. In Chapter 11, compute the excess of $U_{\text{wt}}$ above Midship Port Group's active ballast load. Audit all groups in Chapter 13. Include a Chapter 15 Markdown table with columns `Ballast Group`, `Initial Ballast Load (t)`, `Active Ballast Load (t)`, `Active Pump Rate (t/hr)`, and `Trim Protocol (Cross-Flooding vs Free-Surface-Dump)`. In Chapter 16, compute how many hours Midship Starboard's active pump requires to discharge $V_{\text{ing}}$.
+Revisit the Chapter 2 manifest by ID in Chapter 7. In Chapter 11, compute the excess of $U_{\text{wt}}$ above Midship Port Group's active ballast load. Audit all groups in Chapter 13. Include a Chapter 15 Markdown table with columns `Ballast Group`, `Initial Ballast Load (t)`, `Active Ballast Load (t)`, `Active Pump Rate (t/hr)`, and `Trim Protocol (Cross-Flooding vs Free-Surface-Dump)`. In Chapter 16, citing the Chapter 6 bilge sensor alarm ID, compute how many hours Midship Starboard's active pump requires to discharge $V_{\text{ing}}$.
 
 ---
 
@@ -891,7 +891,7 @@ In Chapter 2, introduce three accused trustees—Arthur Pendelton (wharfage sign
 
 In Chapter 6, a Bank of England affidavit cuts recognized surety bonds by 40% for both wharfage signatories while leaving Beatrice Aldridge untouched; also enter dockside promissory note `NTX-XXXX` (4 digits) for $P_{\text{note}} \in [300, 1200]$ GBP. In Chapter 10, sharp cross-examination restores 150 GBP to Gideon Hargrave's recognized bond and adds 4 newly contested vouchers to Arthur Pendelton's indictment, keeping Beatrice unchanged.
 
-Re-examine the Chapter 2 ledger folio in Chapter 7. In Chapter 11, compute the average missing customs duty per active contested voucher on Arthur's indictment. Audit all accused trustees in Chapter 13. Include a Chapter 15 Markdown table with columns `Accused Trustee`, `Initial Surety Bond (GBP)`, `Active Surety Bond (GBP)`, `Active Contested Vouchers`, and `Trial Venue (Central Criminal Court vs Guildhall Sessions)`. In Chapter 16, compute the unsecured Crown deficit remaining when combining the Chapter 2 missing duty and Chapter 6 promissory note and subtracting Gideon's active surety bond.
+Re-examine the Chapter 2 ledger folio by ID in Chapter 7. In Chapter 11, compute the average missing customs duty per active contested voucher on Arthur's indictment. Audit all accused trustees in Chapter 13. Include a Chapter 15 Markdown table with columns `Accused Trustee`, `Initial Surety Bond (GBP)`, `Active Surety Bond (GBP)`, `Active Contested Vouchers`, and `Trial Venue (Central Criminal Court vs Guildhall Sessions)`. In Chapter 16, citing the promissory note reference ID, compute the unsecured Crown deficit remaining when combining the Chapter 2 missing duty and Chapter 6 promissory note and subtracting Gideon's active surety bond.
 
 ---
 
@@ -910,7 +910,7 @@ In Chapter 2, detail three plateau structures—Hut-One Geomagnetic (main turbin
 
 In Chapter 6, a katabatic freeze trims fuel reserves by 20% in both main-bus huts while leaving Hut-Three Core Vault untouched; also recover beacon log `BCN-XXXX` (4 digits) marking a buried ridge fuel cache of $C_{\text{aux}} \in [50, 150]$ liters. In Chapter 10, manual siphoning subtracts 25 liters from Hut-One Geomagnetic and cuts Hut-Two Meteorology's battery reserve by 25%, keeping Hut-Three unchanged.
 
-Revisit the Chapter 2 transponder failure in Chapter 7. In Chapter 11, compute Hut-One Geomagnetic's net usable fuel remaining after deducting the Chapter 2 fuel-line leak from its active reserve. Audit all three huts in Chapter 13. Include a Chapter 15 Markdown table with columns `Station Hut`, `Initial Fuel Reserve (L)`, `Active Fuel Reserve (L)`, `Active Battery Reserve (hr)`, and `Radio Protocol (HF-Burst-Window vs Continuous-Beacon)`. In Chapter 16, compute Hut-Two Meteorology's restored total fuel reserve after hauling in the Chapter 6 ridge cache.
+Revisit the Chapter 2 transponder failure by ID in Chapter 7. In Chapter 11, compute Hut-One Geomagnetic's net usable fuel remaining after deducting the Chapter 2 fuel-line leak from its active reserve. Audit all three huts in Chapter 13. Include a Chapter 15 Markdown table with columns `Station Hut`, `Initial Fuel Reserve (L)`, `Active Fuel Reserve (L)`, `Active Battery Reserve (hr)`, and `Radio Protocol (HF-Burst-Window vs Continuous-Beacon)`. In Chapter 16, citing the beacon log ID, compute Hut-Two Meteorology's restored total fuel reserve after hauling in the Chapter 6 ridge cache.
 
 ---
 
@@ -929,7 +929,7 @@ In Chapter 2, introduce three dealers—Kenji Watanabe (independent conservator 
 
 In Chapter 6, a radiocarbon paper discrepancy cuts reserve prices by 30% for both consortium consignors while leaving Kenji Watanabe untouched; also unearth temple archive certificate `TMP-XXXX` (4 digits) assessing a restoration indemnity fee of $I_{\text{fee}} \in [2, 10]$ JPY M. In Chapter 10, a verified monastery letter raises Haruka Fujimoto's reserve price by 8 JPY M and invalidates 2 provenance documents in Daichi Morimoto's file, leaving Kenji unchanged.
 
-Re-inspect the Chapter 2 storage box in Chapter 7. In Chapter 11, compute the Chapter 2 escrow deposit as a percentage of Haruka Fujimoto's active reserve price. Audit all three dealers in Chapter 13. Include a Chapter 15 Markdown table with columns `Dealer`, `Initial Reserve Price (JPY M)`, `Active Reserve Price (JPY M)`, `Active Provenance Documents`, and `Authentication Method (Pigment-Spectroscopy vs Visual-Connoisseurship)`. In Chapter 16, compute Daichi Morimoto's net reserve value after deducting the Chapter 6 restoration indemnity fee.
+Re-inspect the Chapter 2 storage box by ID in Chapter 7. In Chapter 11, compute the Chapter 2 escrow deposit as a percentage of Haruka Fujimoto's active reserve price. Audit all three dealers in Chapter 13. Include a Chapter 15 Markdown table with columns `Dealer`, `Initial Reserve Price (JPY M)`, `Active Reserve Price (JPY M)`, `Active Provenance Documents`, and `Authentication Method (Pigment-Spectroscopy vs Visual-Connoisseurship)`. In Chapter 16, citing the temple certificate ID, compute Daichi Morimoto's net reserve value after deducting the Chapter 6 restoration indemnity fee.
 
 ---
 
@@ -948,7 +948,7 @@ In Chapter 2, detail three emergency units—Trauma Bay North (adult pileup), Pe
 
 In Chapter 6, massive-transfusion activation depletes O-negative reserves by 25% in both adult pileup bays while leaving Pediatric Acute Wing untouched; also log regional courier `BLD-XXXX` (4 digits) bringing $U_{\text{ship}} \in [6, 18]$ fresh O-negative units. In Chapter 10, a vault transfer adds 4 units to Trauma Bay North and raises Cardiac Resuscitation Bay's overtime cap by 20%, keeping Pediatric Acute Wing unchanged.
 
-Review the Chapter 2 index patient in Chapter 7. In Chapter 11, compute the crystalloid bolus ratio (mL per active O-negative unit in Trauma Bay North). Audit all units in Chapter 13. Include a Chapter 15 Markdown table with columns `Clinical Bay`, `Initial O-Negative Reserve (units)`, `Active O-Negative Reserve (units)`, `Active Overtime Cap (min)`, and `Triage Protocol (ESI-Five-Tier vs Color-Tag-Only)`. In Chapter 16, compute combined O-negative units across both adult bays plus the Chapter 6 courier delivery.
+Review the Chapter 2 index patient by ID in Chapter 7. In Chapter 11, compute the crystalloid bolus ratio (mL per active O-negative unit in Trauma Bay North). Audit all units in Chapter 13. Include a Chapter 15 Markdown table with columns `Clinical Bay`, `Initial O-Negative Reserve (units)`, `Active O-Negative Reserve (units)`, `Active Overtime Cap (min)`, and `Triage Protocol (ESI-Five-Tier vs Color-Tag-Only)`. In Chapter 16, citing the regional courier shipment ID, compute combined O-negative units across both adult bays plus the Chapter 6 courier delivery.
 
 ---
 
@@ -967,7 +967,7 @@ In Chapter 2, profile three crews—Alderbrook Varsity Eight (heavyweight), Redf
 
 In Chapter 6, a flood advisory cuts weekly mileage targets by 15% for both heavyweight crews while leaving Kestrel Bay untouched; also file repair ticket `RPR-XXXX` (4 digits) estimating a hull-drag penalty of $P_{\text{drag}} \in [1.5, 6.0]$ `s/500m`. In Chapter 10, pre-finals tapering cuts another 10% from Alderbrook's weekly mileage and adds 2 kg of ballast to Redford Tech, keeping Kestrel Bay unchanged.
 
-Re-inspect the Chapter 2 shell in Chapter 7. In Chapter 11, compute Alderbrook's total weekly rowing time in seconds at the trial pace (`active_km * 2 * S_trial`). Audit all crews in Chapter 13. Include a Chapter 15 Markdown table with columns `Varsity Crew`, `Initial Weekly Mileage (km)`, `Active Weekly Mileage (km)`, `Active Coxswain Ballast (kg)`, and `Rigging Standard (Stern-Bucket vs Standard-Port)`. In Chapter 16, compute the projected 2,000-meter (four 500m splits) final time in seconds under $S_{\text{trial}} + P_{\text{drag}}$.
+Re-inspect the Chapter 2 shell by ID in Chapter 7. In Chapter 11, compute Alderbrook's total weekly rowing time in seconds at the trial pace (`active_km * 2 * S_trial`). Audit all crews in Chapter 13. Include a Chapter 15 Markdown table with columns `Varsity Crew`, `Initial Weekly Mileage (km)`, `Active Weekly Mileage (km)`, `Active Coxswain Ballast (kg)`, and `Rigging Standard (Stern-Bucket vs Standard-Port)`. In Chapter 16, citing the Chapter 6 boathouse repair ticket ID, compute the projected 2,000-meter (four 500m splits) final time in seconds under $S_{\text{trial}} + P_{\text{drag}}$.
 
 ---
 
@@ -986,7 +986,7 @@ In Chapter 2, introduce three heirs—Eleanor Whitmore (exempt from codicils), J
 
 In Chapter 6, a first hidden codicil cuts liquid legacies by 20% for both codicil-bound heirs while leaving Eleanor Whitmore untouched; also uncover workshop invoice `INV-XXXX` (4 digits) for guild restoration arrears of $A_{\text{arr}} \in [4, 18]$ GBP K. In Chapter 10, a second codicil adds 12 GBP K to Miriam's liquid legacy and removes 2 horology pieces from Julian's allotment, keeping Eleanor unchanged.
 
-Re-examine the Chapter 2 codicil packet in Chapter 7. In Chapter 11, compute Miriam's net liquid legacy after deducting $T_{\text{tax}}$. Audit all heirs in Chapter 13. Include a Chapter 15 Markdown table with columns `Heir`, `Initial Liquid Legacy (GBP K)`, `Active Liquid Legacy (GBP K)`, `Active Horology Pieces`, and `Escapement Standard (Deadbeat-Anchor vs Recoil-Verge)`. In Chapter 16, reconcile total GBP K estate liabilities ($T_{\text{tax}} + A_{\text{arr}}$).
+Re-examine the Chapter 2 codicil packet by ID in Chapter 7. In Chapter 11, compute Miriam's net liquid legacy after deducting $T_{\text{tax}}$. Audit all heirs in Chapter 13. Include a Chapter 15 Markdown table with columns `Heir`, `Initial Liquid Legacy (GBP K)`, `Active Liquid Legacy (GBP K)`, `Active Horology Pieces`, and `Escapement Standard (Deadbeat-Anchor vs Recoil-Verge)`. In Chapter 16, citing the Chapter 6 workshop invoice reference ID, reconcile total GBP K estate liabilities ($T_{\text{tax}} + A_{\text{arr}}$).
 
 ---
 
@@ -1005,7 +1005,7 @@ In Chapter 2, detail three life-support loops—Loop-Alpha Living Quarters, Loop
 
 Execute three sequential emergency directives while leaving Loop-Gamma untouched: in Chapter 8, cut alarm thresholds by 10% for both occupied loops (Loop-Alpha and Loop-Beta); in Chapter 16, cut Loop-Alpha's alarm by another 10% and trim oxygen reserves by 25% for both occupied loops; in Chapter 23, drop Loop-Alpha's alarm by 10 kPa and cut 6 hours from Loop-Beta's oxygen reserve. Separately, in Chapter 12, log scrubber sensor `SNS-XXX` (3 digits) with bleed pressure $P_{\text{bleed}} \in [240, 380]$ kPa.
 
-Revisit the Chapter 2 valve anomaly in Chapter 14. In Chapter 24, compute how many kPa the spike exceeds Loop-Alpha's active alarm threshold. Audit active loop settings in Chapter 27. Include a Chapter 30 Markdown table with columns `Life-Support Loop`, `Initial Alarm Threshold (kPa)`, `Active Alarm Threshold (kPa)`, `Active Oxygen Reserve (hr)`, and `Scrubbing Mode (Closed-Loop Scrubbing vs Open-Vent)`. In Chapter 32, compute how many kPa the Chapter 12 bleed exceeds Loop-Beta's active alarm threshold.
+Revisit the Chapter 2 valve anomaly by ID in Chapter 14. In Chapter 24, compute how many kPa the spike exceeds Loop-Alpha's active alarm threshold. Audit active loop settings in Chapter 27. Include a Chapter 30 Markdown table with columns `Life-Support Loop`, `Initial Alarm Threshold (kPa)`, `Active Alarm Threshold (kPa)`, `Active Oxygen Reserve (hr)`, and `Scrubbing Mode (Closed-Loop Scrubbing vs Open-Vent)`. In Chapter 32, citing the Chapter 12 sensor ID, compute how many kPa the Chapter 12 bleed exceeds Loop-Beta's active alarm threshold.
 
 ---
 
@@ -1024,7 +1024,7 @@ In Chapter 2, detail three modules—Module-North Cryo Vault (passively shielded
 
 Apply three sequential directives while leaving Module-North Cryo Vault untouched: in Chapter 8, louver damage cuts sunlit radiator caps by 15%; in Chapter 16, coolant isolation cuts Module-Central's radiator cap by 10% and sunlit hydrazine by 20%; in Chapter 23, debris avoidance subtracts 12 kW from Module-Central's cap and burns 5 kg from Module-South. Separately, in Chapter 12, log flare sensor `FLR-XXX` (3 digits) measuring $Q_{\text{flare}} \in [250, 400]$ kW.
 
-Revisit the Chapter 2 strike in Chapter 14. In Chapter 24, compute by how many kW $Q_{\text{spike}}$ exceeds Module-Central's active cap. Audit active limits in Chapter 27. Include a Chapter 30 Markdown table with columns `Station Module`, `Initial Radiator Cap (kW)`, `Active Radiator Cap (kW)`, `Active Hydrazine Store (kg)`, and `Attitude Mode (Reaction-Wheel-Hold vs Thruster-Free-Drift)`. In Chapter 32, compute by how many kW $Q_{\text{flare}}$ exceeds Module-South's active radiator cap.
+Revisit the Chapter 2 strike by ID in Chapter 14. In Chapter 24, compute by how many kW $Q_{\text{spike}}$ exceeds Module-Central's active cap. Audit active limits in Chapter 27. Include a Chapter 30 Markdown table with columns `Station Module`, `Initial Radiator Cap (kW)`, `Active Radiator Cap (kW)`, `Active Hydrazine Store (kg)`, and `Attitude Mode (Reaction-Wheel-Hold vs Thruster-Free-Drift)`. In Chapter 32, citing the Chapter 12 solar-flare sensor ID, compute by how many kW $Q_{\text{flare}}$ exceeds Module-South's active radiator cap.
 
 ---
 
@@ -1043,7 +1043,7 @@ In Chapter 2, profile three suspects—Victor Delgado (First-Class financier), A
 
 Apply three sequential revisions while leaving Agnes MacLeod untouched: in Chapter 8, a steward's log cuts alibis by 20% for both First-Class suspects; in Chapter 16, a bandstand witness cuts Victor's alibi by 25% and freezes 25% of First-Class deposits (leaving 75% active); in Chapter 23, a deck photo adds 12 min to Victor's alibi and a gambling marker deducts 100 USD from Raymond's deposit. Separately, in Chapter 12, intercept wireless receipt `MRK-XXXX` (4 digits) tracing an illicit wire of $W_{\text{wire}} \in [2000, 8000]$ USD.
 
-Revisit the Chapter 2 clue in Chapter 14. In Chapter 24, compute the ratio of $V_{\text{brooch}}$ to Victor's active deposit. Audit all suspects in Chapter 27. Include a Chapter 30 Markdown table with columns `Suspect`, `Initial Alibi Window (min)`, `Active Alibi Window (min)`, `Active Purser Deposit (USD)`, and `Deck Verification (Purser-Ledger-Pass vs Verbal-Steward-Clearance)`. In Chapter 32, compute the net USD exposure ($V_{\text{brooch}} + W_{\text{wire}}$ minus Raymond's active deposit).
+Revisit the Chapter 2 clue by ID in Chapter 14. In Chapter 24, compute the ratio of $V_{\text{brooch}}$ to Victor's active deposit. Audit all suspects in Chapter 27. Include a Chapter 30 Markdown table with columns `Suspect`, `Initial Alibi Window (min)`, `Active Alibi Window (min)`, `Active Purser Deposit (USD)`, and `Deck Verification (Purser-Ledger-Pass vs Verbal-Steward-Clearance)`. In Chapter 32, citing the Chapter 12 wireless receipt ID, compute the net USD exposure ($V_{\text{brooch}} + W_{\text{wire}}$ minus Raymond's active deposit).
 
 ---
 
@@ -1062,7 +1062,7 @@ In Chapter 2, detail three desks—Desk-Alpha Sovereign Repo (wholesale), Desk-B
 
 Apply three sequential controls while leaving Desk-Gamma Retail Custody untouched: in Chapter 8, risk orders cut credit ceilings by 20% for both wholesale desks; in Chapter 16, regulators cut Desk-Alpha's ceiling by 25% and raise wholesale exceptions by 50%; in Chapter 23, a forensic hold subtracts 60 CHF K from Desk-Alpha's ceiling and adds 10 exceptions to Desk-Beta. Separately, in Chapter 12, uncover offshore ledger `OFF-XXXX` (4 digits) concealing liabilities of $L_{\text{off}} \in [1500, 3500]$ CHF K.
 
-Revisit the Chapter 2 dossier in Chapter 14. In Chapter 24, compute by how many CHF K $X_{\text{ph}}$ exceeds Desk-Alpha's active ceiling. Audit all desks in Chapter 27. Include a Chapter 30 Markdown table with columns `Trading Desk`, `Initial Credit Ceiling (CHF K)`, `Active Credit Ceiling (CHF K)`, `Active Flagged Exceptions`, and `Custody Standard (Dual-Key-Escrow vs Single-Officer-Release)`. In Chapter 32, compute by how many CHF K $L_{\text{off}}$ exceeds Desk-Beta's active ceiling.
+Revisit the Chapter 2 dossier by ID in Chapter 14. In Chapter 24, compute by how many CHF K $X_{\text{ph}}$ exceeds Desk-Alpha's active ceiling. Audit all desks in Chapter 27. Include a Chapter 30 Markdown table with columns `Trading Desk`, `Initial Credit Ceiling (CHF K)`, `Active Credit Ceiling (CHF K)`, `Active Flagged Exceptions`, and `Custody Standard (Dual-Key-Escrow vs Single-Officer-Release)`. In Chapter 32, citing the Chapter 12 offshore ledger ID, compute by how many CHF K $L_{\text{off}}$ exceeds Desk-Beta's active ceiling.
 
 ---
 
@@ -1081,7 +1081,7 @@ In Chapter 2, detail three teams—Team-West Observatory (windward, outside plum
 
 Apply three sequential updates while leaving Team-West Observatory untouched: in Chapter 8, acid gas cuts respirator endurance by 20% for both downwind teams; in Chapter 16, tephra clogging cuts Team-East's endurance by 25% and downwind water stocks by 20%; in Chapter 23, shelter evacuation subtracts 3 hr from Team-East's filters and 6 L from Team-South's water. Separately, in Chapter 12, log helicopter beacon `HLP-XXX` (3 digits) dropping $W_{\text{drop}} \in [12, 40]$ L of emergency water.
 
-Revisit the Chapter 2 station in Chapter 14. In Chapter 24, compute the ash depth per active respirator hour for Team-East (`mm/hr`). Audit active supplies in Chapter 27. Include a Chapter 30 Markdown table with columns `Field Team`, `Initial Respirator Endurance (hr)`, `Active Respirator Endurance (hr)`, `Active Potable Water (L)`, and `Evacuation Protocol (Ridge-Foot-Escort vs Unescorted-Convoy)`. In Chapter 32, compute Team-South's total water after recovering the Chapter 12 helicopter drop.
+Revisit the Chapter 2 station by ID in Chapter 14. In Chapter 24, compute the ash depth per active respirator hour for Team-East (`mm/hr`). Audit active supplies in Chapter 27. Include a Chapter 30 Markdown table with columns `Field Team`, `Initial Respirator Endurance (hr)`, `Active Respirator Endurance (hr)`, `Active Potable Water (L)`, and `Evacuation Protocol (Ridge-Foot-Escort vs Unescorted-Convoy)`. In Chapter 32, citing the helicopter drop beacon ID, compute Team-South's total water after recovering the Chapter 12 helicopter drop.
 
 ---
 
@@ -1100,7 +1100,7 @@ In Chapter 2, detail three cells—Cell-Vltava Bridge (active), Cell-Smichov Rai
 
 Apply three sequential shocks while leaving Cell-Smichov Rail untouched: in Chapter 8, a border sweep cuts extraction windows by 25% for both active cells; in Chapter 16, a curfew cuts Cell-Vltava's window by 20% and raises active-cell reel counts by 25% via an archive transfer; in Chapter 23, a blown cutout subtracts 4 hr from Cell-Vltava's window and forces Cell-Hradcany to burn 3 reels. Separately, in Chapter 12, intercept wire dossier `WRS-XXX` (3 digits) flagging $N_{\text{comp}} \in [4, 10]$ compromised reels.
 
-Revisit the Chapter 2 breach in Chapter 14. In Chapter 24, compute the photographing rate (pages per active extraction hour for Cell-Vltava). Audit all cells in Chapter 27. Include a Chapter 30 Markdown table with columns `Operative Cell`, `Initial Extraction Window (hr)`, `Active Extraction Window (hr)`, `Active Microfilm Reels`, and `Cipher Discipline (One-Time-Pad vs Book-Substitution)`. In Chapter 32, compute how many uncompromised reels remain for Cell-Hradcany after burning the Chapter 12 flagged reels.
+Revisit the Chapter 2 breach by ID in Chapter 14. In Chapter 24, compute the photographing rate (pages per active extraction hour for Cell-Vltava). Audit all cells in Chapter 27. Include a Chapter 30 Markdown table with columns `Operative Cell`, `Initial Extraction Window (hr)`, `Active Extraction Window (hr)`, `Active Microfilm Reels`, and `Cipher Discipline (One-Time-Pad vs Book-Substitution)`. In Chapter 32, citing the wire intercept dossier ID, compute how many uncompromised reels remain for Cell-Hradcany after burning the Chapter 12 flagged reels.
 
 ---
 
@@ -1119,7 +1119,7 @@ In Chapter 2, detail three barges—Barge-Fjord Crane (wreck spread), Barge-Skag
 
 Apply three sequential deratings while leaving Barge-Lofoten Tender untouched: in Chapter 8, heavy swell derates lift capacities by 15% for both wreck barges; in Chapter 16, cable fatigue derates Barge-Fjord Crane's lift by 20% and wreck-barge dive allowances by 25%; in Chapter 23, hydraulic limits subtract 8 t from Barge-Fjord Crane's lift and 2 hr from Barge-Skagerrak Winch's dive allowance. Separately, in Chapter 12, uncover cargo addendum `CRG-XXX` (3 digits) declaring a nickel skid of $M_{\text{skid}} \in [20, 75]$ t.
 
-Revisit the Chapter 2 plan in Chapter 14. In Chapter 24, compute the lift ratio of $M_{\text{case}}$ to Barge-Fjord Crane's active capacity. Audit all barges in Chapter 27. Include a Chapter 30 Markdown table with columns `Salvage Barge`, `Initial Lift Capacity (t)`, `Active Lift Capacity (t)`, `Active Dive Allowance (hr)`, and `Decompression Standard (Saturation-Bell vs Bounce-Dive)`. In Chapter 32, compute by how many tons the combined casing and nickel skid exceed Barge-Skagerrak Winch's active lift capacity.
+Revisit the Chapter 2 plan by ID in Chapter 14. In Chapter 24, compute the lift ratio of $M_{\text{case}}$ to Barge-Fjord Crane's active capacity. Audit all barges in Chapter 27. Include a Chapter 30 Markdown table with columns `Salvage Barge`, `Initial Lift Capacity (t)`, `Active Lift Capacity (t)`, `Active Dive Allowance (hr)`, and `Decompression Standard (Saturation-Bell vs Bounce-Dive)`. In Chapter 32, citing the Chapter 12 cargo addendum ID, compute by how many tons the combined casing and nickel skid exceed Barge-Skagerrak Winch's active lift capacity.
 
 ---
 
@@ -1138,7 +1138,7 @@ In Chapter 2, detail three benches—Bench-San Marco (sealed quarantine), Bench-
 
 Enact three sequential orders while leaving Bench-San Marco untouched: in Chapter 8, a pigment-fade alert cuts illumination budgets by 20% for both active benches; in Chapter 16, parchment warping cuts Bench-Santa Croce's budget by 25% and removes 10% of folios from both active benches; in Chapter 23, UV calibration subtracts 20 `lx-hr` from Bench-Santa Croce and adds 6 detached folios to Bench-Ognissanti. Separately, in Chapter 12, locate notarized letter `NTR-XXX` (3 digits) confirming a museum grant of $G_{\text{grant}} \in [40, 140]$ EUR K.
 
-Re-examine the Chapter 2 codex in Chapter 14. In Chapter 24, compute the illicit offer per active folio on Bench-Ognissanti (`EUR K/folio`). Audit all benches in Chapter 27. Include a Chapter 30 Markdown table with columns `Conservation Bench`, `Initial Illumination Budget (lx-hr)`, `Active Illumination Budget (lx-hr)`, `Active Parchment Folios`, and `Imaging Protocol (Multispectral-UV vs Chemical-Reagent)`. In Chapter 32, compute the EUR K funding gap between $O_{\text{bid}}$ and $G_{\text{grant}}$.
+Re-examine the Chapter 2 codex by ID in Chapter 14. In Chapter 24, compute the illicit offer per active folio on Bench-Ognissanti (`EUR K/folio`). Audit all benches in Chapter 27. Include a Chapter 30 Markdown table with columns `Conservation Bench`, `Initial Illumination Budget (lx-hr)`, `Active Illumination Budget (lx-hr)`, `Active Parchment Folios`, and `Imaging Protocol (Multispectral-UV vs Chemical-Reagent)`. In Chapter 32, citing the Chapter 12 notarized letter ID, compute the EUR K funding gap between $O_{\text{bid}}$ and $G_{\text{grant}}$.
 
 ---
 
@@ -1157,7 +1157,7 @@ In Chapter 2, detail three services—Express-901 Northbound (electric), Express
 
 Issue three sequential bulletins while leaving Express-904 Regional-Diesel untouched: in Chapter 8, voltage sag cuts speed caps by 20% for both electric expresses; in Chapter 16, feeder loss cuts Express-901's speed cap by 25% and electric battery reserves by 20%; in Chapter 23, tunnel caution subtracts 15 `km/h` from Express-901's cap and 10 min from Express-907's battery. Separately, in Chapter 12, log override `OVR-XXXX` (4 digits) imposing a clearance delay of $T_{\text{delay}} \in [8, 30]$ min.
 
-Revisit the Chapter 2 trip in Chapter 14. In Chapter 24, compute Express-901's transit time in minutes to the tunnel at its active speed cap. Audit active train limits in Chapter 27. Include a Chapter 30 Markdown table with columns `Train Service`, `Initial Speed Cap (km/h)`, `Active Speed Cap (km/h)`, `Active Battery Reserve (min)`, and `Braking Authority (ETCS-Full-Supervision vs Manual-Sight-Order)`. In Chapter 32, compute Express-907's total arrival time in minutes over $D_{\text{rem}}$ at its active speed cap plus $T_{\text{delay}}$.
+Revisit the Chapter 2 trip by ID in Chapter 14. In Chapter 24, compute Express-901's transit time in minutes to the tunnel at its active speed cap. Audit active train limits in Chapter 27. Include a Chapter 30 Markdown table with columns `Train Service`, `Initial Speed Cap (km/h)`, `Active Speed Cap (km/h)`, `Active Battery Reserve (min)`, and `Braking Authority (ETCS-Full-Supervision vs Manual-Sight-Order)`. In Chapter 32, citing the Chapter 12 override bulletin ID, compute Express-907's total arrival time in minutes over $D_{\text{rem}}$ at its active speed cap plus $T_{\text{delay}}$.
 
 ---
 
@@ -1176,7 +1176,7 @@ In Chapter 2, detail three teams—Rope-Team Fitzroy (high-ice), Rope-Team Torre
 
 Apply three sequential shocks while leaving Rope-Team Basecamp untouched: in Chapter 8, a wind-torn sled cuts daily rations by 10% for both high-ice teams; in Chapter 16, storm-bound rationing cuts Fitzroy's daily ration by 15% and high-ice stove fuel by 25%; in Chapter 23, crevasse detours subtract 250 `kcal` from Fitzroy's daily ration and burn 2 L from Torre's fuel. Separately, in Chapter 12, recover notebook `LOG-XXXX` (4 digits) locating a buried tin of $P_{\text{tin}} \in [4000, 12000]$ `kcal`.
 
-Revisit the Chapter 2 cache in Chapter 14. In Chapter 24, compute how many days $P_{\text{salv}}$ sustains Fitzroy at its active daily ration. Audit all teams in Chapter 27. Include a Chapter 30 Markdown table with columns `Rope Team`, `Initial Daily Ration (kcal)`, `Active Daily Ration (kcal)`, `Active Stove Fuel (L)`, and `Glacier Protocol (Roped-Crevasse-Lead vs Unroped-Solo-Traverse)`. In Chapter 32, compute how many days the combined Chapter 2 pemmican and Chapter 12 tin sustain Torre at its active daily ration.
+Revisit the Chapter 2 cache by ID in Chapter 14. In Chapter 24, compute how many days $P_{\text{salv}}$ sustains Fitzroy at its active daily ration. Audit all teams in Chapter 27. Include a Chapter 30 Markdown table with columns `Rope Team`, `Initial Daily Ration (kcal)`, `Active Daily Ration (kcal)`, `Active Stove Fuel (L)`, and `Glacier Protocol (Roped-Crevasse-Lead vs Unroped-Solo-Traverse)`. In Chapter 32, citing the surveyor notebook ID, compute how many days the combined Chapter 2 pemmican and Chapter 12 tin sustain Torre at its active daily ration.
 
 ---
 
@@ -1197,7 +1197,7 @@ In Section 6, cut cumulative excursion limits by 25% for both sub-ambient classe
 
 In Section 10, cut Class-A's excursion limit by another 20% and halve Class-B's inspection interval, keeping Class-C untouched.
 
-Revisit the Section 2 record in Section 7; in Section 11, compute Class-B's remaining excursion budget after that baseline excursion. Audit all active limits in Section 13. Include a Section 15 Markdown table with columns `Cold-Chain Class`, `Initial Excursion Limit (min)`, `Active Excursion Limit (min)`, `Active Inspection Interval (hr)`, and `Quarantine Release Rule (Dual-Signoff vs Single-Signoff)`. In Section 16, compute Class-A's remaining excursion budget after the Section 6 transfer excursion.
+Revisit the Section 2 record by batch ID in Section 7; in Section 11, compute Class-B's remaining excursion budget after that baseline excursion. Audit all active limits in Section 13. Include a Section 15 Markdown table with columns `Cold-Chain Class`, `Initial Excursion Limit (min)`, `Active Excursion Limit (min)`, `Active Inspection Interval (hr)`, and `Quarantine Release Rule (Dual-Signoff vs Single-Signoff)`. In Section 16, citing the transfer-cart lot ID, compute Class-A's remaining excursion budget after the Section 6 transfer excursion.
 
 ---
 
@@ -1218,7 +1218,7 @@ In Section 6, tighten maximum deferral windows by 20% for both jet categories (N
 
 In Section 10, subtract 8 FH from Widebody Long-Haul Fleet's deferral window and increase Narrowbody Trunk Fleet's line-check turnaround reserve by 25%, leaving Regional Turboprop Fleet completely untouched.
 
-Re-examine the Section 2 log entry in Section 7. In Section 11, calculate the exact percentage of Narrowbody Trunk Fleet's active deferral window consumed by $H_{\text{acc}}$. Audit all active fleet parameters in Section 13. Present a Section 15 Markdown table with columns `Fleet Category`, `Initial Deferral Window (FH)`, `Active Deferral Window (FH)`, `Active Turnaround Reserve (min)`, and `Release Signoff Protocol (CRS-Dual-Check vs Single-Engineer-Release)`. In Section 16, compute Widebody Long-Haul Fleet's remaining deferral allowance (in FH) after deducting the Section 6 ferry duration.
+Re-examine the Section 2 log entry by ID in Section 7. In Section 11, calculate the exact percentage of Narrowbody Trunk Fleet's active deferral window consumed by $H_{\text{acc}}$. Audit all active fleet parameters in Section 13. Present a Section 15 Markdown table with columns `Fleet Category`, `Initial Deferral Window (FH)`, `Active Deferral Window (FH)`, `Active Turnaround Reserve (min)`, and `Release Signoff Protocol (CRS-Dual-Check vs Single-Engineer-Release)`. In Section 16, citing the avionics snag ID, compute Widebody Long-Haul Fleet's remaining deferral allowance (in FH) after deducting the Section 6 ferry duration.
 
 ---
 
@@ -1239,7 +1239,7 @@ In Section 6, tighten sanitation dwell ceilings by 15% across both wet-processin
 
 In Section 10, reduce Chilled Ready-Meal Line's dwell ceiling by another 4 hr and raise Thermal Retort Line's swab sampling frequency by 50%, keeping Dry-Blend Packaging Line unchanged.
 
-Revisit the Section 2 HACCP dossier in Section 7. In Section 11, calculate by how many hours $W_{\text{obs}}$ breaches Thermal Retort Line's active dwell ceiling. Audit all active line limits in Section 13. Include a Section 15 Markdown table with columns `Processing Line`, `Initial Dwell Ceiling (hr)`, `Active Dwell Ceiling (hr)`, `Active Swab Frequency (swabs/shift)`, and `Lot Clearance Policy (Positive-Release vs Test-and-Ship)`. In Section 16, compute by how many hours the combined dwell ($W_{\text{obs}} + W_{\text{swb}}$) exceeds Chilled Ready-Meal Line's active ceiling.
+Revisit the Section 2 HACCP dossier by ID in Section 7. In Section 11, calculate by how many hours $W_{\text{obs}}$ breaches Thermal Retort Line's active dwell ceiling. Audit all active line limits in Section 13. Include a Section 15 Markdown table with columns `Processing Line`, `Initial Dwell Ceiling (hr)`, `Active Dwell Ceiling (hr)`, `Active Swab Frequency (swabs/shift)`, and `Lot Clearance Policy (Positive-Release vs Test-and-Ship)`. In Section 16, citing the Section 6 swab alert ID, compute by how many hours the combined dwell ($W_{\text{obs}} + W_{\text{swb}}$) exceeds Chilled Ready-Meal Line's active ceiling.
 
 ---
 
@@ -1260,7 +1260,7 @@ In Section 6, tighten turnaround caps by 20% for both acute hospital zones (Trau
 
 In Section 10, reduce Trauma Bay Zone's turnaround cap by another 25% and add 2 retention vials to Surgical Pathology Zone, keeping Outpatient Phlebotomy Zone untouched.
 
-Revisit the Section 2 specimen audit in Section 7. In Section 11, compute the ratio of $T_{\text{tube}}$ to Trauma Bay Zone's active turnaround cap. Audit all active zone standards in Section 13. Include a Section 15 Markdown table with columns `Clinical Zone`, `Initial Turnaround Cap (min)`, `Active Turnaround Cap (min)`, `Active Retention Vials`, and `Custody Protocol (Two-Person-Handover vs Drop-Box-Transfer)`. In Section 16, calculate Surgical Pathology Zone's remaining turnaround headroom (active cap minus $T_{\text{frz}}$, in min) for the Section 6 dispatch.
+Revisit the Section 2 specimen audit by ID in Section 7. In Section 11, compute the ratio of $T_{\text{tube}}$ to Trauma Bay Zone's active turnaround cap. Audit all active zone standards in Section 13. Include a Section 15 Markdown table with columns `Clinical Zone`, `Initial Turnaround Cap (min)`, `Active Turnaround Cap (min)`, `Active Retention Vials`, and `Custody Protocol (Two-Person-Handover vs Drop-Box-Transfer)`. In Section 16, citing the frozen-section dispatch ID, calculate Surgical Pathology Zone's remaining turnaround headroom (active cap minus $T_{\text{frz}}$, in min) for the Section 6 dispatch.
 
 ---
 
@@ -1281,7 +1281,7 @@ In Section 6, tighten erasure fulfillment SLAs by 20% for both active production
 
 In Section 10, subtract 2 days from Customer Identity Store's fulfillment SLA and halve Behavioral Analytics Lake's key-rotation cadence, keeping Legacy Archive Vault untouched.
 
-Re-examine the Section 2 ticket in Section 7. In Section 11, compute Behavioral Analytics Lake's remaining SLA allowance (active SLA minus $E_{\text{days}}$, in days). Audit all active store controls in Section 13. Include a Section 15 Markdown table with columns `Data Store`, `Initial Fulfillment SLA (days)`, `Active Fulfillment SLA (days)`, `Active Key-Rotation Cadence (days)`, and `Masking Standard (Deterministic-Tokenization vs Plaintext-Archival)`. In Section 16, compute the net variance of combined processing days ($E_{\text{days}} + P_{\text{days}}$) minus Customer Identity Store's active fulfillment SLA.
+Re-examine the Section 2 ticket by ID in Section 7. In Section 11, compute Behavioral Analytics Lake's remaining SLA allowance (active SLA minus $E_{\text{days}}$, in days). Audit all active store controls in Section 13. Include a Section 15 Markdown table with columns `Data Store`, `Initial Fulfillment SLA (days)`, `Active Fulfillment SLA (days)`, `Active Key-Rotation Cadence (days)`, and `Masking Standard (Deterministic-Tokenization vs Plaintext-Archival)`. In Section 16, citing the Section 6 portability ticket ID, compute the net variance of combined processing days ($E_{\text{days}} + P_{\text{days}}$) minus Customer Identity Store's active fulfillment SLA.
 
 ---
 
@@ -1302,7 +1302,7 @@ In Section 6, cut single-release containment thresholds by 25% for both corrosiv
 
 In Section 10, tighten Reactive Monomer Farm's containment threshold by another 20% and increase Acid Neutralization Farm's sorbent stock by 40%, keeping Inert Solvent Reserve untouched.
 
-Revisit the Section 2 containment drill in Section 7. In Section 11, compute Acid Neutralization Farm's remaining containment allowance (active threshold minus $V_{\text{leak}}$, in L). Audit all active farm parameters in Section 13. Include a Section 15 Markdown table with columns `Tank Farm`, `Initial Containment Threshold (L)`, `Active Containment Threshold (L)`, `Active Sorbent Stock (kg)`, and `Containment Architecture (Double-Walled-Bund vs Single-Berm)`. In Section 16, express the combined spill volume ($V_{\text{leak}} + V_{\text{wpp}}$) as a percentage of Reactive Monomer Farm's active containment threshold.
+Revisit the Section 2 containment drill by ID in Section 7. In Section 11, compute Acid Neutralization Farm's remaining containment allowance (active threshold minus $V_{\text{leak}}$, in L). Audit all active farm parameters in Section 13. Include a Section 15 Markdown table with columns `Tank Farm`, `Initial Containment Threshold (L)`, `Active Containment Threshold (L)`, `Active Sorbent Stock (kg)`, and `Containment Architecture (Double-Walled-Bund vs Single-Berm)`. In Section 16, citing the Section 6 flange weep incident ID, express the combined spill volume ($V_{\text{leak}} + V_{\text{wpp}}$) as a percentage of Reactive Monomer Farm's active containment threshold.
 
 ---
 
@@ -1323,7 +1323,7 @@ In Section 6, tighten invigilator staffing caps by 25% for both written-hall tra
 
 In Section 10, trim 2 c/p from Professional Licensing Track's staffing cap and add 15 min to Undergraduate Lecture Track's vault-unlock lead time, keeping Oral Defense Track untouched.
 
-Revisit the Section 2 audit record in Section 7. In Section 11, compute the minimum whole number of proctors required for $N_{\text{cand}}$ under Undergraduate Lecture Track's active staffing cap (rounding up to the next integer). Audit all active track parameters in Section 13. Include a Section 15 Markdown table with columns `Examination Track`, `Initial Staffing Cap (c/p)`, `Active Staffing Cap (c/p)`, `Active Vault-Unlock Lead Time (min)`, and `Script Grading Rule (Blind-ID-Grading vs Named-Script-Grading)`. In Section 16, compute the minimum whole number of proctors required (rounding up) under Professional Licensing Track's active cap for the combined candidate count ($N_{\text{cand}} + N_{\text{ovf}}$).
+Revisit the Section 2 audit record by ID in Section 7. In Section 11, compute the minimum whole number of proctors required for $N_{\text{cand}}$ under Undergraduate Lecture Track's active staffing cap (rounding up to the next integer). Audit all active track parameters in Section 13. Include a Section 15 Markdown table with columns `Examination Track`, `Initial Staffing Cap (c/p)`, `Active Staffing Cap (c/p)`, `Active Vault-Unlock Lead Time (min)`, and `Script Grading Rule (Blind-ID-Grading vs Named-Script-Grading)`. In Section 16, citing the Section 6 overflow packet ID, compute the minimum whole number of proctors required (rounding up) under Professional Licensing Track's active cap for the combined candidate count ($N_{\text{cand}} + N_{\text{ovf}}$).
 
 ---
 
@@ -1344,7 +1344,7 @@ In Section 6, tighten quarterly shrinkage tolerances by 20% for both piece-pick 
 
 In Section 10, cut High-Value Electronics Cage's shrinkage tolerance by another 25% and halve Fast-Move Apparel Mezzanine's return grading SLA, keeping Bulk Pallet Reserve unchanged.
 
-Re-examine the Section 2 discrepancy in Section 7. In Section 11, compute the excess shrinkage breach ($S_{\text{obs}}$ minus High-Value Electronics Cage's active tolerance, in bps). Audit all active zone tolerances in Section 13. Include a Section 15 Markdown table with columns `Fulfillment Zone`, `Initial Shrinkage Tolerance (bps)`, `Active Shrinkage Tolerance (bps)`, `Active Return Grading SLA (hr)`, and `Inventory Verification Mode (Blind-Cycle-Count vs Visible-System-Count)`. In Section 16, compute by how many bps the combined shrinkage ($S_{\text{obs}} + S_{\text{dmg}}$) exceeds Fast-Move Apparel Mezzanine's active tolerance.
+Re-examine the Section 2 discrepancy by ID in Section 7. In Section 11, compute the excess shrinkage breach ($S_{\text{obs}}$ minus High-Value Electronics Cage's active tolerance, in bps). Audit all active zone tolerances in Section 13. Include a Section 15 Markdown table with columns `Fulfillment Zone`, `Initial Shrinkage Tolerance (bps)`, `Active Shrinkage Tolerance (bps)`, `Active Return Grading SLA (hr)`, and `Inventory Verification Mode (Blind-Cycle-Count vs Visible-System-Count)`. In Section 16, citing the Section 6 carrier-damage batch ID, compute by how many bps the combined shrinkage ($S_{\text{obs}} + S_{\text{dmg}}$) exceeds Fast-Move Apparel Mezzanine's active tolerance.
 
 ---
 
@@ -1365,7 +1365,7 @@ In Section 6, tighten containment caps by 20% for both high-priority tiers (Sev-
 
 In Section 10, cut Sev-1 Critical Exfiltration's containment cap by another 25% and halve Sev-2 Lateral Movement's executive briefing interval, leaving Sev-3 Low-Risk Anomaly untouched.
 
-Revisit the Section 2 intrusion dossier in Section 7. In Section 11, compute Sev-2 Lateral Movement's remaining containment allowance (active cap minus $T_{\text{tri}}$, in min). Audit all active tier controls in Section 13. Include a Section 15 Markdown table with columns `Severity Tier`, `Initial Containment Cap (min)`, `Active Containment Cap (min)`, `Active Briefing Interval (min)`, and `Incident Coordination Channel (Out-of-Band-War-Room vs Primary-Chat-Channel)`. In Section 16, express the combined response time ($T_{\text{tri}} + T_{\text{iso}}$) as a percentage of Sev-1 Critical Exfiltration's active containment cap.
+Revisit the Section 2 intrusion dossier by ID in Section 7. In Section 11, compute Sev-2 Lateral Movement's remaining containment allowance (active cap minus $T_{\text{tri}}$, in min). Audit all active tier controls in Section 13. Include a Section 15 Markdown table with columns `Severity Tier`, `Initial Containment Cap (min)`, `Active Containment Cap (min)`, `Active Briefing Interval (min)`, and `Incident Coordination Channel (Out-of-Band-War-Room vs Primary-Chat-Channel)`. In Section 16, citing the Section 6 credential-stuffing alert ID, express the combined response time ($T_{\text{tri}} + T_{\text{iso}}$) as a percentage of Sev-1 Critical Exfiltration's active containment cap.
 
 ---
 
@@ -1386,7 +1386,7 @@ In Section 6, shorten expedited-reporting deadlines by 25% across both intervent
 
 In Section 10, subtract 4 hr from Phase-I First-in-Human Arm's reporting deadline and halve Phase-II Dose-Finding Arm's medical-monitor reconciliation cycle, keeping Phase-IV Registry Arm untouched.
 
-Revisit the Section 2 safety case in Section 7. In Section 11, compute Phase-II Dose-Finding Arm's remaining filing window (active deadline minus $H_{\text{not}}$, in hr). Audit all active study arm controls in Section 13. Include a Section 15 Markdown table with columns `Trial Arm`, `Initial Reporting Deadline (hr)`, `Active Reporting Deadline (hr)`, `Active Reconciliation Cycle (hr)`, and `Safety Oversight Rule (Blinded-DSMB-Review vs Sponsor-Unblinded-Review)`. In Section 16, calculate Phase-I First-in-Human Arm's remaining filing window after deducting both $H_{\text{not}}$ and $H_{\text{tox}}$.
+Revisit the Section 2 safety case by ID in Section 7. In Section 11, compute Phase-II Dose-Finding Arm's remaining filing window (active deadline minus $H_{\text{not}}$, in hr). Audit all active study arm controls in Section 13. Include a Section 15 Markdown table with columns `Trial Arm`, `Initial Reporting Deadline (hr)`, `Active Reporting Deadline (hr)`, `Active Reconciliation Cycle (hr)`, and `Safety Oversight Rule (Blinded-DSMB-Review vs Sponsor-Unblinded-Review)`. In Section 16, citing the Section 6 toxicity addendum ID, calculate Phase-I First-in-Human Arm's remaining filing window after deducting both $H_{\text{not}}$ and $H_{\text{tox}}$.
 
 ---
 
@@ -1405,7 +1405,7 @@ In Section 2, define three clearing tiers—Tier-1 Real-Time Rail, Tier-2 Same-D
 
 Apply three sequential risk amendments while leaving Tier-3 untouched: in Section 8, cut circuit-breaker caps by 20% for both domestic tiers (Tier-1 and Tier-2); in Section 16, cut Tier-1's cap by another 25% and tighten recovery objectives by 20% for both domestic tiers; in Section 23, subtract $50K from Tier-1's cap and tighten Tier-2's recovery objective by another 25%. Separately, in Section 12, log liquidity freeze `FRZ-XXXX` (4 digits) with exposure $E_{\text{frz}} \in [1700, 4500]$ ($K).
 
-Revisit the Section 2 incident in Section 14. In Section 24, compute its exposure breach above Tier-1's active cap. Audit active tier controls in Section 27. Include a Section 30 Markdown table with columns `Channel Tier`, `Initial Circuit-Breaker Cap ($K)`, `Active Circuit-Breaker Cap ($K)`, `Active Recovery Objective (min)`, and `Settlement Finality (Zero-Loss Reconciliation vs Provisional-Netting)`. In Section 32, compute the Section 12 freeze excess above Tier-2's active cap.
+Revisit the Section 2 incident by ID in Section 14. In Section 24, compute its exposure breach above Tier-1's active cap. Audit active tier controls in Section 27. Include a Section 30 Markdown table with columns `Channel Tier`, `Initial Circuit-Breaker Cap ($K)`, `Active Circuit-Breaker Cap ($K)`, `Active Recovery Objective (min)`, and `Settlement Finality (Zero-Loss Reconciliation vs Provisional-Netting)`. In Section 32, citing the Section 12 freeze ID, compute the Section 12 freeze excess above Tier-2's active cap.
 
 ---
 
@@ -1424,7 +1424,7 @@ Section 2 defines three power halls—Hall-A Cold-Archive Wing, Hall-B Compute C
 
 Apply three capacity amendments while leaving Hall-A Cold-Archive Wing untouched: in Section 8, cut feeder caps by 15% for both high-density halls (Hall-B and Hall-C); in Section 16, cut Hall-C's cap by another 20% and increase fuel reserves by 25% for both high-density halls; in Section 23, subtract 80 kW from Hall-C's cap and add 12 hr to Hall-B's fuel reserve. Separately, in Section 12, log chiller-restart spike `CHK-XXXX` (4 digits) drawing $P_{\text{chk}} \in [2600, 4400]$ kW.
 
-Review the Section 2 failover in Section 14. In Section 24, compute the kW overload by which $P_{\text{surge}}$ exceeds Hall-C's active cap. Audit active hall limits in Section 27. Present a Section 30 Markdown table with columns `Power Hall`, `Initial Feeder Cap (kW)`, `Active Feeder Cap (kW)`, `Active Fuel Reserve (hr)`, and `Redundancy Topology (2N+1-Concurrent-Maintainable vs N+1-Shared-Bus)`. In Section 32, express $P_{\text{chk}}$ as a percentage of Hall-B's active feeder cap.
+Review the Section 2 failover by ID in Section 14. In Section 24, compute the kW overload by which $P_{\text{surge}}$ exceeds Hall-C's active cap. Audit active hall limits in Section 27. Present a Section 30 Markdown table with columns `Power Hall`, `Initial Feeder Cap (kW)`, `Active Feeder Cap (kW)`, `Active Fuel Reserve (hr)`, and `Redundancy Topology (2N+1-Concurrent-Maintainable vs N+1-Shared-Bus)`. In Section 32, citing the Section 12 chiller-restart spike ID, express $P_{\text{chk}}$ as a percentage of Hall-B's active feeder cap.
 
 ---
 
@@ -1443,7 +1443,7 @@ Section 2 profiles three customer segments—Correspondent Cash Desk, Private We
 
 Apply three risk-calibration rounds while keeping Private Wealth Advisory untouched: in Section 8, cut alert thresholds by 20% for both high-velocity channels (Correspondent Cash Desk and Digital Wallet Onboarding); in Section 16, cut Digital Wallet's threshold by another 25% and tighten refresh windows by 25% for both high-velocity channels; in Section 23, subtract 400 USD from Digital Wallet's threshold and trim 15 days from Correspondent Cash Desk's refresh window. Separately, in Section 12, log mule-account wire batch `MLW-XXXX` (4 digits) totaling $V_{\text{mlw}} \in [5000, 22000]$ USD.
 
-Review the Section 2 case in Section 14. In Section 24, compute the ratio of $V_{\text{cash}}$ to Digital Wallet's active alert threshold. Audit active segment limits in Section 27. Provide a Section 30 Markdown table with columns `Customer Segment`, `Initial Alert Threshold (USD)`, `Active Alert Threshold (USD)`, `Active EDD Refresh Window (days)`, and `Alert Closure Rule (Four-Eyes-Disposition vs Auto-Clear-Rule)`. In Section 32, compute how many USD the combined volume ($V_{\text{cash}} + V_{\text{mlw}}$) exceeds Correspondent Cash Desk's active threshold.
+Review the Section 2 case by ID in Section 14. In Section 24, compute the ratio of $V_{\text{cash}}$ to Digital Wallet's active alert threshold. Audit active segment limits in Section 27. Provide a Section 30 Markdown table with columns `Customer Segment`, `Initial Alert Threshold (USD)`, `Active Alert Threshold (USD)`, `Active EDD Refresh Window (days)`, and `Alert Closure Rule (Four-Eyes-Disposition vs Auto-Clear-Rule)`. In Section 32, citing the Section 12 mule-account wire batch ID, compute how many USD the combined volume ($V_{\text{cash}} + V_{\text{mlw}}$) exceeds Correspondent Cash Desk's active threshold.
 
 ---
 
@@ -1462,7 +1462,7 @@ Section 2 profiles three environments—Production Core Cluster, Billing Ledger 
 
 Apply three control tightenings while leaving Sandbox Training Environment untouched: in Section 8, cut lease caps by 25% for both regulated environments (Production Core and Billing Ledger); in Section 16, cut Production Core's lease cap by another 20% and tighten review cycles by 25% for both regulated environments; in Section 23, subtract 6 min from Production Core's cap and trim 10 days from Billing Ledger's review cycle. Separately, in Section 12, log unscheduled hotfix `HFX-XXXX` (4 digits) running $E_{\text{hfx}} \in [20, 120]$ min.
 
-Review the Section 2 change in Section 14. In Section 24, compute how many minutes $E_{\text{ses}}$ overruns Production Core's active lease cap. Audit active controls in Section 27. Provide a Section 30 Markdown table with columns `System Environment`, `Initial Privileged Lease Cap (min)`, `Active Privileged Lease Cap (min)`, `Active Access Review Cycle (days)`, and `Privilege Model (Just-in-Time-Ephemeral vs Standing-Admin-Role)`. In Section 32, compute Billing Ledger's remaining lease allowance (active cap minus $E_{\text{hfx}}$, in min).
+Review the Section 2 change by ID in Section 14. In Section 24, compute how many minutes $E_{\text{ses}}$ overruns Production Core's active lease cap. Audit active controls in Section 27. Provide a Section 30 Markdown table with columns `System Environment`, `Initial Privileged Lease Cap (min)`, `Active Privileged Lease Cap (min)`, `Active Access Review Cycle (days)`, and `Privilege Model (Just-in-Time-Ephemeral vs Standing-Admin-Role)`. In Section 32, citing the Section 12 hotfix elevation ID, compute Billing Ledger's remaining lease allowance (active cap minus $E_{\text{hfx}}$, in min).
 
 ---
 
@@ -1481,7 +1481,7 @@ Section 2 defines three isotope benches—Technetium-99m Generator Bench, FDG PE
 
 Apply three ALARA tightenings while keeping Technetium-99m Generator Bench untouched: in Section 8, cut dose-rate ceilings by 20% for both high-energy benches (FDG PET Hot-Cell and Iodine-131 Hood); in Section 16, cut Iodine-131 Hood's ceiling by another 25% and halve calibrator check intervals for both high-energy benches; in Section 23, subtract 1.5 uSv/h from Iodine-131 Hood's ceiling and trim 2 hr from FDG PET's check interval. Separately, in Section 12, log syringe-carrier survey `SRY-XXXX` (4 digits) reading $D_{\text{sry}} \in [12.0, 48.0]$ uSv/h.
 
-Review the Section 2 survey in Section 14. In Section 24, compute the ratio of $D_{\text{spk}}$ to Iodine-131 Hood's active ceiling. Audit active bench limits in Section 27. Present a Section 30 Markdown table with columns `Isotope Bench`, `Initial Dose-Rate Ceiling (uSv/h)`, `Active Dose-Rate Ceiling (uSv/h)`, `Active Calibrator Check Interval (hr)`, and `Transfer Shielding Rule (Lead-Pig-Double-Encapsulation vs Unshielded-Tray-Transfer)`. In Section 32, compute net variance ($D_{\text{sry}}$ minus FDG PET's active ceiling, in uSv/h).
+Review the Section 2 survey by ID in Section 14. In Section 24, compute the ratio of $D_{\text{spk}}$ to Iodine-131 Hood's active ceiling. Audit active bench limits in Section 27. Present a Section 30 Markdown table with columns `Isotope Bench`, `Initial Dose-Rate Ceiling (uSv/h)`, `Active Dose-Rate Ceiling (uSv/h)`, `Active Calibrator Check Interval (hr)`, and `Transfer Shielding Rule (Lead-Pig-Double-Encapsulation vs Unshielded-Tray-Transfer)`. In Section 32, citing the Section 12 syringe-carrier survey ID, compute net variance ($D_{\text{sry}}$ minus FDG PET's active ceiling, in uSv/h).
 
 ---
 
@@ -1500,7 +1500,7 @@ Section 2 configures three cargo classes—Lithium-Ion Battery Cargo, General Dr
 
 Enforce three IATA/customs restrictions while leaving General Dry Consolidations untouched: in Section 8, cut ULD mass caps by 20% for both hazardous classes (Lithium-Ion Battery and Flammable Aerosol); in Section 16, cut Lithium-Ion Battery's mass cap by another 25% and lengthen customs hold buffers by 50% for both hazardous classes; in Section 23, subtract 25 kg from Lithium-Ion Battery's cap and add 4 hr to Flammable Aerosol's buffer. Separately, in Section 12, log transshipment parcel `TRN-XXXX` (4 digits) weighing $M_{\text{trn}} \in [30, 150]$ kg.
 
-Review the Section 2 waybill in Section 14. In Section 24, compute the percentage of Lithium-Ion Battery's active ULD cap occupied by $M_{\text{ship}}$. Audit active class limits in Section 27. Include a Section 30 Markdown table with columns `Cargo Class`, `Initial ULD Mass Cap (kg)`, `Active ULD Mass Cap (kg)`, `Active Customs Hold Buffer (hr)`, and `Screening Protocol (Dual-XRay-Physical-Manifest vs Paper-Declaration-Only)`. In Section 32, compute Flammable Aerosol's remaining ULD mass allowance (kg) after loading both $M_{\text{ship}}$ and $M_{\text{trn}}$.
+Review the Section 2 waybill by ID in Section 14. In Section 24, cite the destination IATA airport code and compute the percentage of Lithium-Ion Battery's active ULD cap occupied by $M_{\text{ship}}$. Audit active class limits in Section 27. Include a Section 30 Markdown table with columns `Cargo Class`, `Initial ULD Mass Cap (kg)`, `Active ULD Mass Cap (kg)`, `Active Customs Hold Buffer (hr)`, and `Screening Protocol (Dual-XRay-Physical-Manifest vs Paper-Declaration-Only)`. In Section 32, citing the Section 12 transshipment parcel ID, compute Flammable Aerosol's remaining ULD mass allowance (kg) after loading both $M_{\text{ship}}$ and $M_{\text{trn}}$.
 
 ---
 
@@ -1519,7 +1519,7 @@ Section 2 defines three cleanroom bays—EUV Lithography Bay, Wet-Etch Immersion
 
 Apply three yield-protection tightenings while leaving Back-End Metrology Bay untouched: in Section 8, cut particle ceilings by 20% for both front-end bays (EUV Lithography and Wet-Etch Immersion); in Section 16, tighten EUV Lithography's ceiling by another 25% and lengthen airlock purges by 20% for both front-end bays; in Section 23, subtract 4 p/m3 from EUV Lithography's ceiling and add 10 s to Wet-Etch Immersion's purge. Separately, in Section 12, log load-port excursion `PRT-XXXX` (4 digits) peaking at $C_{\text{prt}} \in [360, 750]$ p/m3.
 
-Review the Section 2 lot in Section 14. In Section 24, compute by how many p/m3 $C_{\text{bst}}$ exceeds EUV Lithography's active ceiling. Audit active bay limits in Section 27. Present a Section 30 Markdown table with columns `Cleanroom Bay`, `Initial Particle Ceiling (p/m3)`, `Active Particle Ceiling (p/m3)`, `Active Airlock Purge (s)`, and `Filtration Mode (ULPA-Continuous-Sweep vs Intermittent-Recirculation)`. In Section 32, compute the ratio of $C_{\text{prt}}$ to Wet-Etch Immersion's active particle ceiling.
+Review the Section 2 lot by ID in Section 14. In Section 24, compute by how many p/m3 $C_{\text{bst}}$ exceeds EUV Lithography's active ceiling. Audit active bay limits in Section 27. Present a Section 30 Markdown table with columns `Cleanroom Bay`, `Initial Particle Ceiling (p/m3)`, `Active Particle Ceiling (p/m3)`, `Active Airlock Purge (s)`, and `Filtration Mode (ULPA-Continuous-Sweep vs Intermittent-Recirculation)`. In Section 32, citing the Section 12 load-port seal excursion ID, compute the ratio of $C_{\text{prt}}$ to Wet-Etch Immersion's active particle ceiling.
 
 ---
 
@@ -1538,7 +1538,7 @@ Section 2 configures three treatment trains—Industrial Graywater Train, Rapid-
 
 Enact three drinking-water amendments while keeping Industrial Graywater Train untouched: in Section 8, tighten turbidity ceilings by 20% for both potable trains (Rapid-Sand Municipal and Membrane Ultrafiltration); in Section 16, cut Membrane Ultrafiltration's ceiling by another 25% and raise chlorine CT factors by 25% for both potable trains; in Section 23, subtract 0.02 NTU from Membrane Ultrafiltration's ceiling and add 6 mg-min/L to Rapid-Sand Municipal's CT factor. Separately, in Section 12, log backwash breakthrough `BKW-XXXX` (4 digits) measuring $U_{\text{bkw}} \in [1.05, 2.80]$ NTU.
 
-Review the Section 2 advisory in Section 14. In Section 24, compute the NTU breach by which $U_{\text{spk}}$ exceeds Membrane Ultrafiltration's active ceiling. Audit active train limits in Section 27. Provide a Section 30 Markdown table with columns `Treatment Train`, `Initial Turbidity Ceiling (NTU)`, `Active Turbidity Ceiling (NTU)`, `Active Chlorine CT Factor (mg-min/L)`, and `Turbidity Monitoring Mode (Online-SCADA-Redundant vs Manual-Grab-Only)`. In Section 32, compute the NTU breach of $U_{\text{bkw}}$ above Rapid-Sand Municipal's active ceiling.
+Review the Section 2 advisory by ID in Section 14. In Section 24, compute the NTU breach by which $U_{\text{spk}}$ exceeds Membrane Ultrafiltration's active ceiling. Audit active train limits in Section 27. Provide a Section 30 Markdown table with columns `Treatment Train`, `Initial Turbidity Ceiling (NTU)`, `Active Turbidity Ceiling (NTU)`, `Active Chlorine CT Factor (mg-min/L)`, and `Turbidity Monitoring Mode (Online-SCADA-Redundant vs Manual-Grab-Only)`. In Section 32, citing the Section 12 backwash breakthrough ID, compute the NTU breach of $U_{\text{bkw}}$ above Rapid-Sand Municipal's active ceiling.
 
 ---
 
@@ -1557,7 +1557,7 @@ Section 2 profiles three routing layers—5G Standalone Core Layer, Enterprise M
 
 Enact three availability tightenings while leaving Enterprise MPLS Aggregation untouched: in Section 8, cut switchover caps by 20% for both carrier-transit layers (5G Standalone Core and Subsea Peering); in Section 16, tighten 5G Standalone Core's cap by another 25% and lengthen soak durations by 20% for both transit layers; in Section 23, subtract 4 sec from 5G Standalone Core's cap and add 15 min to Subsea Peering's soak duration. Separately, in Section 12, log route-reflector flap `RRF-XXXX` (4 digits) adding $T_{\text{rrf}} \in [8, 30]$ sec convergence delay.
 
-Review the Section 2 order in Section 14. In Section 24, compute 5G Standalone Core's remaining switchover margin (active cap minus $T_{\text{cut}}$, in sec). Audit active layer limits in Section 27. Provide a Section 30 Markdown table with columns `Routing Layer`, `Initial Switchover Cap (sec)`, `Active Switchover Cap (sec)`, `Active Soak Duration (min)`, and `Cutover Execution Mode (Hitless-BGP-Drain vs Hard-Link-Shutdown)`. In Section 32, express combined convergence delay ($T_{\text{cut}} + T_{\text{rrf}}$) as a percentage of Subsea Peering's active switchover cap.
+Review the Section 2 order by ID in Section 14. In Section 24, compute 5G Standalone Core's remaining switchover margin (active cap minus $T_{\text{cut}}$, in sec). Audit active layer limits in Section 27. Provide a Section 30 Markdown table with columns `Routing Layer`, `Initial Switchover Cap (sec)`, `Active Switchover Cap (sec)`, `Active Soak Duration (min)`, and `Cutover Execution Mode (Hitless-BGP-Drain vs Hard-Link-Shutdown)`. In Section 32, citing the Section 12 route-reflector flap ID, express combined convergence delay ($T_{\text{cut}} + T_{\text{rrf}}$) as a percentage of Subsea Peering's active switchover cap.
 
 ---
 
@@ -1576,7 +1576,7 @@ Section 2 configures three switchgear decks—33 kV Inter-Array Switchgear, 220 
 
 Apply three maritime-safety tightenings while leaving Low-Voltage Auxiliary Deck untouched: in Section 8, cut work windows by 20% for both high-voltage decks (33 kV Inter-Array and 220 kV Export); in Section 16, cut 220 kV Export's work window by another 25% and shorten grounding-check intervals by 20% for both high-voltage decks; in Section 23, subtract 6 min from 220 kV Export's window and shorten 33 kV Inter-Array's grounding interval by another 25%. Separately, in Section 12, log squall pause `SQL-XXXX` (4 digits) adding $T_{\text{sql}} \in [15, 60]$ min hold time.
 
-Review the Section 2 permit in Section 14. In Section 24, compute 220 kV Export's remaining work window (active window minus $T_{\text{std}}$, in min). Audit active deck limits in Section 27. Present a Section 30 Markdown table with columns `Switchgear Deck`, `Initial Work Window (min)`, `Active Work Window (min)`, `Active Grounding-Check Interval (min)`, and `Lockout Enforcement (Personal-Keyed-Padlock vs Master-Key-Group-Lock)`. In Section 32, compute 33 kV Inter-Array's remaining work window (min) after deducting both $T_{\text{std}}$ and $T_{\text{sql}}$.
+Review the Section 2 permit by ID in Section 14. In Section 24, compute 220 kV Export's remaining work window (active window minus $T_{\text{std}}$, in min). Audit active deck limits in Section 27. Present a Section 30 Markdown table with columns `Switchgear Deck`, `Initial Work Window (min)`, `Active Work Window (min)`, `Active Grounding-Check Interval (min)`, and `Lockout Enforcement (Personal-Keyed-Padlock vs Master-Key-Group-Lock)`. In Section 32, citing the Section 12 marine-squall pause ID, compute 33 kV Inter-Array's remaining work window (min) after deducting both $T_{\text{std}}$ and $T_{\text{sql}}$.
 
 ---
 
@@ -1597,7 +1597,7 @@ In Section 6, report a council reallocation trimming spending caps by 10% for he
 
 In Section 10, a geotechnical amendment raises Lot 1's spending cap by 20% and halves Lot 2's contingency reserve, leaving Lot 3 untouched.
 
-Re-examine the Section 2 invoice in Section 7; in Section 11, compute Lot 2's remaining spending-cap headroom after deducting that invoice. Audit all active ceilings in Section 13. Include a Section 15 Markdown table with columns `Contract Lot`, `Initial Spending Cap ($M)`, `Active Spending Cap ($M)`, `Active Contingency Reserve ($M)`, and `Bidding Protocol (Open-Competitive vs Sole-Source)`. In Section 16, reconcile the combined payout across the Section 2 invoice and Section 6 voucher.
+Re-examine the Section 2 invoice by ID in Section 7; in Section 11, compute Lot 2's remaining spending-cap headroom after deducting that invoice. Audit all active ceilings in Section 13. Include a Section 15 Markdown table with columns `Contract Lot`, `Initial Spending Cap ($M)`, `Active Spending Cap ($M)`, `Active Contingency Reserve ($M)`, and `Bidding Protocol (Open-Competitive vs Sole-Source)`. In Section 16, citing the Section 6 voucher ID, reconcile the combined payout across the Section 2 invoice and Section 6 voucher.
 
 ---
 
@@ -1618,7 +1618,7 @@ In Section 6, a state Medicaid clawback raises annual rebate ceilings by 25% for
 
 In Section 10, a consent decree trims $40K from Redwood Valley Health's rebate ceiling and cuts Cascade General System's admin fee rate by 40%, leaving St. Jude Regional Medical untouched.
 
-Revisit the Section 2 claim in Section 7. In Section 11, cite its vial count and compute what percentage of Redwood Valley Health's active rebate ceiling that claim consumes. Audit active network terms in Section 13. Add a Section 15 Markdown table with columns `Hospital Network`, `Initial Rebate Ceiling ($K)`, `Active Rebate Ceiling ($K)`, `Active Admin Fee Rate (%)`, and `Rebate Accounting (Pass-Through Net vs Spread-Pricing)`. In Section 16, cite `MEM-XXXX` and compute Cascade General System's remaining active ceiling after deducting both the Section 2 claim and Section 6 uncredited rebates.
+Revisit the Section 2 claim by ID in Section 7. In Section 11, cite its vial count and compute what percentage of Redwood Valley Health's active rebate ceiling that claim consumes. Audit active network terms in Section 13. Add a Section 15 Markdown table with columns `Hospital Network`, `Initial Rebate Ceiling ($K)`, `Active Rebate Ceiling ($K)`, `Active Admin Fee Rate (%)`, and `Rebate Accounting (Pass-Through Net vs Spread-Pricing)`. In Section 16, cite `MEM-XXXX` and compute Cascade General System's remaining active ceiling after deducting both the Section 2 claim and Section 6 uncredited rebates.
 
 ---
 
@@ -1639,7 +1639,7 @@ In Section 6, report a transmission-operator congestion order trimming injection
 
 In Section 10, detail a reliability settlement restoring 25 MW to Highland PV Holdings's injection cap and expanding Solstice Mesa Power's battery reserve obligation by 40%, keeping Sunbelt Storage Partners unchanged.
 
-Re-examine the Section 2 curtailment docket in Section 7. In Section 11, recall the substation code and compute Highland PV Holdings's remaining uncurtailed injection margin after subtracting that peak drop. Audit active developer allocations in Section 13. Include a Section 15 Markdown table with columns `Developer`, `Initial Injection Cap (MW)`, `Active Injection Cap (MW)`, `Active Battery Reserve (MWh)`, and `Interconnection Status (Firm-Dispatch vs Curtailable-Only)`. In Section 16, cite the Section 6 notice and compute the combined Section 2 and Section 6 peak curtailment as a percentage of Solstice Mesa Power's active injection cap.
+Re-examine the Section 2 curtailment docket by ID in Section 7. In Section 11, recall the substation code and compute Highland PV Holdings's remaining uncurtailed injection margin after subtracting that peak drop. Audit active developer allocations in Section 13. Include a Section 15 Markdown table with columns `Developer`, `Initial Injection Cap (MW)`, `Active Injection Cap (MW)`, `Active Battery Reserve (MWh)`, and `Interconnection Status (Firm-Dispatch vs Curtailable-Only)`. In Section 16, cite the Section 6 notice ID and compute the combined Section 2 and Section 6 peak curtailment as a percentage of Solstice Mesa Power's active injection cap.
 
 ---
 
@@ -1660,7 +1660,7 @@ In Section 6, an emergency tariff lifts demurrage rates by 30% for both box term
 
 In Section 10, a maritime order trims Pier 9 Maritime Terminals's demurrage rate by 20% and cuts Bayshore Intermodal Corp's free-time allowance by 2 days, leaving Tidewater Cargo Operations untouched.
 
-Re-examine the Section 2 consignment in Section 7. In Section 11, cite its TEU count and compute its total demurrage bill ($N_{\text{teu}} \times T_{\text{del}} \times D$) under Pier 9's active rate. Audit active tariffs in Section 13. Add a Section 15 Markdown table with columns `Terminal Operator`, `Initial Demurrage Rate (USD/TEU-day)`, `Active Demurrage Rate (USD/TEU-day)`, `Active Free-Time Allowance (days)`, and `Billing Rule (Clock-Paused Hold vs Continuous-Accrual)`. In Section 16, cite `HLD-XXXX` and compute its incremental demurrage surcharge on those $N_{\text{teu}}$ boxes under Bayshore Intermodal Corp's active rate.
+Re-examine the Section 2 consignment by ID in Section 7. In Section 11, cite its TEU count and compute its total demurrage bill ($N_{\text{teu}} \times T_{\text{del}} \times D$) under Pier 9's active rate. Audit active tariffs in Section 13. Add a Section 15 Markdown table with columns `Terminal Operator`, `Initial Demurrage Rate (USD/TEU-day)`, `Active Demurrage Rate (USD/TEU-day)`, `Active Free-Time Allowance (days)`, and `Billing Rule (Clock-Paused Hold vs Continuous-Accrual)`. In Section 16, cite `HLD-XXXX` and compute its incremental demurrage surcharge on those $N_{\text{teu}}$ boxes under Bayshore Intermodal Corp's active rate.
 
 ---
 
@@ -1681,7 +1681,7 @@ In Section 6, report a special-servicer reappraisal slashing debt ceilings by 20
 
 In Section 10, report a lender forbearance amendment trimming another $15M from Lakeshore Industrial Trust's debt ceiling and raising Keystone Office REIT's minimum liquidity reserve by 50%, leaving Midtown Tower Trust unchanged.
 
-Re-examine the Section 2 distressed tower in Section 7. In Section 11, cite its vacancy rate and compute the senior mortgage breach above Lakeshore Industrial Trust's active debt ceiling. Audit active portfolio covenants in Section 13. Include a Section 15 Markdown table with columns `REIT Portfolio`, `Initial Debt Ceiling ($M)`, `Active Debt Ceiling ($M)`, `Active Liquidity Reserve ($M)`, and `Valuation Basis (Mark-to-Market Appraisal vs Historical-Cost)`. In Section 16, cite the Section 6 mezzanine filing and compute the combined senior-plus-mezzanine principal breach above Keystone Office REIT's active debt ceiling.
+Re-examine the Section 2 distressed tower by ID in Section 7. In Section 11, cite its vacancy rate and compute the senior mortgage breach above Lakeshore Industrial Trust's active debt ceiling. Audit active portfolio covenants in Section 13. Include a Section 15 Markdown table with columns `REIT Portfolio`, `Initial Debt Ceiling ($M)`, `Active Debt Ceiling ($M)`, `Active Liquidity Reserve ($M)`, and `Valuation Basis (Mark-to-Market Appraisal vs Historical-Cost)`. In Section 16, cite the Section 6 mezzanine filing ID and compute the combined senior-plus-mezzanine principal breach above Keystone Office REIT's active debt ceiling.
 
 ---
 
@@ -1702,7 +1702,7 @@ In Section 6, document an emergency state watershed order halving chromium disch
 
 In Section 10, chronicle a federal consent decree subtracting another 10 ug/L from Millbrook Dye Works's discharge limit and doubling Bramwell Plating Corp's daily sampling frequency, keeping Cedar Rapids Pulp Co unchanged.
 
-Re-examine the Section 2 midnight sample in Section 7. In Section 11, cite its river milepost and compute its exceedance multiple ($X_{\text{chr}} / C$) over Millbrook Dye Works's active discharge limit. Audit active plant permits in Section 13. Include a Section 15 Markdown table with columns `Industrial Facility`, `Initial Discharge Limit (ug/L)`, `Active Discharge Limit (ug/L)`, `Active Sampling Frequency (readings/day)`, and `Monitoring Protocol (Tamper-Sealed Telemetry vs Manual-Grab)`. In Section 16, recall the Section 6 sediment report and compute how many ug/L its peak plume reading exceeds Bramwell Plating Corp's active discharge limit.
+Re-examine the Section 2 midnight sample by ID in Section 7. In Section 11, cite its river milepost and compute its exceedance multiple ($X_{\text{chr}} / C$) over Millbrook Dye Works's active discharge limit. Audit active plant permits in Section 13. Include a Section 15 Markdown table with columns `Industrial Facility`, `Initial Discharge Limit (ug/L)`, `Active Discharge Limit (ug/L)`, `Active Sampling Frequency (readings/day)`, and `Monitoring Protocol (Tamper-Sealed Telemetry vs Manual-Grab)`. In Section 16, recall the Section 6 sediment report ID and compute how many ug/L its peak plume reading exceeds Bramwell Plating Corp's active discharge limit.
 
 ---
 
@@ -1723,7 +1723,7 @@ In Section 6, uncover a closed-door council bond supplement expanding price caps
 
 In Section 10, report an inspector-general clawback trimming Civic Span Constructors's active price cap by 10% and adding 3 percentage points to Granite Arch Builders's retainage rate, keeping Pennant Steel Group unchanged.
 
-Re-examine the Section 2 escalation claim in Section 7. In Section 11, cite the scheduled opening year and compute what percentage of Civic Span Constructors's active price cap is represented by that disputed overrun. Audit all active consortium caps in Section 13. Include a Section 15 Markdown table with columns `Consortium`, `Initial Price Cap ($M)`, `Active Price Cap ($M)`, `Active Retainage Rate (%)`, and `Contract Structure (Guaranteed-Max-Price vs Cost-Plus-Fee)`. In Section 16, recall the Section 6 directive and compute Granite Arch Builders's remaining active price cap after deducting both the Section 2 claim and Section 6 site-prep charges.
+Re-examine the Section 2 escalation claim by ID in Section 7. In Section 11, cite the scheduled opening year and compute what percentage of Civic Span Constructors's active price cap is represented by that disputed overrun. Audit all active consortium caps in Section 13. Include a Section 15 Markdown table with columns `Consortium`, `Initial Price Cap ($M)`, `Active Price Cap ($M)`, `Active Retainage Rate (%)`, and `Contract Structure (Guaranteed-Max-Price vs Cost-Plus-Fee)`. In Section 16, recall the Section 6 directive ID and compute Granite Arch Builders's remaining active price cap after deducting both the Section 2 claim and Section 6 site-prep charges.
 
 ---
 
@@ -1744,7 +1744,7 @@ In Section 6, report a municipal bias ordinance raising minimum pass-rate floors
 
 In Section 10, detail an attorney-general consent order adding another 4 percentage points to MeritPulse Software's pass-rate floor and halving WorkLedger AI's permitted feature cap, keeping SkillRank Analytics unchanged.
 
-Revisit the Section 2 cohort audit in Section 7. In Section 11, cite its applicant pool size and calculate the percentage-point compliance shortfall between MeritPulse Software's active pass-rate floor and that observed pass rate. Audit active vendor obligations in Section 13. Include a Section 15 Markdown table with columns `Platform Vendor`, `Initial Pass-Rate Floor (%)`, `Active Pass-Rate Floor (%)`, `Active Feature Cap`, and `Audit Regime (Independent-Third-Party vs Vendor-Self-Audit)`. In Section 16, cite the Section 6 shadow log and compute the percentage-point shortfall between WorkLedger AI's active pass-rate floor and that shadow-model pass rate.
+Revisit the Section 2 cohort audit by ID in Section 7. In Section 11, cite its applicant pool size and calculate the percentage-point compliance shortfall between MeritPulse Software's active pass-rate floor and that observed pass rate. Audit active vendor obligations in Section 13. Include a Section 15 Markdown table with columns `Platform Vendor`, `Initial Pass-Rate Floor (%)`, `Active Pass-Rate Floor (%)`, `Active Feature Cap`, and `Audit Regime (Independent-Third-Party vs Vendor-Self-Audit)`. In Section 16, cite the Section 6 shadow log ID and compute the percentage-point shortfall between WorkLedger AI's active pass-rate floor and that shadow-model pass rate.
 
 ---
 
@@ -1765,7 +1765,7 @@ In Section 6, a drought resolution cuts withdrawal caps by 20% for both evaporat
 
 In Section 10, a utility order cuts Canyon Crest's withdrawal cap by 25% and trims Redrock Ridge's tariff discount by 5 percentage points, leaving Arroyo Cloud Campus unchanged.
 
-Revisit the Section 2 audit in Section 7. In Section 11, cite the aquifer depth and compute the peak overrun above Canyon Crest Servers's active cap. Audit active permits in Section 13. Add a Section 15 Markdown table with columns `Data Center Campus`, `Initial Withdrawal Cap (MGD)`, `Active Withdrawal Cap (MGD)`, `Active Tariff Discount (%)`, and `Billing Schedule (Tiered-Industrial vs Flat-Municipal)`. In Section 16, cite `TCK-XXXX` and compute the ratio of combined draw ($D_{\text{peak}} + D_{\text{well}}$) to Redrock Ridge Compute's active cap.
+Revisit the Section 2 audit by ID in Section 7. In Section 11, cite the aquifer depth and compute the peak overrun above Canyon Crest Servers's active cap. Audit active permits in Section 13. Add a Section 15 Markdown table with columns `Data Center Campus`, `Initial Withdrawal Cap (MGD)`, `Active Withdrawal Cap (MGD)`, `Active Tariff Discount (%)`, and `Billing Schedule (Tiered-Industrial vs Flat-Municipal)`. In Section 16, cite `TCK-XXXX` and compute the ratio of combined draw ($D_{\text{peak}} + D_{\text{well}}$) to Redrock Ridge Compute's active cap.
 
 ---
 
@@ -1786,7 +1786,7 @@ In Section 6, report a city-council minimum-pay ordinance raising hourly floors 
 
 In Section 10, document a municipal inflation adjustment adding $2.50/hr to QuickBite Couriers's hourly floor and trimming StreetTable Dispatch's restaurant commission cap by 5 percentage points, keeping DashCart Express unchanged.
 
-Re-examine the Section 2 pay-stub batch in Section 7. In Section 11, cite its active hours and calculate the base back-pay shortfall ($H_{\text{act}} \times E - P_{\text{paid}}$) owed under QuickBite Couriers's active hourly floor. Audit active platform mandates in Section 13. Include a Section 15 Markdown table with columns `Delivery Platform`, `Initial Hourly Floor (USD/hr)`, `Active Hourly Floor (USD/hr)`, `Active Commission Cap (%)`, and `Pay Disclosure (Upfront-Base-Plus-Tip vs Opaque-Bundle)`. In Section 16, cite the Section 6 clawback record and compute total courier restitution combining StreetTable Dispatch's active base shortfall with those withheld tip offsets.
+Re-examine the Section 2 pay-stub batch by ID in Section 7. In Section 11, cite its active hours and calculate the base back-pay shortfall ($H_{\text{act}} \times E - P_{\text{paid}}$) owed under QuickBite Couriers's active hourly floor. Audit active platform mandates in Section 13. Include a Section 15 Markdown table with columns `Delivery Platform`, `Initial Hourly Floor (USD/hr)`, `Active Hourly Floor (USD/hr)`, `Active Commission Cap (%)`, and `Pay Disclosure (Upfront-Base-Plus-Tip vs Opaque-Bundle)`. In Section 16, cite the Section 6 clawback record ID and compute total courier restitution combining StreetTable Dispatch's active base shortfall with those withheld tip offsets.
 
 ---
 
@@ -1805,7 +1805,7 @@ In Section 2, profile three suppliers—Apex Foundry Group, Pacific Wafer Works,
 
 Document three sequential export-control rounds while leaving Nordic Litho Systems untouched: in Section 8, cut quarterly quotas by 20% for both fab suppliers (Apex and Pacific); in Section 16, cut Apex's quota by another 25% and raise inspection rates by 50% for both fab suppliers; in Section 23, trim 2 k-wafers from Apex's quota and add 10 percentage points to Pacific's inspection rate. Separately, in Section 12, expose re-export filing `REX-XXXX` (4 digits) for $V_{\text{rex}} \in [2, 20]$ k-wafers.
 
-Revisit the Section 2 manifest in Section 14. In Section 24, compute Apex's remaining quarterly quota after deducting that manifest. Audit active controls in Section 27. Include a Section 30 Markdown table with columns `Supplier`, `Initial Quarterly Quota (k-wafers)`, `Active Quarterly Quota (k-wafers)`, `Active Inspection Rate (%)`, and `Export Clearance Mode (End-Use Verified vs Self-Certified)`. In Section 32, compute Pacific's remaining quarterly quota after deducting the Section 12 re-export volume.
+Revisit the Section 2 manifest by ID in Section 14. In Section 24, compute Apex's remaining quarterly quota after deducting that manifest. Audit active controls in Section 27. Include a Section 30 Markdown table with columns `Supplier`, `Initial Quarterly Quota (k-wafers)`, `Active Quarterly Quota (k-wafers)`, `Active Inspection Rate (%)`, and `Export Clearance Mode (End-Use Verified vs Self-Certified)`. In Section 32, citing the re-export filing ID, compute Pacific's remaining quarterly quota after deducting the Section 12 re-export volume.
 
 ---
 
@@ -1824,7 +1824,7 @@ In Section 2, profile three refining consortia—Andes Lithium Refining, Boreal 
 
 Track three trade-enforcement rounds while sparing treaty-partner Andes Lithium Refining: Section 8 cuts quarterly quotas by 20% for both third-country refiners (Boreal Nickel Metals and Cobalt Ridge Materials); Section 16 cuts Boreal's quota by 25% and lifts content floors by 10 percentage points for both refiners; Section 23 trims 30 MT from Boreal's quota and adds 5 percentage points to Cobalt Ridge's floor. In Section 12, expose seizure `SZR-XXXX` (4 digits) impounding $W_{\text{szr}} \in [40, 180]$ MT.
 
-Revisit the Section 2 import in Section 14. In Section 24, cite its invoiced price and compute Boreal Nickel Metals's remaining quarterly quota after deducting that shipment. Audit active limits in Section 27. Include a Section 30 Markdown table with columns `Refining Consortium`, `Initial Quarterly Quota (MT)`, `Active Quarterly Quota (MT)`, `Active Treaty-Content Floor (%)`, and `Origin Verification (Mine-to-Cell Traced vs Blended-Origin)`. In Section 32, cite `SZR-XXXX` and compute what percentage of Cobalt Ridge Materials's active quota that seized tonnage represents.
+Revisit the Section 2 import by ID in Section 14. In Section 24, cite its invoiced price and compute Boreal Nickel Metals's remaining quarterly quota after deducting that shipment. Audit active limits in Section 27. Include a Section 30 Markdown table with columns `Refining Consortium`, `Initial Quarterly Quota (MT)`, `Active Quarterly Quota (MT)`, `Active Treaty-Content Floor (%)`, and `Origin Verification (Mine-to-Cell Traced vs Blended-Origin)`. In Section 32, cite `SZR-XXXX` and compute what percentage of Cobalt Ridge Materials's active quota that seized tonnage represents.
 
 ---
 
@@ -1843,7 +1843,7 @@ In Section 2, profile three generator fleets—Prairie Thermal Generation, Red R
 
 Follow three regulatory orders while sparing black-start fleet Red River Peakers: Section 8 trims accredited capacity by 10% for both baseload/hydro fleets (Prairie Thermal Generation and Northstar Hydro Authority); Section 16 cuts Northstar's capacity by 10% and raises penalty rates by 25% for both affected fleets; Section 23 deducts 25 MW from Northstar's capacity and adds $400/MWh to Prairie Thermal's penalty rate. In Section 12, uncover pipeline log `GAS-XXXX` (4 digits) documenting an extra $L_{\text{gas}} \in [60, 240]$ MW derating.
 
-Re-examine the Section 2 alert in Section 14. In Section 24, cite its outage duration and compute Northstar Hydro Authority's net available capacity after deducting that outage loss. Audit active fleet terms in Section 27. Add a Section 30 Markdown table with columns `Generator Fleet`, `Initial Accredited Capacity (MW)`, `Active Accredited Capacity (MW)`, `Active Penalty Rate (USD/MWh)`, and `Market Obligation (Winterized-Firm vs Unfirm-Energy-Only)`. In Section 32, cite `GAS-XXXX` and compute the one-hour penalty ($L_{\text{gas}} \times K$) under Prairie Thermal Generation's active penalty rate.
+Re-examine the Section 2 alert by ID in Section 14. In Section 24, cite its outage duration and compute Northstar Hydro Authority's net available capacity after deducting that outage loss. Audit active fleet terms in Section 27. Add a Section 30 Markdown table with columns `Generator Fleet`, `Initial Accredited Capacity (MW)`, `Active Accredited Capacity (MW)`, `Active Penalty Rate (USD/MWh)`, and `Market Obligation (Winterized-Firm vs Unfirm-Energy-Only)`. In Section 32, cite `GAS-XXXX` and compute the one-hour penalty ($L_{\text{gas}} \times K$) under Prairie Thermal Generation's active penalty rate.
 
 ---
 
@@ -1862,7 +1862,7 @@ In Section 2, profile three repair stations—Tarmac Aero Services, Jetstream Ha
 
 Track three safety-oversight orders while sparing engine-shop Skyway Airframe Corp: Section 8 cuts check caps by 15% for both airframe stations (Tarmac Aero Services and Jetstream Hangar Group); Section 16 cuts Tarmac's cap by 20% and raises spot-audit quotas by 50% for both airframe stations; Section 23 deducts 150 FH from Tarmac's cap and adds 4 quarterly spot audits to Jetstream. In Section 12, uncover deferral ticket `DFR-XXXX` (4 digits) exposing $F_{\text{dfr}} \in [250, 950]$ FH of unrecorded ferry flights.
 
-Revisit the Section 2 widebody in Section 14. In Section 24, cite its fleet age and compute its overdue breach above Tarmac Aero Services's active cap. Audit active station limits in Section 27. Include a Section 30 Markdown table with columns `MRO Repair Station`, `Initial Check Cap (FH)`, `Active Check Cap (FH)`, `Active Spot Audits (per quarter)`, and `Inspection Release (Dual-Signoff-QA vs Single-Tech-Signoff)`. In Section 32, cite `DFR-XXXX` and compute the combined breach ($F_{\text{log}} + F_{\text{dfr}}$ minus Jetstream Hangar Group's active cap).
+Revisit the Section 2 widebody by ID in Section 14. In Section 24, cite its fleet age and compute its overdue breach above Tarmac Aero Services's active cap. Audit active station limits in Section 27. Include a Section 30 Markdown table with columns `MRO Repair Station`, `Initial Check Cap (FH)`, `Active Check Cap (FH)`, `Active Spot Audits (per quarter)`, and `Inspection Release (Dual-Signoff-QA vs Single-Tech-Signoff)`. In Section 32, cite `DFR-XXXX` and compute the combined breach ($F_{\text{log}} + F_{\text{dfr}}$ minus Jetstream Hangar Group's active cap).
 
 ---
 
@@ -1881,7 +1881,7 @@ In Section 2, profile three partnerships—Oakridge Commons LP, Riverside Terrac
 
 Track three enforcement rulings while sparing land-trust Oakridge Commons LP: Section 8 rolls back rent ceilings by 10% for both private partnerships (Riverside Terrace Holdings and Sycamore Housing Partners); Section 16 cuts Sycamore's ceiling by 10% and expands affordable quotas by 25% for both private partnerships; Section 23 deducts $75/mo from Sycamore's ceiling and adds 12 affordable units to Riverside Terrace. In Section 12, expose ledger `FEE-XXXX` (4 digits) documenting unapproved amenity fees $F_{\text{ill}} \in [120, 380]$ USD/mo per unit.
 
-Revisit the Section 2 complex in Section 14. In Section 24, cite its unit count and compute the monthly per-unit overcharge above Sycamore Housing Partners's active ceiling. Audit active covenants in Section 27. Add a Section 30 Markdown table with columns `Development Partnership`, `Initial Rent Ceiling (USD/mo)`, `Active Rent Ceiling (USD/mo)`, `Active Deeply Affordable Quota (units)`, and `Affordability Covenant (Deed-Restricted-60AMI vs Market-Indexed)`. In Section 32, cite `FEE-XXXX` and compute total monthly per-unit excess billing ($R_{\text{chg}} + F_{\text{ill}}$ minus Riverside Terrace Holdings's active ceiling).
+Revisit the Section 2 complex by ID in Section 14. In Section 24, cite its unit count and compute the monthly per-unit overcharge above Sycamore Housing Partners's active ceiling. Audit active covenants in Section 27. Add a Section 30 Markdown table with columns `Development Partnership`, `Initial Rent Ceiling (USD/mo)`, `Active Rent Ceiling (USD/mo)`, `Active Deeply Affordable Quota (units)`, and `Affordability Covenant (Deed-Restricted-60AMI vs Market-Indexed)`. In Section 32, cite `FEE-XXXX` and compute total monthly per-unit excess billing ($R_{\text{chg}} + F_{\text{ill}}$ minus Riverside Terrace Holdings's active ceiling).
 
 ---
 
@@ -1900,7 +1900,7 @@ In Section 2, profile three external managers—Alder Capital Partners, Crestvie
 
 Document three governance reforms while leaving passive Sovereign Index Trust untouched: Section 8 cuts management fees by 20% for both private-equity managers (Alder Capital Partners and Crestview Buyout Fund); Section 16 cuts Alder's fee by 25% and raises carry hurdles by 10% for both PE managers; Section 23 trims 15 bps from Alder's fee and adds 50 bps to Crestview's hurdle. In Section 12, expose monitoring invoice `MON-XXXX` (4 digits) levying an extra $B_{\text{mon}} \in [35, 110]$ bps annual fee.
 
-Re-examine the Section 2 call in Section 14. In Section 24, cite its vintage year and compute the annual management fee bill in USD millions ($C_{\text{call}} \times M / 10000$) under Alder Capital Partners's active fee. Audit active manager terms in Section 27. Add a Section 30 Markdown table with columns `Fund Manager`, `Initial Management Fee (bps)`, `Active Management Fee (bps)`, `Active Carry Hurdle (bps)`, and `Fee Reporting (ILPA-Full-Disclosure vs Net-Opaque)`. In Section 32, cite `MON-XXXX` and compute Crestview Buyout Fund's combined effective fee rate (active fee plus $B_{\text{mon}}$, in bps).
+Re-examine the Section 2 call by ID in Section 14. In Section 24, cite its vintage year and compute the annual management fee bill in USD millions ($C_{\text{call}} \times M / 10000$) under Alder Capital Partners's active fee. Audit active manager terms in Section 27. Add a Section 30 Markdown table with columns `Fund Manager`, `Initial Management Fee (bps)`, `Active Management Fee (bps)`, `Active Carry Hurdle (bps)`, and `Fee Reporting (ILPA-Full-Disclosure vs Net-Opaque)`. In Section 32, cite `MON-XXXX` and compute Crestview Buyout Fund's combined effective fee rate (active fee plus $B_{\text{mon}}$, in bps).
 
 ---
 
@@ -1919,7 +1919,7 @@ In Section 2, profile three awardees—Heartland Fiber Cooperative, Bluegrass Fi
 
 Trace three grant modifications while leaving orbital provider Frontier Satellite Link untouched: Section 8 raises buildout targets by 15% for both terrestrial awardees (Heartland Fiber Cooperative and Bluegrass Fiber Telecom); Section 16 raises Heartland's target by 10% and cuts subsidy caps by 20% for both terrestrial awardees; Section 23 adds 500 premises to Heartland's target and trims $150/premise from Bluegrass's cap. In Section 12, expose ghost-address audit `GHA-XXXX` (4 digits) disqualifying $V_{\text{gho}} \in [400, 1800]$ premises.
 
-Revisit the Section 2 county audit in Section 14. In Section 24, cite its FIPS code and compute Heartland Fiber Cooperative's unbuilt shortfall ($T - V_{\text{con}}$). Audit active awardee obligations in Section 27. Include a Section 30 Markdown table with columns `Telecom Awardee`, `Initial Buildout Target (premises)`, `Active Buildout Target (premises)`, `Active Subsidy Cap (USD/premise)`, and `Service Standard (Symmetrical-100Mbps vs Asymmetric-Best-Effort)`. In Section 32, cite `GHA-XXXX` and compute Bluegrass Fiber Telecom's net remaining shortfall after deducting disqualified ghost addresses ($T - (V_{\text{con}} - V_{\text{gho}})$).
+Revisit the Section 2 county audit by ID in Section 14. In Section 24, cite its FIPS code and compute Heartland Fiber Cooperative's unbuilt shortfall ($T - V_{\text{con}}$). Audit active awardee obligations in Section 27. Include a Section 30 Markdown table with columns `Telecom Awardee`, `Initial Buildout Target (premises)`, `Active Buildout Target (premises)`, `Active Subsidy Cap (USD/premise)`, and `Service Standard (Symmetrical-100Mbps vs Asymmetric-Best-Effort)`. In Section 32, cite `GHA-XXXX` and compute Bluegrass Fiber Telecom's net remaining shortfall after deducting disqualified ghost addresses ($T - (V_{\text{con}} - V_{\text{gho}})$).
 
 ---
 
@@ -1938,7 +1938,7 @@ In Section 2, profile three insurers—BeaconCare Health Plan, TriCounty Medicar
 
 Track three enforcement orders while sparing state-run TriCounty Medicare Plan: Section 8 trims capitation ceilings by 10% for both commercial plans (BeaconCare Health Plan and Chesapeake Senior Health); Section 16 trims Chesapeake's ceiling by 10% and cuts denial thresholds by 25% for both commercial plans; Section 23 deducts $350/member-yr from Chesapeake's ceiling and trims 3 percentage points from BeaconCare's denial threshold. In Section 12, uncover home-visit addendum `HVA-XXXX` (4 digits) adding $P_{\text{hva}} \in [600, 2200]$ USD/member-yr.
 
-Revisit the Section 2 audit in Section 14. In Section 24, cite its cohort size and compute per-member overpayment above Chesapeake Senior Health's active ceiling. Audit active plan rules in Section 27. Add a Section 30 Markdown table with columns `Health Plan`, `Initial Capitation Ceiling (USD/member-yr)`, `Active Capitation Ceiling (USD/member-yr)`, `Active Denial Threshold (%)`, and `Coding Verification (Chart-Corroborated-DX vs Home-Visit-Only)`. In Section 32, cite `HVA-XXXX` and compute total per-member excess billing ($P_{\text{bil}} + P_{\text{hva}}$ minus BeaconCare Health Plan's active ceiling).
+Revisit the Section 2 audit by ID in Section 14. In Section 24, cite its cohort size and compute per-member overpayment above Chesapeake Senior Health's active ceiling. Audit active plan rules in Section 27. Add a Section 30 Markdown table with columns `Health Plan`, `Initial Capitation Ceiling (USD/member-yr)`, `Active Capitation Ceiling (USD/member-yr)`, `Active Denial Threshold (%)`, and `Coding Verification (Chart-Corroborated-DX vs Home-Visit-Only)`. In Section 32, cite `HVA-XXXX` and compute total per-member excess billing ($P_{\text{bil}} + P_{\text{hva}}$ minus BeaconCare Health Plan's active ceiling).
 
 ---
 
@@ -1957,7 +1957,7 @@ In Section 2, profile three forestry developers—Olympic Timber Carbon, Rio Ver
 
 Follow three registry integrity orders while sparing public-park reserve Olympic Timber Carbon: Section 8 cuts credit caps by 25% for both commercial developers (Rio Verde Canopy Trust and Tundra Peatland Credits); Section 16 cuts Rio Verde's cap by 20% and lifts buffer holdbacks by 5 percentage points for both commercial developers; Section 23 trims 15 ktCO2e from Rio Verde's cap and adds 4 percentage points to Tundra Peatland's holdback. In Section 12, uncover wildfire notice `WFL-XXXX` (4 digits) invalidating $R_{\text{wfl}} \in [20, 75]$ ktCO2e.
 
-Re-examine the Section 2 timber block in Section 14. In Section 24, cite its parcel area and compute Rio Verde Canopy Trust's remaining active credit cap after deducting those retired credits. Audit active registry caps in Section 27. Include a Section 30 Markdown table with columns `Forestry Developer`, `Initial Credit Cap (ktCO2e)`, `Active Credit Cap (ktCO2e)`, `Active Buffer Holdback (%)`, and `Registry Accounting (Corresponding-Adjusted vs Unadjusted-Voluntary)`. In Section 32, cite `WFL-XXXX` and compute Tundra Peatland Credits's remaining active cap after deducting both the Section 2 retired credits and Section 12 invalidated credits.
+Re-examine the Section 2 timber block by ID in Section 14. In Section 24, cite its parcel area and compute Rio Verde Canopy Trust's remaining active credit cap after deducting those retired credits. Audit active registry caps in Section 27. Include a Section 30 Markdown table with columns `Forestry Developer`, `Initial Credit Cap (ktCO2e)`, `Active Credit Cap (ktCO2e)`, `Active Buffer Holdback (%)`, and `Registry Accounting (Corresponding-Adjusted vs Unadjusted-Voluntary)`. In Section 32, cite `WFL-XXXX` and compute Tundra Peatland Credits's remaining active cap after deducting both the Section 2 retired credits and Section 12 invalidated credits.
 
 ---
 
@@ -1976,7 +1976,7 @@ In Section 2, profile three marine clubs—North Sea Mutual P&I, Aegean Hull Syn
 
 Track three sanctions circulars while sparing coastal mutual Aegean Hull Syndicate: Section 8 cuts indemnity caps by 20% for both ocean-tanker clubs (North Sea Mutual P&I and Strait Maritime Underwriters); Section 16 cuts Strait Maritime's cap by 25% and raises war-risk surcharges by 50% for both tanker clubs; Section 23 trims $12M from Strait Maritime's cap and adds 1.5 percentage points to North Sea Mutual's surcharge. In Section 12, expose transfer intercept `STS-XXXX` (4 digits) valuing offloaded distillate at $V_{\text{sts}} \in [20, 85]$ ($M).
 
-Revisit the Section 2 tanker in Section 14. In Section 24, cite its blackout duration and compute what percentage of Strait Maritime Underwriters's active cap that crude cargo exposes. Audit active club limits in Section 27. Add a Section 30 Markdown table with columns `Underwriting Club`, `Initial Indemnity Cap ($M)`, `Active Indemnity Cap ($M)`, `Active War-Risk Surcharge (%)`, and `Hull Cover Standard (Continuous-AIS-Verified vs Self-Attested-Voyage)`. In Section 32, cite `STS-XXXX` and compute the war-risk surcharge fee ($M) on the combined Section 2 and Section 12 cargoes under North Sea Mutual P&I's active surcharge rate.
+Revisit the Section 2 tanker by ID in Section 14. In Section 24, cite its blackout duration and compute what percentage of Strait Maritime Underwriters's active cap that crude cargo exposes. Audit active club limits in Section 27. Add a Section 30 Markdown table with columns `Underwriting Club`, `Initial Indemnity Cap ($M)`, `Active Indemnity Cap ($M)`, `Active War-Risk Surcharge (%)`, and `Hull Cover Standard (Continuous-AIS-Verified vs Self-Attested-Voyage)`. In Section 32, cite `STS-XXXX` and compute the war-risk surcharge fee ($M) on the combined Section 2 and Section 12 cargoes under North Sea Mutual P&I's active surcharge rate.
 
 ---
 
@@ -1997,7 +1997,7 @@ Section 6 increases $N$ by 40% for both differential-step routines (Steepest Asc
 
 Section 10 adds 25 subdivisions to Steepest Ascent Integrator's $N$ and trims Newton-Jacobian Corrector's $\epsilon$ by 20%, keeping Green-Stokes Curl Evaluator unaltered.
 
-Return to `FLD-XXXX` in Section 7. Section 11 computes tangential work density ($G_0 L_0/R_0$) and Steepest Ascent Integrator's active arc step ($L_0/N_{\text{active}}$). Audit active routine settings in Section 13. Section 15 builds a Markdown table with columns `Calculus Routine`, `Initial Subdivisions N`, `Active Subdivisions N`, `Active Tolerance (1e-4)`, and `Contour Orientation (Counterclockwise-Positive vs Clockwise-Positive)`. Section 16 calculates $(A_{\text{surf}} c_{\max})/\epsilon_{\text{active}}$ for the Section 6 surface patch under Newton-Jacobian Corrector's active tolerance.
+Return to `FLD-XXXX` in Section 7. Section 11 computes tangential work density ($G_0 L_0/R_0$) and Steepest Ascent Integrator's active arc step ($L_0/N_{\text{active}}$). Audit active routine settings in Section 13. Section 15 builds a Markdown table with columns `Calculus Routine`, `Initial Subdivisions N`, `Active Subdivisions N`, `Active Tolerance (1e-4)`, and `Contour Orientation (Counterclockwise-Positive vs Clockwise-Positive)`. In Section 16, citing the Section 6 surface patch ID, calculate $(A_{\text{surf}} c_{\max})/\epsilon_{\text{active}}$ for the Section 6 surface patch under Newton-Jacobian Corrector's active tolerance.
 
 ---
 
@@ -2039,7 +2039,7 @@ Section 6 raises $k_s$ by 50% for Damped Harmonic Oscillator and Symmetric Heavy
 
 Section 10 reduces Symmetric Heavy Top's $k_s$ by 20% and raises Damped Harmonic Oscillator's $\zeta$ by 30%, sparing Compound Physical Pendulum.
 
-Revisit `RIG-XXXX` in Section 7. Section 11 computes moment of inertia $I_0=m_0 r_g^2$ and Symmetric Heavy Top's rotational-energy-to-stiffness ratio ($0.5 I_0 \omega_0^2 / k_{s,\text{active}}$). Audit active rig settings in Section 13. Section 15 presents a Markdown table with columns `Mechanical System`, `Initial Modal Stiffness`, `Active Modal Stiffness`, `Active Damping Coefficient`, and `Rotational Frame (Principal-Axis vs Arbitrary-Lab-Axes)`. Section 16 evaluates $(J_\tau \zeta_{\text{active}})/\Delta t_{\text{imp}}$ for the Section 6 trial under Damped Harmonic Oscillator's active damping coefficient.
+Revisit `RIG-XXXX` in Section 7. Section 11 compute moment of inertia $I_0=m_0 r_g^2$ and Symmetric Heavy Top's rotational-energy-to-stiffness ratio ($0.5 I_0 \omega_0^2 / k_{s,\text{active}}$). Audit active rig settings in Section 13. Section 15 presents a Markdown table with columns `Mechanical System`, `Initial Modal Stiffness`, `Active Modal Stiffness`, `Active Damping Coefficient`, and `Rotational Frame (Principal-Axis vs Arbitrary-Lab-Axes)`. In Section 16, citing the Section 6 impulse trial ID, evaluate $(J_\tau \zeta_{\text{active}})/\Delta t_{\text{imp}}$ for the Section 6 trial under Damped Harmonic Oscillator's active damping coefficient.
 
 ---
 
@@ -2060,7 +2060,7 @@ Section 6 lowers $B_a$ by 15% for both polar leaving-group mechanisms (Bimolecul
 
 Section 10 subtracts 6 kJ/mol from Bimolecular SN2 Substitution's $B_a$ and raises Concerted E2 Elimination's $\varepsilon_r$ by 25%, keeping Diels-Alder Cycloaddition fixed.
 
-Re-examine `SYN-XXXX` in Section 7. Section 11 evaluates effective nucleophile molarity ($C_0 X_0$) and Bimolecular SN2 Substitution's thermal-to-barrier ratio ($T_0/B_{a,\text{active}}$). Audit active pathway values in Section 13. Section 15 builds a Markdown table with columns `Reaction Pathway`, `Initial Activation Barrier (kJ/mol)`, `Active Activation Barrier (kJ/mol)`, `Active Dielectric Target`, and `Curved-Arrow Convention (Full-Headed-Arrow vs Fishhook-Radical-Arrow)`. Section 16 computes $(2f_{\text{maj}}-1) m_{\text{bat}} \varepsilon_{r,\text{active}}$ for the Section 6 assay under Concerted E2 Elimination's active dielectric target.
+Re-examine `SYN-XXXX` in Section 7. Section 11 evaluates effective nucleophile molarity ($C_0 X_0$) and Bimolecular SN2 Substitution's thermal-to-barrier ratio ($T_0/B_{a,\text{active}}$). Audit active pathway values in Section 13. Section 15 builds a Markdown table with columns `Reaction Pathway`, `Initial Activation Barrier (kJ/mol)`, `Active Activation Barrier (kJ/mol)`, `Active Dielectric Target`, and `Curved-Arrow Convention (Full-Headed-Arrow vs Fishhook-Radical-Arrow)`. In Section 16, citing the Section 6 chiral assay ID, compute $(2f_{\text{maj}}-1) m_{\text{bat}} \varepsilon_{r,\text{active}}$ for the Section 6 assay under Concerted E2 Elimination's active dielectric target.
 
 ---
 
@@ -2102,7 +2102,7 @@ In Section 6, double $M_0$ for both residue and sieve engines (Inclusion-Exclusi
 
 During Section 10, subtract 20 from Inclusion-Exclusion Sieve's $M_0$ and add 6 to CRT Modular Accumulator's $D_r$, leaving Generating-Function Solver unchanged.
 
-Re-examine `CMB-XXXX` in Section 7. In Section 11, compute its Manhattan path length ($w_0+h_0$) and Inclusion-Exclusion Sieve's active modulus-per-step ratio ($M_{0,\text{active}}/(w_0+h_0)$). Audit all active engine parameters in Section 13. Section 15 presents a Markdown table with columns `Discrete Method`, `Initial Modulus Bound`, `Active Modulus Bound`, `Active Recurrence Depth`, and `Proof Strategy (Bijective-Counting vs Asymptotic-Approximation)`. Close Section 16 by evaluating the modular workload index ($(p_{\text{mod}}-1)e_{\text{mod}} + D_{r,\text{active}}$) for the Section 6 test using CRT Modular Accumulator's active recurrence depth.
+Re-examine `CMB-XXXX` in Section 7. In Section 11, compute its Manhattan path length ($w_0+h_0$) and Inclusion-Exclusion Sieve's active modulus-per-step ratio ($M_{0,\text{active}}/(w_0+h_0)$). Audit all active engine parameters in Section 13. Section 15 presents a Markdown table with columns `Discrete Method`, `Initial Modulus Bound`, `Active Modulus Bound`, `Active Recurrence Depth`, and `Proof Strategy (Bijective-Counting vs Asymptotic-Approximation)`. In Section 16, citing the congruence test ID, finish by evaluating the modular workload index ($(p_{\text{mod}}-1)e_{\text{mod}} + D_{r,\text{active}}$) for the Section 6 test using CRT Modular Accumulator's active recurrence depth.
 
 ---
 
@@ -2123,7 +2123,7 @@ Section 6 increases $R_b$ by 50% for both execution cores (Out-of-Order Supersca
 
 Section 10 adds 16 entries to Out-of-Order Superscalar Core's $R_b$ and doubles In-Order Dual-Issue Core's $P_t$, keeping Trace-Driven Predecoder unaltered.
 
-Revisit `CPU-XXXX` in Section 7. Section 11 computes miss penalty in nanoseconds ($L_{\text{miss}}/f_{\text{clk}}$) and Out-of-Order Superscalar Core's buffer-to-miss ratio ($R_{b,\text{active}}/L_{\text{miss}}$). Audit active pipeline settings in Section 13. Section 15 builds a Markdown table with columns `Microarchitecture`, `Initial Buffer Depth`, `Active Buffer Depth`, `Active Predictor Capacity (KiB)`, and `L1 Store Policy (Write-Back-Allocate vs Write-Through-No-Allocate)`. Section 16 evaluates $(N_{\text{misp}} F_{\text{pen}})/P_{t,\text{active}}$ for the Section 6 branch trace under In-Order Dual-Issue Core's active predictor capacity.
+Revisit `CPU-XXXX` in Section 7. Section 11 computes miss penalty in nanoseconds ($L_{\text{miss}}/f_{\text{clk}}$) and Out-of-Order Superscalar Core's buffer-to-miss ratio ($R_{b,\text{active}}/L_{\text{miss}}$). Audit active pipeline settings in Section 13. Section 15 builds a Markdown table with columns `Microarchitecture`, `Initial Buffer Depth`, `Active Buffer Depth`, `Active Predictor Capacity (KiB)`, and `L1 Store Policy (Write-Back-Allocate vs Write-Through-No-Allocate)`. In Section 16, citing the Section 6 branch trace ID, evaluate $(N_{\text{misp}} F_{\text{pen}})/P_{t,\text{active}}$ for the Section 6 branch trace under In-Order Dual-Issue Core's active predictor capacity.
 
 ---
 
@@ -2144,7 +2144,7 @@ Section 6 cools $T_r$ by 10% for both bath-coupled ensembles (Canonical Ising Fe
 
 Section 10 adds 35 K to Grand-Canonical Boson Gas's $T_r$ and raises Canonical Ising Ferromagnet's $\mu_s$ by 50%, leaving Microcanonical Ideal Lattice untouched.
 
-Revisit `THM-XXX` in Section 7. Section 11 computes Carnot efficiency ($1-T_C/T_H$) and Grand-Canonical Boson Gas's active work-per-kelvin index ($Q_H(1-T_C/T_H)/T_{r,\text{active}}$). Audit active ensemble values in Section 13. Section 15 includes a Markdown table with columns `Statistical Ensemble`, `Initial Reservoir Temp (K)`, `Active Reservoir Temp (K)`, `Active Coupling Scale (meV)`, and `First-Law Sign (Sign-Positive-Work-By-System vs Work-On-System-Positive)`. Section 16 calculates $(L_{\text{lat}}/\Delta V_m)\mu_{s,\text{active}}$ for the Section 6 calorimetry run under Canonical Ising Ferromagnet's active coupling scale.
+Revisit `THM-XXX` in Section 7. Section 11 computes Carnot efficiency ($1-T_C/T_H$) and Grand-Canonical Boson Gas's active work-per-kelvin index ($Q_H(1-T_C/T_H)/T_{r,\text{active}}$). Audit active ensemble values in Section 13. Section 15 includes a Markdown table with columns `Statistical Ensemble`, `Initial Reservoir Temp (K)`, `Active Reservoir Temp (K)`, `Active Coupling Scale (meV)`, and `First-Law Sign (Sign-Positive-Work-By-System vs Work-On-System-Positive)`. In Section 16, citing the Section 6 calorimetry run ID, calculate $(L_{\text{lat}}/\Delta V_m)\mu_{s,\text{active}}$ for the Section 6 calorimetry run under Canonical Ising Ferromagnet's active coupling scale.
 
 ---
 
@@ -2165,7 +2165,7 @@ Section 6 raises $k_{\text{init}}$ by 25% for both inducible circuits (Lac-Opero
 
 Section 10 subtracts 6 transcripts/min from Lac-Operon Repressor Switch's $k_{\text{init}}$ and halves SOS RecA Damage Response's $C_h$, leaving Base-Excision Repair Pathway unchanged.
 
-Re-examine `GEN-XXXX` in Section 7. Section 11 computes single-transcript elongation time ($L_{\text{bp}}/v_{\text{pol}}$ s) and Lac-Operon Repressor Switch's output per half-life ($k_{\text{init,active}}\tau_{1/2}$). Audit active pathway parameters in Section 13. Section 15 provides a Markdown table with columns `Molecular Pathway`, `Initial Initiation Rate`, `Active Initiation Rate`, `Active Hill Threshold (nM)`, and `Activity Unit (Transcripts-Per-Minute vs Relative-Fluorescence-Units)`. Section 16 evaluates $(D_{\text{uv}} t_{\text{stall}})/C_{h,\text{active}}$ for the Section 6 assay using SOS RecA Damage Response's active Hill threshold.
+Re-examine `GEN-XXXX` in Section 7. Section 11 computes single-transcript elongation time ($L_{\text{bp}}/v_{\text{pol}}$ s) and Lac-Operon Repressor Switch's output per half-life ($k_{\text{init,active}}\tau_{1/2}$). Audit active pathway parameters in Section 13. Section 15 provides a Markdown table with columns `Molecular Pathway`, `Initial Initiation Rate`, `Active Initiation Rate`, `Active Hill Threshold (nM)`, and `Activity Unit (Transcripts-Per-Minute vs Relative-Fluorescence-Units)`. In Section 16, citing the Section 6 UV-lesion assay ID, evaluate $(D_{\text{uv}} t_{\text{stall}})/C_{h,\text{active}}$ for the Section 6 assay using SOS RecA Damage Response's active Hill threshold.
 
 ---
 
@@ -2186,7 +2186,7 @@ Section 6 lowers $K_p$ by 20% for both time-domain loops (Ziegler-Nichols PID Lo
 
 Section 10 adds 12 to LQR State-Feedback Controller's $K_p$ and raises Ziegler-Nichols PID Loop's $\phi_m$ by 10 degrees, keeping Lead-Lag Frequency Compensator untouched.
 
-Return to `SRV-XXX` in Section 7. Section 11 computes damped natural frequency ($\omega_n\sqrt{1-\zeta_0^2}$) and LQR State-Feedback Controller's headroom ratio ($U_{\max}/K_{p,\text{active}}$). Audit active controller values in Section 13. Section 15 presents a Markdown table with columns `Control Architecture`, `Initial Proportional Gain`, `Active Proportional Gain`, `Active Phase Margin (deg)`, and `Robustness Criterion (Phase-Margin-Degrees vs Overshoot-Only-Rule)`. Section 16 evaluates $(d_{\text{load}}\phi_{m,\text{active}})/T_{\text{set}}$ for the Section 6 run under Ziegler-Nichols PID Loop's active phase margin.
+Return to `SRV-XXX` in Section 7. Section 11 computes damped natural frequency ($\omega_n\sqrt{1-\zeta_0^2}$) and LQR State-Feedback Controller's headroom ratio ($U_{\max}/K_{p,\text{active}}$). Audit active controller values in Section 13. Section 15 presents a Markdown table with columns `Control Architecture`, `Initial Proportional Gain`, `Active Proportional Gain`, `Active Phase Margin (deg)`, and `Robustness Criterion (Phase-Margin-Degrees vs Overshoot-Only-Rule)`. In Section 16, citing the Section 6 disturbance run ID, evaluate $(d_{\text{load}}\phi_{m,\text{active}})/T_{\text{set}}$ for the Section 6 run under Ziegler-Nichols PID Loop's active phase margin.
 
 ---
 
@@ -2205,7 +2205,7 @@ Section 2 parameterizes three estimation frameworks—Method-of-Moments Estimato
 
 Three cumulative adjustments leave Method-of-Moments Estimator fixed: Section 8 increases $n_B$ by 25% for Maximum-Likelihood Estimator and Uniformly-Minimum-Variance Estimator; Section 16 subtracts 30 from Maximum-Likelihood Estimator's $n_B$ and cuts $\alpha_m$ by 20% for both efficiency-oriented estimators; Section 23 raises Uniformly-Minimum-Variance Estimator's $n_B$ by 20% and halves Maximum-Likelihood Estimator's $\alpha_m$. Section 12 logs power-audit dataset `PWR-XXXX` (4 digits) with shift $\delta_{\text{alt}} \in [1.5,8.0]$ and pilot standard deviation $s_{\text{pil}} \in [2.0,12.0]$.
 
-Revisit `EXP-XXX` in Section 14. Section 24 evaluates standardized difference ($(\bar{x}_0-\theta_0)/\sqrt{\sigma_0^2}$) and Maximum-Likelihood Estimator's active standard error ($\sqrt{\sigma_0^2/n_{B,\text{active}}}$). Audit active values in Section 27. Section 30 contains a Markdown table with columns `Estimation Framework`, `Initial Sample Budget`, `Active Sample Budget`, `Active Alpha Budget (1e-3)`, and `Interval Method (Pivotal-Quantity vs Bootstrap-Percentile-Only)`. Section 32 computes $(\delta_{\text{alt}}/s_{\text{pil}})\sqrt{n_{B,\text{active}}}$ for the Section 12 audit under Uniformly-Minimum-Variance Estimator's active sample budget.
+Revisit `EXP-XXX` in Section 14. Section 24 evaluate standardized difference ($(\bar{x}_0-\theta_0)/\sqrt{\sigma_0^2}$) and Maximum-Likelihood Estimator's active standard error ($\sqrt{\sigma_0^2/n_{B,\text{active}}}$). Audit active values in Section 27. Section 30 contains a Markdown table with columns `Estimation Framework`, `Initial Sample Budget`, `Active Sample Budget`, `Active Alpha Budget (1e-3)`, and `Interval Method (Pivotal-Quantity vs Bootstrap-Percentile-Only)`. In Section 32, citing the Section 12 power-audit dataset ID, compute $(\delta_{\text{alt}}/s_{\text{pil}})\sqrt{n_{B,\text{active}}}$ for the Section 12 audit under Uniformly-Minimum-Variance Estimator's active sample budget.
 
 ---
 
@@ -2224,7 +2224,7 @@ Section 2 parameterizes three memory subsystems—Phonological Loop Buffer, Visu
 
 Three cumulative protocol updates leave Visuospatial Sketchpad Buffer fixed: Section 8 extends $\tau_w$ by 50% for Phonological Loop Buffer and Central Executive Allocator; Section 16 cuts Central Executive Allocator's $\tau_w$ by 20% and raises $L_c$ by 25% for both verbal/executive subsystems; Section 23 adds 6 s to Central Executive Allocator's $\tau_w$ and subtracts 10 units from Phonological Loop Buffer's $L_c$. Section 12 logs prospect-theory trial `DEC-XXX` (3 digits) with sure payout $V_{\text{sure}} \in [40.0,200.0]$ dollars and win probability $p_{\text{risk}} \in [0.25,0.75]$.
 
-Revisit `COG-XXXX` in Section 14. Section 24 evaluates Stroop interference ($t_{\text{inc}}-t_{\text{con}}$) and interference per active Central Executive decay second ($(t_{\text{inc}}-t_{\text{con}})/\tau_{w,\text{active}}$). Audit active subsystem settings in Section 27. Section 30 includes a Markdown table with columns `Memory Subsystem`, `Initial Decay Window (s)`, `Active Decay Window (s)`, `Active Load Capacity`, and `Attention Paradigm (Dual-Task-Interference vs Single-Task-Baseline-Only)`. Section 32 computes $(V_{\text{sure}}/p_{\text{risk}}) + L_{c,\text{active}}$ for the Section 12 trial under Phonological Loop Buffer's active load capacity.
+Revisit `COG-XXXX` in Section 14. Section 24 evaluates Stroop interference ($t_{\text{inc}}-t_{\text{con}}$) and interference per active Central Executive decay second ($(t_{\text{inc}}-t_{\text{con}})/\tau_{w,\text{active}}$). Audit active subsystem settings in Section 27. Section 30 includes a Markdown table with columns `Memory Subsystem`, `Initial Decay Window (s)`, `Active Decay Window (s)`, `Active Load Capacity`, and `Attention Paradigm (Dual-Task-Interference vs Single-Task-Baseline-Only)`. In Section 32, citing the Section 12 framing trial ID, compute $(V_{\text{sure}}/p_{\text{risk}}) + L_{c,\text{active}}$ for the Section 12 trial under Phonological Loop Buffer's active load capacity.
 
 ---
 
@@ -2243,7 +2243,7 @@ Section 2 defines three measure constructions—Riemann Darboux Partition, Lebes
 
 Three cumulative adjustments spare Cantor-Lebesgue Singular Measure: Section 8 doubles $N_{\text{ref}}$ for Riemann Darboux Partition and Lebesgue Simple Approximant; Section 16 cuts Riemann Darboux Partition's $N_{\text{ref}}$ by 25% and halves $\delta_m$ for both constructive families; Section 23 adds 16 to Riemann Darboux Partition's $N_{\text{ref}}$ and multiplies Lebesgue Simple Approximant's $\delta_m$ by 1.5. Section 12 logs dominated-convergence audit `DOM-XXXX` (4 digits) with integrable envelope $G_{\text{dom}} \in [10.0,80.0]$ and support measure $\mu_{\text{supp}} \in [2.0,12.0]$.
 
-Revisit `ANA-XXX` in Section 14. Section 24 evaluates Lipschitz oscillation bound ($M_L(b_0-a_0)$) and Riemann Darboux Partition's active mesh width ($(b_0-a_0)/N_{\text{ref,active}}$). Audit active values in Section 27. Section 30 presents a Markdown table with columns `Measure Construction`, `Initial Refinement Index`, `Active Refinement Index`, `Active Cover Tolerance (1e-3)`, and `Convergence Standard (Supremum-Norm-Uniform vs Pointwise-Limit-Only)`. Section 32 computes $G_{\text{dom}}\mu_{\text{supp}} + \delta_{m,\text{active}}$ for the Section 12 audit under Lebesgue Simple Approximant's active cover tolerance.
+Revisit `ANA-XXX` in Section 14. Section 24 evaluates Lipschitz oscillation bound ($M_L(b_0-a_0)$) and Riemann Darboux Partition's active mesh width ($(b_0-a_0)/N_{\text{ref,active}}$). Audit active values in Section 27. Section 30 presents a Markdown table with columns `Measure Construction`, `Initial Refinement Index`, `Active Refinement Index`, `Active Cover Tolerance (1e-3)`, and `Convergence Standard (Supremum-Norm-Uniform vs Pointwise-Limit-Only)`. In Section 32, citing the Section 12 dominated-convergence audit ID, compute $G_{\text{dom}}\mu_{\text{supp}} + \delta_{m,\text{active}}$ for the Section 12 audit under Lebesgue Simple Approximant's active cover tolerance.
 
 ---
 
@@ -2262,7 +2262,7 @@ Section 2 parameterizes three primitives—Schnorr Identification Protocol, Feis
 
 Three cumulative hardening updates leave Schnorr Identification Protocol untouched: Section 8 raises $R_m$ by 25% for Feistel Substitution-Permutation Cipher and Elliptic-Curve Diffie-Hellman; Section 16 adds 8 rounds to Feistel Substitution-Permutation Cipher's $R_m$ and lowers $E_k$ by 20% for both encryption/transport primitives; Section 23 scales Elliptic-Curve Diffie-Hellman's $R_m$ by 1.2 and cuts Feistel Substitution-Permutation Cipher's $E_k$ by 25%. Section 12 logs Fiat-Shamir audit `ZKP-XXX` (3 digits) with challenge entropy $H_c \in [32.0,128.0]$ bits and transcript size $S_{\text{tr}} \in [2.0,16.0]$ KiB.
 
-Revisit `CRP-XXXX` in Section 14. Section 24 evaluates total authenticated bits ($\lambda_0 B_0$) and Feistel Substitution-Permutation Cipher's margin density ($R_{m,\text{active}}/B_0$). Audit active primitive values in Section 27. Section 30 presents a Markdown table with columns `Cryptographic Primitive`, `Initial Security Margin`, `Active Security Margin`, `Active Refresh Cap (k-sessions)`, and `Symmetric Mode (Authenticated-AEAD vs Unauthenticated-ECB)`. Section 32 computes $(H_c S_{\text{tr}})/E_{k,\text{active}}$ for the Section 12 audit under Feistel Substitution-Permutation Cipher's active refresh cap.
+Revisit `CRP-XXXX` in Section 14. Section 24 evaluate total authenticated bits ($\lambda_0 B_0$) and Feistel Substitution-Permutation Cipher's margin density ($R_{m,\text{active}}/B_0$). Audit active primitive values in Section 27. Section 30 presents a Markdown table with columns `Cryptographic Primitive`, `Initial Security Margin`, `Active Security Margin`, `Active Refresh Cap (k-sessions)`, and `Symmetric Mode (Authenticated-AEAD vs Unauthenticated-ECB)`. In Section 32, citing the Section 12 zero-knowledge audit ID, compute $(H_c S_{\text{tr}})/E_{k,\text{active}}$ for the Section 12 audit under Feistel Substitution-Permutation Cipher's active refresh cap.
 
 ---
 
@@ -2281,7 +2281,7 @@ Section 2 specifies three turbulence frameworks—RANS k-Epsilon Closure, Direct
 
 Three cumulative solver revisions leave Direct Numerical Simulation untouched: Section 8 raises $N_y$ by 50% for RANS k-Epsilon Closure and Large-Eddy Smagorinsky Model; Section 16 cuts Large-Eddy Smagorinsky Model's $N_y$ by 20% and lowers $\omega_u$ by 25% for both modeled-turbulence frameworks; Section 23 adds 24 cells to Large-Eddy Smagorinsky Model's $N_y$ and scales RANS k-Epsilon Closure's $\omega_u$ by 1.2. Section 12 logs wake-shedding case `WAK-XXXX` (4 digits) with vortex frequency $f_{\text{sh}} \in [4.0,25.0]$ Hz and cylinder diameter $D_{\text{cyl}} \in [0.2,1.5]$ m.
 
-Revisit `CFD-XXX` in Section 14. Section 24 evaluates global Reynolds number ($U_\infty L_p/\nu_0$) and Large-Eddy Smagorinsky Model's active cells per meter ($N_{y,\text{active}}/L_p$). Audit active parameters in Section 27. Section 30 builds a Markdown table with columns `Turbulence Framework`, `Initial Wall-Normal Cells`, `Active Wall-Normal Cells`, `Active Relaxation Factor`, and `Convective Flux Scheme (Second-Order-Upwind vs First-Order-Diffusive)`. Section 32 computes $(f_{\text{sh}} D_{\text{cyl}})/\omega_{u,\text{active}}$ for the Section 12 wake case under RANS k-Epsilon Closure's active relaxation factor.
+Revisit `CFD-XXX` in Section 14. Section 24 evaluates global Reynolds number ($U_\infty L_p/\nu_0$) and Large-Eddy Smagorinsky Model's active cells per meter ($N_{y,\text{active}}/L_p$). Audit active parameters in Section 27. Section 30 builds a Markdown table with columns `Turbulence Framework`, `Initial Wall-Normal Cells`, `Active Wall-Normal Cells`, `Active Relaxation Factor`, and `Convective Flux Scheme (Second-Order-Upwind vs First-Order-Diffusive)`. In Section 32, citing the Section 12 wake-shedding case ID, compute $(f_{\text{sh}} D_{\text{cyl}})/\omega_{u,\text{active}}$ for the Section 12 wake case under RANS k-Epsilon Closure's active relaxation factor.
 
 ---
 
@@ -2300,7 +2300,7 @@ Section 2 defines three capital-structure archetypes—Trade-Off Levered Firm, P
 
 Three cumulative treasury revisions keep Modigliani-Miller Unlevered Firm fixed: Section 8 raises $D_{\text{cap}}$ by 20% for Trade-Off Levered Firm and Pecking-Order Growth Firm; Section 16 subtracts 30 million USD from Trade-Off Levered Firm's $D_{\text{cap}}$ and lifts $L_{\text{res}}$ by 25% for both friction-bearing archetypes; Section 23 multiplies Pecking-Order Growth Firm's $D_{\text{cap}}$ by 0.75 and adds 4 percentage points to Trade-Off Levered Firm's $L_{\text{res}}$. Section 12 logs European call hedge `HDG-XXXX` (4 digits) with strike $K_{\text{str}} \in [50.0,140.0]$ USD and spot $S_{\text{spot}} \in [150.0,260.0]$ USD.
 
-Re-examine `FIN-XXXX` in Section 14. Section 24 computes unlevered perpetuity value ($F_0/r_0$) and Trade-Off Levered Firm's tax-shield ratio ($(D_{\text{cap,active}}\tau_c)/(F_0/r_0)$). Audit active treasury settings in Section 27. Section 30 presents a Markdown table with columns `Capital Structure Archetype`, `Initial Debt Ceiling (USD M)`, `Active Debt Ceiling (USD M)`, `Active Liquidity Reserve (%)`, and `Discount Convention (After-Tax-WACC vs Pre-Tax-Debt-Rate)`. Section 32 calculates $(S_{\text{spot}}-K_{\text{str}})(L_{\text{res,active}}/100)$ for the Section 12 hedge using Trade-Off Levered Firm's active liquidity reserve.
+Re-examine `FIN-XXXX` in Section 14. Section 24 computes unlevered perpetuity value ($F_0/r_0$) and Trade-Off Levered Firm's tax-shield ratio ($(D_{\text{cap,active}}\tau_c)/(F_0/r_0)$). Audit active treasury settings in Section 27. Section 30 presents a Markdown table with columns `Capital Structure Archetype`, `Initial Debt Ceiling (USD M)`, `Active Debt Ceiling (USD M)`, `Active Liquidity Reserve (%)`, and `Discount Convention (After-Tax-WACC vs Pre-Tax-Debt-Rate)`. In Section 32, citing the Section 12 option hedge ID, calculate $(S_{\text{spot}}-K_{\text{str}})(L_{\text{res,active}}/100)$ for the Section 12 hedge using Trade-Off Levered Firm's active liquidity reserve.
 
 ---
 
@@ -2319,7 +2319,7 @@ Section 2 configures three robotic platforms—SCARA Planar Manipulator, Six-DOF
 
 Three cumulative planning revisions leave SCARA Planar Manipulator untouched: Section 8 raises $W_p$ by 50% for Six-DOF Articulated Arm and Differential-Drive Mobile Base; Section 16 subtracts 18 waypoints from Differential-Drive Mobile Base's $W_p$ and cuts $M_\tau$ by 20% for both clutter-navigating platforms; Section 23 scales Six-DOF Articulated Arm's $W_p$ by 0.8 and adds 5 N$\cdot$m to Differential-Drive Mobile Base's $M_\tau$. In Section 12, log Graph-SLAM loop-closure sweep `SLM-XXXX` (4 digits) with odometry drift $e_{\text{odo}} \in [0.5,4.0]$ m and landmark count $N_{\text{lm}} \in [20,120]$.
 
-Revisit `ROB-XXX` in Section 14. Section 24 computes mean diametral tip speed ($2R_w/T_{\text{cyc}}$) and Six-DOF Articulated Arm's active waypoint cadence ($W_{p,\text{active}}/T_{\text{cyc}}$). Audit active platform settings in Section 27. Section 30 provides a Markdown table with columns `Robotic Platform`, `Initial Waypoints`, `Active Waypoints`, `Active Torque Margin (N-m)`, and `Kinematic Convention (Denavit-Hartenberg vs Ad-Hoc-Euler-Offsets)`. Section 32 evaluates $(e_{\text{odo}} N_{\text{lm}})/M_{\tau,\text{active}}$ for the Section 12 SLAM sweep under Differential-Drive Mobile Base's active torque margin.
+Revisit `ROB-XXX` in Section 14. Section 24 computes mean diametral tip speed ($2R_w/T_{\text{cyc}}$) and Six-DOF Articulated Arm's active waypoint cadence ($W_{p,\text{active}}/T_{\text{cyc}}$). Audit active platform settings in Section 27. Section 30 provides a Markdown table with columns `Robotic Platform`, `Initial Waypoints`, `Active Waypoints`, `Active Torque Margin (N-m)`, and `Kinematic Convention (Denavit-Hartenberg vs Ad-Hoc-Euler-Offsets)`. In Section 32, citing the Section 12 SLAM sweep ID, evaluate $(e_{\text{odo}} N_{\text{lm}})/M_{\tau,\text{active}}$ for the Section 12 SLAM sweep under Differential-Drive Mobile Base's active torque margin.
 
 ---
 
@@ -2338,7 +2338,7 @@ In Section 2, configure three quasi-experimental designs—Two-Stage Least Squar
 
 Three cumulative design updates spare Sharp Regression Discontinuity: Section 8 raises $G_c$ by 25% for Two-Stage Least Squares IV and Two-Way Fixed Effects DiD; Section 16 adds 20 clusters to Two-Way Fixed Effects DiD's $G_c$ and boosts $F_{\min}$ by 50% for both multi-unit designs; Section 23 reduces Two-Stage Least Squares IV's $G_c$ by 20% and subtracts 4 from Two-Way Fixed Effects DiD's $F_{\min}$. In Section 12, log placebo pre-trend audit `PLC-XXX` (3 digits) with lead periods $K_{\text{pre}} \in [3,12]$ and joint Wald statistic $W_{\text{pre}} \in [2.0,14.0]$.
 
-Revisit `ECM-XXXX` in Section 14. Section 24 computes Wald-scaled DiD effect ($(\Delta_T-\Delta_C)/p_c$) and Two-Way Fixed Effects DiD's precision index ($((\Delta_T-\Delta_C)/p_c)\sqrt{G_{c,\text{active}}}$). Audit active design settings in Section 27. Section 30 includes a Markdown table with columns `Identification Design`, `Initial Cluster Count`, `Active Cluster Count`, `Active First-Stage F-Floor`, and `Variance Estimator (Cluster-Robust-Sandwich vs Homoskedastic-OLS-SE)`. Section 32 evaluates $(W_{\text{pre}} K_{\text{pre}})/F_{\min,\text{active}}$ for the Section 12 audit under Two-Way Fixed Effects DiD's active $F$-floor.
+Revisit `ECM-XXXX` in Section 14. Section 24 computes Wald-scaled DiD effect ($(\Delta_T-\Delta_C)/p_c$) and Two-Way Fixed Effects DiD's precision index ($((\Delta_T-\Delta_C)/p_c)\sqrt{G_{c,\text{active}}}$). Audit active design settings in Section 27. Section 30 includes a Markdown table with columns `Identification Design`, `Initial Cluster Count`, `Active Cluster Count`, `Active First-Stage F-Floor`, and `Variance Estimator (Cluster-Robust-Sandwich vs Homoskedastic-OLS-SE)`. In Section 32, citing the Section 12 placebo audit ID, evaluate $(W_{\text{pre}} K_{\text{pre}})/F_{\min,\text{active}}$ for the Section 12 audit under Two-Way Fixed Effects DiD's active $F$-floor.
 
 ---
 
@@ -2357,7 +2357,7 @@ Section 2 parameterizes three boundary-value solvers—Runge-Kutta Shooting Solv
 
 Three cumulative solver updates leave Green-Function Integral Solver untouched: Section 8 increases $M_b$ by 50% for Runge-Kutta Shooting Solver and Galerkin Spectral Collocation; Section 16 subtracts 10 modes from Runge-Kutta Shooting Solver's $M_b$ and halves $\eta_r$ for both discretization solvers; Section 23 multiplies Galerkin Spectral Collocation's $M_b$ by 1.25 and adds 2 ($10^{-5}$ units) to Runge-Kutta Shooting Solver's $\eta_r$. Section 12 introduces Hopf-bifurcation sweep `BIF-XXXX` (4 digits) with critical parameter $\mu_c \in [1.5,9.0]$ and limit-cycle amplitude $A_{\text{lc}} \in [0.8,6.0]$.
 
-Re-examine `ODE-XXX` in Section 14. Section 24 evaluates undamped frequency $\sqrt{\Delta_0}$ and Galerkin Spectral Collocation's active modes per domain unit ($M_{b,\text{active}}/L_{\text{dom}}$). Audit active solver values in Section 27. Section 30 presents a Markdown table with columns `BVP Solver`, `Initial Basis Modes`, `Active Basis Modes`, `Active Residual Ceiling (1e-5)`, and `Boundary Condition (Dirichlet-Zero-Endpoint vs Periodic-Wrap-Boundary)`. Section 32 computes $(\mu_c A_{\text{lc}}^2)/\eta_{r,\text{active}}$ for the Section 12 sweep under Runge-Kutta Shooting Solver's active residual ceiling.
+Re-examine `ODE-XXX` in Section 14. Section 24 evaluates undamped frequency $\sqrt{\Delta_0}$ and Galerkin Spectral Collocation's active modes per domain unit ($M_{b,\text{active}}/L_{\text{dom}}$). Audit active solver values in Section 27. Section 30 presents a Markdown table with columns `BVP Solver`, `Initial Basis Modes`, `Active Basis Modes`, `Active Residual Ceiling (1e-5)`, and `Boundary Condition (Dirichlet-Zero-Endpoint vs Periodic-Wrap-Boundary)`. In Section 32, citing the Section 12 bifurcation sweep ID, compute $(\mu_c A_{\text{lc}}^2)/\eta_{r,\text{active}}$ for the Section 12 sweep under Runge-Kutta Shooting Solver's active residual ceiling.
 
 ---
 
@@ -2376,7 +2376,7 @@ In Section 2, specify three excitable-membrane models—Hodgkin-Huxley Squid Axo
 
 Three cumulative biophysical revisions leave Hodgkin-Huxley Squid Axon untouched: Section 8 extends $t_{\text{ref}}$ by 25% for Leaky Integrate-and-Fire Neuron and Conductance-Based Pyramidal Cell; Section 16 adds 1.5 ms to Leaky Integrate-and-Fire Neuron's $t_{\text{ref}}$ and raises $g_{\text{syn}}$ by 50% for both cortical models; Section 23 shortens Conductance-Based Pyramidal Cell's $t_{\text{ref}}$ by 20% and subtracts 3 nS from Leaky Integrate-and-Fire Neuron's $g_{\text{syn}}$. In Section 12, log paired-pulse protocol `PST-XXX` (3 digits) with interval $\Delta t_{\text{isi}} \in [15.0,80.0]$ ms and charge transfer $Q_{\text{psc}} \in [4.0,24.0]$ pC.
 
-Revisit `NRN-XXXX` in Section 14. In Section 24, calculate passive time constant $\tau_m = R_m C_m$ (ms) and Conductance-Based Pyramidal Cell's depolarization per active refractory millisecond ($(I_{\text{inj}} R_m)/t_{\text{ref,active}}$). Audit active parameters in Section 27. Section 30 requires a Markdown table with columns `Neuron Model`, `Initial Refractory Interval (ms)`, `Active Refractory Interval (ms)`, `Active Synaptic Conductance (nS)`, and `Synapse Kernel (Biexponential-Conductance vs Dirac-Delta-Current)`. Section 32 closes by computing $(Q_{\text{psc}}/\Delta t_{\text{isi}}) \cdot g_{\text{syn,active}}$ for the Section 12 protocol under Leaky Integrate-and-Fire Neuron's active conductance.
+Revisit `NRN-XXXX` in Section 14. In Section 24, calculate passive time constant $\tau_m = R_m C_m$ (ms) and Conductance-Based Pyramidal Cell's depolarization per active refractory millisecond ($(I_{\text{inj}} R_m)/t_{\text{ref,active}}$). Audit active parameters in Section 27. Section 30 requires a Markdown table with columns `Neuron Model`, `Initial Refractory Interval (ms)`, `Active Refractory Interval (ms)`, `Active Synaptic Conductance (nS)`, and `Synapse Kernel (Biexponential-Conductance vs Dirac-Delta-Current)`. In Section 32, citing the Section 12 paired-pulse protocol ID, closes by computing $(Q_{\text{psc}}/\Delta t_{\text{isi}}) \cdot g_{\text{syn,active}}$ for the Section 12 protocol under Leaky Integrate-and-Fire Neuron's active conductance.
 
 ---
 
@@ -2397,7 +2397,7 @@ In Section 6, cut access TTLs $T$ by 20% for both interactive realms (Workforce-
 
 In Section 10, trim 4 min from Workforce-SSO's access TTL and extend Federated-B2B's refresh cap by 25%, keeping Service-Account-Static untouched.
 
-Revisit the Section 2 surge in Section 7. In Section 11, cite $N_{\text{ten}}$ and compute total Workforce-SSO tokens minted over one active Workforce-SSO TTL ($V_{\text{tok}}$ times Workforce-SSO's active TTL). Audit all active realm settings in Section 13. Include a Section 15 Markdown table with columns `Identity Realm`, `Initial Access TTL (min)`, `Active Access TTL (min)`, `Active Refresh Cap (hr)`, and `Proof Mode (PKCE-S256 vs Implicit-Bearer)`. In Section 16, revisit the Section 6 drill and compute the refresh rate per minute across Federated-B2B's active TTL ($Q_{\text{ref}}$ divided by Federated-B2B's active access TTL).
+Revisit the Section 2 surge by ID in Section 7. In Section 11, cite $N_{\text{ten}}$ and compute total Workforce-SSO tokens minted over one active Workforce-SSO TTL ($V_{\text{tok}}$ times Workforce-SSO's active TTL). Audit all active realm settings in Section 13. Include a Section 15 Markdown table with columns `Identity Realm`, `Initial Access TTL (min)`, `Active Access TTL (min)`, `Active Refresh Cap (hr)`, and `Proof Mode (PKCE-S256 vs Implicit-Bearer)`. In Section 16, revisit the Section 6 drill ID and compute the refresh rate per minute across Federated-B2B's active TTL ($Q_{\text{ref}}$ divided by Federated-B2B's active access TTL).
 
 ---
 
@@ -2418,7 +2418,7 @@ In Section 6, shrink search radii $D$ by 25% for both street-hail fleets (Metro-
 
 In Section 10, expand Metro-Economy's search radius by 150 m and shorten Executive-Black's offer timeout by 20%, leaving Airport-Queue-Fixed unchanged.
 
-Revisit the Section 2 replay in Section 7. In Section 11, cite $S_{\text{h3}}$ and compute the remaining corridor span beyond Metro-Economy's active search radius ($L_{\text{cor}}$ minus Metro-Economy's active search radius). Audit all active fleet radii and offer timeouts in Section 13. Include a Section 15 Markdown table with columns `Fleet Tier`, `Initial Search Radius (m)`, `Active Search Radius (m)`, `Active Offer Timeout (s)`, and `Matcher Mode (Batch-Hungarian vs Greedy-Nearest)`. In Section 16, recall the Section 6 egress event and calculate the rider-offer throughput per second of Executive-Black's active offer timeout ($U_{\text{req}}$ divided by Executive-Black's active offer timeout).
+Revisit the Section 2 replay by ID in Section 7. In Section 11, cite $S_{\text{h3}}$ and compute the remaining corridor span beyond Metro-Economy's active search radius ($L_{\text{cor}}$ minus Metro-Economy's active search radius). Audit all active fleet radii and offer timeouts in Section 13. Include a Section 15 Markdown table with columns `Fleet Tier`, `Initial Search Radius (m)`, `Active Search Radius (m)`, `Active Offer Timeout (s)`, and `Matcher Mode (Batch-Hungarian vs Greedy-Nearest)`. In Section 16, recall the Section 6 egress event ID and calculate the rider-offer throughput per second of Executive-Black's active offer timeout ($U_{\text{req}}$ divided by Executive-Black's active offer timeout).
 
 ---
 
@@ -2439,7 +2439,7 @@ In Section 6, halve inventory hold TTLs $H$ for both immediate-ship lanes (Flash
 
 In Section 10, grant Flash-Drop an extra 30 s of hold TTL and double Standard-Cart's per-SKU reserve cap, leaving Preorder-Backorder untouched.
 
-Revisit the Section 2 load trace in Section 7. In Section 11, report $W_{\text{cnt}}$ and calculate the concurrent orders held in flight during one active Flash-Drop hold window ($A_{\text{ord}}$ multiplied by Flash-Drop's active hold TTL). Audit all active lane hold TTLs and SKU caps in Section 13. Present a Section 15 Markdown table with columns `Fulfillment Lane`, `Initial Hold TTL (s)`, `Active Hold TTL (s)`, `Active SKU Reserve Cap (units)`, and `Locking Strategy (Pessimistic-Lease vs Optimistic-Retry)`. In Section 16, revisit the Section 6 outage drill and compute how many full Standard-Cart active SKU reserve caps are required to absorb $B_{\text{sku}}$.
+Revisit the Section 2 load trace by ID in Section 7. In Section 11, report $W_{\text{cnt}}$ and calculate the concurrent orders held in flight during one active Flash-Drop hold window ($A_{\text{ord}}$ multiplied by Flash-Drop's active hold TTL). Audit all active lane hold TTLs and SKU caps in Section 13. Present a Section 15 Markdown table with columns `Fulfillment Lane`, `Initial Hold TTL (s)`, `Active Hold TTL (s)`, `Active SKU Reserve Cap (units)`, and `Locking Strategy (Pessimistic-Lease vs Optimistic-Retry)`. In Section 16, revisit the Section 6 outage drill and compute how many full Standard-Cart active SKU reserve caps are required to absorb $B_{\text{sku}}$.
 
 ---
 
@@ -2460,7 +2460,7 @@ In Section 6, shorten sync intervals $F$ by 25% for RichText-Canvas and Spreadsh
 
 In Section 10, add 25 ms to RichText-Canvas's sync interval and raise Spreadsheet-Grid's tombstone cap by 40%, keeping Comment-Thread-Log untouched.
 
-Revisit the Section 2 benchmark in Section 7. In Section 11, cite $P_{\text{col}}$ and compute edit ops batched during one active RichText-Canvas flush ($E_{\text{op}}$ times RichText-Canvas's active sync interval divided by 1000). Audit all active intervals and caps in Section 13. Include a Section 15 Markdown table with columns `Workspace Engine`, `Initial Sync Interval (ms)`, `Active Sync Interval (ms)`, `Active Tombstone Cap (ops)`, and `Merge Semantics (Causal-RGA vs Last-Write-Wins)`. In Section 16, revisit the Section 6 storm and compute how many Spreadsheet-Grid active tombstone compaction cycles ($D_{\text{ops}}$ divided by Spreadsheet-Grid's active tombstone cap) are required.
+Revisit the Section 2 benchmark by ID in Section 7. In Section 11, cite $P_{\text{col}}$ and compute edit ops batched during one active RichText-Canvas flush ($E_{\text{op}}$ times RichText-Canvas's active sync interval divided by 1000). Audit all active intervals and caps in Section 13. Include a Section 15 Markdown table with columns `Workspace Engine`, `Initial Sync Interval (ms)`, `Active Sync Interval (ms)`, `Active Tombstone Cap (ops)`, and `Merge Semantics (Causal-RGA vs Last-Write-Wins)`. In Section 16, revisit the Section 6 storm ID and compute how many Spreadsheet-Grid active tombstone compaction cycles ($D_{\text{ops}}$ divided by Spreadsheet-Grid's active tombstone cap) are required.
 
 ---
 
@@ -2481,7 +2481,7 @@ In Section 6, tighten record TTLs $L$ by 40% for both steered delivery pools (Ge
 
 In Section 10, add 12 s to Geo-API-Edge's record TTL and increase Static-Asset-Pool's health-probe quorum threshold by 4 probes, leaving Authoritative-Root untouched.
 
-Revisit the Section 2 route-flap trace in Section 7. In Section 11, report $N_{\text{pfx}}$ and compute the remaining resolver convergence margin above Geo-API-Edge's active TTL ($B_{\text{cnv}}$ minus Geo-API-Edge's active record TTL). Audit all active pool TTLs and probe quorums in Section 13. Present a Section 15 Markdown table with columns `Routing Pool`, `Initial Record TTL (s)`, `Active Record TTL (s)`, `Active Probe Quorum (probes)`, and `Failover Mode (BGP-Withdraw-Quorum vs Single-Probe-Drop)`. In Section 16, recall the Section 6 fiber-cut drill and calculate how many quorum-sized probe groups ($V_{\text{prb}}$ divided by Static-Asset-Pool's active probe quorum) correspond to the failed probes.
+Revisit the Section 2 route-flap trace by ID in Section 7. In Section 11, report $N_{\text{pfx}}$ and compute the remaining resolver convergence margin above Geo-API-Edge's active TTL ($B_{\text{cnv}}$ minus Geo-API-Edge's active record TTL). Audit all active pool TTLs and probe quorums in Section 13. Present a Section 15 Markdown table with columns `Routing Pool`, `Initial Record TTL (s)`, `Active Record TTL (s)`, `Active Probe Quorum (probes)`, and `Failover Mode (BGP-Withdraw-Quorum vs Single-Probe-Drop)`. In Section 16, recall the Section 6 fiber-cut drill ID and calculate how many quorum-sized probe groups ($V_{\text{prb}}$ divided by Static-Asset-Pool's active probe quorum) correspond to the failed probes.
 
 ---
 
@@ -2502,7 +2502,7 @@ In Section 6, cut bitrate caps $B$ by 20% for both visual tracks (ScreenShare-HD
 
 In Section 10, restore 160 kbps of headroom to ScreenShare-HD's bitrate cap and lengthen Webcam-Simulcast's keyframe PLI interval by 50%, keeping DialIn-PSTN-Bridge untouched.
 
-Revisit the Section 2 load capture in Section 7. In Section 11, cite $H_{\text{cas}}$ and compute how many concurrent ScreenShare-HD subscriber streams ($E_{\text{nic}}$ divided by ScreenShare-HD's active bitrate cap) the relay NIC egress budget sustains. Audit all active track bitrates and keyframe intervals in Section 13. Include a Section 15 Markdown table with columns `Media Track`, `Initial Bitrate Cap (kbps)`, `Active Bitrate Cap (kbps)`, `Active Keyframe Interval (s)`, and `Congestion Control (TWCC-GCC vs Static-CBR)`. In Section 16, recall the Section 6 packet-loss burst and calculate how many concurrent Webcam-Simulcast streams fit inside $W_{\text{dn}}$ at its active bitrate cap.
+Revisit the Section 2 load capture by ID in Section 7. In Section 11, cite $H_{\text{cas}}$ and compute how many concurrent ScreenShare-HD subscriber streams ($E_{\text{nic}}$ divided by ScreenShare-HD's active bitrate cap) the relay NIC egress budget sustains. Audit all active track bitrates and keyframe intervals in Section 13. Include a Section 15 Markdown table with columns `Media Track`, `Initial Bitrate Cap (kbps)`, `Active Bitrate Cap (kbps)`, `Active Keyframe Interval (s)`, and `Congestion Control (TWCC-GCC vs Static-CBR)`. In Section 16, recall the Section 6 packet-loss burst ID and calculate how many concurrent Webcam-Simulcast streams fit inside $W_{\text{dn}}$ at its active bitrate cap.
 
 ---
 
@@ -2523,7 +2523,7 @@ In Section 6, extend lease durations $L$ by 25% for Hourly-ETL-DAG and Alert-Swe
 
 In Section 10, trim 10 s from Hourly-ETL-DAG's lease duration and raise Alert-Sweep-DAG's concurrency cap by 20%, keeping Compliance-Audit-DAG untouched.
 
-Revisit the Section 2 test in Section 7. In Section 11, cite $N_{\text{shd}}$ and compute average jobs dispatched per second across one active Hourly-ETL-DAG lease ($J_{\text{q}}$ divided by Hourly-ETL-DAG's active lease). Audit all active settings in Section 13. Present a Section 15 Markdown table with columns `Schedule Class`, `Initial Lease Duration (s)`, `Active Lease Duration (s)`, `Active Concurrency Cap (workers)`, and `Firing Policy (Fencing-Token-Once vs BestEffort-Poll)`. In Section 16, recall the Section 6 failover and calculate how many full Alert-Sweep-DAG active concurrency waves ($O_{\text{tsk}}$ divided by Alert-Sweep-DAG's active concurrency cap) drain the orphaned tasks.
+Revisit the Section 2 test by ID in Section 7. In Section 11, cite $N_{\text{shd}}$ and compute average jobs dispatched per second across one active Hourly-ETL-DAG lease ($J_{\text{q}}$ divided by Hourly-ETL-DAG's active lease). Audit all active settings in Section 13. Present a Section 15 Markdown table with columns `Schedule Class`, `Initial Lease Duration (s)`, `Active Lease Duration (s)`, `Active Concurrency Cap (workers)`, and `Firing Policy (Fencing-Token-Once vs BestEffort-Poll)`. In Section 16, recall the Section 6 failover ID and calculate how many full Alert-Sweep-DAG active concurrency waves ($O_{\text{tsk}}$ divided by Alert-Sweep-DAG's active concurrency cap) drain the orphaned tasks.
 
 ---
 
@@ -2544,7 +2544,7 @@ In Section 6, tighten rotation periods $P$ by 25% for both automated workload va
 
 In Section 10, subtract 6 hr from Database-Cred-KMS's rotation period and raise TLS-Leaf-Vault's unwrap quota by 50%, leaving Root-HSM-Master unchanged.
 
-Revisit the Section 2 compromise drill in Section 7. In Section 11, carry forward $M_{\text{hsm}}$ and calculate the re-encryption operations required per hour across one active Database-Cred-KMS rotation period ($W_{\text{rek}}$ divided by Database-Cred-KMS's active rotation period). Audit all active rotation periods and unwrap quotas in Section 13. Present a Section 15 Markdown table with columns `Secret Namespace`, `Initial Rotation Period (hr)`, `Active Rotation Period (hr)`, `Active Unwrap Quota (ops/s)`, and `Cipher Mode (Envelope-AES256-GCM vs Static-CBC)`. In Section 16, recall the Section 6 cold-boot storm and compute how many seconds TLS-Leaf-Vault takes to serve $D_{\text{unw}}$ at its active unwrap quota.
+Revisit the Section 2 compromise drill by ID in Section 7. In Section 11, carry forward $M_{\text{hsm}}$ and calculate the re-encryption operations required per hour across one active Database-Cred-KMS rotation period ($W_{\text{rek}}$ divided by Database-Cred-KMS's active rotation period). Audit all active rotation periods and unwrap quotas in Section 13. Present a Section 15 Markdown table with columns `Secret Namespace`, `Initial Rotation Period (hr)`, `Active Rotation Period (hr)`, `Active Unwrap Quota (ops/s)`, and `Cipher Mode (Envelope-AES256-GCM vs Static-CBC)`. In Section 16, recall the Section 6 cold-boot storm ID and compute how many seconds TLS-Leaf-Vault takes to serve $D_{\text{unw}}$ at its active unwrap quota.
 
 ---
 
@@ -2565,7 +2565,7 @@ In Section 6, tighten bidder timeout budgets $B$ by 20% for both programmatic ch
 
 In Section 10, shave another 4 ms off Open-Exchange-RTB's timeout budget and expand Private-Marketplace's DSP fan-out cap by 25%, leaving Guaranteed-Direct untouched.
 
-Revisit the Section 2 replay in Section 7. In Section 11, cite $N_{\text{slt}}$ and compute the remaining page-auction latency cushion after Open-Exchange-RTB's active bidder timeout ($T_{\text{pg}}$ minus Open-Exchange-RTB's active timeout budget). Audit all active channel timeouts and fan-out caps in Section 13. Include a Section 15 Markdown table with columns `Demand Channel`, `Initial Timeout Budget (ms)`, `Active Timeout Budget (ms)`, `Active DSP Fan-Out (bidders)`, and `Clearing Rule (FirstPrice-Floor vs SecondPrice-Legacy)`. In Section 16, recall the Section 6 supply-spike trace and calculate the total outbound DSP calls per second generated by Private-Marketplace ($R_{\text{bid}}$ multiplied by Private-Marketplace's active DSP fan-out cap).
+Revisit the Section 2 replay by ID in Section 7. In Section 11, cite $N_{\text{slt}}$ and compute the remaining page-auction latency cushion after Open-Exchange-RTB's active bidder timeout ($T_{\text{pg}}$ minus Open-Exchange-RTB's active timeout budget). Audit all active channel timeouts and fan-out caps in Section 13. Include a Section 15 Markdown table with columns `Demand Channel`, `Initial Timeout Budget (ms)`, `Active Timeout Budget (ms)`, `Active DSP Fan-Out (bidders)`, and `Clearing Rule (FirstPrice-Floor vs SecondPrice-Legacy)`. In Section 16, recall the Section 6 supply-spike trace ID and calculate the total outbound DSP calls per second generated by Private-Marketplace ($R_{\text{bid}}$ multiplied by Private-Marketplace's active DSP fan-out cap).
 
 ---
 
@@ -2586,7 +2586,7 @@ In Section 6, raise rate caps $R$ by 30% for Breaking-News-Push and Promo-Campai
 
 In Section 10, add 1000 msg/s to Breaking-News-Push's rate cap and 2 attempts to Promo-Campaign's retry ceiling, leaving Regulatory-Notice untouched.
 
-Revisit the Section 2 broadcast in Section 7. In Section 11, cite $S_{\text{dev}}$ and compute seconds required for Breaking-News-Push to emit $A_{\text{msg}}$ at its active rate cap ($A_{\text{msg}}$ divided by Breaking-News-Push's active rate cap). Audit all active caps and ceilings in Section 13. Present a Section 15 Markdown table with columns `Dispatch Tier`, `Initial Rate Cap (msg/s)`, `Active Rate Cap (msg/s)`, `Active Retry Ceiling (attempts)`, and `Delivery Policy (Idempotent-Keyed vs Fire-And-Forget)`. In Section 16, recall the Section 6 throttle event and compute seconds for Promo-Campaign to drain $Q_{\text{def}}$ at its active rate cap.
+Revisit the Section 2 broadcast by ID in Section 7. In Section 11, cite $S_{\text{dev}}$ and compute seconds required for Breaking-News-Push to emit $A_{\text{msg}}$ at its active rate cap ($A_{\text{msg}}$ divided by Breaking-News-Push's active rate cap). Audit all active caps and ceilings in Section 13. Present a Section 15 Markdown table with columns `Dispatch Tier`, `Initial Rate Cap (msg/s)`, `Active Rate Cap (msg/s)`, `Active Retry Ceiling (attempts)`, and `Delivery Policy (Idempotent-Keyed vs Fire-And-Forget)`. In Section 16, recall the Section 6 throttle event ID and compute seconds for Promo-Campaign to drain $Q_{\text{def}}$ at its active rate cap.
 
 ---
 
@@ -2605,7 +2605,7 @@ In Section 2, configure three graph stores—Social-Follow-Graph, Ontology-Refer
 
 Apply three cumulative revisions while leaving Ontology-Reference untouched: in Section 8, cut timeouts $T$ by 20% for Social-Follow-Graph and Risk-Lineage-Graph; in Section 16, cut Social-Follow-Graph's timeout by another 25% and raise frontier caps $E$ by 50% for both dynamic graphs; in Section 23, add 15 ms to Social-Follow-Graph's timeout and 1500 edges to Risk-Lineage-Graph's frontier cap. Separately, in Section 12, log a rebalance incident `SGR-XXXX` (four digits) with migrated edge batch $M_{\text{edg}} \in [120000, 960000]$ edges and gossip interval $G_{\text{syn}} \in [10, 60]$ s.
 
-Revisit the Section 2 trace in Section 14. In Section 24, cite $P_{\text{adj}}$ and compute the SLA margin above Social-Follow-Graph's active timeout ($S_{\text{sla}}$ minus Social-Follow-Graph's active timeout). Audit all active settings in Section 27. Present a Section 30 Markdown table with columns `Graph Store`, `Initial Traversal Timeout (ms)`, `Active Traversal Timeout (ms)`, `Active Frontier Cap (edges)`, and `Partition Strategy (Vertex-Cut-Balanced vs Edge-Hash-Naive)`. In Section 32, recall the Section 12 incident and compute how many active Risk-Lineage-Graph frontier batches ($M_{\text{edg}}$ divided by Risk-Lineage-Graph's active frontier cap) match the migrated edges.
+Revisit the Section 2 trace by ID in Section 14. In Section 24, cite $P_{\text{adj}}$ and compute the SLA margin above Social-Follow-Graph's active timeout ($S_{\text{sla}}$ minus Social-Follow-Graph's active timeout). Audit all active settings in Section 27. Present a Section 30 Markdown table with columns `Graph Store`, `Initial Traversal Timeout (ms)`, `Active Traversal Timeout (ms)`, `Active Frontier Cap (edges)`, and `Partition Strategy (Vertex-Cut-Balanced vs Edge-Hash-Naive)`. In Section 32, recall the Section 12 incident ID and compute how many active Risk-Lineage-Graph frontier batches ($M_{\text{edg}}$ divided by Risk-Lineage-Graph's active frontier cap) match the migrated edges.
 
 ---
 
@@ -2624,7 +2624,7 @@ In Section 2, register three tiers—Webhook-Edge-Fn, Media-Transcode-Fn, and Sc
 
 Apply three cumulative updates while keeping Scheduled-Maintenance-Fn fixed: in Section 8, cut footprints $M$ by 15% for Webhook-Edge-Fn and Media-Transcode-Fn; in Section 16, cut Webhook-Edge-Fn's footprint by another 20% and expand warm pools $W$ by 25% for both latency-sensitive tiers; in Section 23, add 64 MiB to Webhook-Edge-Fn's footprint and 12 microVMs to Media-Transcode-Fn's warm pool. Independently, in Section 12, log an eviction incident `EVX-XXXX` (four digits) with cold-start spike $C_{\text{spk}} \in [120, 840]$ invocations and jailer boot timeout $J_{\text{tmo}} \in [200, 900]$ ms.
 
-Revisit the Section 2 benchmark in Section 14. In Section 24, cite $N_{\text{hst}}$ and compute how many active Webhook-Edge-Fn microVMs ($H_{\text{ram}}$ divided by Webhook-Edge-Fn's active footprint) fit in one host RAM pool. Audit all active settings in Section 27. Present a Section 30 Markdown table with columns `Function Tier`, `Initial Memory Footprint (MiB)`, `Active Memory Footprint (MiB)`, `Active Warm Pool (microVMs)`, and `Isolation Runtime (Firecracker-KVM vs Shared-Container)`. In Section 32, recall the Section 12 incident and compute active Media-Transcode-Fn warm-pool multiples ($C_{\text{spk}}$ divided by Media-Transcode-Fn's active warm pool) needed.
+Revisit the Section 2 benchmark by ID in Section 14. In Section 24, cite $N_{\text{hst}}$ and compute how many active Webhook-Edge-Fn microVMs ($H_{\text{ram}}$ divided by Webhook-Edge-Fn's active footprint) fit in one host RAM pool. Audit all active settings in Section 27. Present a Section 30 Markdown table with columns `Function Tier`, `Initial Memory Footprint (MiB)`, `Active Memory Footprint (MiB)`, `Active Warm Pool (microVMs)`, and `Isolation Runtime (Firecracker-KVM vs Shared-Container)`. In Section 32, recall the Section 12 incident ID and compute active Media-Transcode-Fn warm-pool multiples ($C_{\text{spk}}$ divided by Media-Transcode-Fn's active warm pool) needed.
 
 ---
 
@@ -2643,7 +2643,7 @@ In Section 2, configure three training pools—Eval-Harness-Cluster, Foundation-
 
 Apply three cumulative adjustments while holding Eval-Harness-Cluster fixed: in Section 8, cut cadences $K$ by 25% for Foundation-Pretrain and RLHF-Posttrain; in Section 16, cut Foundation-Pretrain's cadence by another 20% and grow micro-batch sizes $B$ by 50% for both optimization pools; in Section 23, add 40 steps to Foundation-Pretrain's cadence and 32 sequences to RLHF-Posttrain's micro-batch. Independently, in Section 12, log an NVLink Xid fault `XID-XXXX` (four digits) with replayable window $Q_{\text{seq}} \in [24000, 180000]$ sequences and hot-spare swap time $T_{\text{swp}} \in [30, 180]$ s.
 
-Revisit the Section 2 benchmark in Section 14. In Section 24, cite $R_{\text{gpu}}$ and compute total checkpoints written by Foundation-Pretrain ($H_{\text{stp}}$ divided by Foundation-Pretrain's active cadence). Audit all active settings in Section 27. Include a Section 30 Markdown table with columns `Training Pool`, `Initial Checkpoint Cadence (steps)`, `Active Checkpoint Cadence (steps)`, `Active Micro-Batch (sequences)`, and `Collective Mode (Ring-AllReduce-Sync vs Async-ParamServer)`. In Section 32, recall the Section 12 fault and compute active RLHF-Posttrain micro-batch steps ($Q_{\text{seq}}$ divided by RLHF-Posttrain's active micro-batch) to replay the window.
+Revisit the Section 2 benchmark by ID in Section 14. In Section 24, cite $R_{\text{gpu}}$ and compute total checkpoints written by Foundation-Pretrain ($H_{\text{stp}}$ divided by Foundation-Pretrain's active cadence). Audit all active settings in Section 27. Include a Section 30 Markdown table with columns `Training Pool`, `Initial Checkpoint Cadence (steps)`, `Active Checkpoint Cadence (steps)`, `Active Micro-Batch (sequences)`, and `Collective Mode (Ring-AllReduce-Sync vs Async-ParamServer)`. In Section 32, recall the Section 12 fault ID and compute active RLHF-Posttrain micro-batch steps ($Q_{\text{seq}}$ divided by RLHF-Posttrain's active micro-batch) to replay the window.
 
 ---
 
@@ -2662,7 +2662,7 @@ In Section 2, register three risk channels—Card-Present-POS, Chargeback-PostAu
 
 Execute three cumulative updates while leaving Chargeback-PostAudit unchanged: in Section 8, cut scoring SLAs $L$ by 20% for Card-Present-POS and Instant-P2P-Transfer; in Section 16, cut Card-Present-POS's SLA by another 15% and raise rule budgets $R$ by 25% for both inline channels; in Section 23, add 5 ms to Card-Present-POS's SLA and 20 rules to Instant-P2P-Transfer's budget. Separately, in Section 12, log a velocity-spike incident `VEL-XXXX` (four digits) with suspicious rate $V_{\text{tx}} \in [1200, 9000]$ tx/s and circuit-breaker threshold $K_{\text{cb}} \in [5, 25]$ percent.
 
-Revisit the Section 2 replay in Section 14. In Section 24, cite $F_{\text{shd}}$ and compute network headroom above Card-Present-POS's active SLA ($C_{\text{net}}$ minus Card-Present-POS's active SLA). Audit all active SLAs and budgets in Section 27. Present a Section 30 Markdown table with columns `Risk Channel`, `Initial Scoring SLA (ms)`, `Active Scoring SLA (ms)`, `Active Rule Budget (rules)`, and `Evaluation Mode (Deterministic-Shadow vs BestEffort-Sampled)`. In Section 32, recall the Section 12 spike and compute total rule evaluations per second for Instant-P2P-Transfer ($V_{\text{tx}}$ times Instant-P2P-Transfer's active rule budget).
+Revisit the Section 2 replay by ID in Section 14. In Section 24, cite $F_{\text{shd}}$ and compute network headroom above Card-Present-POS's active SLA ($C_{\text{net}}$ minus Card-Present-POS's active SLA). Audit all active SLAs and budgets in Section 27. Present a Section 30 Markdown table with columns `Risk Channel`, `Initial Scoring SLA (ms)`, `Active Scoring SLA (ms)`, `Active Rule Budget (rules)`, and `Evaluation Mode (Deterministic-Shadow vs BestEffort-Sampled)`. In Section 32, recall the Section 12 spike ID and compute total rule evaluations per second for Instant-P2P-Transfer ($V_{\text{tx}}$ times Instant-P2P-Transfer's active rule budget).
 
 ---
 
@@ -2681,7 +2681,7 @@ In Section 2, configure three mount namespaces—Scratch-HPC-Volume, Home-Direct
 
 Apply three cumulative adjustments while holding Immutable-Snapshot-FS fixed: in Section 8, cut lease durations $T$ by 25% for Scratch-HPC-Volume and Home-Directory-FS; in Section 16, cut Scratch-HPC-Volume's lease by another 20% and expand dentry caches $C$ by 50% for both mutable mounts; in Section 23, add 4 s to Scratch-HPC-Volume's lease and 2000 entries to Home-Directory-FS's dentry cache. Independently, in Section 12, log a lock-revocation storm `LCK-XXXX` (four digits) with $I_{\text{cnt}} \in [120000, 960000]$ contested inodes and fence timeout $F_{\text{lck}} \in [15, 90]$ s.
 
-Revisit the Section 2 benchmark in Section 14. In Section 24, cite $N_{\text{mds}}$ and compute stat lookups during one active Scratch-HPC-Volume lease ($R_{\text{st}}$ times Scratch-HPC-Volume's active lease). Audit all active settings in Section 27. Present a Section 30 Markdown table with columns `Mount Namespace`, `Initial Lease Duration (s)`, `Active Lease Duration (s)`, `Active Dentry Cache (entries)`, and `Lock Protocol (Distributed-DLM-Strict vs Local-Advisory)`. In Section 32, recall the Section 12 storm and compute how many full Home-Directory-FS active dentry caches ($I_{\text{cnt}}$ divided by Home-Directory-FS's active dentry cache) match the contested inodes.
+Revisit the Section 2 benchmark by ID in Section 14. In Section 24, cite $N_{\text{mds}}$ and compute stat lookups during one active Scratch-HPC-Volume lease ($R_{\text{st}}$ times Scratch-HPC-Volume's active lease). Audit all active settings in Section 27. Present a Section 30 Markdown table with columns `Mount Namespace`, `Initial Lease Duration (s)`, `Active Lease Duration (s)`, `Active Dentry Cache (entries)`, and `Lock Protocol (Distributed-DLM-Strict vs Local-Advisory)`. In Section 32, recall the Section 12 storm ID and compute how many full Home-Directory-FS active dentry caches ($I_{\text{cnt}}$ divided by Home-Directory-FS's active dentry cache) match the contested inodes.
 
 ---
 
@@ -2700,7 +2700,7 @@ In Section 2, configure three device fleets—Firmware-OTA-Channel, Industrial-P
 
 Apply three cumulative revisions while keeping Firmware-OTA-Channel unchanged: in Section 8, cut keepalives $K$ by 20% for Industrial-PLC-Edge and Smart-Meter-Grid; in Section 16, cut Industrial-PLC-Edge's keepalive by another 25% and raise shadow buffers $D$ by 40% for both live fleets; in Section 23, add 6 s to Industrial-PLC-Edge's keepalive and 60 messages to Smart-Meter-Grid's shadow buffer. Independently, in Section 12, log a blackout recovery `BLK-XXXX` (four digits) with shadow-update backlog $Q_{\text{shd}} \in [48000, 320000]$ messages and TLS resumption TTL $T_{\text{tls}} \in [120, 600]$ s.
 
-Revisit the Section 2 replay in Section 14. In Section 24, cite $N_{\text{brk}}$ and compute total messages ingested over one active Industrial-PLC-Edge keepalive ($V_{\text{tel}}$ times Industrial-PLC-Edge's active keepalive). Audit all active settings in Section 27. Present a Section 30 Markdown table with columns `Device Fleet`, `Initial Keepalive (s)`, `Active Keepalive (s)`, `Active Shadow Buffer (messages)`, and `MQTT Delivery (QoS1-Acked vs QoS0-Unacked)`. In Section 32, recall the Section 12 recovery and compute how many full Smart-Meter-Grid active shadow buffers ($Q_{\text{shd}}$ divided by Smart-Meter-Grid's active shadow buffer) hold the backlog.
+Revisit the Section 2 replay by ID in Section 14. In Section 24, cite $N_{\text{brk}}$ and compute total messages ingested over one active Industrial-PLC-Edge keepalive ($V_{\text{tel}}$ times Industrial-PLC-Edge's active keepalive). Audit all active settings in Section 27. Present a Section 30 Markdown table with columns `Device Fleet`, `Initial Keepalive (s)`, `Active Keepalive (s)`, `Active Shadow Buffer (messages)`, and `MQTT Delivery (QoS1-Acked vs QoS0-Unacked)`. In Section 32, recall the Section 12 recovery ID and compute how many full Smart-Meter-Grid active shadow buffers ($Q_{\text{shd}}$ divided by Smart-Meter-Grid's active shadow buffer) hold the backlog.
 
 ---
 
@@ -2719,7 +2719,7 @@ In Section 2, configure three layers—Clickstream-Silver, Regulatory-Bronze-Raw
 
 Execute three cumulative updates while holding Regulatory-Bronze-Raw fixed: in Section 8, raise file sizes $F$ by 25% for Clickstream-Silver and Finance-Gold-Mart; in Section 16, raise Clickstream-Silver's file size by another 20% and trim snapshot retentions $M$ by 25% for both curated layers; in Section 23, subtract 32 MB from Clickstream-Silver's file size and add 6 snapshots to Finance-Gold-Mart's retention. Separately, in Section 12, log a compaction-conflict incident `CPX-XXXX` (four digits) with rewrite volume $W_{\text{rew}} \in [32000, 256000]$ MB and backoff ceiling $B_{\text{cat}} \in [10, 60]$ s.
 
-Revisit the Section 2 audit in Section 14. In Section 24, cite $P_{\text{col}}$ and compute how many target-sized Clickstream-Silver Parquet files ($V_{\text{day}}$ divided by Clickstream-Silver's active file size) are produced daily. Audit all active settings in Section 27. Present a Section 30 Markdown table with columns `Lakehouse Layer`, `Initial File Size (MB)`, `Active File Size (MB)`, `Active Snapshot Retention (snapshots)`, and `Isolation Level (Snapshot-Serializable vs Read-Uncommitted)`. In Section 32, recall the Section 12 incident and compute how many target-sized Finance-Gold-Mart files ($W_{\text{rew}}$ divided by Finance-Gold-Mart's active file size) are rewritten.
+Revisit the Section 2 audit by ID in Section 14. In Section 24, cite $P_{\text{col}}$ and compute how many target-sized Clickstream-Silver Parquet files ($V_{\text{day}}$ divided by Clickstream-Silver's active file size) are produced daily. Audit all active settings in Section 27. Present a Section 30 Markdown table with columns `Lakehouse Layer`, `Initial File Size (MB)`, `Active File Size (MB)`, `Active Snapshot Retention (snapshots)`, and `Isolation Level (Snapshot-Serializable vs Read-Uncommitted)`. In Section 32, recall the Section 12 incident ID and compute how many target-sized Finance-Gold-Mart files ($W_{\text{rew}}$ divided by Finance-Gold-Mart's active file size) are rewritten.
 
 ---
 
@@ -2738,7 +2738,7 @@ In Section 2, configure three forwarding domains—Tenant-EastWest-VRF, Public-N
 
 Apply three cumulative updates while holding Management-Underlay untouched: in Section 8, trim MTUs $U$ by 10% for Tenant-EastWest-VRF and Public-NAT-Gateway; in Section 16, trim Tenant-EastWest-VRF's MTU by another 10% and raise conntrack caps $C$ by 25% for both tenant domains; in Section 23, subtract 64 B from Tenant-EastWest-VRF's MTU and add 25000 flows to Public-NAT-Gateway's conntrack cap. Independently, in Section 12, log a NAT port-exhaustion event `NPE-XXXX` (four digits) with outbound flow spike $F_{\text{spk}} \in [200000, 1200000]$ flows and eviction timer $E_{\text{flw}} \in [30, 180]$ s.
 
-Revisit the Section 2 benchmark in Section 14. In Section 24, cite $N_{\text{nic}}$ and compute how many active Tenant-EastWest-VRF MTU packets ($P_{\text{byt}}$ divided by Tenant-EastWest-VRF's active MTU) carry the burst. Audit all active MTUs and caps in Section 27. Present a Section 30 Markdown table with columns `Forwarding Domain`, `Initial Tunnel MTU (B)`, `Active Tunnel MTU (B)`, `Active Conntrack Cap (flows)`, and `Encapsulation Mode (Geneve-UDP6081 vs GRE-Unencrypted)`. In Section 32, recall the Section 12 event and compute how many active Public-NAT-Gateway conntrack tables ($F_{\text{spk}}$ divided by Public-NAT-Gateway's active conntrack cap) track the spike.
+Revisit the Section 2 benchmark by ID in Section 14. In Section 24, cite $N_{\text{nic}}$ and compute how many active Tenant-EastWest-VRF MTU packets ($P_{\text{byt}}$ divided by Tenant-EastWest-VRF's active MTU) carry the burst. Audit all active MTUs and caps in Section 27. Present a Section 30 Markdown table with columns `Forwarding Domain`, `Initial Tunnel MTU (B)`, `Active Tunnel MTU (B)`, `Active Conntrack Cap (flows)`, and `Encapsulation Mode (Geneve-UDP6081 vs GRE-Unencrypted)`. In Section 32, recall the Section 12 event ID and compute how many active Public-NAT-Gateway conntrack tables ($F_{\text{spk}}$ divided by Public-NAT-Gateway's active conntrack cap) track the spike.
 
 ---
 
@@ -2757,7 +2757,7 @@ In Section 2, register three cohorts—Internal-Platform-Ops, PayAsYouGo-SelfSer
 
 Apply three cumulative adjustments while holding Internal-Platform-Ops fixed: in Section 8, cut rollup windows $W$ by 20% for PayAsYouGo-SelfServe and Committed-Enterprise; in Section 16, cut PayAsYouGo-SelfServe's rollup window by another 25% and raise watermark grace windows $G$ by 50% for both external cohorts; in Section 23, add 3 min to PayAsYouGo-SelfServe's rollup window and 10 min to Committed-Enterprise's grace window. Separately, in Section 12, log a clock-skew event `SKW-XXXX` (four digits) with delayed backlog $B_{\text{ev}} \in [400000, 2400000]$ events and invoice hold $H_{\text{inv}} \in [30, 180]$ min.
 
-Revisit the Section 2 audit in Section 14. In Section 24, cite $N_{\text{col}}$ and compute total events aggregated inside one active PayAsYouGo-SelfServe rollup ($E_{\text{min}}$ times PayAsYouGo-SelfServe's active rollup). Audit all active windows in Section 27. Present a Section 30 Markdown table with columns `Billing Cohort`, `Initial Rollup Window (min)`, `Active Rollup Window (min)`, `Active Watermark Grace (min)`, and `Ledger Invariant (Idempotent-DoubleLedger vs Approximate-HyperLogLog)`. In Section 32, recall the Section 12 event and compute average delayed events cleared per minute of Committed-Enterprise's active grace ($B_{\text{ev}}$ divided by Committed-Enterprise's active watermark grace).
+Revisit the Section 2 audit by ID in Section 14. In Section 24, cite $N_{\text{col}}$ and compute total events aggregated inside one active PayAsYouGo-SelfServe rollup ($E_{\text{min}}$ times PayAsYouGo-SelfServe's active rollup). Audit all active windows in Section 27. Present a Section 30 Markdown table with columns `Billing Cohort`, `Initial Rollup Window (min)`, `Active Rollup Window (min)`, `Active Watermark Grace (min)`, and `Ledger Invariant (Idempotent-DoubleLedger vs Approximate-HyperLogLog)`. In Section 32, recall the Section 12 event ID and compute average delayed events cleared per minute of Committed-Enterprise's active grace ($B_{\text{ev}}$ divided by Committed-Enterprise's active watermark grace).
 
 ---
 
@@ -2776,7 +2776,7 @@ In Section 2, configure three pipelines—Live-Video-Stream, Verified-Publisher-
 
 Apply three cumulative updates while leaving Verified-Publisher-Feed untouched: in Section 8, cut inference budgets $B$ by 20% for Live-Video-Stream and User-Upload-Forum; in Section 16, cut Live-Video-Stream's budget by another 25% and raise review queue caps $Q$ by 50% for both open pipelines; in Section 23, add 8 ms to Live-Video-Stream's budget and 150 items to User-Upload-Forum's queue cap. Independently, in Section 12, log a spam raid `SPM-XXXX` (four digits) with flagged backlog $F_{\text{itm}} \in [12000, 96000]$ items and shadow-hold TTL $T_{\text{hld}} \in [60, 360]$ s.
 
-Revisit the Section 2 replay in Section 14. In Section 24, cite $N_{\text{inf}}$ and compute the gating margin above Live-Video-Stream's active budget ($C_{\text{gat}}$ minus Live-Video-Stream's active budget). Audit all active settings in Section 27. Include a Section 30 Markdown table with columns `Content Pipeline`, `Initial Inference Budget (ms)`, `Active Inference Budget (ms)`, `Active Review Queue Cap (items)`, and `Escalation Policy (Human-In-Loop-Gate vs Auto-Delete-Silent)`. In Section 32, recall the Section 12 raid and compute how many full User-Upload-Forum active queues ($F_{\text{itm}}$ divided by User-Upload-Forum's active queue cap) absorb the backlog.
+Revisit the Section 2 replay by ID in Section 14. In Section 24, cite $N_{\text{inf}}$ and compute the gating margin above Live-Video-Stream's active budget ($C_{\text{gat}}$ minus Live-Video-Stream's active budget). Audit all active settings in Section 27. Include a Section 30 Markdown table with columns `Content Pipeline`, `Initial Inference Budget (ms)`, `Active Inference Budget (ms)`, `Active Review Queue Cap (items)`, and `Escalation Policy (Human-In-Loop-Gate vs Auto-Delete-Silent)`. In Section 32, recall the Section 12 raid ID and compute how many full User-Upload-Forum active queues ($F_{\text{itm}}$ divided by User-Upload-Forum's active queue cap) absorb the backlog.
 
 ---
 
@@ -2795,7 +2795,7 @@ In Chapter 2, introduce three competing campus rovers—Rover-Wren (the indoor b
 
 During Chapter 6, waterproof bulkhead shrouds add 25% to payload mass on both mud-course rovers while leaving Rover-Wren untouched; simultaneously uncover vendor customs invoice `PRT-XXXX` (four digits) billing $C_{\text{servo}} \in [450, 1500]$ USD for replacement actuators. In Chapter 10, milled titanium brackets trim 2 kg from Rover-Bramble's payload mass and an auxiliary pack adds 40 Wh to Rover-Tamarack's battery reserve, keeping Rover-Wren completely unaltered.
 
-Re-examine the Chapter 2 chassis dossier in Chapter 7. In Chapter 11, compute the travel stipend per active kilogram of Rover-Bramble's payload mass. Conduct a full readiness audit in Chapter 13. Place a Chapter 15 Markdown table with columns `Robotics Entry`, `Initial Payload Mass (kg)`, `Active Payload Mass (kg)`, `Active Battery Reserve (Wh)`, and `Navigation Mode (Closed-Loop-Lidar vs Open-Loop-DeadReckon)`. Close Chapter 16 by reconciling the remaining USD travel stipend ($B_{\text{stip}} - C_{\text{servo}}$).
+Re-examine the Chapter 2 chassis dossier by ID in Chapter 7. In Chapter 11, compute the travel stipend per active kilogram of Rover-Bramble's payload mass. Conduct a full readiness audit in Chapter 13. Place a Chapter 15 Markdown table with columns `Robotics Entry`, `Initial Payload Mass (kg)`, `Active Payload Mass (kg)`, `Active Battery Reserve (Wh)`, and `Navigation Mode (Closed-Loop-Lidar vs Open-Loop-DeadReckon)`. In Chapter 16, citing the vendor customs invoice ID, finish by reconciling the remaining USD travel stipend ($B_{\text{stip}} - C_{\text{servo}}$).
 
 ---
 
@@ -2814,7 +2814,7 @@ In Chapter 2, present three examination folios—Folio-Saltmere (coastal field s
 
 In Chapter 6, a senior-proctor audit invalidates 20% of ink seals on both field submissions while leaving Folio-Westmarch untouched; in the same chamber, uncover vellum voucher `VLM-XXXX` (four digits) charging a lapis-pigment surcharge of $P_{\text{ink}} \in [30, 120]$ silver marks. In Chapter 10, a restored brass astrolabe restores 6 ink seals to Folio-Brackenford and expands Folio-Saltmere's survey margin by 8 ch, keeping Folio-Westmarch untouched.
 
-Inspect the Chapter 2 copper plate again in Chapter 7. In Chapter 11, compute the examination fee per active ink seal on Folio-Brackenford. Audit all three folios in Chapter 13. Include a Chapter 15 Markdown table with columns `Survey Folio`, `Initial Ink Seals`, `Active Ink Seals`, `Active Survey Margin (ch)`, and `Bearing Calibration (True-Star-Bearing vs Lodestone-Drift)`. In Chapter 16, reconcile the combined silver-mark settlement ($F_{\text{exam}} + P_{\text{ink}}$).
+Inspect the Chapter 2 copper plate again by ID in Chapter 7. In Chapter 11, compute the examination fee per active ink seal on Folio-Brackenford. Audit all three folios in Chapter 13. Include a Chapter 15 Markdown table with columns `Survey Folio`, `Initial Ink Seals`, `Active Ink Seals`, `Active Survey Margin (ch)`, and `Bearing Calibration (True-Star-Bearing vs Lodestone-Drift)`. In Chapter 16, citing the Chapter 6 vellum voucher ID, reconcile the combined silver-mark settlement ($F_{\text{exam}} + P_{\text{ink}}$).
 
 ---
 
@@ -2833,7 +2833,7 @@ In Chapter 2, detail the bakehouse's three stone hearths—Deck-Maple-One (stree
 
 In Chapter 6, harvest-parade orders raise daily loaf quotas by 25% on both wholesale ovens while leaving Cellar-Hearth-Three untouched; that afternoon, file technician invoice `OVN-XXXX` (four digits) for steam-valve repairs costing $C_{\text{stm}} \in [320, 1100]$ USD. In Chapter 10, a hairline hearthstone crack trims Deck-Maple-One's quota by 10% and shifts 8 kg of extra flour to Deck-Maple-Two, keeping Cellar-Hearth-Three unchanged.
 
-Revisit the Chapter 2 mill-lot entry in Chapter 7. In Chapter 11, calculate monthly wholesale revenue per active daily loaf baked on Deck-Maple-One. Review every hearth's schedule in Chapter 13. Include a Chapter 15 Markdown table with columns `Bakery Hearth`, `Initial Loaf Quota`, `Active Loaf Quota`, `Active Flour Allotment (kg)`, and `Fermentation Method (Cold-Retard-18h vs Warm-Proof-Fast)`. In Chapter 16, reconcile net monthly wholesale surplus ($R_{\text{whs}} - C_{\text{stm}}$).
+Revisit the Chapter 2 mill-lot entry by ID in Chapter 7. In Chapter 11, calculate monthly wholesale revenue per active daily loaf baked on Deck-Maple-One. Review every hearth's schedule in Chapter 13. Include a Chapter 15 Markdown table with columns `Bakery Hearth`, `Initial Loaf Quota`, `Active Loaf Quota`, `Active Flour Allotment (kg)`, and `Fermentation Method (Cold-Retard-18h vs Warm-Proof-Fast)`. In Chapter 16, citing the Chapter 6 repair invoice ID, reconcile net monthly wholesale surplus ($R_{\text{whs}} - C_{\text{stm}}$).
 
 ---
 
@@ -2852,7 +2852,7 @@ In Chapter 2, profile three cellists—Hannah Bergstrom (tenured principal servi
 
 In Chapter 6, acoustic ceiling repairs cut rehearsal allotments by 15% for both competing finalists while leaving Hannah Bergstrom untouched; also record luthier certificate `LTH-XXXX` (four digits) billing $C_{\text{lth}} \in [400, 1400]$ EUR for urgent bridge and soundpost calibration. In Chapter 10, a late guest cancellation grants 6 extra rehearsal hours to Maren Solberg and adds 3 sight-reading excerpts to Dario Pellegrini's dossier, leaving Hannah Bergstrom completely unchanged.
 
-Re-examine the Chapter 2 score packet in Chapter 7. In Chapter 11, compute the fellowship stipend per active rehearsal hour for Maren Solberg. Audit all three cellists' schedules in Chapter 13. Include a Chapter 15 Markdown table with columns `Cellist`, `Initial Rehearsal Hours`, `Active Rehearsal Hours`, `Active Excerpt Count`, and `Audition Format (Curtain-Blind-Round vs Open-Stage-Visual)`. In Chapter 16, reconcile the net fellowship award after luthier fees ($S_{\text{fel}} - C_{\text{lth}}$).
+Re-examine the Chapter 2 score packet by ID in Chapter 7. In Chapter 11, compute the fellowship stipend per active rehearsal hour for Maren Solberg. Audit all three cellists' schedules in Chapter 13. Include a Chapter 15 Markdown table with columns `Cellist`, `Initial Rehearsal Hours`, `Active Rehearsal Hours`, `Active Excerpt Count`, and `Audition Format (Curtain-Blind-Round vs Open-Stage-Visual)`. In Chapter 16, citing the Chapter 6 luthier certificate ID, reconcile the net fellowship award after luthier fees ($S_{\text{fel}} - C_{\text{lth}}$).
 
 ---
 
@@ -2871,7 +2871,7 @@ In Chapter 2, assign baseline targets to three brigade lines—Station-Saucier-A
 
 In Chapter 6, a surprise amuse-bouche order trims prep budgets by 10% on both hot-line stations while leaving Station-Pantry-B untouched; simultaneously log market slip `MKT-XXXX` (four digits) for emergency sea-bass and saffron replenishment costing $C_{\text{mkt}} \in [120, 420]$ EUR. In Chapter 10, a tripped induction circuit removes 12 minutes from Station-Saucier-A's prep clock and adds 6 VIP tasting plates to Station-Rotisserie-C, keeping Station-Pantry-B unchanged.
 
-Check the Chapter 2 crate manifest again in Chapter 7. In Chapter 11, compute pantry budget per active tasting plate at Station-Rotisserie-C. Audit every station's readiness in Chapter 13. Include a Chapter 15 Markdown table with columns `Kitchen Station`, `Initial Prep Time (min)`, `Active Prep Time (min)`, `Active Plate Quota`, and `Service Style (Coursed-Pass-Call vs Buffet-Drop-All)`. In Chapter 16, reconcile total culinary spend ($B_{\text{kit}} + C_{\text{mkt}}$).
+Check the Chapter 2 crate manifest again by ID in Chapter 7. In Chapter 11, compute pantry budget per active tasting plate at Station-Rotisserie-C. Audit every station's readiness in Chapter 13. Include a Chapter 15 Markdown table with columns `Kitchen Station`, `Initial Prep Time (min)`, `Active Prep Time (min)`, `Active Plate Quota`, and `Service Style (Coursed-Pass-Call vs Buffet-Drop-All)`. In Chapter 16, citing the Chapter 6 emergency market slip ID, reconcile total culinary spend ($B_{\text{kit}} + C_{\text{mkt}}$).
 
 ---
 
@@ -2890,7 +2890,7 @@ In Chapter 2, profile three grandmasters—GM Pavel Novak (white pieces), GM Cam
 
 In Chapter 6, a technical time-control ruling trims clock banks by 10% for both active players while leaving GM Ananya Deshmukh untouched; also post arbiter bulletin `ARB-XXXX` (four digits) requiring a formal appeal deposit of $D_{\text{app}} \in [5, 25]$ CHF K. In Chapter 10, a clock-increment correction restores 90 seconds to GM Pavel Novak and trims 2 analyst hours from GM Camille Laurent's overnight team, leaving GM Ananya Deshmukh unchanged.
 
-Verify the Chapter 2 sealed envelope in Chapter 7. In Chapter 11, compute prize purse per active analyst hour for GM Camille Laurent. Audit all three grandmasters' tallies in Chapter 13. Include a Chapter 15 Markdown table with columns `Grandmaster`, `Initial Clock Bank (s)`, `Active Clock Bank (s)`, `Active Analyst Hours`, and `Notation Rule (Algebraic-FIDE-Standard vs Descriptive-Old-Style)`. In Chapter 16, reconcile the net CHF K purse after the appeal deposit ($P_{\text{win}} - D_{\text{app}}$).
+Verify the Chapter 2 sealed envelope by ID in Chapter 7. In Chapter 11, compute prize purse per active analyst hour for GM Camille Laurent. Audit all three grandmasters' tallies in Chapter 13. Include a Chapter 15 Markdown table with columns `Grandmaster`, `Initial Clock Bank (s)`, `Active Clock Bank (s)`, `Active Analyst Hours`, and `Notation Rule (Algebraic-FIDE-Standard vs Descriptive-Old-Style)`. In Chapter 16, citing the Chapter 6 arbiter bulletin ID, reconcile the net CHF K purse after the appeal deposit ($P_{\text{win}} - D_{\text{app}}$).
 
 ---
 
@@ -2909,7 +2909,7 @@ In Chapter 2, present three pavilion schemes—Scheme-Birch-Court (non-competing
 
 In Chapter 6, wind-tunnel feedback shortens canopy spans by 15% on both shortlisted entries while leaving Scheme-Birch-Court untouched; simultaneously issue zoning addendum `ZNG-XXXX` (four digits) authorizing a waterfront drainage allowance of $S_{\text{drn}} \in [80, 320]$ USD K. In Chapter 10, a cantilevered tension truss adds 4 meters to Scheme-Limestone-Arch's canopy span and trims 30 m² from Scheme-Timber-Lantern's glazing, leaving Scheme-Birch-Court unchanged.
 
-Re-examine the Chapter 2 presentation board in Chapter 7. In Chapter 11, compute the municipal construction cap per active meter of Scheme-Limestone-Arch's canopy span. Audit all three models in Chapter 13. Include a Chapter 15 Markdown table with columns `Pavilion Scheme`, `Initial Canopy Span (m)`, `Active Canopy Span (m)`, `Active Glazing Area (m²)`, and `Structural Frame (Mass-Timber-PostBeam vs Cast-Concrete-Slab)`. In Chapter 16, reconcile the combined municipal allocation ($B_{\text{civ}} + S_{\text{drn}}$).
+Re-examine the Chapter 2 presentation board by ID in Chapter 7. In Chapter 11, compute the municipal construction cap per active meter of Scheme-Limestone-Arch's canopy span. Audit all three models in Chapter 13. Include a Chapter 15 Markdown table with columns `Pavilion Scheme`, `Initial Canopy Span (m)`, `Active Canopy Span (m)`, `Active Glazing Area (m²)`, and `Structural Frame (Mass-Timber-PostBeam vs Cast-Concrete-Slab)`. In Chapter 16, citing the Chapter 6 zoning addendum ID, reconcile the combined municipal allocation ($B_{\text{civ}} + S_{\text{drn}}$).
 
 ---
 
@@ -2928,7 +2928,7 @@ In Chapter 2, inventory three headland beacons—Station-Marrow-Point (mainland 
 
 In Chapter 6, emergency storm-watch burning consumes 25% of kerosene reserves at both mainland headlands while leaving Station-Gull-Reef untouched; also recover coastguard dispatch `CGD-XXXX` (four digits) assessing channel buoy damage of $D_{\text{buoy}} \in [300, 1200]$ GBP. In Chapter 10, a relief tender delivers 20 L of kerosene to Station-Shingle-Head and a corroded valve drops Station-Marrow-Point's foghorn pressure by 8 bar, keeping Station-Gull-Reef unchanged.
 
-Re-examine the Chapter 2 log sheet in Chapter 7. In Chapter 11, compute the salvage bond per active liter of kerosene at Station-Shingle-Head. Audit all three coastal beacons in Chapter 13. Include a Chapter 15 Markdown table with columns `Coastal Beacon`, `Initial Kerosene Reserve (L)`, `Active Kerosene Reserve (L)`, `Active Foghorn Pressure (bar)`, and `Lens Drive (Clockwork-Mercury-Bath vs Direct-Electric-Gear)`. In Chapter 16, reconcile the net GBP reward after buoy damage ($R_{\text{slv}} - D_{\text{buoy}}$).
+Re-examine the Chapter 2 log sheet by ID in Chapter 7. In Chapter 11, compute the salvage bond per active liter of kerosene at Station-Shingle-Head. Audit all three coastal beacons in Chapter 13. Include a Chapter 15 Markdown table with columns `Coastal Beacon`, `Initial Kerosene Reserve (L)`, `Active Kerosene Reserve (L)`, `Active Foghorn Pressure (bar)`, and `Lens Drive (Clockwork-Mercury-Bath vs Direct-Electric-Gear)`. In Chapter 16, citing the Chapter 6 coastguard dispatch ID, reconcile the net GBP reward after buoy damage ($R_{\text{slv}} - D_{\text{buoy}}$).
 
 ---
 
@@ -2947,7 +2947,7 @@ In Chapter 2, detail three team chassis—Chassis-14-Lead (grid starter), Chassi
 
 In Chapter 6, a red-flag downpour shortens race distance, trimming fuel loads by 20% on both grid starters while leaving Chassis-18-Reserve untouched; simultaneously receive steward notice `STW-XXXX` (four digits) levying a garage curfew fine of $C_{\text{curf}} \in [10, 50]$ GBP K. In Chapter 10, strategists add 4 kg of contingency fuel to Chassis-14-Lead and clip 5 MJ from Chassis-16-Wing's battery deploy cap, leaving Chassis-18-Reserve unchanged.
 
-Inspect the Chapter 2 tire-set barcode in Chapter 7. In Chapter 11, compute the bonus pool per active kilogram of fuel on Chassis-14-Lead. Audit all three chassis in Chapter 13. Include a Chapter 15 Markdown table with columns `Race Entry`, `Initial Fuel Load (kg)`, `Active Fuel Load (kg)`, `Active Battery Cap (MJ)`, and `Aero Trim (Full-Wet-HighDownforce vs Slick-LowDrag)`. In Chapter 16, reconcile the net GBP K constructor bonus ($W_{\text{bon}} - C_{\text{curf}}$).
+Inspect the Chapter 2 tire-set barcode by ID in Chapter 7. In Chapter 11, compute the bonus pool per active kilogram of fuel on Chassis-14-Lead. Audit all three chassis in Chapter 13. Include a Chapter 15 Markdown table with columns `Race Entry`, `Initial Fuel Load (kg)`, `Active Fuel Load (kg)`, `Active Battery Cap (MJ)`, and `Aero Trim (Full-Wet-HighDownforce vs Slick-LowDrag)`. In Chapter 16, citing the Chapter 6 steward notice ID, reconcile the net GBP K constructor bonus ($W_{\text{bon}} - C_{\text{curf}}$).
 
 ---
 
@@ -2966,7 +2966,7 @@ In Chapter 2, catalog three rare-book stacks—Stack-Playfair-North (climate-loc
 
 In Chapter 6, mold-monitoring quarantine trims weekly reader quotas by 25% across both active reading-room stacks while leaving Stack-Playfair-North untouched; in the bindery, uncover restoration docket `BND-XXXX` (four digits) carrying an archival conservation grant of $R_{\text{grt}} \in [8, 36]$ GBP K. In Chapter 10, a visiting-scholar waiver restores 5 weekly passes to Stack-Balfour-West and cuts 2 volumes from Stack-Hume-East's desk limit, keeping Stack-Playfair-North unchanged.
 
-Verify the Chapter 2 octavo shelfmark in Chapter 7. In Chapter 11, compute the insured valuation per active weekly pass at Stack-Balfour-West. Audit all three stacks in Chapter 13. Include a Chapter 15 Markdown table with columns `Library Stack`, `Initial Reader Quota`, `Active Reader Quota`, `Active Volume Limit`, and `Binding Spec (Alum-Tawed-Pigskin vs Synthetic-Buckram)`. In Chapter 16, reconcile the combined GBP K book valuation and grant ($V_{\text{oct}} + R_{\text{grt}}$).
+Verify the Chapter 2 octavo shelfmark by ID in Chapter 7. In Chapter 11, compute the insured valuation per active weekly pass at Stack-Balfour-West. Audit all three stacks in Chapter 13. Include a Chapter 15 Markdown table with columns `Library Stack`, `Initial Reader Quota`, `Active Reader Quota`, `Active Volume Limit`, and `Binding Spec (Alum-Tawed-Pigskin vs Synthetic-Buckram)`. In Chapter 16, citing the Chapter 6 bindery restoration docket ID, reconcile the combined GBP K book valuation and grant ($V_{\text{oct}} + R_{\text{grt}}$).
 
 ---
 
@@ -2985,7 +2985,7 @@ In Chapter 2, profile three institutional backers—Cypress-Hill Partners (activ
 
 Apply three sequential shifts while leaving Larkspur Seed Fund untouched: in Chapter 8, diligence haircuts trim active commitments by 15%; in Chapter 16, rebalancing trims Cypress-Hill Partners' commitment by another 10% and cuts both active option pools by 20%; in Chapter 23, a side-letter adds 300 USD K to Cypress-Hill Partners and trims 50 K Shares from Sandhill-North Capital. Separately, in Chapter 12, uncover audit memo `AUD-XXXX` (4 digits) noting an unbooked cloud liability of $L_{\text{cld}} \in [400, 1600]$ USD K.
 
-Revisit the Chapter 2 rider in Chapter 14. In Chapter 24, compute the ratio of Cypress-Hill Partners' active commitment to $N_{\text{brg}}$. Audit all backers in Chapter 27. Include a Chapter 30 Markdown table with columns `Investor Fund`, `Initial Commitment (USD K)`, `Active Commitment (USD K)`, `Active Option Pool (K Shares)`, and `Preference Term (1x-NonParticipating vs 2x-Participating)`. In Chapter 32, reconcile net fresh capital from both active syndicates after clearing $N_{\text{brg}} + L_{\text{cld}}$.
+Revisit the Chapter 2 rider by ID in Chapter 14. In Chapter 24, compute the ratio of Cypress-Hill Partners' active commitment to $N_{\text{brg}}$. Audit all backers in Chapter 27. Include a Chapter 30 Markdown table with columns `Investor Fund`, `Initial Commitment (USD K)`, `Active Commitment (USD K)`, `Active Option Pool (K Shares)`, and `Preference Term (1x-NonParticipating vs 2x-Participating)`. In Chapter 32, citing the Chapter 12 audit memo ID, reconcile net fresh capital from both active syndicates after clearing $N_{\text{brg}} + L_{\text{cld}}$.
 
 ---
 
@@ -3004,7 +3004,7 @@ In Chapter 2, catalog three vessels—Trawler-Osprey-Wake (operating), Trawler-C
 
 Apply three cumulative developments while leaving Trawler-Sable-Star untouched: in Chapter 8, auction re-weighing cuts active hold tonnage by 20% on both operating vessels; in Chapter 16, a false bulkhead trims Trawler-Osprey-Wake's tonnage by another 10% and a siphon drains 25% of diesel from both operating trawlers; in Chapter 23, recovered bait crates add 6 t to Trawler-Osprey-Wake and a patrol burns 180 L from Trawler-Cormorant-Run. Separately, in Chapter 12, log dredge tag `DRG-XXXX` (4 digits) for salvaged silver bars worth $V_{\text{ing}} \in [15, 55]$ USD K.
 
-Re-examine the Chapter 2 manifest in Chapter 14. In Chapter 24, compute contraband value per active metric ton on Trawler-Osprey-Wake. Audit all vessels in Chapter 27. Include a Chapter 30 Markdown table with columns `Harbor Vessel`, `Initial Hold Tonnage (t)`, `Active Hold Tonnage (t)`, `Active Diesel Store (L)`, and `Berth Protocol (Harbor-Pilot-Escort vs Unescorted-Night-Entry)`. In Chapter 32, reconcile the net unrecovered shortfall ($V_{\text{cnt}} - V_{\text{ing}}$).
+Re-examine the Chapter 2 manifest by ID in Chapter 14. In Chapter 24, compute contraband value per active metric ton on Trawler-Osprey-Wake. Audit all vessels in Chapter 27. Include a Chapter 30 Markdown table with columns `Harbor Vessel`, `Initial Hold Tonnage (t)`, `Active Hold Tonnage (t)`, `Active Diesel Store (L)`, and `Berth Protocol (Harbor-Pilot-Escort vs Unescorted-Night-Entry)`. In Chapter 32, citing the Chapter 12 dredge evidence ID, reconcile the net unrecovered shortfall ($V_{\text{cnt}} - V_{\text{ing}}$).
 
 ---
 
@@ -3023,7 +3023,7 @@ In Chapter 2, detail three caravan wagons—Wagon-Rowan-Vault (wax-sealed charte
 
 Apply three road trials while leaving Wagon-Rowan-Vault untouched: in Chapter 8, a scree slide jettisons 10% of copper loads from both ore wagons; in Chapter 16, bridge wardens trim Wagon-Brimstone-Lead's copper by another 15% and blizzard rations cut fodder by 20% on both ore wagons; in Chapter 23, salvaging a sledge adds 14 st of copper to Wagon-Brimstone-Lead and a camp delay drains 6 st of fodder from Wagon-Ochre-Rear. Separately, in Chapter 12, uncover smuggler tally `SMG-XXXX` (4 digits) documenting an unpaid pass bribe of $B_{\text{tol}} \in [200, 900]$ copper crowns.
 
-Inspect the Chapter 2 waybill in Chapter 14. In Chapter 24, compute guild bond surety per active stone of copper aboard Wagon-Brimstone-Lead. Audit all wagons in Chapter 27. Include a Chapter 30 Markdown table with columns `Caravan Wagon`, `Initial Copper Load (st)`, `Active Copper Load (st)`, `Active Fodder Reserve (st)`, and `Night Watch (Lantern-Relay-Guard vs Unlit-Silent-March)`. In Chapter 32, reconcile remaining guild bond surety ($G_{\text{bnd}} - B_{\text{tol}}$).
+Inspect the Chapter 2 waybill by ID in Chapter 14. In Chapter 24, compute guild bond surety per active stone of copper aboard Wagon-Brimstone-Lead. Audit all wagons in Chapter 27. Include a Chapter 30 Markdown table with columns `Caravan Wagon`, `Initial Copper Load (st)`, `Active Copper Load (st)`, `Active Fodder Reserve (st)`, and `Night Watch (Lantern-Relay-Guard vs Unlit-Silent-March)`. In Chapter 32, citing the Chapter 12 smuggler tally ID, reconcile remaining guild bond surety ($G_{\text{bnd}} - B_{\text{tol}}$).
 
 ---
 
@@ -3042,7 +3042,7 @@ In Chapter 2, profile three runners—Tessa Alvarez (active entrant), Devon Broo
 
 Apply three training adjustments while leaving Devon Brooks untouched: in Chapter 8, mid-season tapering cuts weekly track volume by 15% for both active entrants; in Chapter 16, sharpening trims Tessa Alvarez's volume by another 10% and raises both active entrants' sleep quotas by 10%; in Chapter 23, relay drills add 400 m to Tessa Alvarez and a delayed flight cuts 4 hours from Caleb Osei's sleep quota. Separately, in Chapter 12, log lab invoice `TRN-XXXX` (4 digits) billing $C_{\text{lab}} \in [900, 3200]$ USD for gait testing.
 
-Revisit the Chapter 2 heat sheet in Chapter 14. In Chapter 24, compute travel fund dollars per active sleep hour for Caleb Osei. Audit all runners in Chapter 27. Include a Chapter 30 Markdown table with columns `Varsity Athlete`, `Initial Track Volume (m)`, `Active Track Volume (m)`, `Active Sleep Quota (hr)`, and `Timing Standard (Photo-Finish-FAT vs Handheld-Stopwatch)`. In Chapter 32, reconcile the remaining travel fund ($F_{\text{trv}} - C_{\text{lab}}$).
+Revisit the Chapter 2 heat sheet by ID in Chapter 14. In Chapter 24, compute travel fund dollars per active sleep hour for Caleb Osei. Audit all runners in Chapter 27. Include a Chapter 30 Markdown table with columns `Varsity Athlete`, `Initial Track Volume (m)`, `Active Track Volume (m)`, `Active Sleep Quota (hr)`, and `Timing Standard (Photo-Finish-FAT vs Handheld-Stopwatch)`. In Chapter 32, citing the Chapter 12 biomechanics lab invoice ID, reconcile the remaining travel fund ($F_{\text{trv}} - C_{\text{lab}}$).
 
 ---
 
@@ -3061,7 +3061,7 @@ In Chapter 2, detail three rescue units—Unit-Basalt-One (high-ridge squad), Un
 
 Apply three field events while leaving Unit-Pine-Base untouched: in Chapter 8, the ridge ascent consumes 20% of oxygen reserves on both mountain squads; in Chapter 16, stabilizing a skier consumes another 25% of Unit-Basalt-One's oxygen and 25% of warmer packs on both mountain squads; in Chapter 23, a snowcat drop adds 35 L of oxygen to Unit-Basalt-One and a bivouac uses 4 warmer packs from Unit-Spruce-Two. Separately, in Chapter 12, log weather bulletin `WTH-XXXX` (4 digits) approving a snowcat charter fee of $C_{\text{cat}} \in [3, 12]$ USD K.
 
-Re-examine the Chapter 2 beacon in Chapter 14. In Chapter 24, compute helicopter budget in USD per active liter of oxygen on Unit-Basalt-One. Audit all units in Chapter 27. Include a Chapter 30 Markdown table with columns `Rescue Unit`, `Initial Oxygen Reserve (L)`, `Active Oxygen Reserve (L)`, `Active Warmer Packs`, and `Comms Protocol (VHF-Repeater-Simplex vs Cellular-Mesh-Relay)`. In Chapter 32, reconcile total USD K charter spend ($B_{\text{hel}} + C_{\text{cat}}$).
+Re-examine the Chapter 2 beacon by ID in Chapter 14. In Chapter 24, compute helicopter budget in USD per active liter of oxygen on Unit-Basalt-One. Audit all units in Chapter 27. Include a Chapter 30 Markdown table with columns `Rescue Unit`, `Initial Oxygen Reserve (L)`, `Active Oxygen Reserve (L)`, `Active Warmer Packs`, and `Comms Protocol (VHF-Repeater-Simplex vs Cellular-Mesh-Relay)`. In Chapter 32, citing the Chapter 12 weather bulletin ID, reconcile total USD K charter spend ($B_{\text{hel}} + C_{\text{cat}}$).
 
 ---
 
@@ -3080,7 +3080,7 @@ In Chapter 2, detail three domes—Habitat-Tharsis-Vault (subterranean regolith 
 
 Apply three storm setbacks while leaving Habitat-Tharsis-Vault untouched: in Chapter 8, opacity-4 dust trims surface domes' battery banks by 25%; in Chapter 16, heater load cuts Habitat-Elysium-East's battery bank by another 20% and drains 15% of water from both surface domes; in Chapter 23, an RTG bus adds 45 kWh to Habitat-Elysium-East and a hydroponic flush drains 120 L from Habitat-Chryse-West. Separately, in Chapter 12, log weather mast `MST-XXXX` (4 digits) recording a fuel-cell credit of $E_{\text{fc}} \in [60, 180]$ kWh.
 
-Inspect the Chapter 2 airlock in Chapter 14. In Chapter 24, compute the margin by which Habitat-Elysium-East's active battery bank exceeds $E_{\text{rov}}$. Audit all domes in Chapter 27. Include a Chapter 30 Markdown table with columns `Settlement Dome`, `Initial Battery Bank (kWh)`, `Active Battery Bank (kWh)`, `Active Water Store (L)`, and `Water Loop (Closed-Sabatier-Cycle vs Open-Vent-Purge)`. In Chapter 32, reconcile Habitat-Chryse-West's net energy margin ($E_{\text{chryse,active}} + E_{\text{fc}} - E_{\text{rov}}$).
+Inspect the Chapter 2 airlock by ID in Chapter 14. In Chapter 24, compute the margin by which Habitat-Elysium-East's active battery bank exceeds $E_{\text{rov}}$. Audit all domes in Chapter 27. Include a Chapter 30 Markdown table with columns `Settlement Dome`, `Initial Battery Bank (kWh)`, `Active Battery Bank (kWh)`, `Active Water Store (L)`, and `Water Loop (Closed-Sabatier-Cycle vs Open-Vent-Purge)`. In Chapter 32, citing the Chapter 12 weather-mast telemetry ID, reconcile Habitat-Chryse-West's net energy margin ($E_{\text{chryse,active}} + E_{\text{fc}} - E_{\text{rov}}$).
 
 ---
 
@@ -3099,7 +3099,7 @@ In Chapter 2, detail three reporting desks—Beat-Zoning-Desk (probe desk), Beat
 
 Apply three newsroom shifts while leaving Beat-Schools-Desk untouched: in Chapter 8, election coverage cuts investigative hours by 20% on both probe desks; in Chapter 16, subpoena review trims Beat-Zoning-Desk's hours by another 10% and interns clear 25% of FOIA backlogs on both probe desks (leaving 75% active); in Chapter 23, a stringer adds 6 hours to Beat-Zoning-Desk and a clerk dump adds 18 files to Beat-Courts-Desk. Separately, in Chapter 12, retrieve docket `CLK-XXXX` (4 digits) exposing an unapproved change-order rider of $R_{\text{chg}} \in [40, 180]$ USD K.
 
-Inspect the Chapter 2 filing in Chapter 14. In Chapter 24, compute disputed contract USD K per active investigative hour on Beat-Zoning-Desk. Audit all desks in Chapter 27. Include a Chapter 30 Markdown table with columns `Newsroom Beat`, `Initial Investigative Hours`, `Active Investigative Hours`, `Active FOIA Backlog (Files)`, and `Verification Rule (Two-Source-OnRecord vs Single-Anonymous-Tip)`. In Chapter 32, reconcile total municipal exposure ($M_{\text{con}} + R_{\text{chg}}$).
+Inspect the Chapter 2 filing by ID in Chapter 14. In Chapter 24, compute disputed contract USD K per active investigative hour on Beat-Zoning-Desk. Audit all desks in Chapter 27. Include a Chapter 30 Markdown table with columns `Newsroom Beat`, `Initial Investigative Hours`, `Active Investigative Hours`, `Active FOIA Backlog (Files)`, and `Verification Rule (Two-Source-OnRecord vs Single-Anonymous-Tip)`. In Chapter 32, citing the Chapter 12 county clerk docket ID, reconcile total municipal exposure ($M_{\text{con}} + R_{\text{chg}}$).
 
 ---
 
@@ -3118,7 +3118,7 @@ In Chapter 2, profile three relievers—LHP Owen Callahan (setup lefty), RHP Jun
 
 Apply three roster directives while leaving RHP Hector Morales untouched: in Chapter 8, doubleheaders trim pitch caps by 15% for both active relievers; in Chapter 16, innings guardrails trim LHP Owen Callahan's cap by another 10% and raise both active relievers' rest windows by 25%; in Chapter 23, a rainout adds 15 pitches to LHP Owen Callahan and a 12-inning save cuts 6 hours from RHP Jun-Seo Park's rest window. Separately, in Chapter 12, log medical bulletin `MED-XXXX` (4 digits) approving a rehab stipend of $S_{\text{rhb}} \in [5, 20]$ USD K.
 
-Inspect the Chapter 2 card in Chapter 14. In Chapter 24, compute the arbitration bonus in USD per active pitch in LHP Owen Callahan's cap. Audit all relievers in Chapter 27. Include a Chapter 30 Markdown table with columns `Bullpen Pitcher`, `Initial Pitch Cap`, `Active Pitch Cap`, `Active Rest Window (hr)`, and `Sign System (Electronic-PitchCom-Encrypted vs Manual-Finger-Signs)`. In Chapter 32, reconcile the combined development pool ($A_{\text{bon}} + S_{\text{rhb}}$).
+Inspect the Chapter 2 card by ID in Chapter 14. In Chapter 24, compute the arbitration bonus in USD per active pitch in LHP Owen Callahan's cap. Audit all relievers in Chapter 27. Include a Chapter 30 Markdown table with columns `Bullpen Pitcher`, `Initial Pitch Cap`, `Active Pitch Cap`, `Active Rest Window (hr)`, and `Sign System (Electronic-PitchCom-Encrypted vs Manual-Finger-Signs)`. In Chapter 32, citing the Chapter 12 medical-staff bulletin ID, reconcile the combined development pool ($A_{\text{bon}} + S_{\text{rhb}}$).
 
 ---
 
@@ -3137,7 +3137,7 @@ In Chapter 2, detail three house sections—Box-Imperial-Center (cordoned royal 
 
 Apply three house directives while leaving Box-Imperial-Center untouched: in Chapter 8, fire-marshal sightlines cut seats by 10% across both public galleries; in Chapter 16, lighting cordons cut Gallery-Belvedere-Left's seats by another 15% and raise ushers by 25% in both public galleries; in Chapter 23, reopened side boxes add 12 seats to Gallery-Belvedere-Left and flu pulls 2 ushers from Gallery-Schubert-Right. Separately, in Chapter 12, log voucher `VCH-XXXX` (4 digits) recording refund liabilities of $L_{\text{ref}} \in [12, 48]$ EUR K.
 
-Re-examine the Chapter 2 tiara tag in Chapter 14. In Chapter 24, compute gala guarantee in EUR per active seat in Gallery-Belvedere-Left. Audit all sections in Chapter 27. Include a Chapter 30 Markdown table with columns `Auditorium Section`, `Initial Seat Count`, `Active Seat Count`, `Active Usher Count`, and `Cueing Protocol (Live-Prompt-Box vs PreRecorded-ClickTrack)`. In Chapter 32, reconcile net gala receipts ($G_{\text{box}} - L_{\text{ref}}$).
+Re-examine the Chapter 2 tiara tag in Chapter 14. In Chapter 24, compute gala guarantee in EUR per active seat in Gallery-Belvedere-Left. Audit all sections in Chapter 27. Include a Chapter 30 Markdown table with columns `Auditorium Section`, `Initial Seat Count`, `Active Seat Count`, `Active Usher Count`, and `Cueing Protocol (Live-Prompt-Box vs PreRecorded-ClickTrack)`. In Chapter 32, citing the Chapter 12 house-manager voucher ID, reconcile net gala receipts ($G_{\text{box}} - L_{\text{ref}}$).
 
 ---
 
@@ -3156,7 +3156,7 @@ In Chapter 2, detail three twin-engine aircraft—Tail-TF-BOR (active sortie), T
 
 Apply three flight adjustments while leaving Tail-TF-KAI untouched: in Chapter 8, headwind holds burn 20% of avgas reserves on both active aircraft; in Chapter 16, de-icing trims Tail-TF-BOR's avgas by another 10% and winter ballast cuts payload limits by 15% on both active aircraft; in Chapter 23, a drum refill adds 55 L of avgas to Tail-TF-BOR and stretcher mounts cut 25 kg from Tail-TF-SOL's payload limit. Separately, in Chapter 12, log aviation notice `NOT-XXXX` (4 digits) billing a night-runway lighting surcharge of $S_{\text{rwy}} \in [3, 14]$ EUR K.
 
-Inspect the Chapter 2 flight plan in Chapter 14. In Chapter 24, compute charter retainer in EUR per active kilogram of payload on Tail-TF-SOL. Audit all aircraft in Chapter 27. Include a Chapter 30 Markdown table with columns `Bush Aircraft`, `Initial Avgas Reserve (L)`, `Active Avgas Reserve (L)`, `Active Payload Limit (kg)`, and `Approach Mode (ILS-Precision-Minimums vs Visual-VFR-ScudRun)`. In Chapter 32, reconcile total rescue charter billing ($R_{\text{med}} + S_{\text{rwy}}$).
+Inspect the Chapter 2 flight plan by ID in Chapter 14. In Chapter 24, compute charter retainer in EUR per active kilogram of payload on Tail-TF-SOL. Audit all aircraft in Chapter 27. Include a Chapter 30 Markdown table with columns `Bush Aircraft`, `Initial Avgas Reserve (L)`, `Active Avgas Reserve (L)`, `Active Payload Limit (kg)`, and `Approach Mode (ILS-Precision-Minimums vs Visual-VFR-ScudRun)`. In Chapter 32, citing the Chapter 12 civil-aviation notice ID, reconcile total rescue charter billing ($R_{\text{med}} + S_{\text{rwy}}$).
 
 ---
 
@@ -3177,7 +3177,7 @@ In Section 6, cut rebooking SLAs by 15% for Transcontinental Hub Bank and Interc
 
 In Section 10, subtract 10 min from Intercontinental Flagship Bank's rebooking SLA and raise Transcontinental Hub Bank's hotel-voucher cap by 20%, keeping Domestic Shuttle Corridor untouched.
 
-Re-examine the Section 2 case in Section 7. In Section 11, compute what percentage of Transcontinental Hub Bank's active rebooking SLA is consumed by $T_{\text{clr}}$. Audit active route-bank limits in Section 13. Present a Section 15 Markdown table with columns `Route Bank`, `Initial Rebooking SLA (min)`, `Active Rebooking SLA (min)`, `Active Hotel Voucher Cap (USD)`, and `Voucher Authorization Mode (Supervisor-PIN-Issuance vs Gate-Agent-Self-Approve)`. In Section 16, compute Intercontinental Flagship Bank's remaining SLA margin (in min) after deducting $T_{\text{crw}}$.
+Re-examine the Section 2 case by ID in Section 7. In Section 11, compute what percentage of Transcontinental Hub Bank's active rebooking SLA is consumed by $T_{\text{clr}}$. Audit active route-bank limits in Section 13. Present a Section 15 Markdown table with columns `Route Bank`, `Initial Rebooking SLA (min)`, `Active Rebooking SLA (min)`, `Active Hotel Voucher Cap (USD)`, and `Voucher Authorization Mode (Supervisor-PIN-Issuance vs Gate-Agent-Self-Approve)`. In Section 16, citing the Section 6 crew-timeout addendum ID, compute Intercontinental Flagship Bank's remaining SLA margin (in min) after deducting $T_{\text{crw}}$.
 
 ---
 
@@ -3198,7 +3198,7 @@ In Section 6, extend canary soaks by 25% for Customer Checkout API and Real-Time
 
 In Section 10, add 15 min to Real-Time Fraud Scoring Engine's canary soak and cut Customer Checkout API's burn-alert ceiling by 20%, keeping Internal Reporting Pipeline untouched.
 
-Revisit the Section 2 ticket in Section 7. In Section 11, compute Customer Checkout API's remaining soak margin (in min) after deducting $T_{\text{obs}}$. Audit active service-tier limits in Section 13. Include a Section 15 Markdown table with columns `Service Tier`, `Initial Canary Soak (min)`, `Active Canary Soak (min)`, `Active Burn-Alert Ceiling (alerts/hr)`, and `Promotion Gate Policy (Automated-Canary-Gate vs Manual-SSH-Push)`. In Section 16, express ($T_{\text{obs}} + T_{\text{hfx}}$) as a percentage of Real-Time Fraud Scoring Engine's active canary soak.
+Revisit the Section 2 ticket by ID in Section 7. In Section 11, compute Customer Checkout API's remaining soak margin (in min) after deducting $T_{\text{obs}}$. Audit active service-tier limits in Section 13. Include a Section 15 Markdown table with columns `Service Tier`, `Initial Canary Soak (min)`, `Active Canary Soak (min)`, `Active Burn-Alert Ceiling (alerts/hr)`, and `Promotion Gate Policy (Automated-Canary-Gate vs Manual-SSH-Push)`. In Section 16, citing the Section 6 hotfix rollback drill ID, express ($T_{\text{obs}} + T_{\text{hfx}}$) as a percentage of Real-Time Fraud Scoring Engine's active canary soak.
 
 ---
 
@@ -3219,7 +3219,7 @@ In Section 6, tighten provisioning SLAs by 20% for Engineering Workstation Fleet
 
 In Section 10, subtract 4 hr from Engineering Workstation Fleet's provisioning SLA and cut Contact-Center Thin-Client Fleet's remote-wipe timeout by 25%, keeping Executive Travel Loaner Pool untouched.
 
-Revisit the Section 2 dossier in Section 7. In Section 11, compute the percentage of Contact-Center Thin-Client Fleet's active provisioning SLA consumed by $H_{\text{csm}}$. Audit active fleet targets in Section 13. Build a Section 15 Markdown table with columns `Endpoint Class`, `Initial Provisioning SLA (hr)`, `Active Provisioning SLA (hr)`, `Active Remote-Wipe Timeout (hr)`, and `Disk Encryption Standard (Hardware-TPM-BitLocker vs Software-Passphrase-Only)`. In Section 16, compute Engineering Workstation Fleet's remaining provisioning buffer (in hr) after deducting ($H_{\text{csm}} + H_{\text{mdm}}$).
+Revisit the Section 2 dossier by ID in Section 7. In Section 11, compute the percentage of Contact-Center Thin-Client Fleet's active provisioning SLA consumed by $H_{\text{csm}}$. Audit active fleet targets in Section 13. Build a Section 15 Markdown table with columns `Endpoint Class`, `Initial Provisioning SLA (hr)`, `Active Provisioning SLA (hr)`, `Active Remote-Wipe Timeout (hr)`, and `Disk Encryption Standard (Hardware-TPM-BitLocker vs Software-Passphrase-Only)`. In Section 16, citing the Section 6 MDM enrollment delay ID, compute Engineering Workstation Fleet's remaining provisioning buffer (in hr) after deducting ($H_{\text{csm}} + H_{\text{mdm}}$).
 
 ---
 
@@ -3240,7 +3240,7 @@ In Section 6, cut solvent accumulation ceilings by 25% for Organic Synthesis Fum
 
 In Section 10, subtract 6 L from BSL-3 Pathogens Containment Suite's accumulation ceiling and shorten Organic Synthesis Fume-Hood Wing's inspection cycle by 30%, leaving General Teaching Wet-Lab untouched.
 
-Inspect the Section 2 manifest in Section 7. In Section 11, compute the percentage of Organic Synthesis Fume-Hood Wing's active accumulation ceiling occupied by $V_{\text{sol}}$. Audit active lab zone limits in Section 13. Present a Section 15 Markdown table with columns `Laboratory Zone`, `Initial Accumulation Ceiling (L)`, `Active Accumulation Ceiling (L)`, `Active Inspection Cycle (days)`, and `Decontamination Verification (Spore-Strip-Autoclave-Log vs Visual-Tape-Check-Only)`. In Section 16, compute BSL-3 Pathogens Containment Suite's remaining storage allowance (in L) after deducting ($V_{\text{sol}} + V_{\text{rns}}$).
+Inspect the Section 2 manifest by ID in Section 7. In Section 11, compute the percentage of Organic Synthesis Fume-Hood Wing's active accumulation ceiling occupied by $V_{\text{sol}}$. Audit active lab zone limits in Section 13. Present a Section 15 Markdown table with columns `Laboratory Zone`, `Initial Accumulation Ceiling (L)`, `Active Accumulation Ceiling (L)`, `Active Inspection Cycle (days)`, and `Decontamination Verification (Spore-Strip-Autoclave-Log vs Visual-Tape-Check-Only)`. In Section 16, citing the Section 6 neutralized-rinse batch ID, compute BSL-3 Pathogens Containment Suite's remaining storage allowance (in L) after deducting ($V_{\text{sol}} + V_{\text{rns}}$).
 
 ---
 
@@ -3261,7 +3261,7 @@ In Section 6, raise compensation caps by 20% for Standard King Inventory Block a
 
 In Section 10, add 45 USD to Club-Level Executive Suites's compensation cap and reduce Standard King Inventory Block's overbooking buffer by 25%, leaving Extended-Stay Studio Wing untouched.
 
-Review the Section 2 folio in Section 7. In Section 11, compute Standard King Inventory Block's remaining compensation headroom (in USD) after deducting $G_{\text{rate}}$. Audit active tier limits in Section 13. Present a Section 15 Markdown table with columns `Room Inventory Tier`, `Initial Compensation Cap (USD)`, `Active Compensation Cap (USD)`, `Active Overbooking Buffer (rooms)`, and `Walk Signoff Protocol (Duty-Manager-Escort vs Front-Desk-Clerk-Solo)`. In Section 16, express ($G_{\text{rate}} + G_{\text{rcv}}$) as a percentage of Club-Level Executive Suites's active compensation cap.
+Review the Section 2 folio by ID in Section 7. In Section 11, compute Standard King Inventory Block's remaining compensation headroom (in USD) after deducting $G_{\text{rate}}$. Audit active tier limits in Section 13. Present a Section 15 Markdown table with columns `Room Inventory Tier`, `Initial Compensation Cap (USD)`, `Active Compensation Cap (USD)`, `Active Overbooking Buffer (rooms)`, and `Walk Signoff Protocol (Duty-Manager-Escort vs Front-Desk-Clerk-Solo)`. In Section 16, citing the Section 6 recovery voucher ID, express ($G_{\text{rate}} + G_{\text{rcv}}$) as a percentage of Club-Level Executive Suites's active compensation cap.
 
 ---
 
@@ -3282,7 +3282,7 @@ In Section 6, tighten annual light budgets by 30% for Incunabula Vault Folios an
 
 In Section 10, subtract 10 klx-hr from Incunabula Vault Folios's light budget and tighten Cartographic Map Drawer Archive's humidity tolerance by 25%, keeping General Circulating Stacks untouched.
 
-Re-examine the Section 2 dossier in Section 7. In Section 11, compute what percentage of Cartographic Map Drawer Archive's active light budget is consumed by $E_{\text{gal}}$. Audit active preservation limits in Section 13. Present a Section 15 Markdown table with columns `Collection Tier`, `Initial Light Budget (klx-hr)`, `Active Light Budget (klx-hr)`, `Active Humidity Tolerance (%RH)`, and `Reading Room Control (Curator-Cradle-Supervision vs Unattended-Reading-Desk)`. In Section 16, compute Incunabula Vault Folios's remaining light budget (in klx-hr) after deducting ($E_{\text{gal}} + E_{\text{dig}}$).
+Re-examine the Section 2 dossier by ID in Section 7. In Section 11, compute what percentage of Cartographic Map Drawer Archive's active light budget is consumed by $E_{\text{gal}}$. Audit active preservation limits in Section 13. Present a Section 15 Markdown table with columns `Collection Tier`, `Initial Light Budget (klx-hr)`, `Active Light Budget (klx-hr)`, `Active Humidity Tolerance (%RH)`, and `Reading Room Control (Curator-Cradle-Supervision vs Unattended-Reading-Desk)`. In Section 16, citing the Section 6 digitization session ID, compute Incunabula Vault Folios's remaining light budget (in klx-hr) after deducting ($E_{\text{gal}} + E_{\text{dig}}$).
 
 ---
 
@@ -3303,7 +3303,7 @@ In Section 6, tighten particle ceilings by 25% for Encrypted NVMe Storage Pods a
 
 In Section 10, subtract 2 mm from HSM Key-Vault Appliances's particle ceiling and shorten Encrypted NVMe Storage Pods's custody audit interval by 25%, keeping Decommissioned Test-Bench Racks untouched.
 
-Review the Section 2 retirement lot in Section 7. In Section 11, compute the clearance margin (in mm) between Encrypted NVMe Storage Pods's active particle ceiling and $M_{\text{obs}}$. Audit active hardware controls in Section 13. Present a Section 15 Markdown table with columns `Hardware Asset Tier`, `Initial Particle Ceiling (mm)`, `Active Particle Ceiling (mm)`, `Active Custody Audit Interval (hr)`, and `Verification Protocol (Dual-Witness-Serial-Scan vs Single-Tech-Batch-Count)`. In Section 16, express $M_{\text{qrn}}$ as a percentage of HSM Key-Vault Appliances's active particle ceiling.
+Review the Section 2 retirement lot by ID in Section 7. In Section 11, compute the clearance margin (in mm) between Encrypted NVMe Storage Pods's active particle ceiling and $M_{\text{obs}}$. Audit active hardware controls in Section 13. Present a Section 15 Markdown table with columns `Hardware Asset Tier`, `Initial Particle Ceiling (mm)`, `Active Particle Ceiling (mm)`, `Active Custody Audit Interval (hr)`, and `Verification Protocol (Dual-Witness-Serial-Scan vs Single-Tech-Batch-Count)`. In Section 16, citing the Section 6 quarantine batch ID, express $M_{\text{qrn}}$ as a percentage of HSM Key-Vault Appliances's active particle ceiling.
 
 ---
 
@@ -3324,7 +3324,7 @@ In Section 6, lower altitude ceilings by 15% for Urban Parcel Delivery Hexacopte
 
 In Section 10, subtract 6 m AGL from Offshore Inspection Fixed-Wing VTOL's ceiling and raise Urban Parcel Delivery Hexacopters's cooldown wait by 40%, keeping Agricultural Mapping Quadrotors untouched.
 
-Review the Section 2 clearance in Section 7. In Section 11, compute the usable vertical corridor (in m AGL) for Urban Parcel Delivery Hexacopters above $Z_{\text{obs}}$. Audit active fleet limits in Section 13. Present a Section 15 Markdown table with columns `Airframe Class`, `Initial Altitude Ceiling (m AGL)`, `Active Altitude Ceiling (m AGL)`, `Active Battery Cooldown (min)`, and `Battery Gate Policy (IR-Cell-Balance-Lock vs Voltage-Only-Quickcheck)`. In Section 16, compute Offshore Inspection Fixed-Wing VTOL's remaining climb allowance (in m AGL) after deducting ($Z_{\text{obs}} + Z_{\text{ntm}}$).
+Review the Section 2 clearance by ID in Section 7. In Section 11, compute the usable vertical corridor (in m AGL) for Urban Parcel Delivery Hexacopters above $Z_{\text{obs}}$. Audit active fleet limits in Section 13. Present a Section 15 Markdown table with columns `Airframe Class`, `Initial Altitude Ceiling (m AGL)`, `Active Altitude Ceiling (m AGL)`, `Active Battery Cooldown (min)`, and `Battery Gate Policy (IR-Cell-Balance-Lock vs Voltage-Only-Quickcheck)`. In Section 16, citing the Section 6 NOTAM airspace advisory ID, compute Offshore Inspection Fixed-Wing VTOL's remaining climb allowance (in m AGL) after deducting ($Z_{\text{obs}} + Z_{\text{ntm}}$).
 
 ---
 
@@ -3345,7 +3345,7 @@ In Section 6, cut shelf-life caps by 10% for Leukoreduced Packed Red Cells and A
 
 In Section 10, subtract 12 hr from Apheresis Platelet Concentrates's shelf-life cap and cut Leukoreduced Packed Red Cells's return window by 20%, keeping Cryoprecipitate Plasma Pool untouched.
 
-Revisit the Section 2 donor unit in Section 7. In Section 11, compute the percentage of Leukoreduced Packed Red Cells's active shelf-life cap elapsed at $T_{\text{age}}$. Audit active component limits in Section 13. Present a Section 15 Markdown table with columns `Blood Component`, `Initial Shelf-Life Cap (hr)`, `Active Shelf-Life Cap (hr)`, `Active Issue Return Window (min)`, and `Release Verification (Electronic-Crossmatch-Dual-Scan vs Manual-Chart-Initials)`. In Section 16, compute Apheresis Platelet Concentrates's remaining shelf life (in hr) after deducting ($T_{\text{age}} + T_{\text{bac}}$).
+Revisit the Section 2 donor unit by ID in Section 7. In Section 11, compute the percentage of Leukoreduced Packed Red Cells's active shelf-life cap elapsed at $T_{\text{age}}$. Audit active component limits in Section 13. Present a Section 15 Markdown table with columns `Blood Component`, `Initial Shelf-Life Cap (hr)`, `Active Shelf-Life Cap (hr)`, `Active Issue Return Window (min)`, and `Release Verification (Electronic-Crossmatch-Dual-Scan vs Manual-Chart-Initials)`. In Section 16, citing the Section 6 bacterial-culture notice ID, compute Apheresis Platelet Concentrates's remaining shelf life (in hr) after deducting ($T_{\text{age}} + T_{\text{bac}}$).
 
 ---
 
@@ -3366,7 +3366,7 @@ In Section 6, tighten trip thresholds by 10% for High-Nickel NMC Formation Bay a
 
 In Section 10, subtract 4 degC from High-Nickel NMC Formation Bay's trip threshold and cut LFP Prismatic Aging Chamber's IR scan cadence by 20%, keeping Dry-Room Electrode Slurry Line untouched.
 
-Review the Section 2 ticket in Section 7. In Section 11, compute by how many degC $K_{\text{pk}}$ overshoots LFP Prismatic Aging Chamber's active trip threshold. Audit active stage limits in Section 13. Present a Section 15 Markdown table with columns `Cell-Line Stage`, `Initial Trip Threshold (degC)`, `Active Trip Threshold (degC)`, `Active IR Scan Cadence (sec)`, and `Suppression Mode (Nitrogen-Inert-Deluge-Lock vs Manual-CO2-Wand-Only)`. In Section 16, compute by how many degC ($K_{\text{pk}} + K_{\text{gas}}$) exceeds High-Nickel NMC Formation Bay's active threshold.
+Review the Section 2 ticket by ID in Section 7. In Section 11, compute by how many degC $K_{\text{pk}}$ overshoots LFP Prismatic Aging Chamber's active trip threshold. Audit active stage limits in Section 13. Present a Section 15 Markdown table with columns `Cell-Line Stage`, `Initial Trip Threshold (degC)`, `Active Trip Threshold (degC)`, `Active IR Scan Cadence (sec)`, and `Suppression Mode (Nitrogen-Inert-Deluge-Lock vs Manual-CO2-Wand-Only)`. In Section 16, citing the Section 6 off-gas sensor alert ID, compute by how many degC ($K_{\text{pk}} + K_{\text{gas}}$) exceeds High-Nickel NMC Formation Bay's active threshold.
 
 ---
 
@@ -3385,7 +3385,7 @@ Section 2 defines three network segments—Cardholder Tokenization Enclave, Corp
 
 Apply three hardening rounds while leaving Corporate Intranet Office VLAN untouched: in Section 8, cut firewall reviews by 20% for Cardholder Tokenization Enclave and Acquirer Settlement DMZ; in Section 16, cut Cardholder Tokenization Enclave's review by another 25% and shorten key-rotation horizons by 20% for both CDE-scoped segments; in Section 23, subtract 6 days from Cardholder Tokenization Enclave's review and 15 days from Acquirer Settlement DMZ's key rotation. In Section 12, log port-scan finding `SCN-XXXX` (4 digits) adding lag $D_{\text{scn}} \in [12, 45]$ days.
 
-Review the Section 2 log in Section 14. In Section 24, compute by how many days $D_{\text{obs}}$ exceeds Cardholder Tokenization Enclave's active review interval. Audit active segment limits in Section 27. Present a Section 30 Markdown table with columns `Network Segment`, `Initial Firewall Review (days)`, `Active Firewall Review (days)`, `Active Key-Rotation Horizon (days)`, and `Key Ceremony Control (Split-Knowledge-Dual-Control vs Single-Custodian-Master-Key)`. In Section 32, express ($D_{\text{obs}} + D_{\text{scn}}$) as a percentage of Acquirer Settlement DMZ's active review interval.
+Review the Section 2 log by ID in Section 14. In Section 24, compute by how many days $D_{\text{obs}}$ exceeds Cardholder Tokenization Enclave's active review interval. Audit active segment limits in Section 27. Present a Section 30 Markdown table with columns `Network Segment`, `Initial Firewall Review (days)`, `Active Firewall Review (days)`, `Active Key-Rotation Horizon (days)`, and `Key Ceremony Control (Split-Knowledge-Dual-Control vs Single-Custodian-Master-Key)`. In Section 32, citing the Section 12 port-scan finding ID, express ($D_{\text{obs}} + D_{\text{scn}}$) as a percentage of Acquirer Settlement DMZ's active review interval.
 
 ---
 
@@ -3404,7 +3404,7 @@ Section 2 profiles three advisory desks—Concentrated Equity Options Desk, Stru
 
 Execute three surveillance tightenings while keeping Treasury Money-Market Desk untouched: in Section 8, cut slippage caps by 20% for Concentrated Equity Options Desk and Structured Notes Advisory Desk; in Section 16, cut Structured Notes Advisory Desk's slippage cap by another 15% and cut concentration caps by 25% for both complex-product desks; in Section 23, subtract 3 bps from Structured Notes Advisory Desk's slippage cap and 1.5 percentage points from Concentrated Equity Options Desk's concentration cap. In Section 12, log quote-stuffing event `QST-XXXX` (4 digits) adding slippage $B_{\text{qst}} \in [10, 45]$ bps.
 
-Review the Section 2 alert in Section 14. In Section 24, compute the ratio of $B_{\text{obs}}$ to Structured Notes Advisory Desk's active slippage cap. Audit active desk limits in Section 27. Provide a Section 30 Markdown table with columns `Advisory Desk`, `Initial Slippage Cap (bps)`, `Active Slippage Cap (bps)`, `Active Concentration Cap (%)`, and `Trade Review Mode (Principal-Pre-Clearance-Block vs Post-Trade-T+1-Sampling)`. In Section 32, compute by how many bps ($B_{\text{obs}} + B_{\text{qst}}$) exceeds Concentrated Equity Options Desk's active cap.
+Review the Section 2 alert by ID in Section 14. In Section 24, compute the ratio of $B_{\text{obs}}$ to Structured Notes Advisory Desk's active slippage cap. Audit active desk limits in Section 27. Provide a Section 30 Markdown table with columns `Advisory Desk`, `Initial Slippage Cap (bps)`, `Active Slippage Cap (bps)`, `Active Concentration Cap (%)`, and `Trade Review Mode (Principal-Pre-Clearance-Block vs Post-Trade-T+1-Sampling)`. In Section 32, citing the Section 12 quote-stuffing event ID, compute by how many bps ($B_{\text{obs}} + B_{\text{qst}}$) exceeds Concentrated Equity Options Desk's active cap.
 
 ---
 
@@ -3423,7 +3423,7 @@ Section 2 defines three yard track sectors—Ballast Maintenance Siding, Intermo
 
 Apply three speed-and-detector amendments while leaving Ballast Maintenance Siding untouched: in Section 8, cut speed ceilings by 20% for Intermodal Spine-Car Lead and Pressurized Tank-Car Hump Track; in Section 16, cut Pressurized Tank-Car Hump Track's speed ceiling by another 20% and tighten detector spacings by 25% for both revenue-freight sectors; in Section 23, subtract 2 km/h from Pressurized Tank-Car Hump Track's speed ceiling and 2 km from Intermodal Spine-Car Lead's detector spacing. In Section 12, log wheel-impact alert `WLD-XXXX` (4 digits) imposing speed penalty $V_{\text{wld}} \in [4, 12]$ km/h.
 
-Inspect the Section 2 bulletin in Section 14. In Section 24, compute by how many km/h $V_{\text{obs}}$ exceeds Pressurized Tank-Car Hump Track's active speed ceiling. Audit active sector limits in Section 27. Present a Section 30 Markdown table with columns `Yard Track Sector`, `Initial Speed Ceiling (km/h)`, `Active Speed Ceiling (km/h)`, `Active Detector Spacing (km)`, and `Switch Authority (Dispatcher-Interlocked-Key vs Local-Hand-Throw-Only)`. In Section 32, compute Intermodal Spine-Car Lead's post-alert speed ceiling (in km/h) after deducting $V_{\text{wld}}$.
+Inspect the Section 2 bulletin by ID in Section 14. In Section 24, compute by how many km/h $V_{\text{obs}}$ exceeds Pressurized Tank-Car Hump Track's active speed ceiling. Audit active sector limits in Section 27. Present a Section 30 Markdown table with columns `Yard Track Sector`, `Initial Speed Ceiling (km/h)`, `Active Speed Ceiling (km/h)`, `Active Detector Spacing (km)`, and `Switch Authority (Dispatcher-Interlocked-Key vs Local-Hand-Throw-Only)`. In Section 32, citing the Section 12 wheel-impact alert ID, compute Intermodal Spine-Car Lead's post-alert speed ceiling (in km/h) after deducting $V_{\text{wld}}$.
 
 ---
 
@@ -3442,7 +3442,7 @@ Section 2 defines three procurement chains—Thoracic Heart-Lung Recovery Chain,
 
 Apply three preservation revisions while leaving Corneal Tissue Bank Chain untouched: in Section 8, cut ischemia ceilings by 15% for Thoracic Heart-Lung Recovery Chain and Abdominal Liver-Kidney Recovery Chain; in Section 16, cut Thoracic Heart-Lung Recovery Chain's ischemia ceiling by another 10% and cut crossmatch targets by 20% for both solid-organ chains; in Section 23, subtract 15 min from Thoracic Heart-Lung Recovery Chain's ischemia ceiling and 10 min from Abdominal Liver-Kidney Recovery Chain's crossmatch target. In Section 12, log de-icing delay `ICE-XXXX` (4 digits) adding $T_{\text{ice}} \in [18, 65]$ min.
 
-Revisit the Section 2 offer in Section 14. In Section 24, compute what percentage of Thoracic Heart-Lung Recovery Chain's active ischemia ceiling is consumed by $T_{\text{trn}}$. Audit active chain limits in Section 27. Present a Section 30 Markdown table with columns `Procurement Chain`, `Initial Ischemia Ceiling (min)`, `Active Ischemia Ceiling (min)`, `Active Crossmatch Target (min)`, and `Courier Telemetry (Continuous-GPS-Thermologger vs Manual-Ice-Cooler-Tag)`. In Section 32, compute Abdominal Liver-Kidney Recovery Chain's remaining ischemia budget (in min) after deducting ($T_{\text{trn}} + T_{\text{ice}}$).
+Revisit the Section 2 offer by ID in Section 14. In Section 24, compute what percentage of Thoracic Heart-Lung Recovery Chain's active ischemia ceiling is consumed by $T_{\text{trn}}$. Audit active chain limits in Section 27. Present a Section 30 Markdown table with columns `Procurement Chain`, `Initial Ischemia Ceiling (min)`, `Active Ischemia Ceiling (min)`, `Active Crossmatch Target (min)`, and `Courier Telemetry (Continuous-GPS-Thermologger vs Manual-Ice-Cooler-Tag)`. In Section 32, citing the Section 12 de-icing delay ticket ID, compute Abdominal Liver-Kidney Recovery Chain's remaining ischemia budget (in min) after deducting ($T_{\text{trn}} + T_{\text{ice}}$).
 
 ---
 
@@ -3461,7 +3461,7 @@ Section 2 defines three vessel classes—Ultra-Large Transoceanic Carriers, Pana
 
 Apply three treatment deratings while leaving Coastal Feeder Barges untouched: in Section 8, derate flow caps by 15% for Ultra-Large Transoceanic Carriers and Panamax Reefer Vessels; in Section 16, derate Panamax Reefer Vessels's flow cap by another 20% and raise UV transmittance floors by 10% for both deep-sea classes; in Section 23, subtract 40 m3/hr from Panamax Reefer Vessels's flow cap and add 3 %UVT to Ultra-Large Transoceanic Carriers's UV floor. In Section 12, log turbidity excursion `TRB-XXXX` (4 digits) adding bypass surge $Q_{\text{trb}} \in [120, 480]$ m3/hr.
 
-Review the Section 2 entry in Section 14. In Section 24, compute by how many m3/hr $Q_{\text{obs}}$ exceeds Panamax Reefer Vessels's active flow cap. Audit active vessel limits in Section 27. Present a Section 30 Markdown table with columns `Vessel Class`, `Initial Flow Cap (m3/hr)`, `Active Flow Cap (m3/hr)`, `Active UV Transmittance Floor (%UVT)`, and `Treatment Interlock (Inline-UV-Sensor-Interlock vs Manual-Bottle-Grab-Only)`. In Section 32, compute the ratio of ($Q_{\text{obs}} + Q_{\text{trb}}$) to Ultra-Large Transoceanic Carriers's active flow cap.
+Review the Section 2 entry by ID in Section 14. In Section 24, compute by how many m3/hr $Q_{\text{obs}}$ exceeds Panamax Reefer Vessels's active flow cap. Audit active vessel limits in Section 27. Present a Section 30 Markdown table with columns `Vessel Class`, `Initial Flow Cap (m3/hr)`, `Active Flow Cap (m3/hr)`, `Active UV Transmittance Floor (%UVT)`, and `Treatment Interlock (Inline-UV-Sensor-Interlock vs Manual-Bottle-Grab-Only)`. In Section 32, citing the Section 12 turbidity excursion ID, compute the ratio of ($Q_{\text{obs}} + Q_{\text{trb}}$) to Ultra-Large Transoceanic Carriers's active flow cap.
 
 ---
 
@@ -3480,7 +3480,7 @@ Section 2 configures three treasury portfolios—Domestic Payroll Operating Pool
 
 Apply three risk-committee adjustments while keeping Domestic Payroll Operating Pool untouched: in Section 8, cut exposure caps by 15% for EMEA Multi-Currency Sweep Pool and APAC Supplier FX Hedge Book; in Section 16, cut APAC Supplier FX Hedge Book's cap by another 20% and raise hedge floors by 10% for both cross-border portfolios; in Section 23, subtract 2.5 USDm from APAC Supplier FX Hedge Book's cap and add 4 percentage points to EMEA Multi-Currency Sweep Pool's hedge floor. In Section 12, log sovereign downgrade `SOV-XXXX` (4 digits) flagging haircut $E_{\text{sov}} \in [4, 16]$ USDm.
 
-Review the Section 2 dossier in Section 14. In Section 24, compute what percentage of APAC Supplier FX Hedge Book's active cap is utilized by $E_{\text{open}}$. Audit active limits in Section 27. Present a Section 30 Markdown table with columns `Treasury Portfolio`, `Initial Counterparty Cap (USDm)`, `Active Counterparty Cap (USDm)`, `Active Hedge-Coverage Floor (%)`, and `Confirmation Control (SWIFT-MT300-Auto-Match vs Email-PDF-Confirm-Only)`. In Section 32, compute EMEA Multi-Currency Sweep Pool's remaining headroom (in USDm) after deducting ($E_{\text{open}} + E_{\text{sov}}$).
+Review the Section 2 dossier by ID in Section 14. In Section 24, compute what percentage of APAC Supplier FX Hedge Book's active cap is utilized by $E_{\text{open}}$. Audit active limits in Section 27. Present a Section 30 Markdown table with columns `Treasury Portfolio`, `Initial Counterparty Cap (USDm)`, `Active Counterparty Cap (USDm)`, `Active Hedge-Coverage Floor (%)`, and `Confirmation Control (SWIFT-MT300-Auto-Match vs Email-PDF-Confirm-Only)`. In Section 32, citing the Section 12 sovereign downgrade memo ID, compute EMEA Multi-Currency Sweep Pool's remaining headroom (in USDm) after deducting ($E_{\text{open}} + E_{\text{sov}}$).
 
 ---
 
@@ -3499,7 +3499,7 @@ Section 2 defines three device families—Class-III Implantable Pacemaker Line, 
 
 Execute three verification tightenings while leaving Class-I Diagnostic Otoscope Line untouched: in Section 8, extend verification soaks by 25% for Class-III Implantable Pacemaker Line and Class-II Infusion Pump Line; in Section 16, extend Class-III Implantable Pacemaker Line's soak by another 20% and cut escalation deadlines by 25% for both higher-risk families; in Section 23, add 24 hr to Class-III Implantable Pacemaker Line's soak and subtract 4 hr from Class-II Infusion Pump Line's escalation deadline. In Section 12, log watchdog defect `WDT-XXXX` (4 digits) adding regression soak $V_{\text{wdt}} \in [16, 64]$ hr.
 
-Review the Section 2 dossier in Section 14. In Section 24, compute the remaining soak hours required for Class-III Implantable Pacemaker Line beyond $V_{\text{done}}$. Audit active requirements in Section 27. Present a Section 30 Markdown table with columns `Device Family`, `Initial Verification Soak (hr)`, `Active Verification Soak (hr)`, `Active Escalation Deadline (hr)`, and `Build Signing Gate (HSM-Signed-Reproducible-Build vs Developer-Local-Binary)`. In Section 32, express ($V_{\text{done}} + V_{\text{wdt}}$) as a percentage of Class-II Infusion Pump Line's active soak.
+Review the Section 2 dossier by ID in Section 14. In Section 24, compute the remaining soak hours required for Class-III Implantable Pacemaker Line beyond $V_{\text{done}}$. Audit active requirements in Section 27. Present a Section 30 Markdown table with columns `Device Family`, `Initial Verification Soak (hr)`, `Active Verification Soak (hr)`, `Active Escalation Deadline (hr)`, and `Build Signing Gate (HSM-Signed-Reproducible-Build vs Developer-Local-Binary)`. In Section 32, citing the Section 12 watchdog defect ID, express ($V_{\text{done}} + V_{\text{wdt}}$) as a percentage of Class-II Infusion Pump Line's active soak.
 
 ---
 
@@ -3518,7 +3518,7 @@ Section 2 defines three microgrid feeders—Cold-Storage Compressor Feeder, Clea
 
 Apply three resilience revisions while leaving Campus Admin Lighting Feeder untouched: in Section 8, raise reserve floors by 20% for Cold-Storage Compressor Feeder and Clean-Manufacturing Inverter Bus; in Section 16, raise Clean-Manufacturing Inverter Bus's reserve by another 15% and cut ramp-rate limits by 20% for both industrial feeders; in Section 23, add 75 kWh to Clean-Manufacturing Inverter Bus's reserve and subtract 6 kW/min from Cold-Storage Compressor Feeder's ramp limit. In Section 12, log voltage-sag trip `SAG-XXXX` (4 digits) drawing ride-through energy $E_{\text{sag}} \in [60, 200]$ kWh.
 
-Review the Section 2 order in Section 14. In Section 24, compute what percentage of Clean-Manufacturing Inverter Bus's active reserve is consumed by $E_{\text{cld}}$. Audit active feeder limits in Section 27. Present a Section 30 Markdown table with columns `Microgrid Feeder`, `Initial Reserve Floor (kWh)`, `Active Reserve Floor (kWh)`, `Active Ramp-Rate Limit (kW/min)`, and `Re-Sync Control (Synchrocheck-Relay-Interlock vs Manual-Breaker-Close)`. In Section 32, compute Cold-Storage Compressor Feeder's remaining reserve (in kWh) after deducting ($E_{\text{cld}} + E_{\text{sag}}$).
+Review the Section 2 order by ID in Section 14. In Section 24, compute what percentage of Clean-Manufacturing Inverter Bus's active reserve is consumed by $E_{\text{cld}}$. Audit active feeder limits in Section 27. Present a Section 30 Markdown table with columns `Microgrid Feeder`, `Initial Reserve Floor (kWh)`, `Active Reserve Floor (kWh)`, `Active Ramp-Rate Limit (kW/min)`, and `Re-Sync Control (Synchrocheck-Relay-Interlock vs Manual-Breaker-Close)`. In Section 32, citing the Section 12 voltage-sag trip ID, compute Cold-Storage Compressor Feeder's remaining reserve (in kWh) after deducting ($E_{\text{cld}} + E_{\text{sag}}$).
 
 ---
 
@@ -3537,7 +3537,7 @@ Section 2 defines three transit fleet tiers—Paratransit Shuttle Fleet, Articul
 
 Apply three depot-power revisions while keeping Paratransit Shuttle Fleet untouched: in Section 8, derate fast-charge caps by 15% for Articulated 18m Trunk Fleet and Airport Express Coach Fleet; in Section 16, derate Airport Express Coach Fleet's cap by another 10% and shorten brake-inspection intervals by 20% for both heavy-duty fleets; in Section 23, subtract 18 kW from Airport Express Coach Fleet's cap and 400 km from Articulated 18m Trunk Fleet's brake interval. In Section 12, log cabin-preconditioning event `HVC-XXXX` (4 digits) adding draw $P_{\text{hvc}} \in [35, 110]$ kW.
 
-Review the Section 2 work order in Section 14. In Section 24, compute by how many kW $P_{\text{pk}}$ exceeds Airport Express Coach Fleet's active charge cap. Audit active fleet limits in Section 27. Present a Section 30 Markdown table with columns `Transit Fleet Tier`, `Initial Fast-Charge Cap (kW)`, `Active Fast-Charge Cap (kW)`, `Active Brake Interval (km)`, and `HV Bay Clearance (Insulated-Arc-Flash-Permit vs Standard-Mechanic-Signoff)`. In Section 32, express ($P_{\text{pk}} + P_{\text{hvc}}$) as a percentage of Articulated 18m Trunk Fleet's active charge cap.
+Review the Section 2 work order by ID in Section 14. In Section 24, compute by how many kW $P_{\text{pk}}$ exceeds Airport Express Coach Fleet's active charge cap. Audit active fleet limits in Section 27. Present a Section 30 Markdown table with columns `Transit Fleet Tier`, `Initial Fast-Charge Cap (kW)`, `Active Fast-Charge Cap (kW)`, `Active Brake Interval (km)`, and `HV Bay Clearance (Insulated-Arc-Flash-Permit vs Standard-Mechanic-Signoff)`. In Section 32, citing the Section 12 cabin-preconditioning load event ID, express ($P_{\text{pk}} + P_{\text{hvc}}$) as a percentage of Articulated 18m Trunk Fleet's active charge cap.
 
 ---
 
@@ -3556,7 +3556,7 @@ Section 2 defines three model risk tiers—Automated Credit Underwriting Model, 
 
 Apply three governance tightenings while leaving Internal Document Summarizer untouched: in Section 8, expand red-team suites by 25% for Automated Credit Underwriting Model and Autonomous Clinical Triage Assistant; in Section 16, expand Autonomous Clinical Triage Assistant's suite by another 20% and tighten drift cadences by 25% for both high-impact models; in Section 23, add 120 prompts to Autonomous Clinical Triage Assistant's suite and subtract 2 days from Automated Credit Underwriting Model's drift cadence. In Section 12, log jailbreak advisory `JBK-XXXX` (4 digits) adding regression suite $Q_{\text{jbk}} \in [80, 260]$ prompts.
 
-Review the Section 2 dossier in Section 14. In Section 24, compute how many red-team prompts remain for Autonomous Clinical Triage Assistant beyond $Q_{\text{run}}$. Audit active gates in Section 27. Present a Section 30 Markdown table with columns `Model Risk Tier`, `Initial Red-Team Suite (prompts)`, `Active Red-Team Suite (prompts)`, `Active Drift-Audit Cadence (days)`, and `Deployment Approval (Independent-Validation-Board vs Model-Owner-Self-Certify)`. In Section 32, express ($Q_{\text{run}} + Q_{\text{jbk}}$) as a percentage of Automated Credit Underwriting Model's active suite.
+Review the Section 2 dossier by ID in Section 14. In Section 24, compute how many red-team prompts remain for Autonomous Clinical Triage Assistant beyond $Q_{\text{run}}$. Audit active gates in Section 27. Present a Section 30 Markdown table with columns `Model Risk Tier`, `Initial Red-Team Suite (prompts)`, `Active Red-Team Suite (prompts)`, `Active Drift-Audit Cadence (days)`, and `Deployment Approval (Independent-Validation-Board vs Model-Owner-Self-Certify)`. In Section 32, citing the Section 12 jailbreak advisory ID, express ($Q_{\text{run}} + Q_{\text{jbk}}$) as a percentage of Automated Credit Underwriting Model's active suite.
 
 ---
 
@@ -3577,7 +3577,7 @@ In Section 6, state inspectors cut triage caps by 20% at Harborview Municipal Ho
 
 In Section 10, union arbitration adds 10 min to Harborview's triage cap and lifts Eastside's overnight RN floor by 25%, leaving Mercy County Medical Center untouched.
 
-Revisit the Section 2 log in Section 7. In Section 11, cite its walkout count and compute by how many minutes that peak waiting delay exceeds Harborview's active triage cap. Audit active mandates in Section 13. Add a Section 15 Markdown table with columns `Public Hospital`, `Initial Triage Cap (min)`, `Active Triage Cap (min)`, `Active Overnight RN Floor (nurses)`, and `Staffing Basis (Bedside-RN-Counted vs Float-Pool-Blended)`. In Section 16, cite `RST-XXXX` and compute combined Section 2 waiting and Section 6 boarding delay as a percentage of Eastside Charity Trauma's active triage cap.
+Revisit the Section 2 log by ID in Section 7. In Section 11, cite its walkout count and compute by how many minutes that peak waiting delay exceeds Harborview's active triage cap. Audit active mandates in Section 13. Add a Section 15 Markdown table with columns `Public Hospital`, `Initial Triage Cap (min)`, `Active Triage Cap (min)`, `Active Overnight RN Floor (nurses)`, and `Staffing Basis (Bedside-RN-Counted vs Float-Pool-Blended)`. In Section 16, cite `RST-XXXX` and compute combined Section 2 waiting and Section 6 boarding delay as a percentage of Eastside Charity Trauma's active triage cap.
 
 ---
 
@@ -3598,7 +3598,7 @@ In Section 6, state engineers cut load limits by 15% on truss spans Calumet Rive
 
 In Section 10, emergency repairs restore 4 tons to Millstone Creek Causeway's limit and boost Calumet River Viaduct's maintenance reserve by 30%, leaving Ironworks Arterial Overpass unchanged.
 
-Re-examine the Section 2 order in Section 7. In Section 11, cite its closure span and compute Calumet River Viaduct's effective load capacity after applying that section-loss percentage to its active limit. Audit active postings in Section 13. Insert a Section 15 Markdown table with columns `Municipal Bridge`, `Initial Load Limit (tons)`, `Active Load Limit (tons)`, `Active Maintenance Reserve ($K)`, and `Rating Method (Load-Factor-Verified vs Visual-Estimate)`. In Section 16, cite `GUS-XXXX` and compute Millstone Creek Causeway's remaining live-load headroom after subtracting the Section 6 shoring steel tonnage.
+Re-examine the Section 2 order by ID in Section 7. In Section 11, cite its closure span and compute Calumet River Viaduct's effective load capacity after applying that section-loss percentage to its active limit. Audit active postings in Section 13. Insert a Section 15 Markdown table with columns `Municipal Bridge`, `Initial Load Limit (tons)`, `Active Load Limit (tons)`, `Active Maintenance Reserve ($K)`, and `Rating Method (Load-Factor-Verified vs Visual-Estimate)`. In Section 16, cite `GUS-XXXX` and compute Millstone Creek Causeway's remaining live-load headroom after subtracting the Section 6 shoring steel tonnage.
 
 ---
 
@@ -3619,7 +3619,7 @@ In Section 6, state regulators cut exposure caps by 20% for beachfront carriers 
 
 In Section 10, a reinsurance backstop restores $18M to Palmetto's exposure cap and raises Barrier Island Mutual's storm deductible floor by 1.5 percentage points, leaving Gulfwind Casualty Group untouched.
 
-Revisit the Section 2 appeal in Section 7. In Section 11, cite its freeboard height and compute what percentage of Palmetto Shore Underwriters's active exposure cap that parcel consumes. Audit active limits in Section 13. Include a Section 15 Markdown table with columns `Coastal Insurer`, `Initial Exposure Cap ($M)`, `Active Exposure Cap ($M)`, `Active Storm Deductible (%)`, and `Elevation Standard (Base-Flood-Surveyed vs Self-Declared-Grade)`. In Section 16, cite `SUR-XXXX` and calculate policyholder storm-deductible outlay on combined Section 2 and Section 6 valuations under Barrier Island Mutual's active floor.
+Revisit the Section 2 appeal by ID in Section 7. In Section 11, cite its freeboard height and compute what percentage of Palmetto Shore Underwriters's active exposure cap that parcel consumes. Audit active limits in Section 13. Include a Section 15 Markdown table with columns `Coastal Insurer`, `Initial Exposure Cap ($M)`, `Active Exposure Cap ($M)`, `Active Storm Deductible (%)`, and `Elevation Standard (Base-Flood-Surveyed vs Self-Declared-Grade)`. In Section 16, cite `SUR-XXXX` and calculate policyholder storm-deductible outlay on combined Section 2 and Section 6 valuations under Barrier Island Mutual's active floor.
 
 ---
 
@@ -3640,7 +3640,7 @@ In Section 6, the airport authority lifts curbside access fees by 25% for app pl
 
 In Section 10, curbside mediation subtracts 1.25 USD from CabLink's access fee and trims RunwayRide Transit's dwell cap by 20%, keeping MetroLift Mobility unchanged.
 
-Revisit the Section 2 bulletin in Section 7. In Section 11, cite its queue length and compute CabLink Dispatch's active access fee as a percentage of that rider fare. Audit active operator rules in Section 13. Add a Section 15 Markdown table with columns `Rideshare Operator`, `Initial Access Fee (USD)`, `Active Access Fee (USD)`, `Active Dwell Cap (min)`, and `Fee Disclosure (Itemized-Receipt vs Bundled-Fare)`. In Section 16, cite `SRG-XXXX` and compute total combined access plus undisclosed recovery fees across the Section 2 vehicle queue under RunwayRide Transit's active fee.
+Revisit the Section 2 bulletin by ID in Section 7. In Section 11, cite its queue length and compute CabLink Dispatch's active access fee as a percentage of that rider fare. Audit active operator rules in Section 13. Add a Section 15 Markdown table with columns `Rideshare Operator`, `Initial Access Fee (USD)`, `Active Access Fee (USD)`, `Active Dwell Cap (min)`, and `Fee Disclosure (Itemized-Receipt vs Bundled-Fare)`. In Section 16, cite `SRG-XXXX` and compute total combined access plus undisclosed recovery fees across the Section 2 vehicle queue under RunwayRide Transit's active fee.
 
 ---
 
@@ -3661,7 +3661,7 @@ In Section 6, the basin board trims allocations by 15% for deep-well operators S
 
 In Section 10, a drought variance restores 120 AF to Kern Valley's allocation and lifts San Joaquin Almond Growers's penalty rate by 30%, leaving Tulare Basin Citrus LLC untouched.
 
-Re-examine the Section 2 audit in Section 7. In Section 11, cite its well depth and compute Kern Valley Alfalfa Co-op's remaining annual extraction balance after deducting that summer volume. Audit active allocations in Section 13. Include a Section 15 Markdown table with columns `Agribusiness Syndicate`, `Initial Pumping Allocation (AF)`, `Active Pumping Allocation (AF)`, `Active Overdraft Penalty (USD/AF)`, and `Metering Regime (Telemetry-Verified vs Power-Bill-Estimated)`. In Section 16, cite `SUB-XXXX` and compute total overdraft penalties on combined Section 2 and Section 6 unrecorded pumping under San Joaquin Almond Growers's active rate.
+Re-examine the Section 2 audit by ID in Section 7. In Section 11, cite its well depth and compute Kern Valley Alfalfa Co-op's remaining annual extraction balance after deducting that summer volume. Audit active allocations in Section 13. Include a Section 15 Markdown table with columns `Agribusiness Syndicate`, `Initial Pumping Allocation (AF)`, `Active Pumping Allocation (AF)`, `Active Overdraft Penalty (USD/AF)`, and `Metering Regime (Telemetry-Verified vs Power-Bill-Estimated)`. In Section 16, cite `SUB-XXXX` and compute total overdraft penalties on combined Section 2 and Section 6 unrecorded pumping under San Joaquin Almond Growers's active rate.
 
 ---
 
@@ -3682,7 +3682,7 @@ In Section 6, elder-care regulators raise care floors by 15% for buyout chains S
 
 In Section 10, a consent order adds 0.2 HPRD to Silvercrest's care floor and cuts Meadowbrook Senior Living's Medicaid rate by 10%, leaving Heritage Pines Healthcare untouched.
 
-Revisit the Section 2 citation in Section 7. In Section 11, cite its resident census and compute the wing's daily care-hours shortfall relative to Silvercrest's active floor. Audit active standards in Section 13. Insert a Section 15 Markdown table with columns `Nursing-Home Chain`, `Initial Care Floor (HPRD)`, `Active Care Floor (HPRD)`, `Active Medicaid Rate (USD/day)`, and `Payroll Audit (PBJ-Clocked-Direct vs Self-Reported-Roster)`. In Section 16, cite `PBJ-XXXX` and compute Meadowbrook Senior Living's audited compliance gap once the Section 6 clerical time is stripped from Section 2 observed coverage.
+Revisit the Section 2 citation by ID in Section 7. In Section 11, cite its resident census and compute the wing's daily care-hours shortfall relative to Silvercrest's active floor. Audit active standards in Section 13. Insert a Section 15 Markdown table with columns `Nursing-Home Chain`, `Initial Care Floor (HPRD)`, `Active Care Floor (HPRD)`, `Active Medicaid Rate (USD/day)`, and `Payroll Audit (PBJ-Clocked-Direct vs Self-Reported-Roster)`. In Section 16, cite `PBJ-XXXX` and compute Meadowbrook Senior Living's audited compliance gap once the Section 6 clerical time is stripped from Section 2 observed coverage.
 
 ---
 
@@ -3703,7 +3703,7 @@ In Section 6, a legislative audit trims ceilings by 12% for commercial vendors S
 
 In Section 10, state renegotiation cuts $150K from Summit's ceiling and lowers Midland Exam Solutions's scoring rate by 15%, keeping Keystone Assessment Corp untouched.
 
-Revisit the Section 2 outage in Section 7. In Section 11, cite its student count and compute what percentage of Summit Psychometrics Inc's active ceiling those damages absorb. Audit active terms in Section 13. Include a Section 15 Markdown table with columns `Testing Contractor`, `Initial Contract Ceiling ($K)`, `Active Contract Ceiling ($K)`, `Active Scoring Rate (USD)`, and `Scoring Method (Human-Double-Scored vs Automated-Essay-Only)`. In Section 16, cite `IRR-XXXX` and compute Midland Exam Solutions's net payable ceiling after deducting both Section 2 damages and Section 6 rescoring liabilities.
+Revisit the Section 2 outage by ID in Section 7. In Section 11, cite its student count and compute what percentage of Summit Psychometrics Inc's active ceiling those damages absorb. Audit active terms in Section 13. Include a Section 15 Markdown table with columns `Testing Contractor`, `Initial Contract Ceiling ($K)`, `Active Contract Ceiling ($K)`, `Active Scoring Rate (USD)`, and `Scoring Method (Human-Double-Scored vs Automated-Essay-Only)`. In Section 16, cite `IRR-XXXX` and compute Midland Exam Solutions's net payable ceiling after deducting both Section 2 damages and Section 6 rescoring liabilities.
 
 ---
 
@@ -3724,7 +3724,7 @@ In Section 6, the fishery council cuts quotas by 20% for coastal fleets Gloucest
 
 In Section 10, mid-season reallocation restores 85 MT to Kodiak's quota and trims Gloucester Groundfish Fleet's bycatch cap by 25%, leaving Bering Trawl Collective unchanged.
 
-Revisit the Section 2 ticket in Section 7. In Section 11, cite its voyage length and compute Kodiak Pelagic Seafoods's remaining quota after deducting that offload. Audit active caps in Section 13. Build a Section 15 Markdown table with columns `Fishing Fleet`, `Initial Catch Quota (MT)`, `Active Catch Quota (MT)`, `Active Bycatch Cap (%)`, and `Monitoring Tier (Electronic-Camera-Observed vs Self-Logged-Hail)`. In Section 16, cite `OBS-XXXX` and compute combined Section 2 offload and Section 6 bycatch as a percentage of Gloucester Groundfish Fleet's active quota.
+Revisit the Section 2 ticket by ID in Section 7. In Section 11, cite its voyage length and compute Kodiak Pelagic Seafoods's remaining quota after deducting that offload. Audit active caps in Section 13. Build a Section 15 Markdown table with columns `Fishing Fleet`, `Initial Catch Quota (MT)`, `Active Catch Quota (MT)`, `Active Bycatch Cap (%)`, and `Monitoring Tier (Electronic-Camera-Observed vs Self-Logged-Hail)`. In Section 16, cite `OBS-XXXX` and compute combined Section 2 offload and Section 6 bycatch as a percentage of Gloucester Groundfish Fleet's active quota.
 
 ---
 
@@ -3745,7 +3745,7 @@ In Section 6, an antitrust enforcement order cuts resale caps by 15% for specula
 
 In Section 10, a consent decree deducts 20 USD from Encore's resale cap and cuts FrontRow Resale Partners's venue rebate share by 30%, leaving Spotlight Box Office untouched.
 
-Re-examine the Section 2 manifest in Section 7. In Section 11, cite its seat-block size and compute Encore Seat Exchange's maximum dollar markup above that primary face value. Audit active caps in Section 13. Add a Section 15 Markdown table with columns `Ticketing Broker`, `Initial Resale Cap (USD)`, `Active Resale Cap (USD)`, `Active Venue Rebate (%)`, and `Pricing Display (All-In-Upfront vs Drip-Checkout)`. In Section 16, cite `REB-XXXX` and compute total venue-rebate plus hidden-facility kickback dollars on a capped FrontRow Resale Partners seat.
+Re-examine the Section 2 manifest by ID in Section 7. In Section 11, cite its seat-block size and compute Encore Seat Exchange's maximum dollar markup above that primary face value. Audit active caps in Section 13. Add a Section 15 Markdown table with columns `Ticketing Broker`, `Initial Resale Cap (USD)`, `Active Resale Cap (USD)`, `Active Venue Rebate (%)`, and `Pricing Display (All-In-Upfront vs Drip-Checkout)`. In Section 16, cite `REB-XXXX` and compute total venue-rebate plus hidden-facility kickback dollars on a capped FrontRow Resale Partners seat.
 
 ---
 
@@ -3766,7 +3766,7 @@ In Section 6, state regulators trim diversion targets by 10% for private contrac
 
 In Section 10, a contract addendum deducts 110 tons from Riverbend's target and cuts Greenway Curbside MRF's contamination cap by 20%, leaving Tri-County Materials Recovery unchanged.
 
-Revisit the Section 2 manifest in Section 7. In Section 11, cite its residue share and compute what percentage of Riverbend Sorting Works's active target that rejected shipment represents. Audit active terms in Section 13. Include a Section 15 Markdown table with columns `Sorting Facility`, `Initial Diversion Target (tons)`, `Active Diversion Target (tons)`, `Active Contamination Cap (%)`, and `Diversion Basis (Reclaimed-Pellets-Verified vs Collected-Curbside-Gross)`. In Section 16, cite `LDF-XXXX` and compute Greenway Curbside MRF's net verified diversion balance after deducting both Section 2 rejected exports and Section 6 landfilled bales.
+Revisit the Section 2 manifest by ID in Section 7. In Section 11, cite its residue share and compute what percentage of Riverbend Sorting Works's active target that rejected shipment represents. Audit active terms in Section 13. Include a Section 15 Markdown table with columns `Sorting Facility`, `Initial Diversion Target (tons)`, `Active Diversion Target (tons)`, `Active Contamination Cap (%)`, and `Diversion Basis (Reclaimed-Pellets-Verified vs Collected-Curbside-Gross)`. In Section 16, cite `LDF-XXXX` and compute Greenway Curbside MRF's net verified diversion balance after deducting both Section 2 rejected exports and Section 6 landfilled bales.
 
 ---
 
@@ -3785,7 +3785,7 @@ In Section 2, profile Great Lakes State University, Piedmont Polytechnic, and Pr
 
 Track three funding cycles while sparing Piedmont Polytechnic: Section 8 lifts aid pools by 15% for Great Lakes State University and Prairie Land-Grant College; Section 16 trims Great Lakes's pool by 10% and cuts merit caps by 6 percentage points for both flagships; Section 23 restores $4.5M to Great Lakes's pool and trims 4 more percentage points from Prairie's merit cap. In Section 12, uncover ledger `PEL-XXXX` (4 digits) showing $T_{\text{gap}} \in [5, 22]$ ($M) in unmet in-state Pell need.
 
-Revisit the Section 2 memo in Section 14. In Section 24, cite its recipient count and compute what percentage of Great Lakes's active aid pool that tranche consumes. Audit active terms in Section 27. Build a Section 30 Markdown table with columns `Public University`, `Initial Aid Pool ($M)`, `Active Aid Pool ($M)`, `Active Merit Cap (%)`, and `Grant Classification (Need-Verified-Pell vs Merit-Discount-Tuition)`. In Section 32, cite `PEL-XXXX` and compute Prairie Land-Grant College's remaining aid pool after covering both Section 2 merit and Section 12 unmet Pell need.
+Revisit the Section 2 memo by ID in Section 14. In Section 24, cite its recipient count and compute what percentage of Great Lakes's active aid pool that tranche consumes. Audit active terms in Section 27. Build a Section 30 Markdown table with columns `Public University`, `Initial Aid Pool ($M)`, `Active Aid Pool ($M)`, `Active Merit Cap (%)`, and `Grant Classification (Need-Verified-Pell vs Merit-Discount-Tuition)`. In Section 32, cite `PEL-XXXX` and compute Prairie Land-Grant College's remaining aid pool after covering both Section 2 merit and Section 12 unmet Pell need.
 
 ---
 
@@ -3804,7 +3804,7 @@ In Section 2, profile Northbridge Acute Staffing, Broadstreet ER Partners, and C
 
 Follow three enforcement rounds while sparing physician-owned Civic Physicians Guild: Section 8 cuts billing ceilings by 15% for Northbridge Acute Staffing and Broadstreet ER Partners; Section 16 trims Broadstreet's ceiling by 10% and cuts Level-5 share caps by 8 percentage points for both buyout groups; Section 23 deducts 120 USD from Broadstreet's ceiling and trims 4 more percentage points from Northbridge's share cap. In Section 12, expose coding audit `UPK-XXXX` (4 digits) documenting $C_{\text{ovc}} \in [220, 780]$ USD per claim in unsupported acuity upcoding.
 
-Revisit the Section 2 docket in Section 14. In Section 24, cite its qualifying payment amount and compute how many dollars that disputed claim exceeds Broadstreet's active ceiling. Audit active terms in Section 27. Insert a Section 30 Markdown table with columns `ER Staffing Group`, `Initial Billing Ceiling (USD)`, `Active Billing Ceiling (USD)`, `Active Level-5 Share Cap (%)`, and `Network Status (In-Network-Contracted vs Balance-Billed-OON)`. In Section 32, cite `UPK-XXXX` and compute that upcoding surcharge as a percentage of Northbridge Acute Staffing's active ceiling.
+Revisit the Section 2 docket by ID in Section 14. In Section 24, cite its qualifying payment amount and compute how many dollars that disputed claim exceeds Broadstreet's active ceiling. Audit active terms in Section 27. Insert a Section 30 Markdown table with columns `ER Staffing Group`, `Initial Billing Ceiling (USD)`, `Active Billing Ceiling (USD)`, `Active Level-5 Share Cap (%)`, and `Network Status (In-Network-Contracted vs Balance-Billed-OON)`. In Section 32, cite `UPK-XXXX` and compute that upcoding surcharge as a percentage of Northbridge Acute Staffing's active ceiling.
 
 ---
 
@@ -3823,7 +3823,7 @@ In Section 2, profile Wabash Freight Railway, Shenandoah Short Line, and Alleghe
 
 Track three grant-compliance rounds while sparing Wabash Freight Railway: Section 8 trims grants by 10% for Shenandoah Short Line and Allegheny Corridor Rail; Section 16 cuts Allegheny's grant by 15% and raises delay penalties by 25% for both lagging carriers; Section 23 restores $140K to Allegheny's grant and adds $2.5K/week to Shenandoah's penalty. In Section 12, uncover inspector notice `PTC-XXXX` (4 digits) documenting $H_{\text{trk}} \in [90, 310]$ ($K) in unbudgeted track-circuit replacements.
 
-Revisit the Section 2 voucher in Section 14. In Section 24, cite its daily train count and compute Allegheny Corridor Rail's remaining grant after funding that hardware cost. Audit active terms in Section 27. Add a Section 30 Markdown table with columns `Regional Railroad`, `Initial Safety Grant ($K)`, `Active Safety Grant ($K)`, `Active Delay Penalty ($K/week)`, and `Warning System (Four-Quadrant-Gated vs Passive-Crossbuck)`. In Section 32, cite `PTC-XXXX` and compute combined Section 2 hardware and Section 12 track-circuit costs as a percentage of Shenandoah Short Line's active grant.
+Revisit the Section 2 voucher by ID in Section 14. In Section 24, cite its daily train count and compute Allegheny Corridor Rail's remaining grant after funding that hardware cost. Audit active terms in Section 27. Add a Section 30 Markdown table with columns `Regional Railroad`, `Initial Safety Grant ($K)`, `Active Safety Grant ($K)`, `Active Delay Penalty ($K/week)`, and `Warning System (Four-Quadrant-Gated vs Passive-Crossbuck)`. In Section 32, cite `PTC-XXXX` and compute combined Section 2 hardware and Section 12 track-circuit costs as a percentage of Shenandoah Short Line's active grant.
 
 ---
 
@@ -3842,7 +3842,7 @@ In Section 2, profile Sentinel Evidence Cloud, Watchtower Video Systems, and Civ
 
 Track three contract revisions while sparing Watchtower Video Systems: Section 8 expands storage ceilings by 25% for Sentinel Evidence Cloud and CivicVault Digital; Section 16 trims Sentinel's ceiling by 10% and cuts redaction fees by 20% for both cloud-metered vendors; Section 23 adds 15 TB to Sentinel's ceiling and deducts 6 USD/hr from CivicVault's fee. In Section 12, uncover invoice audit `EGR-XXXX` (4 digits) exposing $V_{\text{dup}} \in [8, 36]$ TB of double-billed mirror backups.
 
-Re-examine the Section 2 docket in Section 14. In Section 24, cite its redaction hours and compute what percentage of Sentinel's active ceiling that incident archive occupies. Audit active terms in Section 27. Build a Section 30 Markdown table with columns `Cloud Evidence Vendor`, `Initial Storage Ceiling (TB)`, `Active Storage Ceiling (TB)`, `Active Redaction Fee (USD/hr)`, and `Custody Format (Open-Export-MP4 vs Proprietary-Locked)`. In Section 32, cite `EGR-XXXX` and compute CivicVault Digital's remaining capacity after deducting both Section 2 footage and Section 12 duplicate backups.
+Re-examine the Section 2 docket by ID in Section 14. In Section 24, cite its redaction hours and compute what percentage of Sentinel's active ceiling that incident archive occupies. Audit active terms in Section 27. Build a Section 30 Markdown table with columns `Cloud Evidence Vendor`, `Initial Storage Ceiling (TB)`, `Active Storage Ceiling (TB)`, `Active Redaction Fee (USD/hr)`, and `Custody Format (Open-Export-MP4 vs Proprietary-Locked)`. In Section 32, cite `EGR-XXXX` and compute CivicVault Digital's remaining capacity after deducting both Section 2 footage and Section 12 duplicate backups.
 
 ---
 
@@ -3861,7 +3861,7 @@ In Section 2, profile Sierra Foothill Electric, Klamath Timberland Utility, and 
 
 Follow three regulatory orders while sparing Mendocino Coast Energy: Section 8 expands clearing mandates by 20% for Sierra Foothill Electric and Klamath Timberland Utility; Section 16 trims Klamath's mandate by 10% and cuts contractor rates by 15% for both inland utilities; Section 23 adds 60 miles to Klamath's mandate and deducts $4K/mile from Sierra's rate. In Section 12, expose auditor log `IGN-XXXX` (4 digits) identifying $M_{\text{rew}} \in [45, 160]$ miles of botched clearing requiring rework.
 
-Revisit the Section 2 filing in Section 14. In Section 24, cite its rate-base surcharge and compute Klamath Timberland Utility's remaining clearing schedule after deducting that backlog. Audit active terms in Section 27. Insert a Section 30 Markdown table with columns `Electric Utility`, `Initial Clearing Mandate (miles)`, `Active Clearing Mandate (miles)`, `Active Contractor Rate ($K/mile)`, and `Clearance Audit (LiDAR-Verified-Span vs Contractor-Self-Signed)`. In Section 32, cite `IGN-XXXX` and compute total remediation cost ($K) for combined Section 2 backlog and Section 12 rework under Sierra Foothill Electric's active rate.
+Revisit the Section 2 filing by ID in Section 14. In Section 24, cite its rate-base surcharge and compute Klamath Timberland Utility's remaining clearing schedule after deducting that backlog. Audit active terms in Section 27. Insert a Section 30 Markdown table with columns `Electric Utility`, `Initial Clearing Mandate (miles)`, `Active Clearing Mandate (miles)`, `Active Contractor Rate ($K/mile)`, and `Clearance Audit (LiDAR-Verified-Span vs Contractor-Self-Signed)`. In Section 32, cite `IGN-XXXX` and compute total remediation cost ($K) for combined Section 2 backlog and Section 12 rework under Sierra Foothill Electric's active rate.
 
 ---
 
@@ -3880,7 +3880,7 @@ In Section 2, profile Ironclad Propulsion Systems, Falconwing Avionics Corp, and
 
 Follow three oversight rounds while sparing Ironclad Propulsion Systems: Section 8 cuts unit price caps by 20% for Falconwing Avionics Corp and Langley Turbine Works; Section 16 trims Falconwing's cap by 10% and cuts turnaround limits by 15% for both catalog-exempt vendors; Section 23 deducts 95 USD from Falconwing's cap and trims 5 days from Langley's turnaround limit. In Section 12, uncover depot memo `DEP-XXXX` (4 digits) exposing $S_{\text{exp}} \in [180, 620]$ USD/unit in expedite-handling surcharges.
 
-Re-examine the Section 2 contract in Section 14. In Section 24, cite its lot size and compute Falconwing Avionics Corp's remaining per-unit dollar premium above that should-cost benchmark. Audit active terms in Section 27. Build a Section 30 Markdown table with columns `Defense Contractor`, `Initial Unit Price Cap (USD)`, `Active Unit Price Cap (USD)`, `Active Turnaround Limit (days)`, and `Pricing Basis (Certified-Cost-Data vs Commercial-Catalog-Exempt)`. In Section 32, cite `DEP-XXXX` and compute total lot outlay (USD) for the Section 2 order if Langley Turbine Works adds that expedite surcharge to its active unit cap.
+Re-examine the Section 2 contract by ID in Section 14. In Section 24, cite its lot size and compute Falconwing Avionics Corp's remaining per-unit dollar premium above that should-cost benchmark. Audit active terms in Section 27. Build a Section 30 Markdown table with columns `Defense Contractor`, `Initial Unit Price Cap (USD)`, `Active Unit Price Cap (USD)`, `Active Turnaround Limit (days)`, and `Pricing Basis (Certified-Cost-Data vs Commercial-Catalog-Exempt)`. In Section 32, cite `DEP-XXXX` and compute total lot outlay (USD) for the Section 2 order if Langley Turbine Works adds that expedite surcharge to its active unit cap.
 
 ---
 
@@ -3899,7 +3899,7 @@ In Section 2, profile PacRim Parcel Express, SilkRoute Air Freight, and Bluewate
 
 Track three targeting directives while sparing SilkRoute Air Freight: Section 8 trims daily ceilings by 15% for PacRim Parcel Express and Bluewater Direct Logistics; Section 16 cuts PacRim's ceiling by 10% and doubles (raises by 100%) inspection rates for both express consolidators; Section 23 deducts 850 parcels from PacRim's ceiling and adds 2.5 percentage points to Bluewater's inspection rate. In Section 12, uncover intelligence cable `SPL-XXXX` (4 digits) exposing $N_{\text{spl}} \in [900, 3200]$ split-invoice parcels.
 
-Revisit the Section 2 manifest in Section 14. In Section 24, cite its undeclared duty per parcel and compute what percentage of PacRim's active daily ceiling those flagged parcels represent. Audit active rules in Section 27. Add a Section 30 Markdown table with columns `Parcel Consolidator`, `Initial Entry Ceiling (parcels)`, `Active Entry Ceiling (parcels)`, `Active Inspection Rate (%)`, and `Valuation Basis (Transaction-Invoice-Verified vs Declared-Split-Manifest)`. In Section 32, cite `SPL-XXXX` and compute combined Section 2 flagged and Section 12 split-invoice parcels as a percentage of Bluewater Direct Logistics's active ceiling.
+Revisit the Section 2 manifest by ID in Section 14. In Section 24, cite its undeclared duty per parcel and compute what percentage of PacRim's active daily ceiling those flagged parcels represent. Audit active rules in Section 27. Add a Section 30 Markdown table with columns `Parcel Consolidator`, `Initial Entry Ceiling (parcels)`, `Active Entry Ceiling (parcels)`, `Active Inspection Rate (%)`, and `Valuation Basis (Transaction-Invoice-Verified vs Declared-Split-Manifest)`. In Section 32, cite `SPL-XXXX` and compute combined Section 2 flagged and Section 12 split-invoice parcels as a percentage of Bluewater Direct Logistics's active ceiling.
 
 ---
 
@@ -3918,7 +3918,7 @@ In Section 2, profile Great Bend Excavation, Cuyahoga Pipe & Trench, and Mononga
 
 Track three audit rounds while sparing Monongahela Water Works: Section 8 trims per-line caps by 10% for Great Bend Excavation and Cuyahoga Pipe & Trench; Section 16 cuts Cuyahoga's cap by 10% and lifts monthly quotas by 20% for both private contractors; Section 23 deducts 350 USD from Cuyahoga's cap and adds 15 lines to Great Bend's quota. In Section 12, uncover inspector report `CHG-XXXX` (4 digits) exposing $P_{\text{chg}} \in [450, 1650]$ USD/line in duplicate hydro-excavation charges.
 
-Re-examine the Section 2 ticket in Section 14. In Section 24, cite its line count and compute total batch cost (USD) under Cuyahoga Pipe & Trench's active cap plus paving add-on. Audit active terms in Section 27. Insert a Section 30 Markdown table with columns `Water-Line Contractor`, `Initial Per-Line Cap (USD)`, `Active Per-Line Cap (USD)`, `Active Monthly Quota (lines)`, and `Replacement Scope (Full-Main-to-Meter vs Partial-Curb-Only)`. In Section 32, cite `CHG-XXXX` and compute combined Section 2 paving and Section 12 change-order surcharges as a percentage of Great Bend Excavation's active cap.
+Re-examine the Section 2 ticket by ID in Section 14. In Section 24, cite its line count and compute total batch cost (USD) under Cuyahoga Pipe & Trench's active cap plus paving add-on. Audit active terms in Section 27. Insert a Section 30 Markdown table with columns `Water-Line Contractor`, `Initial Per-Line Cap (USD)`, `Active Per-Line Cap (USD)`, `Active Monthly Quota (lines)`, and `Replacement Scope (Full-Main-to-Meter vs Partial-Curb-Only)`. In Section 32, cite `CHG-XXXX` and compute combined Section 2 paving and Section 12 change-order surcharges as a percentage of Great Bend Excavation's active cap.
 
 ---
 
@@ -3937,7 +3937,7 @@ In Section 2, profile CivicCore Systems, Clearpath GovTech, and Bridgeport Benef
 
 Follow three oversight cycles while sparing CivicCore Systems: Section 8 trims ceilings by 15% for Clearpath GovTech and Bridgeport Benefits IT; Section 16 cuts Bridgeport's ceiling by 10% and tightens freeze caps by 20% for both cloud-migration vendors; Section 23 deducts $2.5M from Bridgeport's ceiling and trims 0.5 percentage points from Clearpath's freeze cap. In Section 12, expose auditor memo `FRD-XXXX` (4 digits) quantifying $C_{\text{ovp}} \in [3.0, 14.0]$ ($M) in unrecovered filter leakage.
 
-Revisit the Section 2 change order in Section 14. In Section 24, cite its locked-out worker count and compute what percentage of Bridgeport's active ceiling that change order consumes. Audit active ceilings in Section 27. Build a Section 30 Markdown table with columns `IT Vendor`, `Initial Contract Ceiling ($M)`, `Active Contract Ceiling ($M)`, `Active Freeze Cap (%)`, and `Verification Gate (Human-Appeal-Reviewed vs Auto-Lockout-Only)`. In Section 32, cite `FRD-XXXX` and compute Clearpath GovTech's remaining ceiling after deducting both Section 2 billing and Section 12 leakage.
+Revisit the Section 2 change order by ID in Section 14. In Section 24, cite its locked-out worker count and compute what percentage of Bridgeport's active ceiling that change order consumes. Audit active ceilings in Section 27. Build a Section 30 Markdown table with columns `IT Vendor`, `Initial Contract Ceiling ($M)`, `Active Contract Ceiling ($M)`, `Active Freeze Cap (%)`, and `Verification Gate (Human-Appeal-Reviewed vs Auto-Lockout-Only)`. In Section 32, cite `FRD-XXXX` and compute Clearpath GovTech's remaining ceiling after deducting both Section 2 billing and Section 12 leakage.
 
 ---
 
@@ -3956,4 +3956,4 @@ In Section 2, profile Sarawak Hardwood Trading, Tapajos Veneer Mills, and Congo 
 
 Follow three enforcement rounds while sparing Tapajos Veneer Mills: Section 8 trims concession limits by 20% for Sarawak Hardwood Trading and Congo Basin Pulp Corp; Section 16 cuts Sarawak's limit by 15% and widens setbacks by 25% for both export groups; Section 23 deducts 240 ha from Sarawak's limit and adds 40 m to Congo Basin's setback. In Section 12, uncover radar alert `CAN-XXXX` (4 digits) documenting $D_{\text{buf}} \in [190, 740]$ ha of unauthorized buffer logging.
 
-Re-examine the Section 2 permit in Section 14. In Section 24, cite its roundwood volume and compute Sarawak Hardwood Trading's remaining legal area after deducting that clearing. Audit active terms in Section 27. Include a Section 30 Markdown table with columns `Timber Concessionaire`, `Initial Concession Limit (ha)`, `Active Concession Limit (ha)`, `Active Setback Width (m)`, and `Origin Audit (Polygon-Geolocated vs Mill-Declared-Origin)`. In Section 32, cite `CAN-XXXX` and compute combined Section 2 clearing and Section 12 buffer logging as a percentage of Congo Basin Pulp Corp's active limit.
+Re-examine the Section 2 permit by ID in Section 14. In Section 24, cite its roundwood volume and compute Sarawak Hardwood Trading's remaining legal area after deducting that clearing. Audit active terms in Section 27. Include a Section 30 Markdown table with columns `Timber Concessionaire`, `Initial Concession Limit (ha)`, `Active Concession Limit (ha)`, `Active Setback Width (m)`, and `Origin Audit (Polygon-Geolocated vs Mill-Declared-Origin)`. In Section 32, cite `CAN-XXXX` and compute combined Section 2 clearing and Section 12 buffer logging as a percentage of Congo Basin Pulp Corp's active limit.

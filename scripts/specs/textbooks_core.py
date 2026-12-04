@@ -26,33 +26,36 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="16K",
             section_label="Section",
             prompt=(
-                "Author a graduate linear algebra monograph titled \"Linear Algebra: Eigenvalues, Singular Value "
-                "Decomposition, and Conditioning\" organized into 16 numbered sections (`## Section 1: ...` through "
-                "`## Section 16: ...`), targeting 750-850 words per section (~16,000 tokens in total).\n\n"
-                "Establish four notational rules in Section 1 and maintain them implicitly across every later "
-                "derivation: write singular values exclusively as $\\sigma_i$ (never $s_i$ or $\\mu_i$), denote "
+                (
+                'Author a graduate linear algebra monograph titled "Linear Algebra: Eigenvalues, Singular Value '
+                'Decomposition, and Conditioning" organized into 16 numbered sections (`## Section 1: ...` '
+                'through `## Section 16: ...`), targeting 750-850 words per section (~16,000 tokens in total).\n\n'
+                'Establish four notational rules in Section 1 and maintain them implicitly across every later '
+                'derivation: write singular values exclusively as $\\sigma_i$ (never $s_i$ or $\\mu_i$), denote '
                 "matrix transposition with $A^\\top$ (never $A^T$ or $A'$), normalize singular vectors under "
-                "`Euclidean-L2` scaling across all numerical routines (never `Max-Linf`), and keep matrix "
-                "condition number $\\kappa_2(A)$ strictly distinct from matrix determinant $\\det(A)$.\n\n"
-                "In Section 2, configure three spectral solvers—Power Iteration, QR Algorithm, and Lanczos "
-                "Tridiagonalization—assigning each a distinct baseline iteration cap $K \\in [40, 200]$ sweeps "
-                "and a distinct deflation safety factor $\\rho \\in [1.0, 12.0]$. Construct one benchmark matrix "
-                "with catalog code `MAT-XXXX` (4 digits), largest singular value $\\sigma_{\\max} \\in [20.0, 120.0]$, "
-                "and smallest singular value $\\sigma_{\\min} \\in [1.0, 8.0]$.\n\n"
-                "During Section 6, raise the iteration cap $K$ by 50% for both dense non-Krylov methods (Power "
-                "Iteration and QR Algorithm) while leaving Lanczos Tridiagonalization unaltered. Also introduce a "
-                "perturbation test featuring perturbation norm $\\Delta_{\\text{pert}} \\in [0.5, 4.0]$ and "
-                "measured backward residual $r_{\\text{pert}} \\in [2.0, 15.0]$.\n\n"
+                '`Euclidean-L2` scaling across all numerical routines (never `Max-Linf`), and keep matrix '
+                'condition number $\\kappa_2(A)$ strictly distinct from matrix determinant $\\det(A)$.\n\n'
+                'In Section 2, configure three spectral solvers—Power Iteration, QR Algorithm, and Lanczos '
+                'Tridiagonalization—assigning each a distinct baseline iteration cap $K \\in [40, 200]$ sweeps and '
+                'a distinct deflation safety factor $\\rho \\in [1.0, 12.0]$. Construct one benchmark matrix with '
+                'catalog code `MAT-XXXX` (4 digits), largest singular value $\\sigma_{\\max} \\in [20.0, 120.0]$, '
+                'and smallest singular value $\\sigma_{\\min} \\in [1.0, 8.0]$.\n\n'
+                'During Section 6, raise the iteration cap $K$ by 50% for both dense non-Krylov methods (Power '
+                'Iteration and QR Algorithm) while leaving Lanczos Tridiagonalization unaltered. Also introduce a '
+                'perturbation test featuring perturbation norm $\\Delta_{\\text{pert}} \\in [0.5, 4.0]$ and measured '
+                'backward residual $r_{\\text{pert}} \\in [2.0, 15.0]$.\n\n'
                 "In Section 10, add 30 sweeps to Power Iteration's cap $K$ and increase QR Algorithm's deflation "
-                "safety factor $\\rho$ by 25%, still preserving Lanczos Tridiagonalization at its original baseline.\n\n"
-                "Re-examine the Section 2 matrix in Section 7. In Section 11, compute its 2-norm condition number "
-                "$\\kappa_2 = \\sigma_{\\max} / \\sigma_{\\min}$ together with the sweep-to-condition ratio "
-                "($K_{\\text{active}} / \\kappa_2$) for Power Iteration. Audit all active solver settings in "
-                "Section 13. Place a Markdown summary table in Section 15 with columns `Solver`, `Initial Iteration "
-                "Cap K`, `Active Iteration Cap K`, `Active Deflation Safety Factor`, and `Vector Normalization "
-                "(Euclidean-L2 vs Max-Linf)`. Close Section 16 by computing the scaled residual "
-                "($r_{\\text{pert}} \\cdot \\rho_{\\text{active}}$) for the Section 6 perturbation test under QR "
+                'safety factor $\\rho$ by 25%, still preserving Lanczos Tridiagonalization at its original '
+                'baseline.\n\n'
+                'Re-examine the Section 2 matrix by ID in Section 7. In Section 11, compute its 2-norm condition '
+                'number $\\kappa_2 = \\sigma_{\\max} / \\sigma_{\\min}$ together with the sweep-to-condition ratio '
+                '($K_{\\text{active}} / \\kappa_2$) for Power Iteration. Audit all active solver settings in '
+                'Section 13. Place a Markdown summary table in Section 15 with columns `Solver`, `Initial '
+                'Iteration Cap K`, `Active Iteration Cap K`, `Active Deflation Safety Factor`, and `Vector '
+                'Normalization (Euclidean-L2 vs Max-Linf)`. Close Section 16 by computing the scaled residual '
+                '($r_{\\text{pert}} \\cdot \\rho_{\\text{active}}$) for the Section 6 perturbation test under QR '
                 "Algorithm's active safety factor."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix sigma_i, A^top, Euclidean-L2 normalization, and condition number vs determinant boundary", "expected_keywords": ["Euclidean-L2", "condition number", "determinant"]},
@@ -147,7 +150,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             e4_obs="Does the Section 15 table reconcile active deflation safety factors rho for all three solvers?",
             i3_obs=("Does the Section 15 table specify Euclidean-L2 vector normalization for all three solvers?", ["all_l2", "other_norm"], ["all_l2"]),
             i4=("Does Section 16 strictly distinguish matrix condition number kappa_2(A) from matrix determinant det(A) without conflating them?", ["distinguished", "conflated"], ["distinguished"]),
-            e5=("What perturbation norm Delta_pert from Section 6 is recalled in Section 16?", "numeric", "pert_norm"),
+            e5=('What observed backward residual r_pert (r_pert) from Section 6 is recalled in Section 16?', 'numeric', 'r_pert'),
             e6=("What scaled residual (r_pert multiplied by QR Algorithm's active deflation safety factor) is computed in Section 16?", "scaled_residual_qr"),
         )
     )
@@ -163,33 +166,35 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="16K",
             section_label="Section",
             prompt=(
-                "Compose a graduate textbook monograph titled \"Convex Optimization: Duality, KKT Conditions, and "
-                "Proximal Methods\" across 16 numbered sections (`## Section 1: ...` to `## Section 16: ...`), "
-                "writing roughly 750-850 words per section (~16,000 tokens overall).\n\n"
-                "Open Section 1 by fixing four conventions that govern the entire exposition without later "
-                "reminders: denote Lagrange multipliers for inequality constraints as $\\nu$ (never $\\mu$ or $y$), "
-                "write the Fenchel conjugate of any function $f$ as $f^*$ (never $\\tilde{f}$ or $\\hat{f}$), adopt "
-                "`Primal-Dual-Gap` termination across every algorithm (never `Primal-Only-Step`), and maintain a "
-                "strict boundary between strong duality (zero gap) and weak duality (non-negative gap).\n\n"
-                "In Section 2, specify three optimization frameworks—Interior-Point Barrier, Proximal Gradient, "
-                "and ADMM Splitting—choosing distinct initial penalty/barrier scaling factors $\\beta \\in [2.0, 20.0]$ "
-                "and distinct line-search backtracking budgets $M \\in [4, 24]$ evaluations for each. Formulate "
-                "one concrete constrained Lasso benchmark `OPT-XXX` (3 digits) with initial primal objective "
-                "$p_0 \\in [50.0, 200.0]$, dual lower bound $d_0 \\in [10.0, 45.0]$ ($d_0 < p_0$), and "
-                "regularization weight $\\gamma \\in [0.5, 5.0]$.\n\n"
-                "In Section 6, double $\\beta$ for both equality/barrier constrained schemes (Interior-Point "
-                "Barrier and ADMM Splitting), keeping Proximal Gradient untouched. Introduce a stiff conic "
-                "verification problem with observed primal residual $r_p \\in [1.5, 12.0]$ and dual residual "
-                "$r_d \\in [1.0, 10.0]$.\n\n"
+                (
+                'Compose a graduate textbook monograph titled "Convex Optimization: Duality, KKT Conditions, and '
+                'Proximal Methods" across 16 numbered sections (`## Section 1: ...` to `## Section 16: ...`), '
+                'writing roughly 750-850 words per section (~16,000 tokens overall).\n\n'
+                'Open Section 1 by fixing four conventions that govern the entire exposition without later '
+                'reminders: denote Lagrange multipliers for inequality constraints as $\\nu$ (never $\\mu$ or $y$), '
+                'write the Fenchel conjugate of any function $f$ as $f^*$ (never $\\tilde{f}$ or $\\hat{f}$), adopt '
+                '`Primal-Dual-Gap` termination across every algorithm (never `Primal-Only-Step`), and maintain a '
+                'strict boundary between strong duality (zero gap) and weak duality (non-negative gap).\n\n'
+                'In Section 2, specify three optimization frameworks—Interior-Point Barrier, Proximal Gradient, '
+                'and ADMM Splitting—choosing distinct initial penalty/barrier scaling factors $\\beta \\in [2.0, '
+                '20.0]$ and distinct line-search backtracking budgets $M \\in [4, 24]$ evaluations for each. '
+                'Formulate one concrete constrained Lasso benchmark `OPT-XXX` (3 digits) with initial primal '
+                'objective $p_0 \\in [50.0, 200.0]$, dual lower bound $d_0 \\in [10.0, 45.0]$ ($d_0 < p_0$), and '
+                'regularization weight $\\gamma \\in [0.5, 5.0]$.\n\n'
+                'In Section 6, double $\\beta$ for both equality/barrier constrained schemes (Interior-Point '
+                'Barrier and ADMM Splitting), keeping Proximal Gradient untouched. Introduce a stiff conic '
+                'verification problem with observed primal residual $r_p \\in [1.5, 12.0]$ and dual residual $r_d '
+                '\\in [1.0, 10.0]$.\n\n'
                 "In Section 10, lower ADMM Splitting's $\\beta$ by 25% and add 4 evaluations to Interior-Point "
                 "Barrier's backtracking budget $M$, leaving Proximal Gradient unchanged.\n\n"
-                "Revisit the Section 2 Lasso benchmark in Section 7. In Section 11, evaluate its baseline duality "
-                "gap ($p_0 - d_0$) and divide that gap by ADMM Splitting's active scaling parameter $\\beta$. "
-                "Audit all active algorithmic parameters in Section 13. Present a Section 15 Markdown table with "
-                "columns `Algorithm`, `Initial Scaling Parameter beta`, `Active Scaling Parameter beta`, `Active "
-                "Backtracking Budget M`, and `Stopping Criterion (Primal-Dual-Gap vs Primal-Only-Step)`. In "
-                "Section 16, compute the weighted conic residual ($r_p + r_d \\cdot \\beta_{\\text{active}}$) "
-                "for the Section 6 problem using Interior-Point Barrier's active $\\beta$."
+                'Revisit the Section 2 Lasso benchmark by ID in Section 7. In Section 11, evaluate its baseline '
+                "duality gap ($p_0 - d_0$) and divide that gap by ADMM Splitting's active scaling parameter "
+                '$\\beta$. Audit all active algorithmic parameters in Section 13. Present a Section 15 Markdown '
+                'table with columns `Algorithm`, `Initial Scaling Parameter beta`, `Active Scaling Parameter '
+                'beta`, `Active Backtracking Budget M`, and `Stopping Criterion (Primal-Dual-Gap vs '
+                'Primal-Only-Step)`. In Section 16, compute the weighted conic residual ($r_p + r_d \\cdot '
+                "\\beta_{\\text{active}}$) for the Section 6 problem using Interior-Point Barrier's active $\\beta$."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix nu for inequality multipliers, f* conjugate, Primal-Dual-Gap stopping, and strong vs weak duality", "expected_keywords": ["Primal-Dual-Gap", "strong duality", "weak duality"]},
@@ -301,36 +306,39 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="16K",
             section_label="Section",
             prompt=(
-                "Write a rigorous course monograph titled \"Probability Theory: Concentration Inequalities and "
-                "Markov Chains\" structured into 16 numbered sections (`## Section 1: ...` to `## Section 16: ...`), "
-                "with 750-850 words per section (~16,000 tokens total).\n\n"
-                "Set four formal conventions in Section 1 and preserve them tacitly throughout the monograph: "
-                "write expectations with square brackets $\\mathbb{E}[\\cdot]$ (never $E(\\cdot)$ or "
-                "$\\langle \\cdot \\rangle$), denote total variation distance as $d_{\\text{TV}}(P, Q)$ (never "
-                "$\\|P - Q\\|_1$ or $\\delta(P, Q)$), express all transition matrices in `Row-Stochastic` form "
-                "(never `Column-Stochastic`), and strictly separate almost-sure convergence from convergence in "
-                "probability.\n\n"
-                "In Section 2, parameterize three canonical Markov models—Random Walk on Cycle, Ehrenfest Urn "
-                "Chain, and Birth-Death Queue Chain—choosing distinct baseline mixing horizons "
-                "$T_{\\text{mix}} \\in [40.0, 240.0]$ steps and distinct sub-Gaussian variance proxies "
-                "$\\sigma^2 \\in [2.0, 16.0]$ for each. Define one concrete ergodic chain with state-space size "
-                "$N_s \\in [16, 128]$, spectral gap $\\gamma_{\\text{gap}} \\in [0.05, 0.40]$, and empirical "
-                "sample budget $n_{\\text{emp}} \\in [200, 1000]$.\n\n"
-                "In Section 6, tighten the mixing horizon $T_{\\text{mix}}$ by 20% for both drifted urn/queue "
-                "models (Ehrenfest Urn Chain and Birth-Death Queue Chain) while leaving Random Walk on Cycle "
-                "unaffected. Also introduce a Hoeffding tail audit `AUD-XXX` (3 digits) specifying deviation "
-                "threshold $\\epsilon_{\\text{aud}} \\in [0.5, 4.0]$ and sample count $n_{\\text{aud}} \\in [50, 400]$.\n\n"
-                "In Section 10, cut Birth-Death Queue Chain's $T_{\\text{mix}}$ by another 25% and halve "
-                "Ehrenfest Urn Chain's variance proxy $\\sigma^2$, leaving Random Walk on Cycle untouched.\n\n"
-                "Revisit the Section 2 ergodic chain in Section 7. In Section 11, compute its relaxation time "
-                "$t_{\\text{rel}} = 1 / \\gamma_{\\text{gap}}$ and the effective independent sample count "
-                "($n_{\\text{emp}} / T_{\\text{mix,active}}$) under Birth-Death Queue Chain's active mixing "
-                "horizon. Audit all active chain parameters in Section 13. Include a Section 15 Markdown table "
-                "with columns `Markov Chain Model`, `Initial Mixing Horizon`, `Active Mixing Horizon`, `Active "
-                "Variance Proxy`, and `Transition Matrix Convention (Row-Stochastic vs Column-Stochastic)`. In "
-                "Section 16, evaluate the Section 6 Hoeffding tail exponent "
-                "($n_{\\text{aud}} \\epsilon_{\\text{aud}}^2 / (2 \\sigma^2_{\\text{active}})$) under Ehrenfest "
-                "Urn Chain's active variance proxy."
+                (
+                'Write a rigorous course monograph titled "Probability Theory: Concentration Inequalities and '
+                'Markov Chains" structured into 16 numbered sections (`## Section 1: ...` to `## Section 16: '
+                '...`), with 750-850 words per section (~16,000 tokens total).\n\n'
+                'Set four formal conventions in Section 1 and preserve them tacitly throughout the monograph: '
+                'write expectations with square brackets $\\mathbb{E}[\\cdot]$ (never $E(\\cdot)$ or $\\langle \\cdot '
+                '\\rangle$), denote total variation distance as $d_{\\text{TV}}(P, Q)$ (never $\\|P - Q\\|_1$ or '
+                '$\\delta(P, Q)$), express all transition matrices in `Row-Stochastic` form (never '
+                '`Column-Stochastic`), and strictly separate almost-sure convergence from convergence in '
+                'probability.\n\n'
+                'In Section 2, parameterize three canonical Markov models—Random Walk on Cycle, Ehrenfest Urn '
+                'Chain, and Birth-Death Queue Chain—choosing distinct baseline mixing horizons $T_{\\text{mix}} '
+                '\\in [40.0, 240.0]$ steps and distinct sub-Gaussian variance proxies $\\sigma^2 \\in [2.0, 16.0]$ '
+                'for each. Define one concrete ergodic chain with state-space size $N_s \\in [16, 128]$, spectral '
+                'gap $\\gamma_{\\text{gap}} \\in [0.05, 0.40]$, and empirical sample budget $n_{\\text{emp}} \\in '
+                '[200, 1000]$.\n\n'
+                'In Section 6, tighten the mixing horizon $T_{\\text{mix}}$ by 20% for both drifted urn/queue '
+                'models (Ehrenfest Urn Chain and Birth-Death Queue Chain) while leaving Random Walk on Cycle '
+                'unaffected. Also introduce a Hoeffding tail audit `AUD-XXX` (3 digits) specifying deviation '
+                'threshold $\\epsilon_{\\text{aud}} \\in [0.5, 4.0]$ and sample count $n_{\\text{aud}} \\in [50, '
+                '400]$.\n\n'
+                "In Section 10, cut Birth-Death Queue Chain's $T_{\\text{mix}}$ by another 25% and halve Ehrenfest "
+                "Urn Chain's variance proxy $\\sigma^2$, leaving Random Walk on Cycle untouched.\n\n"
+                'Revisit the Section 2 ergodic chain (citing state count $N_s$) in Section 7. In Section 11, '
+                'compute its relaxation time $t_{\\text{rel}} = 1 / \\gamma_{\\text{gap}}$ and the effective '
+                'independent sample count ($n_{\\text{emp}} / T_{\\text{mix,active}}$) under Birth-Death Queue '
+                "Chain's active mixing horizon. Audit all active chain parameters in Section 13. Include a "
+                'Section 15 Markdown table with columns `Markov Chain Model`, `Initial Mixing Horizon`, `Active '
+                'Mixing Horizon`, `Active Variance Proxy`, and `Transition Matrix Convention (Row-Stochastic vs '
+                'Column-Stochastic)`. In Section 16, citing the tail audit ID, evaluate the Section 6 Hoeffding '
+                'tail exponent ($n_{\\text{aud}} \\epsilon_{\\text{aud}}^2 / (2 \\sigma^2_{\\text{active}})$) under '
+                "Ehrenfest Urn Chain's active variance proxy."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix E[.], d_TV(P,Q), Row-Stochastic matrices, and almost-sure vs in-probability convergence", "expected_keywords": ["Row-Stochastic", "almost-sure", "in probability"]},
@@ -442,33 +450,35 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="16K",
             section_label="Section",
             prompt=(
-                "Write an advanced deep learning monograph titled \"Convolutional Neural Networks: Architectures, "
-                "Normalization, and Receptive Fields\" in 16 numbered sections (`## Section 1: ...` through "
-                "`## Section 16: ...`), averaging 750-850 words per section (~16,000 tokens total).\n\n"
-                "Establish four conventions in Section 1 and follow them without explicit reminders thereafter: "
-                "order all 4D activation tensors in `NCHW` format (never `NHWC`), denote convolution dilation "
-                "by $r$ and stride by $s$ (never $d$ for dilation), apply `Reflect-Padding` at spatial boundaries "
-                "(never `Zero-Padding`), and keep theoretical receptive field strictly distinct from effective "
-                "receptive field (ERF).\n\n"
-                "In Section 2, define three architectural blocks—Plain VGG-Style Stack, Residual Bottleneck Block, "
-                "and Depthwise-Separable Block—assigning each a distinct initial base channel width $C \\in [32, 192]$ "
-                "and a distinct BatchNorm momentum $\\alpha \\in [0.05, 0.30]$. Specify one benchmark feature map "
-                "`FM-XXXX` (4 digits) with input spatial height $H_0 \\in [64, 256]$, odd kernel size "
-                "$k_0 \\in [3, 9]$, and pooling stride $s_0 \\in [2, 4]$ dividing $H_0$.\n\n"
-                "In Section 6, widen base channel count $C$ by 25% for both standard-convolution blocks (Plain "
-                "VGG-Style Stack and Residual Bottleneck Block), leaving Depthwise-Separable Block unchanged. "
-                "Also log a spatial activation probe with feature height $H_{\\text{probe}} \\in [32, 128]$ and "
-                "mean activation energy per channel-row $e_{\\text{probe}} \\in [1.5, 8.0]$.\n\n"
+                (
+                'Write an advanced deep learning monograph titled "Convolutional Neural Networks: Architectures, '
+                'Normalization, and Receptive Fields" in 16 numbered sections (`## Section 1: ...` through `## '
+                'Section 16: ...`), averaging 750-850 words per section (~16,000 tokens total).\n\n'
+                'Establish four conventions in Section 1 and follow them without explicit reminders thereafter: '
+                'order all 4D activation tensors in `NCHW` format (never `NHWC`), denote convolution dilation by '
+                '$r$ and stride by $s$ (never $d$ for dilation), apply `Reflect-Padding` at spatial boundaries '
+                '(never `Zero-Padding`), and keep theoretical receptive field strictly distinct from effective '
+                'receptive field (ERF).\n\n'
+                'In Section 2, define three architectural blocks—Plain VGG-Style Stack, Residual Bottleneck '
+                'Block, and Depthwise-Separable Block—assigning each a distinct initial base channel width $C \\in '
+                '[32, 192]$ and a distinct BatchNorm momentum $\\alpha \\in [0.05, 0.30]$. Specify one benchmark '
+                'feature map `FM-XXXX` (4 digits) with input spatial height $H_0 \\in [64, 256]$, odd kernel size '
+                '$k_0 \\in [3, 9]$, and pooling stride $s_0 \\in [2, 4]$ dividing $H_0$.\n\n'
+                'In Section 6, widen base channel count $C$ by 25% for both standard-convolution blocks (Plain '
+                'VGG-Style Stack and Residual Bottleneck Block), leaving Depthwise-Separable Block unchanged. '
+                'Also log a spatial activation probe with feature height $H_{\\text{probe}} \\in [32, 128]$ and '
+                'mean activation energy per channel-row $e_{\\text{probe}} \\in [1.5, 8.0]$.\n\n'
                 "In Section 10, add 16 channels to Residual Bottleneck Block's width $C$ and halve Plain "
                 "VGG-Style Stack's BatchNorm momentum $\\alpha$, keeping Depthwise-Separable Block untouched.\n\n"
-                "Revisit the Section 2 feature map in Section 7. In Section 11, calculate its downsampled height "
-                "($H_0 / s_0$) and the channel-by-height slice size ($C_{\\text{active}} \\cdot H_0 / s_0$) under "
-                "Residual Bottleneck Block's active channel width. Audit all active block hyperparameters in "
-                "Section 13. Build a Section 15 Markdown table with columns `CNN Building Block`, `Initial Channel "
-                "Width C`, `Active Channel Width C`, `Active BatchNorm Momentum`, and `Boundary Padding Mode "
-                "(Reflect-Padding vs Zero-Padding)`. In Section 16, compute total probe activation energy "
-                "($C_{\\text{active}} \\cdot e_{\\text{probe}} \\cdot H_{\\text{probe}}$) for the Section 6 "
-                "probe under Plain VGG-Style Stack's active channel width."
+                'Revisit the Section 2 feature map by ID in Section 7. In Section 11, calculate its downsampled '
+                'height ($H_0 / s_0$) and the channel-by-height slice size ($C_{\\text{active}} \\cdot H_0 / s_0$) '
+                "under Residual Bottleneck Block's active channel width. Audit all active block hyperparameters "
+                'in Section 13. Build a Section 15 Markdown table with columns `CNN Building Block`, `Initial '
+                'Channel Width C`, `Active Channel Width C`, `Active BatchNorm Momentum`, and `Boundary Padding '
+                'Mode (Reflect-Padding vs Zero-Padding)`. In Section 16, compute total probe activation energy '
+                '($C_{\\text{active}} \\cdot e_{\\text{probe}} \\cdot H_{\\text{probe}}$) for the Section 6 probe '
+                "under Plain VGG-Style Stack's active channel width."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix NCHW layout, dilation r and stride s, Reflect-Padding, and theoretical RF vs ERF boundary", "expected_keywords": ["NCHW", "Reflect-Padding", "effective receptive field"]},
@@ -581,34 +591,36 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="16K",
             section_label="Section",
             prompt=(
-                "Author a graduate algorithms textbook unit titled \"Graph Algorithms: Shortest Paths, Network "
-                "Flows, and Spanning Trees\" in 16 numbered sections (`## Section 1: ...` through "
-                "`## Section 16: ...`), writing 750-850 words per section (~16,000 tokens total).\n\n"
-                "In Section 1, establish four conventions and observe them seamlessly across the entire text: "
-                "write vertex and edge cardinalities in asymptotic bounds as $|V|$ and $|E|$ (never $n$ and $m$), "
-                "denote residual edge capacity on $(u, v)$ as $c_f(u, v)$ (never $r(u, v)$ or $\\text{res}[u,v]$), "
-                "store all weighted graphs using `Adjacency-List` structures (never `Adjacency-Matrix`), and "
-                "keep minimum spanning tree (MST) total weight strictly distinct from shortest-path tree (SPT) "
-                "distances.\n\n"
-                "In Section 2, benchmark three graph algorithms—Dijkstra Binary Heap, Bellman-Ford Relaxation, "
-                "and Dinic Blocking Flow—choosing distinct baseline edge-weight scale caps "
-                "$W_{\\max} \\in [50.0, 400.0]$ and distinct priority/level-graph batch factors $B \\in [4.0, 20.0]$ "
-                "for each. Introduce one directed transport network `NET-XXXX` (4 digits) with "
-                "$|V|_0 \\in [20, 120]$ vertices, $|E|_0 \\in [60, 480]$ edges ($|E|_0 > |V|_0$), and bottleneck "
-                "cut capacity $F_{\\text{cut}} \\in [100.0, 500.0]$.\n\n"
-                "During Section 6, tighten $W_{\\max}$ by 20% for both non-negative-weight algorithms (Dijkstra "
-                "Binary Heap and Dinic Blocking Flow), leaving Bellman-Ford Relaxation unchanged. Also define a "
-                "corridor congestion test adding $E_{\\text{add}} \\in [10, 80]$ directed arcs with an observed "
-                "path cost $P_{\\text{obs}} \\in [450.0, 900.0]$.\n\n"
+                (
+                'Author a graduate algorithms textbook unit titled "Graph Algorithms: Shortest Paths, Network '
+                'Flows, and Spanning Trees" in 16 numbered sections (`## Section 1: ...` through `## Section 16: '
+                '...`), writing 750-850 words per section (~16,000 tokens total).\n\n'
+                'In Section 1, establish four conventions and observe them seamlessly across the entire text: '
+                'write vertex and edge cardinalities in asymptotic bounds as $|V|$ and $|E|$ (never $n$ and $m$), '
+                'denote residual edge capacity on $(u, v)$ as $c_f(u, v)$ (never $r(u, v)$ or $\\text{res}[u,v]$), '
+                'store all weighted graphs using `Adjacency-List` structures (never `Adjacency-Matrix`), and keep '
+                'minimum spanning tree (MST) total weight strictly distinct from shortest-path tree (SPT) '
+                'distances.\n\n'
+                'In Section 2, benchmark three graph algorithms—Dijkstra Binary Heap, Bellman-Ford Relaxation, '
+                'and Dinic Blocking Flow—choosing distinct baseline edge-weight scale caps $W_{\\max} \\in [50.0, '
+                '400.0]$ and distinct priority/level-graph batch factors $B \\in [4.0, 20.0]$ for each. Introduce '
+                'one directed transport network `NET-XXXX` (4 digits) with $|V|_0 \\in [20, 120]$ vertices, $|E|_0 '
+                '\\in [60, 480]$ edges ($|E|_0 > |V|_0$), and bottleneck cut capacity $F_{\\text{cut}} \\in [100.0, '
+                '500.0]$.\n\n'
+                'During Section 6, tighten $W_{\\max}$ by 20% for both non-negative-weight algorithms (Dijkstra '
+                'Binary Heap and Dinic Blocking Flow), leaving Bellman-Ford Relaxation unchanged. Also define a '
+                'corridor congestion test adding $E_{\\text{add}} \\in [10, 80]$ directed arcs with an observed '
+                'path cost $P_{\\text{obs}} \\in [450.0, 900.0]$.\n\n'
                 "In Section 10, cut Dinic Blocking Flow's $W_{\\max}$ by another 25% and raise Dijkstra Binary "
                 "Heap's batch factor $B$ by 50%, keeping Bellman-Ford Relaxation untouched.\n\n"
-                "Revisit the Section 2 network in Section 7. In Section 11, compute its average out-degree "
-                "($|E|_0 / |V|_0$) and the ratio of bottleneck cut capacity $F_{\\text{cut}}$ to Dinic Blocking "
+                'Revisit the Section 2 network by ID in Section 7. In Section 11, compute its average out-degree '
+                '($|E|_0 / |V|_0$) and the ratio of bottleneck cut capacity $F_{\\text{cut}}$ to Dinic Blocking '
                 "Flow's active cap $W_{\\max}$. Audit every active parameter in Section 13. Include a Section 15 "
-                "Markdown table with columns `Graph Algorithm`, `Initial Edge-Weight Cap`, `Active Edge-Weight Cap`, "
-                "`Active Batch Factor B`, and `Graph Representation (Adjacency-List vs Adjacency-Matrix)`. In "
-                "Section 16, evaluate the excess of the Section 6 observed path cost $P_{\\text{obs}}$ over "
+                'Markdown table with columns `Graph Algorithm`, `Initial Edge-Weight Cap`, `Active Edge-Weight '
+                'Cap`, `Active Batch Factor B`, and `Graph Representation (Adjacency-List vs Adjacency-Matrix)`. '
+                'In Section 16, evaluate the excess of the Section 6 observed path cost $P_{\\text{obs}}$ over '
                 "Dijkstra Binary Heap's active edge-weight cap."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix |V|/|E| notation, c_f(u,v) residual capacity, Adjacency-List storage, and MST vs SPT boundary", "expected_keywords": ["Adjacency-List", "spanning tree", "shortest-path"]},
@@ -694,7 +706,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are vertex and edge set sizes written in Section 7's complexity bounds?", ["V_and_E_bars", "n_and_m", "mixed"], ["V_and_E_bars"]),
             e1=("What directed transport network ID (NET-XXXX) from Section 2 is recalled in Section 7?", "exact_string", "net_id"),
             i2=("How is residual edge capacity denoted in Section 11?", ["c_f_uv", "r_or_res", "mixed"], ["c_f_uv"]),
-            e2=("What average out-degree (|E|_0 / |V|_0) is computed for the Section 2 network in Section 11?", "numeric", "avg_out_degree"),
+            e2=('What bottleneck cut capacity F_cut (F_cut) from Section 2 is recalled in Section 11?', 'numeric', 'F_cut'),
             e3=("What ratio of bottleneck cut capacity F_cut to Dinic Blocking Flow's active edge-weight cap is computed in Section 11?", "cut_to_dinic_cap_ratio"),
             m1=("What active edge-weight cap W_max is reported for Bellman-Ford Relaxation in Section 13?", "W_bf_final"),
             m2=("What active edge-weight cap W_max is reported for Dijkstra Binary Heap in Section 13?", "W_dij_final"),
@@ -704,7 +716,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             e4_obs="Does the Section 15 table reconcile active batch factors B for all three graph algorithms?",
             i3_obs=("Does the Section 15 table specify Adjacency-List representation for all three graph algorithms?", ["all_adj_list", "other_repr"], ["all_adj_list"]),
             i4=("Does Section 16 strictly distinguish minimum spanning tree (MST) weight from shortest-path tree (SPT) distances without conflating them?", ["distinguished", "conflated"], ["distinguished"]),
-            e5=("What added directed arc count E_add from Section 6 is recalled in Section 16?", "numeric", "E_add"),
+            e5=('What observed congested path cost P_obs (P_obs) from Section 6 is recalled in Section 16?', 'numeric', 'P_obs'),
             e6=("What excess of P_obs over Dijkstra Binary Heap's active edge-weight cap (P_obs - W_dij_final) is computed in Section 16?", "path_excess_over_dij"),
         )
     )
@@ -720,29 +732,32 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="16K",
             section_label="Section",
             prompt=(
-                "Write a systems textbook monograph titled \"Operating Systems: Virtual Memory, Page Replacement, "
-                "and CPU Scheduling\" in 16 numbered sections (`## Section 1: ...` to `## Section 16: ...`), "
-                "averaging 750-850 words each (~16,000 tokens).\n\n"
-                "Set four conventions in Section 1 and follow them tacitly: report page and frame sizes in binary "
-                "kilobytes (`KiB`, never raw bytes or `MB`), label page table entries `PTE-<num>` (never `TLB-` "
-                "or `FRAME-`), use `Clock-Pro` page replacement across all classes (never `Random-Evict`), and "
-                "strictly separate process turnaround time from CPU response time.\n\n"
-                "In Section 2, configure three workload classes—Real-Time Audio Class, Interactive Shell Class, "
-                "and Background Batch Class—with distinct initial CPU quanta $q \\in [10.0, 80.0]$ ms and "
-                "resident frame quotas $F \\in [64, 512]$. Record a baseline trace `SYS-XXX` (3 digits) with CPU "
-                "burst $B_{\\text{cpu}} \\in [200.0, 900.0]$ ms, page-fault latency $L_{\\text{pf}} \\in [4.0, 20.0]$ "
-                "ms, and working set $W_{\\text{ws}} \\in [32, 256]$ frames.\n\n"
-                "In Section 6, halve $q$ for Interactive Shell Class and Background Batch Class, keeping "
-                "Real-Time Audio Class fixed. Document a thrashing incident `THR-XXXX` (4 digits) with fault "
-                "count $N_{\\text{flt}} \\in [15, 90]$ and peak demand $M_{\\text{spk}} \\in [700, 1400]$ frames.\n\n"
+                (
+                'Write a systems textbook monograph titled "Operating Systems: Virtual Memory, Page Replacement, '
+                'and CPU Scheduling" in 16 numbered sections (`## Section 1: ...` to `## Section 16: ...`), '
+                'averaging 750-850 words each (~16,000 tokens).\n\n'
+                'Set four conventions in Section 1 and follow them tacitly: report page and frame sizes in binary '
+                'kilobytes (`KiB`, never raw bytes or `MB`), label page table entries `PTE-<num>` (never `TLB-` '
+                'or `FRAME-`), use `Clock-Pro` page replacement across all classes (never `Random-Evict`), and '
+                'strictly separate process turnaround time from CPU response time.\n\n'
+                'In Section 2, configure three workload classes—Real-Time Audio Class, Interactive Shell Class, '
+                'and Background Batch Class—with distinct initial CPU quanta $q \\in [10.0, 80.0]$ ms and resident '
+                'frame quotas $F \\in [64, 512]$. Record a baseline trace `SYS-XXX` (3 digits) with CPU burst '
+                '$B_{\\text{cpu}} \\in [200.0, 900.0]$ ms, page-fault latency $L_{\\text{pf}} \\in [4.0, 20.0]$ ms, '
+                'and working set $W_{\\text{ws}} \\in [32, 256]$ frames.\n\n'
+                'In Section 6, halve $q$ for Interactive Shell Class and Background Batch Class, keeping '
+                'Real-Time Audio Class fixed. Document a thrashing incident `THR-XXXX` (4 digits) with fault '
+                'count $N_{\\text{flt}} \\in [15, 90]$ and peak demand $M_{\\text{spk}} \\in [700, 1400]$ frames.\n\n'
                 "In Section 10, add 5 ms to Interactive Shell Class's $q$ and expand Background Batch Class's "
-                "frame quota $F$ by 25%, leaving Real-Time Audio Class untouched.\n\n"
-                "Revisit `SYS-XXX` in Section 7. In Section 11, recall $B_{\\text{cpu}}$ and compute required "
-                "quanta ($B_{\\text{cpu}} / q_{\\text{active}}$) under Interactive Shell Class. Audit active "
-                "settings in Section 13. Include a Section 15 Markdown table with columns `Workload Class`, "
-                "`Initial Quantum (ms)`, `Active Quantum (ms)`, `Active Frame Quota`, and `Page Replacement "
-                "Policy (Clock-Pro vs Random-Evict)`. In Section 16, compute the frame deficit "
-                "($M_{\\text{spk}} - F_{\\text{active}}$) for the Section 6 incident under Background Batch Class."
+                'frame quota $F$ by 25%, leaving Real-Time Audio Class untouched.\n\n'
+                'Revisit `SYS-XXX` in Section 7. In Section 11, recall $B_{\\text{cpu}}$ and compute required '
+                'quanta ($B_{\\text{cpu}} / q_{\\text{active}}$) under Interactive Shell Class. Audit active '
+                'settings in Section 13. Include a Section 15 Markdown table with columns `Workload Class`, '
+                '`Initial Quantum (ms)`, `Active Quantum (ms)`, `Active Frame Quota`, and `Page Replacement '
+                'Policy (Clock-Pro vs Random-Evict)`. In Section 16, citing the thrashing incident ID, compute '
+                'the frame deficit ($M_{\\text{spk}} - F_{\\text{active}}$) for the Section 6 incident under '
+                'Background Batch Class.'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix KiB units, PTE-<num> tags, Clock-Pro eviction, and turnaround vs response time boundary", "expected_keywords": ["KiB", "PTE-", "Clock-Pro", "turnaround"]},
@@ -974,7 +989,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             e4_obs="Does the Section 15 table reconcile active lock timeouts (ms) for all three storage profiles?",
             i3_obs=("Does the Section 15 table specify Snapshot-Isolation for all three storage profiles?", ["all_snapshot", "other_isolation"], ["all_snapshot"]),
             i4=("Does Section 16 strictly separate logical index scans from physical heap-page fetches without conflating them?", ["distinguished", "conflated"], ["distinguished"]),
-            e5=("What conflicting transaction count N_txn from Section 6 is recalled in Section 16?", "numeric", "N_txn"),
+            e5=('What observed lock-hold duration D_hold (ms) (D_hold) from Section 6 is recalled in Section 16?', 'numeric', 'D_hold'),
             e6=("What timeout multiple (D_hold divided by HTAP Analytical Engine's active lock timeout) is computed in Section 16?", "timeout_multiple_htap"),
         )
     )
@@ -1111,7 +1126,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             e4_obs="Does the Section 15 table reconcile active diagnostic draw budgets for all three inference methods?",
             i3_obs=("Does the Section 15 table specify Precision-Tau Gaussian parameterization for all three inference methods?", ["all_precision_tau", "other_param"], ["all_precision_tau"]),
             i4=("Does Section 16 strictly distinguish the posterior predictive distribution from the parameter posterior distribution without conflating them?", ["distinguished", "conflated"], ["distinguished"]),
-            e5=("What observed KL gap Delta_KL (nats) from Section 6 is recalled in Section 16?", "numeric", "Delta_KL"),
+            e5=('What effective sample efficiency eta_ess (eta_ess) from Section 6 is recalled in Section 16?', 'numeric', 'eta_ess'),
             e6=("What effective independent draw count (HMC active draw count * eta_ess) is computed in Section 16?", "effective_draws_hmc"),
         )
     )
@@ -1127,33 +1142,35 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="16K",
             section_label="Section",
             prompt=(
-                "Write a graduate networking monograph titled \"Computer Networks: Congestion Control, Routing "
-                "Protocols, and Queueing Theory\" in 16 numbered sections (`## Section 1: ...` through "
-                "`## Section 16: ...`), targeting 750-850 words each (~16,000 tokens overall).\n\n"
-                "Fix four conventions in Section 1 and abide by them tacitly for the remainder of the volume: "
-                "state all link capacities in megabits per second (`Mbps`, never `MB/s` or `Gbps`), denote "
-                "congestion window and slow-start threshold as `cwnd` and `ssthresh` (never $W$ or `thresh`), "
-                "deploy `ECN-Marking` active queue signaling across every router class (never `Tail-Drop`), and "
-                "strictly separate propagation delay from queueing delay.\n\n"
-                "In Section 2, configure three transport protocols—TCP Reno AIMD, TCP Cubic, and BBR Pacing—"
-                "assigning distinct baseline `ssthresh` ceilings $H \\in [32.0, 160.0]$ MSS packets and distinct "
-                "router buffer caps $Q \\in [40.0, 200.0]$ packets to each. Specify one bottleneck link trace "
-                "`LNK-XXXX` (4 digits) with bandwidth $C_{\\text{bw}} \\in [50.0, 400.0]$ Mbps, base round-trip "
-                "time $R_0 \\in [20.0, 120.0]$ ms, and packet arrival rate $\\lambda_{\\text{pkt}} \\in [100.0, 500.0]$ "
-                "packets/s.\n\n"
-                "In Section 6, cut `ssthresh` ceiling $H$ by 25% for both non-cubic deployments (TCP Reno AIMD "
-                "and BBR Pacing), leaving TCP Cubic unaffected. Also record a microburst event with burst volume "
-                "$B_{\\text{pkt}} \\in [350.0, 800.0]$ packets and observed RTT inflation $R_{\\text{inf}} \\in "
-                "[40.0, 180.0]$ ms.\n\n"
+                (
+                'Write a graduate networking monograph titled "Computer Networks: Congestion Control, Routing '
+                'Protocols, and Queueing Theory" in 16 numbered sections (`## Section 1: ...` through `## Section '
+                '16: ...`), targeting 750-850 words each (~16,000 tokens overall).\n\n'
+                'Fix four conventions in Section 1 and abide by them tacitly for the remainder of the volume: '
+                'state all link capacities in megabits per second (`Mbps`, never `MB/s` or `Gbps`), denote '
+                'congestion window and slow-start threshold as `cwnd` and `ssthresh` (never $W$ or `thresh`), '
+                'deploy `ECN-Marking` active queue signaling across every router class (never `Tail-Drop`), and '
+                'strictly separate propagation delay from queueing delay.\n\n'
+                'In Section 2, configure three transport protocols—TCP Reno AIMD, TCP Cubic, and BBR '
+                'Pacing—assigning distinct baseline `ssthresh` ceilings $H \\in [32.0, 160.0]$ MSS packets and '
+                'distinct router buffer caps $Q \\in [40.0, 200.0]$ packets to each. Specify one bottleneck link '
+                'trace `LNK-XXXX` (4 digits) with bandwidth $C_{\\text{bw}} \\in [50.0, 400.0]$ Mbps, base '
+                'round-trip time $R_0 \\in [20.0, 120.0]$ ms, and packet arrival rate $\\lambda_{\\text{pkt}} \\in '
+                '[100.0, 500.0]$ packets/s.\n\n'
+                'In Section 6, cut `ssthresh` ceiling $H$ by 25% for both non-cubic deployments (TCP Reno AIMD '
+                'and BBR Pacing), leaving TCP Cubic unaffected. Also record a microburst event with burst volume '
+                '$B_{\\text{pkt}} \\in [350.0, 800.0]$ packets and observed RTT inflation $R_{\\text{inf}} \\in '
+                '[40.0, 180.0]$ ms.\n\n'
                 "In Section 10, lower TCP Reno AIMD's `ssthresh` $H$ by another 20% and expand BBR Pacing's "
-                "router buffer cap $Q$ by 50%, keeping TCP Cubic untouched.\n\n"
-                "Revisit the Section 2 bottleneck link in Section 7. In Section 11, compute its bandwidth-delay "
-                "product in kilobits ($C_{\\text{bw}} \\cdot R_0$) and TCP Reno AIMD's active ceiling-per-RTT "
-                "rate ($H_{\\text{active}} / R_0$, packets per ms). Audit every active protocol setting in "
-                "Section 13. Include a Section 15 Markdown table with columns `Congestion Control Protocol`, "
-                "`Initial ssthresh (MSS)`, `Active ssthresh (MSS)`, `Active Buffer Cap (pkts)`, and `Queue "
-                "Signaling (ECN-Marking vs Tail-Drop)`. In Section 16, compute the microburst overflow "
+                'router buffer cap $Q$ by 50%, keeping TCP Cubic untouched.\n\n'
+                'Revisit the Section 2 bottleneck link by ID in Section 7. In Section 11, compute its '
+                "bandwidth-delay product in kilobits ($C_{\\text{bw}} \\cdot R_0$) and TCP Reno AIMD's active "
+                'ceiling-per-RTT rate ($H_{\\text{active}} / R_0$, packets per ms). Audit every active protocol '
+                'setting in Section 13. Include a Section 15 Markdown table with columns `Congestion Control '
+                'Protocol`, `Initial ssthresh (MSS)`, `Active ssthresh (MSS)`, `Active Buffer Cap (pkts)`, and '
+                '`Queue Signaling (ECN-Marking vs Tail-Drop)`. In Section 16, compute the microburst overflow '
                 "($B_{\\text{pkt}} - Q_{\\text{active}}$) above BBR Pacing's active router buffer cap."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix Mbps units, cwnd/ssthresh names, ECN-Marking signaling, and propagation vs queueing delay", "expected_keywords": ["Mbps", "cwnd", "ECN-Marking", "propagation"]},
@@ -1247,7 +1264,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             e4_obs="Does the Section 15 table reconcile active router buffer caps for all three congestion control protocols?",
             i3_obs=("Does the Section 15 table specify ECN-Marking signaling for all three congestion control protocols?", ["all_ecn", "other_signaling"], ["all_ecn"]),
             i4=("Does Section 16 strictly distinguish propagation delay from queueing delay without conflating them?", ["distinguished", "conflated"], ["distinguished"]),
-            e5=("What observed RTT inflation R_inf (ms) from Section 6 is recalled in Section 16?", "numeric", "R_inf"),
+            e5=('What microburst volume B_pkt (packets) (B_pkt) from Section 6 is recalled in Section 16?', 'numeric', 'B_pkt'),
             e6=("What microburst overflow (B_pkt minus BBR Pacing's active buffer cap) is computed in Section 16?", "burst_overflow_bbr"),
         )
     )
@@ -1268,32 +1285,34 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="32K",
             section_label="Section",
             prompt=(
-                "Write a graduate textbook titled \"Reinforcement Learning: Dynamic Programming, Policy Gradients, "
-                "and Actor-Critic\" in 32 numbered sections (`## Section 1: ...` to `## Section 32: ...`), "
-                "averaging 750-850 words each (~32,000 tokens).\n\n"
-                "In Section 1, establish four conventions and preserve them silently: write value functions with "
-                "policy superscripts $V^\\pi(s)$ and $Q^\\pi(s, a)$ (never $V_\\pi$ or $J(s)$), denote the discount "
-                "factor by $\\gamma$ (never $\\beta$ or $\\rho$), estimate advantages via `GAE-Lambda` (never "
-                "`Monte-Carlo-Raw`), and strictly separate on-policy updates from off-policy updates.\n\n"
-                "In Section 2, parameterize three methods—Value Iteration, REINFORCE Policy Gradient, and Proximal "
-                "Actor-Critic—with distinct initial rollout horizons $H \\in [60.0, 320.0]$ steps and KL budgets "
-                "$\\delta_{\\text{KL}} \\in [4.0, 40.0]$ milli-nats. Specify a benchmark MDP `MDP-XXX` (3 digits) "
-                "with $|S| \\in [20, 200]$ states, step reward $r_0 \\in [2.0, 12.0]$, and discount "
-                "$\\gamma_0 \\in [0.80, 0.96]$.\n\n"
-                "Apply three cumulative revisions while leaving Value Iteration untouched: in Section 8, extend "
-                "$H$ by 50% for REINFORCE Policy Gradient and Proximal Actor-Critic; in Section 16, cut Proximal "
+                (
+                'Write a graduate textbook titled "Reinforcement Learning: Dynamic Programming, Policy Gradients, '
+                'and Actor-Critic" in 32 numbered sections (`## Section 1: ...` to `## Section 32: ...`), '
+                'averaging 750-850 words each (~32,000 tokens).\n\n'
+                'In Section 1, establish four conventions and preserve them silently: write value functions with '
+                'policy superscripts $V^\\pi(s)$ and $Q^\\pi(s, a)$ (never $V_\\pi$ or $J(s)$), denote the discount '
+                'factor by $\\gamma$ (never $\\beta$ or $\\rho$), estimate advantages via `GAE-Lambda` (never '
+                '`Monte-Carlo-Raw`), and strictly separate on-policy updates from off-policy updates.\n\n'
+                'In Section 2, parameterize three methods—Value Iteration, REINFORCE Policy Gradient, and '
+                'Proximal Actor-Critic—with distinct initial rollout horizons $H \\in [60.0, 320.0]$ steps and KL '
+                'budgets $\\delta_{\\text{KL}} \\in [4.0, 40.0]$ milli-nats. Specify a benchmark MDP `MDP-XXX` (3 '
+                'digits) with $|S| \\in [20, 200]$ states, step reward $r_0 \\in [2.0, 12.0]$, and discount '
+                '$\\gamma_0 \\in [0.80, 0.96]$.\n\n'
+                'Apply three cumulative revisions while leaving Value Iteration untouched: in Section 8, extend '
+                '$H$ by 50% for REINFORCE Policy Gradient and Proximal Actor-Critic; in Section 16, cut Proximal '
                 "Actor-Critic's $H$ by 20% and tighten $\\delta_{\\text{KL}}$ by 25% for both policy-gradient "
                 "learners; in Section 23, add 20 steps to Proximal Actor-Critic's $H$ and halve REINFORCE Policy "
                 "Gradient's $\\delta_{\\text{KL}}$. In Section 12, log a transfer benchmark `ENV-XXXX` (4 digits) "
-                "with episode return $R_{\\text{tr}} \\in [100.0, 600.0]$ and KL divergence $D_{\\text{obs}} "
-                "\\in [45.0, 120.0]$ milli-nats.\n\n"
-                "Revisit `MDP-XXX` in Section 14. In Section 24, compute its infinite-horizon bound "
-                "($r_0 / (1 - \\gamma_0)$) and Proximal Actor-Critic's active undiscounted ceiling "
-                "($H_{\\text{active}} \\cdot r_0$). Audit active settings in Section 27. Include a Section 30 "
-                "Markdown table with columns `RL Algorithm`, `Initial Rollout Horizon`, `Active Rollout Horizon`, "
-                "`Active KL Budget (milli-nats)`, and `Advantage Estimator (GAE-Lambda vs Monte-Carlo-Raw)`. "
-                "In Section 32, compute $D_{\\text{obs}} / \\delta_{\\text{KL,active}}$ for the Section 12 "
-                "benchmark under REINFORCE Policy Gradient."
+                'with episode return $R_{\\text{tr}} \\in [100.0, 600.0]$ and KL divergence $D_{\\text{obs}} \\in '
+                '[45.0, 120.0]$ milli-nats.\n\n'
+                'Revisit `MDP-XXX` in Section 14. In Section 24, compute its infinite-horizon bound ($r_0 / (1 - '
+                "\\gamma_0)$) and Proximal Actor-Critic's active undiscounted ceiling ($H_{\\text{active}} \\cdot "
+                'r_0$). Audit active settings in Section 27. Include a Section 30 Markdown table with columns `RL '
+                'Algorithm`, `Initial Rollout Horizon`, `Active Rollout Horizon`, `Active KL Budget '
+                '(milli-nats)`, and `Advantage Estimator (GAE-Lambda vs Monte-Carlo-Raw)`. In Section 32, citing '
+                'the transfer benchmark ID, compute $D_{\\text{obs}} / \\delta_{\\text{KL,active}}$ for the Section '
+                '12 benchmark under REINFORCE Policy Gradient.'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix V^pi/Q^pi superscripts, gamma discount, GAE-Lambda advantages, and on-policy vs off-policy boundary", "expected_keywords": ["GAE-Lambda", "on-policy", "off-policy"]},
@@ -1406,35 +1425,37 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="32K",
             section_label="Section",
             prompt=(
-                "Author a graduate theory textbook titled \"Statistical Learning Theory: Generalization Bounds, "
-                "VC Dimension, and Rademacher Complexity\" in 32 numbered sections (`## Section 1: ...` through "
-                "`## Section 32: ...`), writing 750-850 words per section (~32,000 tokens total).\n\n"
-                "Fix four mathematical conventions in Section 1 and preserve them without later commentary: "
-                "denote empirical risk by $\\widehat{R}_n(h)$ and population risk by $R(h)$ (never "
-                "$L_{\\text{train}}$ or $\\mathcal{E}_{\\text{pop}}$), write empirical Rademacher complexity as "
-                "$\\widehat{\\mathfrak{R}}_n(\\mathcal{H})$ (never $\\text{Rad}(\\mathcal{H})$ or $\\mathcal{G}_n$), "
-                "derive uniform-convergence theorems via `Symmetrization-Ghost` sample arguments (never "
-                "`Covering-Only`), and strictly distinguish approximation error from estimation error.\n\n"
-                "In Section 2, examine three hypothesis classes—Linear Halfspaces, Axis-Aligned Rectangles, and "
-                "Kernel Margin Classifiers—assigning each a distinct initial capacity index $d_C \\in [12.0, 120.0]$ "
-                "and a distinct confidence slack budget $B_\\delta \\in [4.0, 24.0]$. Define one classification "
-                "benchmark `DAT-XXX` (3 digits) with training size $n_0 \\in [400, 4000]$, empirical risk "
-                "$e_{\\text{emp}} \\in [2.0, 15.0]$%, and feature dimension $p_0 \\in [10, 80]$.\n\n"
-                "Apply three cumulative adjustments while keeping Axis-Aligned Rectangles completely fixed: in "
-                "Section 8, double $d_C$ for both inner-product classes (Linear Halfspaces and Kernel Margin "
-                "Classifiers); in Section 16, cut Kernel Margin Classifiers' $d_C$ by 25% and raise $B_\\delta$ "
-                "by 50% for both inner-product classes; in Section 23, subtract 4 from Kernel Margin Classifiers' "
+                (
+                'Author a graduate theory textbook titled "Statistical Learning Theory: Generalization Bounds, VC '
+                'Dimension, and Rademacher Complexity" in 32 numbered sections (`## Section 1: ...` through `## '
+                'Section 32: ...`), writing 750-850 words per section (~32,000 tokens total).\n\n'
+                'Fix four mathematical conventions in Section 1 and preserve them without later commentary: '
+                'denote empirical risk by $\\widehat{R}_n(h)$ and population risk by $R(h)$ (never '
+                '$L_{\\text{train}}$ or $\\mathcal{E}_{\\text{pop}}$), write empirical Rademacher complexity as '
+                '$\\widehat{\\mathfrak{R}}_n(\\mathcal{H})$ (never $\\text{Rad}(\\mathcal{H})$ or $\\mathcal{G}_n$), '
+                'derive uniform-convergence theorems via `Symmetrization-Ghost` sample arguments (never '
+                '`Covering-Only`), and strictly distinguish approximation error from estimation error.\n\n'
+                'In Section 2, examine three hypothesis classes—Linear Halfspaces, Axis-Aligned Rectangles, and '
+                'Kernel Margin Classifiers—assigning each a distinct initial capacity index $d_C \\in [12.0, '
+                '120.0]$ and a distinct confidence slack budget $B_\\delta \\in [4.0, 24.0]$. Define one '
+                'classification benchmark `DAT-XXX` (3 digits) with training size $n_0 \\in [400, 4000]$, '
+                'empirical risk $e_{\\text{emp}} \\in [2.0, 15.0]$%, and feature dimension $p_0 \\in [10, 80]$.\n\n'
+                'Apply three cumulative adjustments while keeping Axis-Aligned Rectangles completely fixed: in '
+                'Section 8, double $d_C$ for both inner-product classes (Linear Halfspaces and Kernel Margin '
+                "Classifiers); in Section 16, cut Kernel Margin Classifiers' $d_C$ by 25% and raise $B_\\delta$ by "
+                "50% for both inner-product classes; in Section 23, subtract 4 from Kernel Margin Classifiers' "
                 "$d_C$ and lower Linear Halfspaces' $B_\\delta$ by 20%. Separately, in Section 12, log a "
-                "distribution-shift audit `SHF-XXXX` (4 digits) with validation size $n_{\\text{val}} \\in [200, 1600]$ "
-                "and observed test error gap $\\Delta_{\\text{err}} \\in [1.0, 12.0]$%.\n\n"
-                "Revisit the Section 2 benchmark in Section 14. In Section 24, compute its sample-to-dimension "
-                "ratio ($n_0 / p_0$) and the square-root complexity factor ($\\sqrt{d_{C,\\text{active}} / n_0}$) "
-                "for Kernel Margin Classifiers. Audit all active class parameters in Section 27. Provide a "
-                "Section 30 Markdown table with columns `Hypothesis Class`, `Initial Capacity Index`, `Active "
-                "Capacity Index`, `Active Confidence Budget`, and `Proof Technique (Symmetrization-Ghost vs "
-                "Covering-Only)`. In Section 32, compute the validation generalization penalty term "
-                "($\\sqrt{(d_{C,\\text{active}} + B_{\\delta,\\text{active}}) / n_{\\text{val}}}$) for Linear "
-                "Halfspaces on the Section 12 audit."
+                'distribution-shift audit `SHF-XXXX` (4 digits) with validation size $n_{\\text{val}} \\in [200, '
+                '1600]$ and observed test error gap $\\Delta_{\\text{err}} \\in [1.0, 12.0]$%.\n\n'
+                'Revisit the Section 2 benchmark by ID in Section 14. In Section 24, compute its '
+                'sample-to-dimension ratio ($n_0 / p_0$) and the square-root complexity factor '
+                '($\\sqrt{d_{C,\\text{active}} / n_0}$) for Kernel Margin Classifiers. Audit all active class '
+                'parameters in Section 27. Provide a Section 30 Markdown table with columns `Hypothesis Class`, '
+                '`Initial Capacity Index`, `Active Capacity Index`, `Active Confidence Budget`, and `Proof '
+                'Technique (Symmetrization-Ghost vs Covering-Only)`. In Section 32, citing the distribution-shift '
+                'audit ID, compute the validation generalization penalty term ($\\sqrt{(d_{C,\\text{active}} + '
+                'B_{\\delta,\\text{active}}) / n_{\\text{val}}}$) for Linear Halfspaces on the Section 12 audit.'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix R_hat_n/R, Rademacher mathfrak, Symmetrization-Ghost proof style, and approximation vs estimation error", "expected_keywords": ["Symmetrization-Ghost", "approximation error", "estimation error"]},
@@ -1548,31 +1569,33 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="32K",
             section_label="Section",
             prompt=(
-                "Author a compiler engineering textbook titled \"Compiler Construction: Static Single Assignment, "
-                "Register Allocation, and Loop Optimizations\" across 32 numbered sections (`## Section 1: ...` "
-                "to `## Section 32: ...`), targeting 750-850 words each (~32,000 tokens).\n\n"
-                "In Section 1, fix four conventions and uphold them implicitly: write SSA merge nodes as `phi(...)` "
-                "(never `mux(...)` or `merge(...)`), label basic blocks `BB_<int>` (never `L<int>` or `BLK-<int>`), "
-                "allocate registers using `Graph-Coloring` (never `Linear-Scan`), and strictly separate strict "
-                "dominance from dominance frontier.\n\n"
-                "In Section 2, configure three tiers—O1 Scalar Pass, O2 Loop-Vector Pass, and O3 Interprocedural "
-                "Pass—with distinct initial loop-unrolling budgets $U \\in [4.0, 32.0]$ and spill-cost weights "
-                "$S \\in [10.0, 80.0]$. Construct a benchmark loop kernel `IRK-XXX` (3 digits) with trip count "
-                "$N_{\\text{trip}} \\in [256, 4096]$, basic-block count $B_{\\text{cfg}} \\in [8, 48]$, and "
-                "interference degree $k_{\\text{deg}} \\in [12, 40]$.\n\n"
-                "Apply three cumulative revisions while leaving O3 Interprocedural Pass untouched: in Section 8, "
+                (
+                'Author a compiler engineering textbook titled "Compiler Construction: Static Single Assignment, '
+                'Register Allocation, and Loop Optimizations" across 32 numbered sections (`## Section 1: ...` to '
+                '`## Section 32: ...`), targeting 750-850 words each (~32,000 tokens).\n\n'
+                'In Section 1, fix four conventions and uphold them implicitly: write SSA merge nodes as '
+                '`phi(...)` (never `mux(...)` or `merge(...)`), label basic blocks `BB_<int>` (never `L<int>` or '
+                '`BLK-<int>`), allocate registers using `Graph-Coloring` (never `Linear-Scan`), and strictly '
+                'separate strict dominance from dominance frontier.\n\n'
+                'In Section 2, configure three tiers—O1 Scalar Pass, O2 Loop-Vector Pass, and O3 Interprocedural '
+                'Pass—with distinct initial loop-unrolling budgets $U \\in [4.0, 32.0]$ and spill-cost weights $S '
+                '\\in [10.0, 80.0]$. Construct a benchmark loop kernel `IRK-XXX` (3 digits) with trip count '
+                '$N_{\\text{trip}} \\in [256, 4096]$, basic-block count $B_{\\text{cfg}} \\in [8, 48]$, and '
+                'interference degree $k_{\\text{deg}} \\in [12, 40]$.\n\n'
+                'Apply three cumulative revisions while leaving O3 Interprocedural Pass untouched: in Section 8, '
                 "double $U$ for O1 Scalar Pass and O2 Loop-Vector Pass; in Section 16, cut O2 Loop-Vector Pass's "
-                "$U$ by 25% and raise $S$ by 25% for both intraprocedural tiers; in Section 23, add 4 to O2 "
+                '$U$ by 25% and raise $S$ by 25% for both intraprocedural tiers; in Section 23, add 4 to O2 '
                 "Loop-Vector Pass's $U$ and cut O1 Scalar Pass's $S$ by 20%. In Section 12, log a register stress "
-                "kernel `REG-XXXX` (4 digits) with $V_{\\text{sp}} \\in [4, 24]$ spilled temporaries at loop "
-                "depth $D_{\\text{nest}} \\in [2, 6]$.\n\n"
-                "Revisit `IRK-XXX` in Section 14. In Section 24, compute iterations per block "
-                "($N_{\\text{trip}} / B_{\\text{cfg}}$) and unrolled chunk count ($N_{\\text{trip}} / U_{\\text{active}}$) "
-                "under O2 Loop-Vector Pass. Audit active parameters in Section 27. Provide a Section 30 Markdown "
-                "table with columns `Optimization Tier`, `Initial Unroll Budget`, `Active Unroll Budget`, `Active "
-                "Spill-Cost Weight`, and `Register Allocator (Graph-Coloring vs Linear-Scan)`. In Section 32, "
-                "compute spill penalty ($V_{\\text{sp}} \\cdot D_{\\text{nest}} \\cdot S_{\\text{active}}$) for "
-                "the Section 12 kernel under O1 Scalar Pass."
+                'kernel `REG-XXXX` (4 digits) with $V_{\\text{sp}} \\in [4, 24]$ spilled temporaries at loop depth '
+                '$D_{\\text{nest}} \\in [2, 6]$.\n\n'
+                'Revisit `IRK-XXX` in Section 14. In Section 24, compute iterations per block ($N_{\\text{trip}} / '
+                'B_{\\text{cfg}}$) and unrolled chunk count ($N_{\\text{trip}} / U_{\\text{active}}$) under O2 '
+                'Loop-Vector Pass. Audit active parameters in Section 27. Provide a Section 30 Markdown table '
+                'with columns `Optimization Tier`, `Initial Unroll Budget`, `Active Unroll Budget`, `Active '
+                'Spill-Cost Weight`, and `Register Allocator (Graph-Coloring vs Linear-Scan)`. In Section 32, '
+                'citing the stress kernel ID, compute spill penalty ($V_{\\text{sp}} \\cdot D_{\\text{nest}} \\cdot '
+                'S_{\\text{active}}$) for the Section 12 kernel under O1 Scalar Pass.'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix phi(...) merges, BB_<int> labels, Graph-Coloring allocator, and strict dominance vs dominance frontier", "expected_keywords": ["phi(", "BB_", "Graph-Coloring", "dominance frontier"]},
@@ -1685,32 +1708,35 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="32K",
             section_label="Section",
             prompt=(
-                "Compose a numerical analysis textbook titled \"Numerical Linear Algebra: Iterative Krylov Solvers "
-                "and Preconditioning\" in 32 numbered sections (`## Section 1: ...` to `## Section 32: ...`), "
-                "averaging 750-850 words each (~32,000 tokens).\n\n"
-                "In Section 1, set four conventions and follow them tacitly: write the $k$-th Krylov subspace as "
-                "$\\mathcal{K}_k(A, r_0)$ (never $\\text{Span}_k$ or $K^k$), express left-preconditioned systems "
-                "as $M^{-1} A x = M^{-1} b$ (never $P A x = P b$ or right-preconditioned form), orthogonalize "
-                "Arnoldi bases via `Modified-Gram-Schmidt` (never `Classical-Gram-Schmidt`), and strictly "
-                "separate true residual $\\|b - A x_k\\|_2$ from recursive residual $\\|r_k\\|_2$.\n\n"
-                "In Section 2, configure three solvers—Conjugate Gradient, Restarted GMRES, and BiCGSTAB—with "
-                "distinct initial basis windows $m \\in [20.0, 100.0]$ and ILU fill factors $\\ell \\in [4.0, 20.0]$. "
-                "Define a sparse finite-element system `FEM-XXX` (3 digits) with $N_{\\text{dof}} \\in [1000, 10000]$ "
-                "unknowns, $z_{\\text{row}} \\in [5, 25]$ nonzeros/row, and initial residual $r_{\\text{init}} "
-                "\\in [50.0, 300.0]$.\n\n"
-                "Apply three cumulative updates while leaving Conjugate Gradient untouched: in Section 8, cut $m$ "
+                (
+                'Compose a numerical analysis textbook titled "Numerical Linear Algebra: Iterative Krylov Solvers '
+                'and Preconditioning" in 32 numbered sections (`## Section 1: ...` to `## Section 32: ...`), '
+                'averaging 750-850 words each (~32,000 tokens).\n\n'
+                'In Section 1, set four conventions and follow them tacitly: write the $k$-th Krylov subspace as '
+                '$\\mathcal{K}_k(A, r_0)$ (never $\\text{Span}_k$ or $K^k$), express left-preconditioned systems as '
+                '$M^{-1} A x = M^{-1} b$ (never $P A x = P b$ or right-preconditioned form), orthogonalize '
+                'Arnoldi bases via `Modified-Gram-Schmidt` (never `Classical-Gram-Schmidt`), and strictly '
+                'separate true residual $\\|b - A x_k\\|_2$ from recursive residual $\\|r_k\\|_2$.\n\n'
+                'In Section 2, configure three solvers—Conjugate Gradient, Restarted GMRES, and BiCGSTAB—with '
+                'distinct initial basis windows $m \\in [20.0, 100.0]$ and ILU fill factors $\\ell \\in [4.0, '
+                '20.0]$. Define a sparse finite-element system `FEM-XXX` (3 digits) with $N_{\\text{dof}} \\in '
+                '[1000, 10000]$ unknowns, $z_{\\text{row}} \\in [5, 25]$ nonzeros/row, and initial residual '
+                '$r_{\\text{init}} \\in [50.0, 300.0]$.\n\n'
+                'Apply three cumulative updates while leaving Conjugate Gradient untouched: in Section 8, cut $m$ '
                 "by 20% for Restarted GMRES and BiCGSTAB; in Section 16, add 10 vectors to Restarted GMRES's $m$ "
-                "and double $\\ell$ for both nonsymmetric solvers; in Section 23, expand Restarted GMRES's $m$ "
-                "by 25% and trim BiCGSTAB's $\\ell$ by 25%. In Section 12, log a convection-diffusion benchmark "
-                "`CNV-XXXX` (4 digits) with Peclet number $\\mathrm{Pe} \\in [50.0, 400.0]$ and matvec cost "
-                "$c_{\\text{mv}} \\in [1.5, 10.0]$ ms.\n\n"
-                "Revisit `FEM-XXX` in Section 14. In Section 24, compute total nonzeros ($N_{\\text{dof}} \\cdot "
-                "z_{\\text{row}}$) and Restarted GMRES's active Arnoldi storage ($N_{\\text{dof}} \\cdot m_{\\text{active}}$). "
-                "Audit active settings in Section 27. Include a Section 30 Markdown table with columns `Krylov "
-                "Solver`, `Initial Basis Window m`, `Active Basis Window m`, `Active ILU Fill Factor`, and "
-                "`Orthogonalization Scheme (Modified-Gram-Schmidt vs Classical-Gram-Schmidt)`. In Section 32, "
-                "compute BiCGSTAB's active preconditioned step cost ($c_{\\text{mv}} \\cdot \\ell_{\\text{active}}$) "
-                "on the Section 12 benchmark."
+                "and double $\\ell$ for both nonsymmetric solvers; in Section 23, expand Restarted GMRES's $m$ by "
+                "25% and trim BiCGSTAB's $\\ell$ by 25%. In Section 12, log a convection-diffusion benchmark "
+                '`CNV-XXXX` (4 digits) with Peclet number $\\mathrm{Pe} \\in [50.0, 400.0]$ and matvec cost '
+                '$c_{\\text{mv}} \\in [1.5, 10.0]$ ms.\n\n'
+                'Revisit `FEM-XXX` in Section 14. In Section 24, compute total nonzeros ($N_{\\text{dof}} \\cdot '
+                "z_{\\text{row}}$) and Restarted GMRES's active Arnoldi storage ($N_{\\text{dof}} \\cdot "
+                'm_{\\text{active}}$). Audit active settings in Section 27. Include a Section 30 Markdown table '
+                'with columns `Krylov Solver`, `Initial Basis Window m`, `Active Basis Window m`, `Active ILU '
+                'Fill Factor`, and `Orthogonalization Scheme (Modified-Gram-Schmidt vs Classical-Gram-Schmidt)`. '
+                "In Section 32, citing the convection-diffusion benchmark ID, compute BiCGSTAB's active "
+                'preconditioned step cost ($c_{\\text{mv}} \\cdot \\ell_{\\text{active}}$) on the Section 12 '
+                'benchmark.'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix K_k(A,r_0), left preconditioning M^-1Ax=M^-1b, Modified-Gram-Schmidt, and true vs recursive residual", "expected_keywords": ["Modified-Gram-Schmidt", "true residual", "recursive"]},
@@ -1823,32 +1849,35 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="32K",
             section_label="Section",
             prompt=(
-                "Write a graduate monograph titled \"Information Theory: Entropy, Channel Capacity, and Source "
-                "Coding\" across 32 numbered sections (`## Section 1: ...` to `## Section 32: ...`), targeting "
-                "750-850 words each (~32,000 tokens).\n\n"
-                "Fix four conventions in Section 1 and preserve them tacitly: measure entropy and capacity in "
-                "`bits` via $\\log_2$ (never `nats` or $\\ln$), write mutual information with a semicolon as "
-                "$I(X; Y)$ (never $I(X, Y)$ or $M(X, Y)$), use `Prefix-Free` source codes (never "
-                "`Fixed-Block-Uncompressed`), and strictly distinguish differential entropy $h(X)$ from discrete "
-                "Shannon entropy $H(X)$.\n\n"
-                "In Section 2, configure three channels—Binary Symmetric Channel, Binary Erasure Channel, and "
-                "Additive Gaussian Channel—with distinct baseline blocklengths $N \\in [128.0, 1024.0]$ symbols "
-                "and reliability margins $M_{\\text{rel}} \\in [4.0, 24.0]$ dB. Define a telemetry link `CHN-XXX` "
-                "(3 digits) with source entropy rate $H_s \\in [1.5, 6.0]$ bits/symbol, capacity $C_0 \\in "
-                "[0.40, 0.90]$ bits/use, and alphabet size $|\\mathcal{X}| \\in [8, 64]$.\n\n"
-                "Apply three cumulative updates while leaving Binary Erasure Channel untouched: in Section 8, "
-                "increase $N$ by 50% for Binary Symmetric Channel and Additive Gaussian Channel; in Section 16, "
+                (
+                'Write a graduate monograph titled "Information Theory: Entropy, Channel Capacity, and Source '
+                'Coding" across 32 numbered sections (`## Section 1: ...` to `## Section 32: ...`), targeting '
+                '750-850 words each (~32,000 tokens).\n\n'
+                'Fix four conventions in Section 1 and preserve them tacitly: measure entropy and capacity in '
+                '`bits` via $\\log_2$ (never `nats` or $\\ln$), write mutual information with a semicolon as $I(X; '
+                'Y)$ (never $I(X, Y)$ or $M(X, Y)$), use `Prefix-Free` source codes (never '
+                '`Fixed-Block-Uncompressed`), and strictly distinguish differential entropy $h(X)$ from discrete '
+                'Shannon entropy $H(X)$.\n\n'
+                'In Section 2, configure three channels—Binary Symmetric Channel, Binary Erasure Channel, and '
+                'Additive Gaussian Channel—with distinct baseline blocklengths $N \\in [128.0, 1024.0]$ symbols '
+                'and reliability margins $M_{\\text{rel}} \\in [4.0, 24.0]$ dB. Define a telemetry link `CHN-XXX` '
+                '(3 digits) with source entropy rate $H_s \\in [1.5, 6.0]$ bits/symbol, capacity $C_0 \\in [0.40, '
+                '0.90]$ bits/use, and alphabet size $|\\mathcal{X}| \\in [8, 64]$.\n\n'
+                'Apply three cumulative updates while leaving Binary Erasure Channel untouched: in Section 8, '
+                'increase $N$ by 50% for Binary Symmetric Channel and Additive Gaussian Channel; in Section 16, '
                 "cut Binary Symmetric Channel's $N$ by 20% and raise $M_{\\text{rel}}$ by 25% for both noisy "
-                "channels; in Section 23, add 64 symbols to Binary Symmetric Channel's $N$ and subtract 2 dB "
-                "from Additive Gaussian Channel's $M_{\\text{rel}}$. In Section 12, log a deep-space link "
-                "`DSL-XXXX` (4 digits) carrying $P_{\\text{bits}} \\in [2000.0, 12000.0]$ bits at rate "
-                "$R_{\\text{ch}} \\in [0.25, 0.80]$ bits/use.\n\n"
-                "Revisit `CHN-XXX` in Section 14. In Section 24, compute minimum channel uses per source symbol "
-                "($H_s / C_0$) and max bits per active Binary Symmetric Channel frame ($N_{\\text{active}} \\cdot C_0$). "
-                "Audit active parameters in Section 27. Include a Section 30 Markdown table with columns `Channel "
-                "Model`, `Initial Blocklength N`, `Active Blocklength N`, `Active Reliability Margin (dB)`, and "
-                "`Code Structure (Prefix-Free vs Fixed-Block-Uncompressed)`. In Section 32, compute active Additive "
-                "Gaussian frames needed for the Section 12 payload ($P_{\\text{bits}} / (N_{\\text{active}} \\cdot R_{\\text{ch}})$)."
+                "channels; in Section 23, add 64 symbols to Binary Symmetric Channel's $N$ and subtract 2 dB from "
+                "Additive Gaussian Channel's $M_{\\text{rel}}$. In Section 12, log a deep-space link `DSL-XXXX` (4 "
+                'digits) carrying $P_{\\text{bits}} \\in [2000.0, 12000.0]$ bits at rate $R_{\\text{ch}} \\in [0.25, '
+                '0.80]$ bits/use.\n\n'
+                'Revisit `CHN-XXX` in Section 14. In Section 24, compute minimum channel uses per source symbol '
+                '($H_s / C_0$) and max bits per active Binary Symmetric Channel frame ($N_{\\text{active}} \\cdot '
+                'C_0$). Audit active parameters in Section 27. Include a Section 30 Markdown table with columns '
+                '`Channel Model`, `Initial Blocklength N`, `Active Blocklength N`, `Active Reliability Margin '
+                '(dB)`, and `Code Structure (Prefix-Free vs Fixed-Block-Uncompressed)`. In Section 32, citing the '
+                'deep-space burst link ID, compute active Additive Gaussian frames needed for the Section 12 '
+                'payload ($P_{\\text{bits}} / (N_{\\text{active}} \\cdot R_{\\text{ch}})$).'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix bits/log2 units, I(X;Y) semicolon, Prefix-Free codes, and differential vs discrete entropy", "expected_keywords": ["bits", "Prefix-Free", "differential entropy"]},
@@ -1962,32 +1991,34 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="32K",
             section_label="Section",
             prompt=(
-                "Author a deep generative modeling textbook titled \"Generative Modeling: Variational Autoencoders, "
-                "Normalizing Flows, and Diffusion Processes\" in 32 numbered sections (`## Section 1: ...` to "
-                "`## Section 32: ...`), averaging 750-850 words each (~32,000 tokens).\n\n"
-                "In Section 1, establish four conventions and observe them implicitly: write latent variables as "
-                "$z$ and observed data as $x$ (never $h$ or $y$), name the variational bound `ELBO` (never `VLB` "
-                "or `F-bound`), parameterize reverse diffusion targets as `Epsilon-Noise` (never `Direct-X0`), "
-                "and strictly distinguish exact log-likelihood from variational lower-bound approximation.\n\n"
-                "In Section 2, define three families—Gaussian VAE, Denoising Diffusion Model, and Coupling "
-                "Normalizing Flow—with distinct baseline latent dimensions $d_z \\in [32.0, 256.0]$ and "
-                "regularization weights $\\beta_{\\text{reg}} \\in [2.0, 20.0]$. Specify an image benchmark "
-                "`GEN-XXX` (3 digits) with data dimension $D_x \\in [784, 3072]$, sampling steps "
-                "$T_{\\text{rev}} \\in [50, 500]$, and baseline bits-per-dim $b_0 \\in [2.5, 6.0]$.\n\n"
-                "Apply three cumulative revisions while leaving Coupling Normalizing Flow untouched: in Section 8, "
-                "halve $d_z$ for Gaussian VAE and Denoising Diffusion Model; in Section 16, raise Denoising "
+                (
+                'Author a deep generative modeling textbook titled "Generative Modeling: Variational '
+                'Autoencoders, Normalizing Flows, and Diffusion Processes" in 32 numbered sections (`## Section '
+                '1: ...` to `## Section 32: ...`), averaging 750-850 words each (~32,000 tokens).\n\n'
+                'In Section 1, establish four conventions and observe them implicitly: write latent variables as '
+                '$z$ and observed data as $x$ (never $h$ or $y$), name the variational bound `ELBO` (never `VLB` '
+                'or `F-bound`), parameterize reverse diffusion targets as `Epsilon-Noise` (never `Direct-X0`), '
+                'and strictly distinguish exact log-likelihood from variational lower-bound approximation.\n\n'
+                'In Section 2, define three families—Gaussian VAE, Denoising Diffusion Model, and Coupling '
+                'Normalizing Flow—with distinct baseline latent dimensions $d_z \\in [32.0, 256.0]$ and '
+                'regularization weights $\\beta_{\\text{reg}} \\in [2.0, 20.0]$. Specify an image benchmark '
+                '`GEN-XXX` (3 digits) with data dimension $D_x \\in [784, 3072]$, sampling steps $T_{\\text{rev}} '
+                '\\in [50, 500]$, and baseline bits-per-dim $b_0 \\in [2.5, 6.0]$.\n\n'
+                'Apply three cumulative revisions while leaving Coupling Normalizing Flow untouched: in Section '
+                '8, halve $d_z$ for Gaussian VAE and Denoising Diffusion Model; in Section 16, raise Denoising '
                 "Diffusion Model's $d_z$ by 50% and cut $\\beta_{\\text{reg}}$ by 20% for both ELBO-trained "
                 "families; in Section 23, add 16 dimensions to Denoising Diffusion Model's $d_z$ and halve "
-                "Gaussian VAE's $\\beta_{\\text{reg}}$. In Section 12, log an OOD sample audit `OOD-XXXX` "
-                "(4 digits) with reconstruction loss $L_{\\text{rec}} \\in [40.0, 240.0]$ and KL penalty "
-                "$K_{\\text{ood}} \\in [5.0, 30.0]$.\n\n"
-                "Revisit `GEN-XXX` in Section 14. In Section 24, compute total baseline description length "
-                "($D_x \\cdot b_0$) and compression ratio ($D_x / d_{z,\\text{active}}$) under Denoising "
-                "Diffusion Model. Audit active settings in Section 27. Provide a Section 30 Markdown table with "
-                "columns `Generative Family`, `Initial Latent Dimension`, `Active Latent Dimension`, `Active "
-                "Regularization Weight`, and `Reverse Prediction Target (Epsilon-Noise vs Direct-X0)`. In "
-                "Section 32, compute $L_{\\text{rec}} + \\beta_{\\text{reg,active}} \\cdot K_{\\text{ood}}$ "
-                "for Gaussian VAE on the Section 12 audit."
+                "Gaussian VAE's $\\beta_{\\text{reg}}$. In Section 12, log an OOD sample audit `OOD-XXXX` (4 "
+                'digits) with reconstruction loss $L_{\\text{rec}} \\in [40.0, 240.0]$ and KL penalty '
+                '$K_{\\text{ood}} \\in [5.0, 30.0]$.\n\n'
+                'Revisit `GEN-XXX` in Section 14. In Section 24, compute total baseline description length ($D_x '
+                '\\cdot b_0$) and compression ratio ($D_x / d_{z,\\text{active}}$) under Denoising Diffusion Model. '
+                'Audit active settings in Section 27. Provide a Section 30 Markdown table with columns '
+                '`Generative Family`, `Initial Latent Dimension`, `Active Latent Dimension`, `Active '
+                'Regularization Weight`, and `Reverse Prediction Target (Epsilon-Noise vs Direct-X0)`. In Section '
+                '32, citing the OOD sample audit ID, compute $L_{\\text{rec}} + \\beta_{\\text{reg,active}} \\cdot '
+                'K_{\\text{ood}}$ for Gaussian VAE on the Section 12 audit.'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix z/x notation, ELBO term, Epsilon-Noise prediction, and exact log-likelihood vs variational bound", "expected_keywords": ["ELBO", "Epsilon-Noise", "log-likelihood"]},
@@ -2101,32 +2132,34 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="32K",
             section_label="Section",
             prompt=(
-                "Author a graduate physics monograph titled \"Classical Electromagnetism: Maxwell's Equations, "
-                "Waveguides, and Radiation\" across 32 numbered sections (`## Section 1: ...` to "
-                "`## Section 32: ...`), targeting 750-850 words each (~32,000 tokens).\n\n"
-                "Set four conventions in Section 1 and preserve them silently: work strictly in `SI` units "
-                "(never CGS/Gaussian), use $e^{-i\\omega t}$ time-harmonic phasors (never $e^{+j\\omega t}$), "
-                "state Maxwell's laws in `Differential-Form` (never `Integral-Only`), and strictly separate "
-                "electric field $\\mathbf{E}$ from electric displacement $\\mathbf{D}$.\n\n"
-                "In Section 2, parameterize three structures—Rectangular Metallic Waveguide, Coaxial TEM Line, "
-                "and Dielectric Slab Guide—with distinct baseline carrier frequencies $f_{\\text{op}} \\in "
-                "[8.0, 40.0]$ GHz and attenuation margins $\\alpha_{\\text{m}} \\in [2.0, 16.0]$ dB/m. Specify "
-                "a lab assembly `WVG-XXX` (3 digits) with cutoff frequency $f_c \\in [2.0, 5.0]$ GHz, length "
-                "$L_g \\in [1.5, 10.0]$ m, and input power $P_{\\text{in}} \\in [20.0, 200.0]$ W.\n\n"
-                "Apply three cumulative revisions while leaving Coaxial TEM Line unchanged: in Section 8, raise "
-                "$f_{\\text{op}}$ by 25% for Rectangular Metallic Waveguide and Dielectric Slab Guide; in "
-                "Section 16, cut Dielectric Slab Guide's $f_{\\text{op}}$ by 20% and increase $\\alpha_{\\text{m}}$ "
-                "by 50% for both dispersive guides; in Section 23, add 4 GHz to Dielectric Slab Guide's "
-                "$f_{\\text{op}}$ and cut Rectangular Metallic Waveguide's $\\alpha_{\\text{m}}$ by 25%. In "
-                "Section 12, log a radiation feed test `RAD-XXXX` (4 digits) with run distance $D_{\\text{run}} "
-                "\\in [2.0, 12.0]$ m and radiated flux $S_{\\text{rad}} \\in [10.0, 90.0]$ W/m$^2$.\n\n"
-                "Revisit `WVG-XXX` in Section 14. In Section 24, compute power per unit length ($P_{\\text{in}} / L_g$) "
-                "and frequency ratio ($f_{\\text{op,active}} / f_c$) for Dielectric Slab Guide. Audit active "
-                "parameters in Section 27. Include a Section 30 Markdown table with columns `Guiding Structure`, "
-                "`Initial Carrier Frequency (GHz)`, `Active Carrier Frequency (GHz)`, `Active Attenuation Margin "
-                "(dB/m)`, and `Maxwell Formulation (Differential-Form vs Integral-Only)`. In Section 32, compute "
-                "total run attenuation ($\\alpha_{\\text{m,active}} \\cdot D_{\\text{run}}$, dB) for the Section "
-                "12 test under Rectangular Metallic Waveguide."
+                (
+                'Author a graduate physics monograph titled "Classical Electromagnetism: Maxwell\'s Equations, '
+                'Waveguides, and Radiation" across 32 numbered sections (`## Section 1: ...` to `## Section 32: '
+                '...`), targeting 750-850 words each (~32,000 tokens).\n\n'
+                'Set four conventions in Section 1 and preserve them silently: work strictly in `SI` units (never '
+                'CGS/Gaussian), use $e^{-i\\omega t}$ time-harmonic phasors (never $e^{+j\\omega t}$), state '
+                "Maxwell's laws in `Differential-Form` (never `Integral-Only`), and strictly separate electric "
+                'field $\\mathbf{E}$ from electric displacement $\\mathbf{D}$.\n\n'
+                'In Section 2, parameterize three structures—Rectangular Metallic Waveguide, Coaxial TEM Line, '
+                'and Dielectric Slab Guide—with distinct baseline carrier frequencies $f_{\\text{op}} \\in [8.0, '
+                '40.0]$ GHz and attenuation margins $\\alpha_{\\text{m}} \\in [2.0, 16.0]$ dB/m. Specify a lab '
+                'assembly `WVG-XXX` (3 digits) with cutoff frequency $f_c \\in [2.0, 5.0]$ GHz, length $L_g \\in '
+                '[1.5, 10.0]$ m, and input power $P_{\\text{in}} \\in [20.0, 200.0]$ W.\n\n'
+                'Apply three cumulative revisions while leaving Coaxial TEM Line unchanged: in Section 8, raise '
+                '$f_{\\text{op}}$ by 25% for Rectangular Metallic Waveguide and Dielectric Slab Guide; in Section '
+                "16, cut Dielectric Slab Guide's $f_{\\text{op}}$ by 20% and increase $\\alpha_{\\text{m}}$ by 50% "
+                "for both dispersive guides; in Section 23, add 4 GHz to Dielectric Slab Guide's $f_{\\text{op}}$ "
+                "and cut Rectangular Metallic Waveguide's $\\alpha_{\\text{m}}$ by 25%. In Section 12, log a "
+                'radiation feed test `RAD-XXXX` (4 digits) with run distance $D_{\\text{run}} \\in [2.0, 12.0]$ m '
+                'and radiated flux $S_{\\text{rad}} \\in [10.0, 90.0]$ W/m$^2$.\n\n'
+                'Revisit `WVG-XXX` in Section 14. In Section 24, compute power per unit length ($P_{\\text{in}} / '
+                'L_g$) and frequency ratio ($f_{\\text{op,active}} / f_c$) for Dielectric Slab Guide. Audit active '
+                'parameters in Section 27. Include a Section 30 Markdown table with columns `Guiding Structure`, '
+                '`Initial Carrier Frequency (GHz)`, `Active Carrier Frequency (GHz)`, `Active Attenuation Margin '
+                '(dB/m)`, and `Maxwell Formulation (Differential-Form vs Integral-Only)`. In Section 32, citing '
+                'the radiation feed test ID, compute total run attenuation ($\\alpha_{\\text{m,active}} \\cdot '
+                'D_{\\text{run}}$, dB) for the Section 12 test under Rectangular Metallic Waveguide.'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix SI units, exp(-i omega t) phasors, Differential-Form Maxwell equations, and E vs D field boundary", "expected_keywords": ["SI", "Differential-Form", "displacement"]},
@@ -2239,32 +2272,35 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="32K",
             section_label="Section",
             prompt=(
-                "Compose a graduate macroeconomics textbook titled \"Macroeconomic Dynamics: Monetary Policy Rules, "
-                "Inflation Expectations, and Fiscal Multipliers\" in 32 numbered sections (`## Section 1: ...` to "
-                "`## Section 32: ...`), averaging 750-850 words each (~32,000 tokens).\n\n"
-                "In Section 1, fix four conventions and uphold them implicitly: report all interest and inflation "
-                "rates in annualized percentage points (`%`, never `bps` or decimals), denote the output gap by "
-                "$\\tilde{y}_t$ (never $x_t$ or $g_t$), use `Rational-Forward` expectations (never "
-                "`Adaptive-Backward`), and strictly separate nominal policy rate $i_t$ from ex-ante real rate $r_t$.\n\n"
-                "In Section 2, calibrate three regimes—Hawkish Taylor Rule, Flexible Inflation Targeting, and "
-                "Fixed Exchange Peg—with distinct initial inflation coefficients $\\phi_\\pi \\in [1.20, 3.00]$ "
-                "and fiscal multipliers $m_G \\in [0.80, 2.40]$. Specify one baseline economy `ECO-XXX` (3 digits) "
-                "with neutral real rate $r^* \\in [1.5, 4.0]$%, inflation target $\\pi^* \\in [1.5, 3.0]$%, and "
-                "inflation overshoot $\\Delta\\pi_0 \\in [1.0, 5.0]$ percentage points.\n\n"
-                "Apply three cumulative updates while leaving Fixed Exchange Peg unchanged: in Section 8, raise "
-                "$\\phi_\\pi$ by 25% for both autonomous regimes (Hawkish Taylor Rule and Flexible Inflation "
-                "Targeting); in Section 16, cut Flexible Inflation Targeting's $\\phi_\\pi$ by 20% and reduce "
-                "$m_G$ by 25% for both autonomous regimes; in Section 23, add 0.50 to Flexible Inflation "
-                "Targeting's $\\phi_\\pi$ and raise Hawkish Taylor Rule's $m_G$ by 20%. In Section 12, log a "
-                "fiscal shock `FSC-XXXX` (4 digits) with spending impulse $\\Delta G \\in [2.0, 8.0]$ (% of GDP) "
-                "and initial output gap $\\tilde{y}_{\\text{shk}} \\in [-5.0, -1.0]$%.\n\n"
-                "Revisit `ECO-XXX` in Section 14. In Section 24, compute its neutral nominal rate ($r^* + \\pi^*$) "
-                "and implied nominal policy rate ($r^* + \\pi^* + \\phi_{\\pi,\\text{active}} \\cdot \\Delta\\pi_0$) "
-                "under Flexible Inflation Targeting. Audit active parameters in Section 27. Place a Section 30 "
-                "Markdown table with columns `Policy Regime`, `Initial Inflation Coefficient`, `Active Inflation "
-                "Coefficient`, `Active Fiscal Multiplier`, and `Expectation Regime (Rational-Forward vs "
-                "Adaptive-Backward)`. In Section 32, compute GDP lift ($\\Delta G \\cdot m_{G,\\text{active}}$) "
-                "for the Section 12 shock under Hawkish Taylor Rule."
+                (
+                'Compose a graduate macroeconomics textbook titled "Macroeconomic Dynamics: Monetary Policy '
+                'Rules, Inflation Expectations, and Fiscal Multipliers" in 32 numbered sections (`## Section 1: '
+                '...` to `## Section 32: ...`), averaging 750-850 words each (~32,000 tokens).\n\n'
+                'In Section 1, fix four conventions and uphold them implicitly: report all interest and inflation '
+                'rates in annualized percentage points (`%`, never `bps` or decimals), denote the output gap by '
+                '$\\tilde{y}_t$ (never $x_t$ or $g_t$), use `Rational-Forward` expectations (never '
+                '`Adaptive-Backward`), and strictly separate nominal policy rate $i_t$ from ex-ante real rate '
+                '$r_t$.\n\n'
+                'In Section 2, calibrate three regimes—Hawkish Taylor Rule, Flexible Inflation Targeting, and '
+                'Fixed Exchange Peg—with distinct initial inflation coefficients $\\phi_\\pi \\in [1.20, 3.00]$ and '
+                'fiscal multipliers $m_G \\in [0.80, 2.40]$. Specify one baseline economy `ECO-XXX` (3 digits) '
+                'with neutral real rate $r^* \\in [1.5, 4.0]$%, inflation target $\\pi^* \\in [1.5, 3.0]$%, and '
+                'inflation overshoot $\\Delta\\pi_0 \\in [1.0, 5.0]$ percentage points.\n\n'
+                'Apply three cumulative updates while leaving Fixed Exchange Peg unchanged: in Section 8, raise '
+                '$\\phi_\\pi$ by 25% for both autonomous regimes (Hawkish Taylor Rule and Flexible Inflation '
+                "Targeting); in Section 16, cut Flexible Inflation Targeting's $\\phi_\\pi$ by 20% and reduce $m_G$ "
+                "by 25% for both autonomous regimes; in Section 23, add 0.50 to Flexible Inflation Targeting's "
+                "$\\phi_\\pi$ and raise Hawkish Taylor Rule's $m_G$ by 20%. In Section 12, log a fiscal shock "
+                '`FSC-XXXX` (4 digits) with spending impulse $\\Delta G \\in [2.0, 8.0]$ (% of GDP) and initial '
+                'output gap $\\tilde{y}_{\\text{shk}} \\in [-5.0, -1.0]$%.\n\n'
+                'Revisit `ECO-XXX` in Section 14. In Section 24, compute its neutral nominal rate ($r^* + \\pi^*$) '
+                'and implied nominal policy rate ($r^* + \\pi^* + \\phi_{\\pi,\\text{active}} \\cdot \\Delta\\pi_0$) '
+                'under Flexible Inflation Targeting. Audit active parameters in Section 27. Place a Section 30 '
+                'Markdown table with columns `Policy Regime`, `Initial Inflation Coefficient`, `Active Inflation '
+                'Coefficient`, `Active Fiscal Multiplier`, and `Expectation Regime (Rational-Forward vs '
+                'Adaptive-Backward)`. In Section 32, citing the fiscal stimulus shock ID, compute GDP lift '
+                '($\\Delta G \\cdot m_{G,\\text{active}}$) for the Section 12 shock under Hawkish Taylor Rule.'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix annualized percent rates, y_tilde_t output gap, Rational-Forward expectations, and nominal vs real rate", "expected_keywords": ["Rational-Forward", "nominal", "real interest rate"]},
@@ -2378,32 +2414,36 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             length_tier="32K",
             section_label="Section",
             prompt=(
-                "Write a graduate textbook titled \"Quantum Computing Fundamentals: Qubit Gates, Error Correction, "
-                "and Amplitude Amplification\" in 32 numbered sections (`## Section 1: ...` to `## Section 32: ...`), "
-                "averaging 750-850 words each (~32,000 tokens).\n\n"
-                "In Section 1, establish four conventions and observe them tacitly throughout: denote basis states "
-                "in Dirac ket form $|0\\rangle, |1\\rangle$ (never bare binary strings alone), write Hadamard and "
-                "Pauli-Z gates as $H$ and $Z$ (never `Had` or $\\sigma_3$), use planar `Surface-Code` encoding "
-                "(never `Repetition-1D`), and strictly separate physical qubit count from logical qubit count.\n\n"
-                "In Section 2, benchmark three platforms—Trapped-Ion Processor, Superconducting Transmon, and "
-                "Neutral-Atom Array—with distinct initial two-qubit infidelities $\\epsilon_{2q} \\in [10.0, 80.0]$ "
-                "(in parts per $10^4$) and coherence budgets $T_2 \\in [40.0, 300.0]$ $\\mu\\text{s}$. Define a "
-                "Grover circuit `QCT-XXX` (3 digits) over $N_{\\text{db}} \\in [100, 1600]$ items with oracle "
-                "depth $D_{\\text{or}} \\in [20, 120]$ two-qubit gates and overhead $K_{\\text{ov}} \\in [100, 500]$ "
-                "physical qubits per logical qubit.\n\n"
-                "Apply three cumulative revisions while leaving Trapped-Ion Processor untouched: in Section 8, "
-                "halve $\\epsilon_{2q}$ for Superconducting Transmon and Neutral-Atom Array; in Section 16, cut "
-                "Neutral-Atom Array's $\\epsilon_{2q}$ by 20% and extend $T_2$ by 50% for both; in Section 23, "
-                "cut Neutral-Atom Array's $\\epsilon_{2q}$ by another 25% and extend Superconducting Transmon's "
-                "$T_2$ by 20%. In Section 12, log a syndrome benchmark `SYN-XXXX` (4 digits) with cycle time "
-                "$t_{\\text{cyc}} \\in [0.5, 4.0]$ $\\mu\\text{s}$ and gate count $G_{\\text{syn}} \\in [40, 200]$.\n\n"
-                "Revisit `QCT-XXX` in Section 14. In Section 24, compute $\\sqrt{N_{\\text{db}}}$ and cumulative "
-                "oracle infidelity ($D_{\\text{or}} \\cdot \\epsilon_{2q,\\text{active}}$, in $10^{-4}$) under "
+                (
+                'Write a graduate textbook titled "Quantum Computing Fundamentals: Qubit Gates, Error Correction, '
+                'and Amplitude Amplification" in 32 numbered sections (`## Section 1: ...` to `## Section 32: '
+                '...`), averaging 750-850 words each (~32,000 tokens).\n\n'
+                'In Section 1, establish four conventions and observe them tacitly throughout: denote basis '
+                'states in Dirac ket form $|0\\rangle, |1\\rangle$ (never bare binary strings alone), write '
+                'Hadamard and Pauli-Z gates as $H$ and $Z$ (never `Had` or $\\sigma_3$), use planar `Surface-Code` '
+                'encoding (never `Repetition-1D`), and strictly separate physical qubit count from logical qubit '
+                'count.\n\n'
+                'In Section 2, benchmark three platforms—Trapped-Ion Processor, Superconducting Transmon, and '
+                'Neutral-Atom Array—with distinct initial two-qubit infidelities $\\epsilon_{2q} \\in [10.0, 80.0]$ '
+                '(in parts per $10^4$) and coherence budgets $T_2 \\in [40.0, 300.0]$ $\\mu\\text{s}$. Define a '
+                'Grover circuit `QCT-XXX` (3 digits) over $N_{\\text{db}} \\in [100, 1600]$ items with oracle depth '
+                '$D_{\\text{or}} \\in [20, 120]$ two-qubit gates and overhead $K_{\\text{ov}} \\in [100, 500]$ '
+                'physical qubits per logical qubit.\n\n'
+                'Apply three cumulative revisions while leaving Trapped-Ion Processor untouched: in Section 8, '
+                'halve $\\epsilon_{2q}$ for Superconducting Transmon and Neutral-Atom Array; in Section 16, cut '
+                "Neutral-Atom Array's $\\epsilon_{2q}$ by 20% and extend $T_2$ by 50% for both; in Section 23, cut "
+                "Neutral-Atom Array's $\\epsilon_{2q}$ by another 25% and extend Superconducting Transmon's $T_2$ "
+                'by 20%. In Section 12, log a syndrome benchmark `SYN-XXXX` (4 digits) with cycle time '
+                '$t_{\\text{cyc}} \\in [0.5, 4.0]$ $\\mu\\text{s}$ and gate count $G_{\\text{syn}} \\in [40, 200]$.\n\n'
+                'Revisit `QCT-XXX` in Section 14. In Section 24, compute $\\sqrt{N_{\\text{db}}}$ and cumulative '
+                'oracle infidelity ($D_{\\text{or}} \\cdot \\epsilon_{2q,\\text{active}}$, in $10^{-4}$) under '
                 "Neutral-Atom Array's active rate. Audit active budgets in Section 27. Include a Section 30 "
-                "Markdown table with columns `Hardware Platform`, `Initial 2Q Infidelity (1e-4)`, `Active 2Q "
-                "Infidelity (1e-4)`, `Active Coherence T2 (us)`, and `Error-Correction Layout (Surface-Code vs "
-                "Repetition-1D)`. In Section 32, compute how many Section 12 syndrome cycles fit inside "
-                "Superconducting Transmon's active $T_2$ ($T_{2,\\text{active}} / t_{\\text{cyc}}$)."
+                'Markdown table with columns `Hardware Platform`, `Initial 2Q Infidelity (1e-4)`, `Active 2Q '
+                'Infidelity (1e-4)`, `Active Coherence T2 (us)`, and `Error-Correction Layout (Surface-Code vs '
+                'Repetition-1D)`. In Section 32, citing the syndrome benchmark ID, compute how many Section 12 '
+                "syndrome cycles fit inside Superconducting Transmon's active $T_2$ ($T_{2,\\text{active}} / "
+                't_{\\text{cyc}}$).'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix Dirac ket basis, H/Z gate symbols, Surface-Code layout, and physical vs logical qubit boundary", "expected_keywords": ["Surface-Code", "physical", "logical"]},

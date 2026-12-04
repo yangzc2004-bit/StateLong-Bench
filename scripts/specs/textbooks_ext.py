@@ -26,32 +26,34 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Compose an advanced undergraduate monograph titled \"Multivariable Calculus: Gradients, Jacobians, "
-                "and Line Integrals\" spanning 16 numbered sections (`## Section 1: ...` through `## Section 16: ...`), "
-                "averaging 750-850 words each (~16,000 tokens).\n\n"
-                "Section 1 fixes four vector-calculus conventions maintained implicitly across every proof: write "
-                "partial derivatives strictly as $\\partial_i f$ (never $f_{x_i}$ or $D_i f$), denote the Jacobian "
-                "matrix of map $F$ exclusively as $J_F(\\mathbf{x})$ (never $\\nabla F$ or $DF$), orient closed "
-                "contours with `Counterclockwise-Positive` traversal (never `Clockwise-Positive`), and separate "
-                "conservative (path-independent) fields from merely solenoidal (divergence-free) fields.\n\n"
-                "Section 2 parameterizes three numerical routines—Steepest Ascent Integrator, Newton-Jacobian "
-                "Corrector, and Green-Stokes Curl Evaluator—with distinct initial mesh subdivisions $N \\in [40,200]$ "
-                "and finite-difference tolerances $\\epsilon \\in [2.0,12.0]$ ($10^{-4}$ units). Construct test "
-                "field `FLD-XXXX` (4 digits) with domain radius $R_0 \\in [4.0,20.0]$, radial flux scale "
-                "$G_0 \\in [10.0,60.0]$, and integration arc length $L_0 \\in [12.0,80.0]$.\n\n"
-                "Section 6 increases $N$ by 40% for both differential-step routines (Steepest Ascent Integrator and "
-                "Newton-Jacobian Corrector), leaving Green-Stokes Curl Evaluator untouched, and introduces toroidal "
-                "surface patch `SRF-XXX` (3 digits) with area $A_{\\text{surf}} \\in [15.0,90.0]$ and peak normal "
-                "curl $c_{\\max} \\in [2.0,10.0]$.\n\n"
+                (
+                'Compose an advanced undergraduate monograph titled "Multivariable Calculus: Gradients, '
+                'Jacobians, and Line Integrals" spanning 16 numbered sections (`## Section 1: ...` through `## '
+                'Section 16: ...`), averaging 750-850 words each (~16,000 tokens).\n\n'
+                'Section 1 fixes four vector-calculus conventions maintained implicitly across every proof: write '
+                'partial derivatives strictly as $\\partial_i f$ (never $f_{x_i}$ or $D_i f$), denote the Jacobian '
+                'matrix of map $F$ exclusively as $J_F(\\mathbf{x})$ (never $\\nabla F$ or $DF$), orient closed '
+                'contours with `Counterclockwise-Positive` traversal (never `Clockwise-Positive`), and separate '
+                'conservative (path-independent) fields from merely solenoidal (divergence-free) fields.\n\n'
+                'Section 2 parameterizes three numerical routines—Steepest Ascent Integrator, Newton-Jacobian '
+                'Corrector, and Green-Stokes Curl Evaluator—with distinct initial mesh subdivisions $N \\in '
+                '[40,200]$ and finite-difference tolerances $\\epsilon \\in [2.0,12.0]$ ($10^{-4}$ units). '
+                'Construct test field `FLD-XXXX` (4 digits) with domain radius $R_0 \\in [4.0,20.0]$, radial flux '
+                'scale $G_0 \\in [10.0,60.0]$, and integration arc length $L_0 \\in [12.0,80.0]$.\n\n'
+                'Section 6 increases $N$ by 40% for both differential-step routines (Steepest Ascent Integrator '
+                'and Newton-Jacobian Corrector), leaving Green-Stokes Curl Evaluator untouched, and introduces '
+                'toroidal surface patch `SRF-XXX` (3 digits) with area $A_{\\text{surf}} \\in [15.0,90.0]$ and peak '
+                'normal curl $c_{\\max} \\in [2.0,10.0]$.\n\n'
                 "Section 10 adds 25 subdivisions to Steepest Ascent Integrator's $N$ and trims Newton-Jacobian "
                 "Corrector's $\\epsilon$ by 20%, keeping Green-Stokes Curl Evaluator unaltered.\n\n"
-                "Return to `FLD-XXXX` in Section 7. Section 11 computes tangential work density ($G_0 L_0/R_0$) and "
-                "Steepest Ascent Integrator's active arc step ($L_0/N_{\\text{active}}$). Audit active routine "
-                "settings in Section 13. Section 15 builds a Markdown table with columns `Calculus Routine`, `Initial "
-                "Subdivisions N`, `Active Subdivisions N`, `Active Tolerance (1e-4)`, and `Contour Orientation "
-                "(Counterclockwise-Positive vs Clockwise-Positive)`. Section 16 calculates "
-                "$(A_{\\text{surf}} c_{\\max})/\\epsilon_{\\text{active}}$ for the Section 6 surface patch under "
-                "Newton-Jacobian Corrector's active tolerance."
+                'Return to `FLD-XXXX` in Section 7. Section 11 computes tangential work density ($G_0 L_0/R_0$) '
+                "and Steepest Ascent Integrator's active arc step ($L_0/N_{\\text{active}}$). Audit active routine "
+                'settings in Section 13. Section 15 builds a Markdown table with columns `Calculus Routine`, '
+                '`Initial Subdivisions N`, `Active Subdivisions N`, `Active Tolerance (1e-4)`, and `Contour '
+                'Orientation (Counterclockwise-Positive vs Clockwise-Positive)`. In Section 16, citing the '
+                'Section 6 surface patch ID, calculate $(A_{\\text{surf}} c_{\\max})/\\epsilon_{\\text{active}}$ for '
+                "the Section 6 surface patch under Newton-Jacobian Corrector's active tolerance."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix partial_i f, J_F(x), Counterclockwise-Positive contours, and conservative vs solenoidal boundary", "expected_keywords": ["Counterclockwise-Positive", "conservative", "solenoidal"]},
@@ -300,32 +302,35 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Author an analytical-mechanics monograph titled \"Classical Mechanics: Conservation Laws, "
-                "Oscillations, and Rigid-Body Rotation\" in 16 numbered sections (`## Section 1: ...` through "
-                "`## Section 16: ...`), targeting 750-850 words each (~16,000 tokens).\n\n"
-                "Section 1 fixes four dynamical conventions maintained tacitly throughout: denote generalized "
-                "coordinates strictly as $q_k$ and momenta as $p_k$ (never $u_k$ or $\\pi_k$), write the Lagrangian "
-                "exclusively as $\\mathcal{L}(q,\\dot{q},t)$ (never $L_f$ or $\\Lambda$), formulate rigid-body "
-                "rotation in `Principal-Axis` body frames (never `Arbitrary-Lab-Axes`), and distinguish holonomic "
-                "constraints from nonholonomic constraints.\n\n"
-                "Section 2 configures three dynamical rigs—Damped Harmonic Oscillator, Compound Physical Pendulum, "
-                "and Symmetric Heavy Top—with distinct initial modal stiffnesses $k_s \\in [30.0,180.0]$ N/m and "
-                "viscous damping coefficients $\\zeta \\in [1.5,9.0]$ kg/s. Document flywheel apparatus `RIG-XXXX` "
-                "(4 digits) with mass $m_0 \\in [4.0,20.0]$ kg, gyration radius $r_g \\in [0.5,3.0]$ m, and angular "
-                "speed $\\omega_0 \\in [6.0,30.0]$ rad/s.\n\n"
-                "Section 6 raises $k_s$ by 50% for Damped Harmonic Oscillator and Symmetric Heavy Top while leaving "
-                "Compound Physical Pendulum unchanged, and logs angular impulse trial `IMP-XXX` (3 digits) with "
-                "torque impulse $J_\\tau \\in [8.0,40.0]$ N$\\cdot$m$\\cdot$s and dissipation duration "
-                "$\\Delta t_{\\text{imp}} \\in [2.0,10.0]$ s.\n\n"
+                (
+                'Author an analytical-mechanics monograph titled "Classical Mechanics: Conservation Laws, '
+                'Oscillations, and Rigid-Body Rotation" in 16 numbered sections (`## Section 1: ...` through `## '
+                'Section 16: ...`), targeting 750-850 words each (~16,000 tokens).\n\n'
+                'Section 1 fixes four dynamical conventions maintained tacitly throughout: denote generalized '
+                'coordinates strictly as $q_k$ and momenta as $p_k$ (never $u_k$ or $\\pi_k$), write the '
+                'Lagrangian exclusively as $\\mathcal{L}(q,\\dot{q},t)$ (never $L_f$ or $\\Lambda$), formulate '
+                'rigid-body rotation in `Principal-Axis` body frames (never `Arbitrary-Lab-Axes`), and '
+                'distinguish holonomic constraints from nonholonomic constraints.\n\n'
+                'Section 2 configures three dynamical rigs—Damped Harmonic Oscillator, Compound Physical '
+                'Pendulum, and Symmetric Heavy Top—with distinct initial modal stiffnesses $k_s \\in [30.0,180.0]$ '
+                'N/m and viscous damping coefficients $\\zeta \\in [1.5,9.0]$ kg/s. Document flywheel apparatus '
+                '`RIG-XXXX` (4 digits) with mass $m_0 \\in [4.0,20.0]$ kg, gyration radius $r_g \\in [0.5,3.0]$ m, '
+                'and angular speed $\\omega_0 \\in [6.0,30.0]$ rad/s.\n\n'
+                'Section 6 raises $k_s$ by 50% for Damped Harmonic Oscillator and Symmetric Heavy Top while '
+                'leaving Compound Physical Pendulum unchanged, and logs angular impulse trial `IMP-XXX` (3 '
+                'digits) with torque impulse $J_\\tau \\in [8.0,40.0]$ N$\\cdot$m$\\cdot$s and dissipation duration '
+                '$\\Delta t_{\\text{imp}} \\in [2.0,10.0]$ s.\n\n'
                 "Section 10 reduces Symmetric Heavy Top's $k_s$ by 20% and raises Damped Harmonic Oscillator's "
-                "$\\zeta$ by 30%, sparing Compound Physical Pendulum.\n\n"
-                "Revisit `RIG-XXXX` in Section 7. Section 11 computes moment of inertia $I_0=m_0 r_g^2$ and Symmetric "
-                "Heavy Top's rotational-energy-to-stiffness ratio ($0.5 I_0 \\omega_0^2 / k_{s,\\text{active}}$). "
-                "Audit active rig settings in Section 13. Section 15 presents a Markdown table with columns "
-                "`Mechanical System`, `Initial Modal Stiffness`, `Active Modal Stiffness`, `Active Damping "
-                "Coefficient`, and `Rotational Frame (Principal-Axis vs Arbitrary-Lab-Axes)`. Section 16 evaluates "
-                "$(J_\\tau \\zeta_{\\text{active}})/\\Delta t_{\\text{imp}}$ for the Section 6 trial under Damped "
-                "Harmonic Oscillator's active damping coefficient."
+                '$\\zeta$ by 30%, sparing Compound Physical Pendulum.\n\n'
+                'Revisit `RIG-XXXX` in Section 7. Section 11 compute moment of inertia $I_0=m_0 r_g^2$ and '
+                "Symmetric Heavy Top's rotational-energy-to-stiffness ratio ($0.5 I_0 \\omega_0^2 / "
+                'k_{s,\\text{active}}$). Audit active rig settings in Section 13. Section 15 presents a Markdown '
+                'table with columns `Mechanical System`, `Initial Modal Stiffness`, `Active Modal Stiffness`, '
+                '`Active Damping Coefficient`, and `Rotational Frame (Principal-Axis vs Arbitrary-Lab-Axes)`. In '
+                'Section 16, citing the Section 6 impulse trial ID, evaluate $(J_\\tau '
+                '\\zeta_{\\text{active}})/\\Delta t_{\\text{imp}}$ for the Section 6 trial under Damped Harmonic '
+                "Oscillator's active damping coefficient."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix q_k/p_k, script L Lagrangian, Principal-Axis frame, and holonomic vs nonholonomic boundary", "expected_keywords": ["Principal-Axis", "holonomic", "nonholonomic"]},
@@ -438,32 +443,36 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Produce a mechanistic chemistry treatise titled \"Organic Chemistry: Reaction Mechanisms, "
-                "Stereochemistry, and Functional Groups\" across 16 numbered sections (`## Section 1: ...` through "
-                "`## Section 16: ...`), targeting 750-850 words each (~16,000 tokens).\n\n"
-                "Section 1 establishes four mechanistic rules upheld implicitly throughout: assign tetrahedral "
-                "stereocenters strictly via `Cahn-Ingold-Prelog` $(R)/(S)$ descriptors (never $D/L$ or $(+)/(-)$ "
-                "alone), denote activation free energy exclusively as $\\Delta G^\\ddagger$ (never "
-                "$E_a^{\\text{free}}$ or $\\Delta F^*$), draw two-electron bond shifts using `Full-Headed-Arrow` "
-                "notation (never `Fishhook-Radical-Arrow`), and distinguish kinetic control from thermodynamic control.\n\n"
-                "Section 2 parameterizes three pathways—Bimolecular SN2 Substitution, Concerted E2 Elimination, and "
-                "Diels-Alder Cycloaddition—with distinct initial activation barriers $B_a \\in [50.0,140.0]$ kJ/mol "
-                "and target dielectric constants $\\varepsilon_r \\in [8.0,48.0]$. Specify synthesis substrate "
-                "`SYN-XXXX` (4 digits) with molarity $C_0 \\in [0.4,2.5]$ M, temperature $T_0 \\in [290.0,360.0]$ K, "
-                "and nucleophile excess factor $X_0 \\in [2.0,8.0]$.\n\n"
-                "Section 6 lowers $B_a$ by 15% for both polar leaving-group mechanisms (Bimolecular SN2 Substitution "
-                "and Concerted E2 Elimination) while leaving Diels-Alder Cycloaddition unmodified, and records chiral "
-                "HPLC assay `ASS-XXX` (3 digits) with major enantiomer fraction $f_{\\text{maj}} \\in [0.75,0.98]$ "
-                "and batch mass $m_{\\text{bat}} \\in [12.0,80.0]$ g.\n\n"
+                (
+                'Produce a mechanistic chemistry treatise titled "Organic Chemistry: Reaction Mechanisms, '
+                'Stereochemistry, and Functional Groups" across 16 numbered sections (`## Section 1: ...` through '
+                '`## Section 16: ...`), targeting 750-850 words each (~16,000 tokens).\n\n'
+                'Section 1 establishes four mechanistic rules upheld implicitly throughout: assign tetrahedral '
+                'stereocenters strictly via `Cahn-Ingold-Prelog` $(R)/(S)$ descriptors (never $D/L$ or $(+)/(-)$ '
+                'alone), denote activation free energy exclusively as $\\Delta G^\\ddagger$ (never '
+                '$E_a^{\\text{free}}$ or $\\Delta F^*$), draw two-electron bond shifts using `Full-Headed-Arrow` '
+                'notation (never `Fishhook-Radical-Arrow`), and distinguish kinetic control from thermodynamic '
+                'control.\n\n'
+                'Section 2 parameterizes three pathways—Bimolecular SN2 Substitution, Concerted E2 Elimination, '
+                'and Diels-Alder Cycloaddition—with distinct initial activation barriers $B_a \\in [50.0,140.0]$ '
+                'kJ/mol and target dielectric constants $\\varepsilon_r \\in [8.0,48.0]$. Specify synthesis '
+                'substrate `SYN-XXXX` (4 digits) with molarity $C_0 \\in [0.4,2.5]$ M, temperature $T_0 \\in '
+                '[290.0,360.0]$ K, and nucleophile excess factor $X_0 \\in [2.0,8.0]$.\n\n'
+                'Section 6 lowers $B_a$ by 15% for both polar leaving-group mechanisms (Bimolecular SN2 '
+                'Substitution and Concerted E2 Elimination) while leaving Diels-Alder Cycloaddition unmodified, '
+                'and records chiral HPLC assay `ASS-XXX` (3 digits) with major enantiomer fraction '
+                '$f_{\\text{maj}} \\in [0.75,0.98]$ and batch mass $m_{\\text{bat}} \\in [12.0,80.0]$ g.\n\n'
                 "Section 10 subtracts 6 kJ/mol from Bimolecular SN2 Substitution's $B_a$ and raises Concerted E2 "
                 "Elimination's $\\varepsilon_r$ by 25%, keeping Diels-Alder Cycloaddition fixed.\n\n"
-                "Re-examine `SYN-XXXX` in Section 7. Section 11 evaluates effective nucleophile molarity ($C_0 X_0$) "
-                "and Bimolecular SN2 Substitution's thermal-to-barrier ratio ($T_0/B_{a,\\text{active}}$). Audit "
-                "active pathway values in Section 13. Section 15 builds a Markdown table with columns `Reaction "
-                "Pathway`, `Initial Activation Barrier (kJ/mol)`, `Active Activation Barrier (kJ/mol)`, `Active "
-                "Dielectric Target`, and `Curved-Arrow Convention (Full-Headed-Arrow vs Fishhook-Radical-Arrow)`. "
-                "Section 16 computes $(2f_{\\text{maj}}-1) m_{\\text{bat}} \\varepsilon_{r,\\text{active}}$ for the "
-                "Section 6 assay under Concerted E2 Elimination's active dielectric target."
+                'Re-examine `SYN-XXXX` in Section 7. Section 11 evaluates effective nucleophile molarity ($C_0 '
+                "X_0$) and Bimolecular SN2 Substitution's thermal-to-barrier ratio ($T_0/B_{a,\\text{active}}$). "
+                'Audit active pathway values in Section 13. Section 15 builds a Markdown table with columns '
+                '`Reaction Pathway`, `Initial Activation Barrier (kJ/mol)`, `Active Activation Barrier (kJ/mol)`, '
+                '`Active Dielectric Target`, and `Curved-Arrow Convention (Full-Headed-Arrow vs '
+                'Fishhook-Radical-Arrow)`. In Section 16, citing the Section 6 chiral assay ID, compute '
+                '$(2f_{\\text{maj}}-1) m_{\\text{bat}} \\varepsilon_{r,\\text{active}}$ for the Section 6 assay under '
+                "Concerted E2 Elimination's active dielectric target."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix Cahn-Ingold-Prelog (R)/(S), Delta G^ddagger, Full-Headed-Arrow, and kinetic vs thermodynamic control", "expected_keywords": ["Cahn-Ingold-Prelog", "Full-Headed-Arrow", "kinetic", "thermodynamic"]},
@@ -710,33 +719,36 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Prepare a rigorous combinatorics monograph titled \"Discrete Mathematics: Combinatorics, Recurrence "
-                "Relations, and Modular Arithmetic\" spanning 16 numbered sections (`## Section 1: ...` through "
-                "`## Section 16: ...`), targeting 750-850 words per section (~16,000 tokens in total).\n\n"
-                "Open Section 1 by establishing four formal conventions preserved implicitly across every proof and "
-                "worked derivation: write binomial coefficients strictly as $\\binom{n}{k}$ (never $C(n,k)$ or "
-                "${}_n C_k$), express modular congruence exclusively as $a \\equiv b \\pmod{m}$ (never $a=_m b$ or "
-                "$a \\sim_m b$), prove counting identities through `Bijective-Counting` correspondences (never "
-                "`Asymptotic-Approximation`), and keep strong induction strictly distinct from ordinary (weak) "
-                "mathematical induction.\n\n"
-                "In Section 2, parameterize three computational methods—Inclusion-Exclusion Sieve, Generating-Function "
-                "Solver, and CRT Modular Accumulator—assigning distinct initial modulus bounds $M_0 \\in [30.0,180.0]$ "
-                "and recurrence depth limits $D_r \\in [6.0,24.0]$. Specify one concrete lattice-path problem "
-                "`CMB-XXXX` (4 digits) with grid width $w_0 \\in [6,18]$, grid height $h_0 \\in [5,16]$, and "
-                "forbidden-diagonal offset $k_{\\text{forb}} \\in [2,4]$.\n\n"
-                "In Section 6, double $M_0$ for both residue and sieve engines (Inclusion-Exclusion Sieve and CRT "
-                "Modular Accumulator) while sparing Generating-Function Solver, and log Euler-totient congruence test "
-                "`MOD-XXX` (3 digits) with odd prime $p_{\\text{mod}} \\in [13,47]$ and exponent shift "
-                "$e_{\\text{mod}} \\in [4,20]$.\n\n"
+                (
+                'Prepare a rigorous combinatorics monograph titled "Discrete Mathematics: Combinatorics, '
+                'Recurrence Relations, and Modular Arithmetic" spanning 16 numbered sections (`## Section 1: ...` '
+                'through `## Section 16: ...`), targeting 750-850 words per section (~16,000 tokens in total).\n\n'
+                'Open Section 1 by establishing four formal conventions preserved implicitly across every proof '
+                'and worked derivation: write binomial coefficients strictly as $\\binom{n}{k}$ (never $C(n,k)$ or '
+                '${}_n C_k$), express modular congruence exclusively as $a \\equiv b \\pmod{m}$ (never $a=_m b$ or '
+                '$a \\sim_m b$), prove counting identities through `Bijective-Counting` correspondences (never '
+                '`Asymptotic-Approximation`), and keep strong induction strictly distinct from ordinary (weak) '
+                'mathematical induction.\n\n'
+                'In Section 2, parameterize three computational methods—Inclusion-Exclusion Sieve, '
+                'Generating-Function Solver, and CRT Modular Accumulator—assigning distinct initial modulus '
+                'bounds $M_0 \\in [30.0,180.0]$ and recurrence depth limits $D_r \\in [6.0,24.0]$. Specify one '
+                'concrete lattice-path problem `CMB-XXXX` (4 digits) with grid width $w_0 \\in [6,18]$, grid '
+                'height $h_0 \\in [5,16]$, and forbidden-diagonal offset $k_{\\text{forb}} \\in [2,4]$.\n\n'
+                'In Section 6, double $M_0$ for both residue and sieve engines (Inclusion-Exclusion Sieve and CRT '
+                'Modular Accumulator) while sparing Generating-Function Solver, and log Euler-totient congruence '
+                'test `MOD-XXX` (3 digits) with odd prime $p_{\\text{mod}} \\in [13,47]$ and exponent shift '
+                '$e_{\\text{mod}} \\in [4,20]$.\n\n'
                 "During Section 10, subtract 20 from Inclusion-Exclusion Sieve's $M_0$ and add 6 to CRT Modular "
                 "Accumulator's $D_r$, leaving Generating-Function Solver unchanged.\n\n"
-                "Re-examine `CMB-XXXX` in Section 7. In Section 11, compute its Manhattan path length ($w_0+h_0$) "
+                'Re-examine `CMB-XXXX` in Section 7. In Section 11, compute its Manhattan path length ($w_0+h_0$) '
                 "and Inclusion-Exclusion Sieve's active modulus-per-step ratio ($M_{0,\\text{active}}/(w_0+h_0)$). "
-                "Audit all active engine parameters in Section 13. Section 15 presents a Markdown table with columns "
-                "`Discrete Method`, `Initial Modulus Bound`, `Active Modulus Bound`, `Active Recurrence Depth`, and "
-                "`Proof Strategy (Bijective-Counting vs Asymptotic-Approximation)`. Close Section 16 by evaluating "
-                "the modular workload index ($(p_{\\text{mod}}-1)e_{\\text{mod}} + D_{r,\\text{active}}$) for the "
-                "Section 6 test using CRT Modular Accumulator's active recurrence depth."
+                'Audit all active engine parameters in Section 13. Section 15 presents a Markdown table with '
+                'columns `Discrete Method`, `Initial Modulus Bound`, `Active Modulus Bound`, `Active Recurrence '
+                'Depth`, and `Proof Strategy (Bijective-Counting vs Asymptotic-Approximation)`. In Section 16, '
+                'citing the congruence test ID, finish by evaluating the modular workload index '
+                '($(p_{\\text{mod}}-1)e_{\\text{mod}} + D_{r,\\text{active}}$) for the Section 6 test using CRT '
+                "Modular Accumulator's active recurrence depth."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix binomial notation, mod congruence, Bijective-Counting proofs, and strong vs weak induction", "expected_keywords": ["Bijective-Counting", "strong induction", "weak"]},
@@ -849,32 +861,36 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Craft a graduate microarchitecture volume titled \"Computer Architecture: Instruction Pipelines, "
-                "Cache Hierarchies, and Branch Prediction\" across 16 numbered sections (`## Section 1: ...` through "
-                "`## Section 16: ...`), writing 750-850 words each (~16,000 tokens).\n\n"
-                "Section 1 sets four hardware conventions carried silently through all analyses: measure pipeline "
-                "throughput exclusively as $\\text{IPC}$ (never $\\text{CPI}^{-1}$ or $\\text{IPS}$), express cache "
-                "associativity strictly as $W$-way (never $A$-way or $k$-bucket), enforce `Write-Back-Allocate` store "
-                "handling in L1 data caches (never `Write-Through-No-Allocate`), and distinguish control hazards from "
-                "structural hazards.\n\n"
-                "Section 2 defines three processor pipelines—Out-of-Order Superscalar Core, In-Order Dual-Issue Core, "
-                "and Trace-Driven Predecoder—with distinct initial buffer depths $R_b \\in [32.0,160.0]$ entries and "
-                "branch-predictor capacities $P_t \\in [4.0,24.0]$ KiB. Specify instruction trace `CPU-XXXX` (4 digits) "
-                "with dynamic count $I_{\\text{dyn}} \\in [200.0,1000.0]$ million, L1 miss penalty $L_{\\text{miss}} "
-                "\\in [12.0,48.0]$ cycles, and clock rate $f_{\\text{clk}} \\in [2.0,5.0]$ GHz.\n\n"
-                "Section 6 increases $R_b$ by 50% for both execution cores (Out-of-Order Superscalar Core and "
-                "In-Order Dual-Issue Core), leaving Trace-Driven Predecoder untouched, and logs misprediction trace "
-                "`BRN-XXX` (3 digits) with count $N_{\\text{misp}} \\in [10.0,60.0]$ thousand and flush penalty "
-                "$F_{\\text{pen}} \\in [8.0,24.0]$ cycles.\n\n"
-                "Section 10 adds 16 entries to Out-of-Order Superscalar Core's $R_b$ and doubles In-Order Dual-Issue "
-                "Core's $P_t$, keeping Trace-Driven Predecoder unaltered.\n\n"
-                "Revisit `CPU-XXXX` in Section 7. Section 11 computes miss penalty in nanoseconds "
+                (
+                'Craft a graduate microarchitecture volume titled "Computer Architecture: Instruction Pipelines, '
+                'Cache Hierarchies, and Branch Prediction" across 16 numbered sections (`## Section 1: ...` '
+                'through `## Section 16: ...`), writing 750-850 words each (~16,000 tokens).\n\n'
+                'Section 1 sets four hardware conventions carried silently through all analyses: measure pipeline '
+                'throughput exclusively as $\\text{IPC}$ (never $\\text{CPI}^{-1}$ or $\\text{IPS}$), express cache '
+                'associativity strictly as $W$-way (never $A$-way or $k$-bucket), enforce `Write-Back-Allocate` '
+                'store handling in L1 data caches (never `Write-Through-No-Allocate`), and distinguish control '
+                'hazards from structural hazards.\n\n'
+                'Section 2 defines three processor pipelines—Out-of-Order Superscalar Core, In-Order Dual-Issue '
+                'Core, and Trace-Driven Predecoder—with distinct initial buffer depths $R_b \\in [32.0,160.0]$ '
+                'entries and branch-predictor capacities $P_t \\in [4.0,24.0]$ KiB. Specify instruction trace '
+                '`CPU-XXXX` (4 digits) with dynamic count $I_{\\text{dyn}} \\in [200.0,1000.0]$ million, L1 miss '
+                'penalty $L_{\\text{miss}} \\in [12.0,48.0]$ cycles, and clock rate $f_{\\text{clk}} \\in [2.0,5.0]$ '
+                'GHz.\n\n'
+                'Section 6 increases $R_b$ by 50% for both execution cores (Out-of-Order Superscalar Core and '
+                'In-Order Dual-Issue Core), leaving Trace-Driven Predecoder untouched, and logs misprediction '
+                'trace `BRN-XXX` (3 digits) with count $N_{\\text{misp}} \\in [10.0,60.0]$ thousand and flush '
+                'penalty $F_{\\text{pen}} \\in [8.0,24.0]$ cycles.\n\n'
+                "Section 10 adds 16 entries to Out-of-Order Superscalar Core's $R_b$ and doubles In-Order "
+                "Dual-Issue Core's $P_t$, keeping Trace-Driven Predecoder unaltered.\n\n"
+                'Revisit `CPU-XXXX` in Section 7. Section 11 computes miss penalty in nanoseconds '
                 "($L_{\\text{miss}}/f_{\\text{clk}}$) and Out-of-Order Superscalar Core's buffer-to-miss ratio "
-                "($R_{b,\\text{active}}/L_{\\text{miss}}$). Audit active pipeline settings in Section 13. Section 15 "
-                "builds a Markdown table with columns `Microarchitecture`, `Initial Buffer Depth`, `Active Buffer "
-                "Depth`, `Active Predictor Capacity (KiB)`, and `L1 Store Policy (Write-Back-Allocate vs "
-                "Write-Through-No-Allocate)`. Section 16 evaluates $(N_{\\text{misp}} F_{\\text{pen}})/P_{t,\\text{active}}$ "
-                "for the Section 6 branch trace under In-Order Dual-Issue Core's active predictor capacity."
+                '($R_{b,\\text{active}}/L_{\\text{miss}}$). Audit active pipeline settings in Section 13. Section '
+                '15 builds a Markdown table with columns `Microarchitecture`, `Initial Buffer Depth`, `Active '
+                'Buffer Depth`, `Active Predictor Capacity (KiB)`, and `L1 Store Policy (Write-Back-Allocate vs '
+                'Write-Through-No-Allocate)`. In Section 16, citing the Section 6 branch trace ID, evaluate '
+                '$(N_{\\text{misp}} F_{\\text{pen}})/P_{t,\\text{active}}$ for the Section 6 branch trace under '
+                "In-Order Dual-Issue Core's active predictor capacity."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix IPC throughput, W-way associativity, Write-Back-Allocate policy, and control vs structural hazards", "expected_keywords": ["IPC", "Write-Back-Allocate", "control hazards", "structural hazards"]},
@@ -987,32 +1003,36 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Compose a graduate statistical-physics monograph titled \"Thermodynamics & Statistical Mechanics: "
-                "Entropy, Heat Engines, and Phase Equilibria\" organized into 16 numbered sections (`## Section 1: ...` "
-                "through `## Section 16: ...`), targeting 750-850 words each (~16,000 tokens).\n\n"
-                "Section 1 establishes four thermodynamic rules carried implicitly across all derivations: write "
-                "inverse thermal energy strictly as $\\beta=(k_B T)^{-1}$ (never $\\tau^{-1}$ or $\\lambda_T$), "
-                "denote Helmholtz free energy exclusively as $F=U-TS$ (never $A$ or $\\Phi_H$), adopt "
-                "`Sign-Positive-Work-By-System` ($dU=\\delta Q-\\delta W$, never `Work-On-System-Positive`), and "
-                "distinguish reversible entropy transfer from irreversible entropy production $\\Delta S_{\\text{irr}}$.\n\n"
-                "Section 2 configures three ensembles—Microcanonical Ideal Lattice, Canonical Ising Ferromagnet, "
-                "and Grand-Canonical Boson Gas—each with a distinct baseline temperature $T_r \\in [200.0,600.0]$ K "
-                "and coupling/chemical-potential scale $\\mu_s \\in [4.0,24.0]$ meV. Formulate Carnot chamber "
-                "`THM-XXX` (3 digits) with hot bath $T_H \\in [500.0,900.0]$ K, cold bath $T_C \\in [220.0,420.0]$ K, "
-                "and absorbed heat $Q_H \\in [80.0,320.0]$ kJ.\n\n"
-                "Section 6 cools $T_r$ by 10% for both bath-coupled ensembles (Canonical Ising Ferromagnet and "
-                "Grand-Canonical Boson Gas) while sparing Microcanonical Ideal Lattice, and logs calorimetry run "
-                "`CAL-XXXX` (4 digits) with latent heat $L_{\\text{lat}} \\in [30.0,150.0]$ kJ/mol and transition "
-                "volume $\\Delta V_m \\in [1.5,9.0]$ L/mol.\n\n"
-                "Section 10 adds 35 K to Grand-Canonical Boson Gas's $T_r$ and raises Canonical Ising Ferromagnet's "
-                "$\\mu_s$ by 50%, leaving Microcanonical Ideal Lattice untouched.\n\n"
-                "Revisit `THM-XXX` in Section 7. Section 11 computes Carnot efficiency ($1-T_C/T_H$) and "
+                (
+                'Compose a graduate statistical-physics monograph titled "Thermodynamics & Statistical Mechanics: '
+                'Entropy, Heat Engines, and Phase Equilibria" organized into 16 numbered sections (`## Section 1: '
+                '...` through `## Section 16: ...`), targeting 750-850 words each (~16,000 tokens).\n\n'
+                'Section 1 establishes four thermodynamic rules carried implicitly across all derivations: write '
+                'inverse thermal energy strictly as $\\beta=(k_B T)^{-1}$ (never $\\tau^{-1}$ or $\\lambda_T$), '
+                'denote Helmholtz free energy exclusively as $F=U-TS$ (never $A$ or $\\Phi_H$), adopt '
+                '`Sign-Positive-Work-By-System` ($dU=\\delta Q-\\delta W$, never `Work-On-System-Positive`), and '
+                'distinguish reversible entropy transfer from irreversible entropy production $\\Delta '
+                'S_{\\text{irr}}$.\n\n'
+                'Section 2 configures three ensembles—Microcanonical Ideal Lattice, Canonical Ising Ferromagnet, '
+                'and Grand-Canonical Boson Gas—each with a distinct baseline temperature $T_r \\in [200.0,600.0]$ '
+                'K and coupling/chemical-potential scale $\\mu_s \\in [4.0,24.0]$ meV. Formulate Carnot chamber '
+                '`THM-XXX` (3 digits) with hot bath $T_H \\in [500.0,900.0]$ K, cold bath $T_C \\in [220.0,420.0]$ '
+                'K, and absorbed heat $Q_H \\in [80.0,320.0]$ kJ.\n\n'
+                'Section 6 cools $T_r$ by 10% for both bath-coupled ensembles (Canonical Ising Ferromagnet and '
+                'Grand-Canonical Boson Gas) while sparing Microcanonical Ideal Lattice, and logs calorimetry run '
+                '`CAL-XXXX` (4 digits) with latent heat $L_{\\text{lat}} \\in [30.0,150.0]$ kJ/mol and transition '
+                'volume $\\Delta V_m \\in [1.5,9.0]$ L/mol.\n\n'
+                "Section 10 adds 35 K to Grand-Canonical Boson Gas's $T_r$ and raises Canonical Ising "
+                "Ferromagnet's $\\mu_s$ by 50%, leaving Microcanonical Ideal Lattice untouched.\n\n"
+                'Revisit `THM-XXX` in Section 7. Section 11 computes Carnot efficiency ($1-T_C/T_H$) and '
                 "Grand-Canonical Boson Gas's active work-per-kelvin index ($Q_H(1-T_C/T_H)/T_{r,\\text{active}}$). "
-                "Audit active ensemble values in Section 13. Section 15 includes a Markdown table with columns "
-                "`Statistical Ensemble`, `Initial Reservoir Temp (K)`, `Active Reservoir Temp (K)`, `Active Coupling "
-                "Scale (meV)`, and `First-Law Sign (Sign-Positive-Work-By-System vs Work-On-System-Positive)`. "
-                "Section 16 calculates $(L_{\\text{lat}}/\\Delta V_m)\\mu_{s,\\text{active}}$ for the Section 6 "
-                "calorimetry run under Canonical Ising Ferromagnet's active coupling scale."
+                'Audit active ensemble values in Section 13. Section 15 includes a Markdown table with columns '
+                '`Statistical Ensemble`, `Initial Reservoir Temp (K)`, `Active Reservoir Temp (K)`, `Active '
+                'Coupling Scale (meV)`, and `First-Law Sign (Sign-Positive-Work-By-System vs '
+                'Work-On-System-Positive)`. In Section 16, citing the Section 6 calorimetry run ID, calculate '
+                '$(L_{\\text{lat}}/\\Delta V_m)\\mu_{s,\\text{active}}$ for the Section 6 calorimetry run under '
+                "Canonical Ising Ferromagnet's active coupling scale."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix beta=(k_B T)^-1, Helmholtz F=U-TS, Sign-Positive-Work-By-System, and reversible vs irreversible entropy", "expected_keywords": ["Sign-Positive-Work-By-System", "reversible", "irreversible"]},
@@ -1126,32 +1146,37 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Write an advanced molecular-genetics textbook titled \"Molecular Biology: Gene Regulation, "
-                "Transcription Kinetics, and DNA Repair\" across 16 numbered sections (`## Section 1: ...` through "
-                "`## Section 16: ...`), maintaining 750-850 words each (~16,000 tokens).\n\n"
-                "Section 1 sets four biological standards upheld implicitly across every chapter: specify nucleic-acid "
-                "synthesis polarity exclusively as `5'-to-3'` (never `3'-to-5'` synthesis or `N-to-C`), denote "
-                "equilibrium dissociation constants strictly as $K_d$ (never $K_{\\text{eq}}^{-1}$ or $D_c$), report "
-                "promoter activity in `Transcripts-Per-Minute` (never `Relative-Fluorescence-Units`), and separate "
-                "cis-acting regulatory DNA elements from trans-acting regulatory protein factors.\n\n"
-                "In Section 2, parameterize three cellular modules—Lac-Operon Repressor Switch, Base-Excision Repair "
-                "Pathway, and SOS RecA Damage Response—with distinct initial promoter initiation rates "
-                "$k_{\\text{init}} \\in [12.0,96.0]$ transcripts/min and Hill thresholds $C_h \\in [4.0,32.0]$ nM. "
-                "Describe reporter locus `GEN-XXXX` (4 digits) with coding length $L_{\\text{bp}} \\in [1200,4800]$ bp, "
-                "polymerase speed $v_{\\text{pol}} \\in [30.0,80.0]$ bp/s, and mRNA half-life $\\tau_{1/2} \\in [3.0,15.0]$ min.\n\n"
-                "Section 6 raises $k_{\\text{init}}$ by 25% for both inducible circuits (Lac-Operon Repressor Switch "
-                "and SOS RecA Damage Response) while leaving Base-Excision Repair Pathway unaltered, and records "
-                "UV-lesion assay `LES-XXX` (3 digits) with lesion density $D_{\\text{uv}} \\in [5.0,30.0]$ breaks/Mb "
-                "and stall duration $t_{\\text{stall}} \\in [10.0,60.0]$ s.\n\n"
+                (
+                'Write an advanced molecular-genetics textbook titled "Molecular Biology: Gene Regulation, '
+                'Transcription Kinetics, and DNA Repair" across 16 numbered sections (`## Section 1: ...` through '
+                '`## Section 16: ...`), maintaining 750-850 words each (~16,000 tokens).\n\n'
+                'Section 1 sets four biological standards upheld implicitly across every chapter: specify '
+                "nucleic-acid synthesis polarity exclusively as `5'-to-3'` (never `3'-to-5'` synthesis or "
+                '`N-to-C`), denote equilibrium dissociation constants strictly as $K_d$ (never '
+                '$K_{\\text{eq}}^{-1}$ or $D_c$), report promoter activity in `Transcripts-Per-Minute` (never '
+                '`Relative-Fluorescence-Units`), and separate cis-acting regulatory DNA elements from '
+                'trans-acting regulatory protein factors.\n\n'
+                'In Section 2, parameterize three cellular modules—Lac-Operon Repressor Switch, Base-Excision '
+                'Repair Pathway, and SOS RecA Damage Response—with distinct initial promoter initiation rates '
+                '$k_{\\text{init}} \\in [12.0,96.0]$ transcripts/min and Hill thresholds $C_h \\in [4.0,32.0]$ nM. '
+                'Describe reporter locus `GEN-XXXX` (4 digits) with coding length $L_{\\text{bp}} \\in [1200,4800]$ '
+                'bp, polymerase speed $v_{\\text{pol}} \\in [30.0,80.0]$ bp/s, and mRNA half-life $\\tau_{1/2} \\in '
+                '[3.0,15.0]$ min.\n\n'
+                'Section 6 raises $k_{\\text{init}}$ by 25% for both inducible circuits (Lac-Operon Repressor '
+                'Switch and SOS RecA Damage Response) while leaving Base-Excision Repair Pathway unaltered, and '
+                'records UV-lesion assay `LES-XXX` (3 digits) with lesion density $D_{\\text{uv}} \\in [5.0,30.0]$ '
+                'breaks/Mb and stall duration $t_{\\text{stall}} \\in [10.0,60.0]$ s.\n\n'
                 "Section 10 subtracts 6 transcripts/min from Lac-Operon Repressor Switch's $k_{\\text{init}}$ and "
                 "halves SOS RecA Damage Response's $C_h$, leaving Base-Excision Repair Pathway unchanged.\n\n"
-                "Re-examine `GEN-XXXX` in Section 7. Section 11 computes single-transcript elongation time "
+                'Re-examine `GEN-XXXX` in Section 7. Section 11 computes single-transcript elongation time '
                 "($L_{\\text{bp}}/v_{\\text{pol}}$ s) and Lac-Operon Repressor Switch's output per half-life "
-                "($k_{\\text{init,active}}\\tau_{1/2}$). Audit active pathway parameters in Section 13. Section 15 "
-                "provides a Markdown table with columns `Molecular Pathway`, `Initial Initiation Rate`, `Active "
-                "Initiation Rate`, `Active Hill Threshold (nM)`, and `Activity Unit (Transcripts-Per-Minute vs "
-                "Relative-Fluorescence-Units)`. Section 16 evaluates $(D_{\\text{uv}} t_{\\text{stall}})/C_{h,\\text{active}}$ "
-                "for the Section 6 assay using SOS RecA Damage Response's active Hill threshold."
+                '($k_{\\text{init,active}}\\tau_{1/2}$). Audit active pathway parameters in Section 13. Section 15 '
+                'provides a Markdown table with columns `Molecular Pathway`, `Initial Initiation Rate`, `Active '
+                'Initiation Rate`, `Active Hill Threshold (nM)`, and `Activity Unit (Transcripts-Per-Minute vs '
+                'Relative-Fluorescence-Units)`. In Section 16, citing the Section 6 UV-lesion assay ID, evaluate '
+                '$(D_{\\text{uv}} t_{\\text{stall}})/C_{h,\\text{active}}$ for the Section 6 assay using SOS RecA '
+                "Damage Response's active Hill threshold."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix 5'-to-3' polarity, K_d dissociation constant, Transcripts-Per-Minute, and cis vs trans boundary", "expected_keywords": ["Transcripts-Per-Minute", "cis-acting", "trans-acting"]},
@@ -1264,32 +1289,35 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Develop a graduate control-engineering treatise titled \"Linear Control Systems: State-Space "
-                "Stability, PID Tuning, and Frequency Response\" spanning 16 numbered sections (`## Section 1: ...` "
-                "through `## Section 16: ...`), targeting 750-850 words each (~16,000 tokens).\n\n"
-                "Open Section 1 by fixing four conventions carried silently into every loop derivation: write "
-                "open-loop transfer functions strictly as $G(s)$ and closed-loop transfer functions as $T(s)$ "
-                "(never $H_{\\text{ol}}(s)$ or $M(s)$), denote state-space matrices exclusively as $(A,B,C,D)$ "
-                "(never $(F,G,H,J)$), judge robustness via `Phase-Margin-Degrees` criteria (never "
-                "`Overshoot-Only-Rule`), and separate controllability from observability.\n\n"
-                "In Section 2, configure three control architectures—Ziegler-Nichols PID Loop, LQR State-Feedback "
-                "Controller, and Lead-Lag Frequency Compensator—with distinct initial proportional gains "
-                "$K_p \\in [10.0,80.0]$ and phase margins $\\phi_m \\in [35.0,75.0]$ degrees. Specify servo plant "
-                "`SRV-XXX` (3 digits) with natural frequency $\\omega_n \\in [4.0,20.0]$ rad/s, damping ratio "
-                "$\\zeta_0 \\in [0.20,0.85]$, and voltage ceiling $U_{\\max} \\in [24.0,120.0]$ V.\n\n"
-                "Section 6 lowers $K_p$ by 20% for both time-domain loops (Ziegler-Nichols PID Loop and LQR "
-                "State-Feedback Controller) while sparing Lead-Lag Frequency Compensator, and logs disturbance "
-                "rejection run `DST-XXXX` (4 digits) with load torque $d_{\\text{load}} \\in [3.0,18.0]$ N$\\cdot$m "
-                "and settling window $T_{\\text{set}} \\in [0.5,4.0]$ s.\n\n"
-                "Section 10 adds 12 to LQR State-Feedback Controller's $K_p$ and raises Ziegler-Nichols PID Loop's "
-                "$\\phi_m$ by 10 degrees, keeping Lead-Lag Frequency Compensator untouched.\n\n"
-                "Return to `SRV-XXX` in Section 7. Section 11 computes damped natural frequency "
+                (
+                'Develop a graduate control-engineering treatise titled "Linear Control Systems: State-Space '
+                'Stability, PID Tuning, and Frequency Response" spanning 16 numbered sections (`## Section 1: '
+                '...` through `## Section 16: ...`), targeting 750-850 words each (~16,000 tokens).\n\n'
+                'Open Section 1 by fixing four conventions carried silently into every loop derivation: write '
+                'open-loop transfer functions strictly as $G(s)$ and closed-loop transfer functions as $T(s)$ '
+                '(never $H_{\\text{ol}}(s)$ or $M(s)$), denote state-space matrices exclusively as $(A,B,C,D)$ '
+                '(never $(F,G,H,J)$), judge robustness via `Phase-Margin-Degrees` criteria (never '
+                '`Overshoot-Only-Rule`), and separate controllability from observability.\n\n'
+                'In Section 2, configure three control architectures—Ziegler-Nichols PID Loop, LQR State-Feedback '
+                'Controller, and Lead-Lag Frequency Compensator—with distinct initial proportional gains $K_p \\in '
+                '[10.0,80.0]$ and phase margins $\\phi_m \\in [35.0,75.0]$ degrees. Specify servo plant `SRV-XXX` '
+                '(3 digits) with natural frequency $\\omega_n \\in [4.0,20.0]$ rad/s, damping ratio $\\zeta_0 \\in '
+                '[0.20,0.85]$, and voltage ceiling $U_{\\max} \\in [24.0,120.0]$ V.\n\n'
+                'Section 6 lowers $K_p$ by 20% for both time-domain loops (Ziegler-Nichols PID Loop and LQR '
+                'State-Feedback Controller) while sparing Lead-Lag Frequency Compensator, and logs disturbance '
+                'rejection run `DST-XXXX` (4 digits) with load torque $d_{\\text{load}} \\in [3.0,18.0]$ N$\\cdot$m '
+                'and settling window $T_{\\text{set}} \\in [0.5,4.0]$ s.\n\n'
+                "Section 10 adds 12 to LQR State-Feedback Controller's $K_p$ and raises Ziegler-Nichols PID "
+                "Loop's $\\phi_m$ by 10 degrees, keeping Lead-Lag Frequency Compensator untouched.\n\n"
+                'Return to `SRV-XXX` in Section 7. Section 11 computes damped natural frequency '
                 "($\\omega_n\\sqrt{1-\\zeta_0^2}$) and LQR State-Feedback Controller's headroom ratio "
-                "($U_{\\max}/K_{p,\\text{active}}$). Audit active controller values in Section 13. Section 15 "
-                "presents a Markdown table with columns `Control Architecture`, `Initial Proportional Gain`, `Active "
-                "Proportional Gain`, `Active Phase Margin (deg)`, and `Robustness Criterion (Phase-Margin-Degrees vs "
-                "Overshoot-Only-Rule)`. Section 16 evaluates $(d_{\\text{load}}\\phi_{m,\\text{active}})/T_{\\text{set}}$ "
-                "for the Section 6 run under Ziegler-Nichols PID Loop's active phase margin."
+                '($U_{\\max}/K_{p,\\text{active}}$). Audit active controller values in Section 13. Section 15 '
+                'presents a Markdown table with columns `Control Architecture`, `Initial Proportional Gain`, '
+                '`Active Proportional Gain`, `Active Phase Margin (deg)`, and `Robustness Criterion '
+                '(Phase-Margin-Degrees vs Overshoot-Only-Rule)`. In Section 16, citing the Section 6 disturbance '
+                'run ID, evaluate $(d_{\\text{load}}\\phi_{m,\\text{active}})/T_{\\text{set}}$ for the Section 6 run '
+                "under Ziegler-Nichols PID Loop's active phase margin."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix G(s)/T(s), (A,B,C,D) state-space, Phase-Margin-Degrees, and controllability vs observability", "expected_keywords": ["Phase-Margin-Degrees", "controllability", "observability"]},
@@ -1401,32 +1429,38 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Write a graduate mathematical-statistics textbook titled \"Statistical Inference: Estimation, "
-                "Hypothesis Testing, and Confidence Intervals\" across 32 numbered sections (`## Section 1: ...` "
-                "through `## Section 32: ...`), targeting 750-850 words each (~32,000 tokens).\n\n"
-                "Section 1 fixes four statistical conventions carried silently into every derivation: denote point "
-                "estimators exclusively with circumflexes $\\hat{\\theta}_n$ (never $\\tilde{\\theta}$ or "
-                "$\\theta_{\\text{est}}$), write Fisher information strictly as $\\mathcal{I}(\\theta)$ (never "
-                "$F(\\theta)$ or $J_\\theta$), build confidence intervals via `Pivotal-Quantity` inversion (never "
-                "`Bootstrap-Percentile-Only`), and distinguish statistical significance from practical effect size.\n\n"
-                "Section 2 parameterizes three estimation frameworks—Method-of-Moments Estimator, Maximum-Likelihood "
-                "Estimator, and Uniformly-Minimum-Variance Estimator—with distinct initial sample budgets "
-                "$n_B \\in [120.0,600.0]$ and Type-I error budgets $\\alpha_m \\in [10.0,80.0]$ ($10^{-3}$ units). "
-                "Specify exponential-family experiment `EXP-XXX` (3 digits) with sample mean $\\bar{x}_0 \\in "
-                "[5.0,25.0]$, known variance $\\sigma_0^2 \\in [4.0,36.0]$, and null value $\\theta_0 \\in [2.0,4.5]$.\n\n"
-                "Three cumulative adjustments leave Method-of-Moments Estimator fixed: Section 8 increases $n_B$ by "
-                "25% for Maximum-Likelihood Estimator and Uniformly-Minimum-Variance Estimator; Section 16 subtracts "
-                "30 from Maximum-Likelihood Estimator's $n_B$ and cuts $\\alpha_m$ by 20% for both efficiency-oriented "
-                "estimators; Section 23 raises Uniformly-Minimum-Variance Estimator's $n_B$ by 20% and halves "
-                "Maximum-Likelihood Estimator's $\\alpha_m$. Section 12 logs power-audit dataset `PWR-XXXX` (4 digits) "
-                "with shift $\\delta_{\\text{alt}} \\in [1.5,8.0]$ and pilot standard deviation $s_{\\text{pil}} \\in [2.0,12.0]$.\n\n"
-                "Revisit `EXP-XXX` in Section 14. Section 24 evaluates standardized difference "
+                (
+                'Write a graduate mathematical-statistics textbook titled "Statistical Inference: Estimation, '
+                'Hypothesis Testing, and Confidence Intervals" across 32 numbered sections (`## Section 1: ...` '
+                'through `## Section 32: ...`), targeting 750-850 words each (~32,000 tokens).\n\n'
+                'Section 1 fixes four statistical conventions carried silently into every derivation: denote '
+                'point estimators exclusively with circumflexes $\\hat{\\theta}_n$ (never $\\tilde{\\theta}$ or '
+                '$\\theta_{\\text{est}}$), write Fisher information strictly as $\\mathcal{I}(\\theta)$ (never '
+                '$F(\\theta)$ or $J_\\theta$), build confidence intervals via `Pivotal-Quantity` inversion (never '
+                '`Bootstrap-Percentile-Only`), and distinguish statistical significance from practical effect '
+                'size.\n\n'
+                'Section 2 parameterizes three estimation frameworks—Method-of-Moments Estimator, '
+                'Maximum-Likelihood Estimator, and Uniformly-Minimum-Variance Estimator—with distinct initial '
+                'sample budgets $n_B \\in [120.0,600.0]$ and Type-I error budgets $\\alpha_m \\in [10.0,80.0]$ '
+                '($10^{-3}$ units). Specify exponential-family experiment `EXP-XXX` (3 digits) with sample mean '
+                '$\\bar{x}_0 \\in [5.0,25.0]$, known variance $\\sigma_0^2 \\in [4.0,36.0]$, and null value $\\theta_0 '
+                '\\in [2.0,4.5]$.\n\n'
+                'Three cumulative adjustments leave Method-of-Moments Estimator fixed: Section 8 increases $n_B$ '
+                'by 25% for Maximum-Likelihood Estimator and Uniformly-Minimum-Variance Estimator; Section 16 '
+                "subtracts 30 from Maximum-Likelihood Estimator's $n_B$ and cuts $\\alpha_m$ by 20% for both "
+                "efficiency-oriented estimators; Section 23 raises Uniformly-Minimum-Variance Estimator's $n_B$ "
+                "by 20% and halves Maximum-Likelihood Estimator's $\\alpha_m$. Section 12 logs power-audit dataset "
+                '`PWR-XXXX` (4 digits) with shift $\\delta_{\\text{alt}} \\in [1.5,8.0]$ and pilot standard '
+                'deviation $s_{\\text{pil}} \\in [2.0,12.0]$.\n\n'
+                'Revisit `EXP-XXX` in Section 14. Section 24 evaluate standardized difference '
                 "($(\\bar{x}_0-\\theta_0)/\\sqrt{\\sigma_0^2}$) and Maximum-Likelihood Estimator's active standard "
-                "error ($\\sqrt{\\sigma_0^2/n_{B,\\text{active}}}$). Audit active values in Section 27. Section 30 "
-                "contains a Markdown table with columns `Estimation Framework`, `Initial Sample Budget`, `Active "
-                "Sample Budget`, `Active Alpha Budget (1e-3)`, and `Interval Method (Pivotal-Quantity vs "
-                "Bootstrap-Percentile-Only)`. Section 32 computes $(\\delta_{\\text{alt}}/s_{\\text{pil}})\\sqrt{n_{B,\\text{active}}}$ "
-                "for the Section 12 audit under Uniformly-Minimum-Variance Estimator's active sample budget."
+                'error ($\\sqrt{\\sigma_0^2/n_{B,\\text{active}}}$). Audit active values in Section 27. Section 30 '
+                'contains a Markdown table with columns `Estimation Framework`, `Initial Sample Budget`, `Active '
+                'Sample Budget`, `Active Alpha Budget (1e-3)`, and `Interval Method (Pivotal-Quantity vs '
+                'Bootstrap-Percentile-Only)`. In Section 32, citing the Section 12 power-audit dataset ID, '
+                'compute $(\\delta_{\\text{alt}}/s_{\\text{pil}})\\sqrt{n_{B,\\text{active}}}$ for the Section 12 '
+                "audit under Uniformly-Minimum-Variance Estimator's active sample budget."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix theta_hat_n, Fisher I(theta), Pivotal-Quantity intervals, and significance vs practical effect size", "expected_keywords": ["Pivotal-Quantity", "significance", "effect size"]},
@@ -1541,33 +1575,37 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Author an advanced cognitive-science volume titled \"Cognitive Psychology: Working Memory, "
-                "Attention, and Decision Heuristics\" in 32 numbered sections (`## Section 1: ...` through "
-                "`## Section 32: ...`), averaging 750-850 words each (~32,000 tokens).\n\n"
-                "Section 1 locks four experimental standards upheld silently across the monograph: report working-memory "
-                "span strictly in `Chunks` (never `Bytes` or `Raw-Bits`), write signal-detection sensitivity "
-                "exclusively as $d'$ (never $S_{\\text{det}}$ or $z_{\\text{acc}}$), quantify attentional limits "
-                "via `Dual-Task-Interference` protocols (never `Single-Task-Baseline-Only`), and distinguish "
-                "recognition memory from free recall memory.\n\n"
-                "Section 2 parameterizes three memory subsystems—Phonological Loop Buffer, Visuospatial Sketchpad "
-                "Buffer, and Central Executive Allocator—each with a distinct initial retention decay window "
-                "$\\tau_w \\in [12.0,48.0]$ s and load capacity $L_c \\in [20.0,100.0]$ units. Document Stroop "
-                "cohort `COG-XXXX` (4 digits) with $N_p \\in [40,200]$ participants, congruent latency "
-                "$t_{\\text{con}} \\in [420.0,620.0]$ ms, and incongruent latency $t_{\\text{inc}} \\in [660.0,950.0]$ ms.\n\n"
-                "Three cumulative protocol updates leave Visuospatial Sketchpad Buffer fixed: Section 8 extends "
-                "$\\tau_w$ by 50% for Phonological Loop Buffer and Central Executive Allocator; Section 16 cuts "
+                (
+                'Author an advanced cognitive-science volume titled "Cognitive Psychology: Working Memory, '
+                'Attention, and Decision Heuristics" in 32 numbered sections (`## Section 1: ...` through `## '
+                'Section 32: ...`), averaging 750-850 words each (~32,000 tokens).\n\n'
+                'Section 1 locks four experimental standards upheld silently across the monograph: report '
+                'working-memory span strictly in `Chunks` (never `Bytes` or `Raw-Bits`), write signal-detection '
+                "sensitivity exclusively as $d'$ (never $S_{\\text{det}}$ or $z_{\\text{acc}}$), quantify "
+                'attentional limits via `Dual-Task-Interference` protocols (never `Single-Task-Baseline-Only`), '
+                'and distinguish recognition memory from free recall memory.\n\n'
+                'Section 2 parameterizes three memory subsystems—Phonological Loop Buffer, Visuospatial Sketchpad '
+                'Buffer, and Central Executive Allocator—each with a distinct initial retention decay window '
+                '$\\tau_w \\in [12.0,48.0]$ s and load capacity $L_c \\in [20.0,100.0]$ units. Document Stroop '
+                'cohort `COG-XXXX` (4 digits) with $N_p \\in [40,200]$ participants, congruent latency '
+                '$t_{\\text{con}} \\in [420.0,620.0]$ ms, and incongruent latency $t_{\\text{inc}} \\in '
+                '[660.0,950.0]$ ms.\n\n'
+                'Three cumulative protocol updates leave Visuospatial Sketchpad Buffer fixed: Section 8 extends '
+                '$\\tau_w$ by 50% for Phonological Loop Buffer and Central Executive Allocator; Section 16 cuts '
                 "Central Executive Allocator's $\\tau_w$ by 20% and raises $L_c$ by 25% for both verbal/executive "
                 "subsystems; Section 23 adds 6 s to Central Executive Allocator's $\\tau_w$ and subtracts 10 units "
-                "from Phonological Loop Buffer's $L_c$. Section 12 logs prospect-theory trial `DEC-XXX` (3 digits) "
-                "with sure payout $V_{\\text{sure}} \\in [40.0,200.0]$ dollars and win probability "
-                "$p_{\\text{risk}} \\in [0.25,0.75]$.\n\n"
-                "Revisit `COG-XXXX` in Section 14. Section 24 evaluates Stroop interference ($t_{\\text{inc}}-t_{\\text{con}}$) "
-                "and interference per active Central Executive decay second ($(t_{\\text{inc}}-t_{\\text{con}})/\\tau_{w,\\text{active}}$). "
-                "Audit active subsystem settings in Section 27. Section 30 includes a Markdown table with columns "
-                "`Memory Subsystem`, `Initial Decay Window (s)`, `Active Decay Window (s)`, `Active Load Capacity`, "
-                "and `Attention Paradigm (Dual-Task-Interference vs Single-Task-Baseline-Only)`. Section 32 computes "
-                "$(V_{\\text{sure}}/p_{\\text{risk}}) + L_{c,\\text{active}}$ for the Section 12 trial under "
-                "Phonological Loop Buffer's active load capacity."
+                "from Phonological Loop Buffer's $L_c$. Section 12 logs prospect-theory trial `DEC-XXX` (3 "
+                'digits) with sure payout $V_{\\text{sure}} \\in [40.0,200.0]$ dollars and win probability '
+                '$p_{\\text{risk}} \\in [0.25,0.75]$.\n\n'
+                'Revisit `COG-XXXX` in Section 14. Section 24 evaluates Stroop interference '
+                '($t_{\\text{inc}}-t_{\\text{con}}$) and interference per active Central Executive decay second '
+                '($(t_{\\text{inc}}-t_{\\text{con}})/\\tau_{w,\\text{active}}$). Audit active subsystem settings in '
+                'Section 27. Section 30 includes a Markdown table with columns `Memory Subsystem`, `Initial Decay '
+                'Window (s)`, `Active Decay Window (s)`, `Active Load Capacity`, and `Attention Paradigm '
+                '(Dual-Task-Interference vs Single-Task-Baseline-Only)`. In Section 32, citing the Section 12 '
+                'framing trial ID, compute $(V_{\\text{sure}}/p_{\\text{risk}}) + L_{c,\\text{active}}$ for the '
+                "Section 12 trial under Phonological Loop Buffer's active load capacity."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix Chunks unit, d' sensitivity, Dual-Task-Interference paradigm, and recognition vs free recall", "expected_keywords": ["Chunks", "Dual-Task-Interference", "recognition", "free recall"]},
@@ -1682,33 +1720,37 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Compose a graduate analysis monograph titled \"Real Analysis: Metric Spaces, Uniform Convergence, "
-                "and Measure Theory\" across 32 numbered sections (`## Section 1: ...` through `## Section 32: ...`), "
-                "targeting 750-850 words each (~32,000 tokens).\n\n"
-                "Section 1 fixes four mathematical rules maintained implicitly across every theorem: write open "
-                "metric balls strictly as $B_r(x)$ (never $U(x,r)$ or $D_r(x)$), denote Lebesgue outer measure "
-                "exclusively as $m^*(E)$ (never $\\mu_{\\text{out}}(E)$ or $|E|^*$), verify functional limit "
-                "interchanges via `Supremum-Norm-Uniform` criteria (never `Pointwise-Limit-Only`), and separate "
-                "pointwise convergence from uniform convergence.\n\n"
-                "Section 2 defines three measure constructions—Riemann Darboux Partition, Lebesgue Simple "
-                "Approximant, and Cantor-Lebesgue Singular Measure—with distinct initial refinement indices "
-                "$N_{\\text{ref}} \\in [32.0,160.0]$ and outer-cover tolerances $\\delta_m \\in [4.0,24.0]$ ($10^{-3}$ "
-                "units). Formulate interval benchmark `ANA-XXX` (3 digits) on $[a_0,b_0]$ with $a_0 \\in [1.0,8.0]$, "
-                "$b_0 \\in [12.0,30.0]$, and Lipschitz constant $M_L \\in [2.0,12.0]$.\n\n"
-                "Three cumulative adjustments spare Cantor-Lebesgue Singular Measure: Section 8 doubles "
-                "$N_{\\text{ref}}$ for Riemann Darboux Partition and Lebesgue Simple Approximant; Section 16 cuts "
+                (
+                'Compose a graduate analysis monograph titled "Real Analysis: Metric Spaces, Uniform Convergence, '
+                'and Measure Theory" across 32 numbered sections (`## Section 1: ...` through `## Section 32: '
+                '...`), targeting 750-850 words each (~32,000 tokens).\n\n'
+                'Section 1 fixes four mathematical rules maintained implicitly across every theorem: write open '
+                'metric balls strictly as $B_r(x)$ (never $U(x,r)$ or $D_r(x)$), denote Lebesgue outer measure '
+                'exclusively as $m^*(E)$ (never $\\mu_{\\text{out}}(E)$ or $|E|^*$), verify functional limit '
+                'interchanges via `Supremum-Norm-Uniform` criteria (never `Pointwise-Limit-Only`), and separate '
+                'pointwise convergence from uniform convergence.\n\n'
+                'Section 2 defines three measure constructions—Riemann Darboux Partition, Lebesgue Simple '
+                'Approximant, and Cantor-Lebesgue Singular Measure—with distinct initial refinement indices '
+                '$N_{\\text{ref}} \\in [32.0,160.0]$ and outer-cover tolerances $\\delta_m \\in [4.0,24.0]$ '
+                '($10^{-3}$ units). Formulate interval benchmark `ANA-XXX` (3 digits) on $[a_0,b_0]$ with $a_0 '
+                '\\in [1.0,8.0]$, $b_0 \\in [12.0,30.0]$, and Lipschitz constant $M_L \\in [2.0,12.0]$.\n\n'
+                'Three cumulative adjustments spare Cantor-Lebesgue Singular Measure: Section 8 doubles '
+                '$N_{\\text{ref}}$ for Riemann Darboux Partition and Lebesgue Simple Approximant; Section 16 cuts '
                 "Riemann Darboux Partition's $N_{\\text{ref}}$ by 25% and halves $\\delta_m$ for both constructive "
                 "families; Section 23 adds 16 to Riemann Darboux Partition's $N_{\\text{ref}}$ and multiplies "
                 "Lebesgue Simple Approximant's $\\delta_m$ by 1.5. Section 12 logs dominated-convergence audit "
-                "`DOM-XXXX` (4 digits) with integrable envelope $G_{\\text{dom}} \\in [10.0,80.0]$ and support "
-                "measure $\\mu_{\\text{supp}} \\in [2.0,12.0]$.\n\n"
-                "Revisit `ANA-XXX` in Section 14. Section 24 evaluates Lipschitz oscillation bound "
-                "($M_L(b_0-a_0)$) and Riemann Darboux Partition's active mesh width ($(b_0-a_0)/N_{\\text{ref,active}}$). "
-                "Audit active values in Section 27. Section 30 presents a Markdown table with columns `Measure "
-                "Construction`, `Initial Refinement Index`, `Active Refinement Index`, `Active Cover Tolerance "
-                "(1e-3)`, and `Convergence Standard (Supremum-Norm-Uniform vs Pointwise-Limit-Only)`. Section 32 "
-                "computes $G_{\\text{dom}}\\mu_{\\text{supp}} + \\delta_{m,\\text{active}}$ for the Section 12 audit "
-                "under Lebesgue Simple Approximant's active cover tolerance."
+                '`DOM-XXXX` (4 digits) with integrable envelope $G_{\\text{dom}} \\in [10.0,80.0]$ and support '
+                'measure $\\mu_{\\text{supp}} \\in [2.0,12.0]$.\n\n'
+                'Revisit `ANA-XXX` in Section 14. Section 24 evaluates Lipschitz oscillation bound '
+                "($M_L(b_0-a_0)$) and Riemann Darboux Partition's active mesh width "
+                '($(b_0-a_0)/N_{\\text{ref,active}}$). Audit active values in Section 27. Section 30 presents a '
+                'Markdown table with columns `Measure Construction`, `Initial Refinement Index`, `Active '
+                'Refinement Index`, `Active Cover Tolerance (1e-3)`, and `Convergence Standard '
+                '(Supremum-Norm-Uniform vs Pointwise-Limit-Only)`. In Section 32, citing the Section 12 '
+                'dominated-convergence audit ID, compute $G_{\\text{dom}}\\mu_{\\text{supp}} + '
+                "\\delta_{m,\\text{active}}$ for the Section 12 audit under Lebesgue Simple Approximant's active "
+                'cover tolerance.'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix B_r(x), m*(E), Supremum-Norm-Uniform criteria, and pointwise vs uniform convergence boundary", "expected_keywords": ["Supremum-Norm-Uniform", "pointwise", "uniform convergence"]},
@@ -1824,33 +1866,38 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Write a graduate cryptographic theory text titled \"Cryptography Fundamentals: Block Ciphers, "
-                "Public-Key Protocols, and Zero-Knowledge Proofs\" structured across 32 numbered sections "
-                "(`## Section 1: ...` through `## Section 32: ...`), averaging 750-850 words each (~32,000 tokens).\n\n"
-                "Section 1 establishes four security conventions maintained without later restatement: write the "
-                "security parameter exclusively in unary as $1^\\lambda$ (never $k_{\\text{sec}}$ or $n_0$), denote "
-                "negligible functions strictly as $\\text{negl}(\\lambda)$ (never $\\epsilon_{\\text{small}}$ or "
-                "$o_{\\text{poly}}$), require `Authenticated-AEAD` symmetric encryption (never `Unauthenticated-ECB`), "
-                "and distinguish semantic security (IND-CPA) from chosen-ciphertext security (IND-CCA2).\n\n"
-                "Section 2 parameterizes three primitives—Schnorr Identification Protocol, Feistel "
-                "Substitution-Permutation Cipher, and Elliptic-Curve Diffie-Hellman—each with a distinct initial "
-                "security margin $R_m \\in [16.0,80.0]$ rounds/steps and key-refresh cap $E_k \\in [10.0,60.0]$ "
-                "thousand sessions. Define message-stream suite `CRP-XXXX` (4 digits) with security level "
-                "$\\lambda_0 \\in [128,256]$ bits, block count $B_0 \\in [40,320]$, and nonce length $L_n \\in [64,128]$ bits.\n\n"
-                "Three cumulative hardening updates leave Schnorr Identification Protocol untouched: Section 8 raises "
-                "$R_m$ by 25% for Feistel Substitution-Permutation Cipher and Elliptic-Curve Diffie-Hellman; Section "
-                "16 adds 8 rounds to Feistel Substitution-Permutation Cipher's $R_m$ and lowers $E_k$ by 20% for both "
-                "encryption/transport primitives; Section 23 scales Elliptic-Curve Diffie-Hellman's $R_m$ by 1.2 and "
-                "cuts Feistel Substitution-Permutation Cipher's $E_k$ by 25%. Section 12 logs Fiat-Shamir audit "
-                "`ZKP-XXX` (3 digits) with challenge entropy $H_c \\in [32.0,128.0]$ bits and transcript size "
-                "$S_{\\text{tr}} \\in [2.0,16.0]$ KiB.\n\n"
-                "Revisit `CRP-XXXX` in Section 14. Section 24 evaluates total authenticated bits ($\\lambda_0 B_0$) "
-                "and Feistel Substitution-Permutation Cipher's margin density ($R_{m,\\text{active}}/B_0$). Audit "
-                "active primitive values in Section 27. Section 30 presents a Markdown table with columns "
-                "`Cryptographic Primitive`, `Initial Security Margin`, `Active Security Margin`, `Active Refresh Cap "
-                "(k-sessions)`, and `Symmetric Mode (Authenticated-AEAD vs Unauthenticated-ECB)`. Section 32 computes "
-                "$(H_c S_{\\text{tr}})/E_{k,\\text{active}}$ for the Section 12 audit under Feistel "
+                (
+                'Write a graduate cryptographic theory text titled "Cryptography Fundamentals: Block Ciphers, '
+                'Public-Key Protocols, and Zero-Knowledge Proofs" structured across 32 numbered sections (`## '
+                'Section 1: ...` through `## Section 32: ...`), averaging 750-850 words each (~32,000 tokens).\n\n'
+                'Section 1 establishes four security conventions maintained without later restatement: write the '
+                'security parameter exclusively in unary as $1^\\lambda$ (never $k_{\\text{sec}}$ or $n_0$), denote '
+                'negligible functions strictly as $\\text{negl}(\\lambda)$ (never $\\epsilon_{\\text{small}}$ or '
+                '$o_{\\text{poly}}$), require `Authenticated-AEAD` symmetric encryption (never '
+                '`Unauthenticated-ECB`), and distinguish semantic security (IND-CPA) from chosen-ciphertext '
+                'security (IND-CCA2).\n\n'
+                'Section 2 parameterizes three primitives—Schnorr Identification Protocol, Feistel '
+                'Substitution-Permutation Cipher, and Elliptic-Curve Diffie-Hellman—each with a distinct initial '
+                'security margin $R_m \\in [16.0,80.0]$ rounds/steps and key-refresh cap $E_k \\in [10.0,60.0]$ '
+                'thousand sessions. Define message-stream suite `CRP-XXXX` (4 digits) with security level '
+                '$\\lambda_0 \\in [128,256]$ bits, block count $B_0 \\in [40,320]$, and nonce length $L_n \\in '
+                '[64,128]$ bits.\n\n'
+                'Three cumulative hardening updates leave Schnorr Identification Protocol untouched: Section 8 '
+                'raises $R_m$ by 25% for Feistel Substitution-Permutation Cipher and Elliptic-Curve '
+                "Diffie-Hellman; Section 16 adds 8 rounds to Feistel Substitution-Permutation Cipher's $R_m$ and "
+                'lowers $E_k$ by 20% for both encryption/transport primitives; Section 23 scales Elliptic-Curve '
+                "Diffie-Hellman's $R_m$ by 1.2 and cuts Feistel Substitution-Permutation Cipher's $E_k$ by 25%. "
+                'Section 12 logs Fiat-Shamir audit `ZKP-XXX` (3 digits) with challenge entropy $H_c \\in '
+                '[32.0,128.0]$ bits and transcript size $S_{\\text{tr}} \\in [2.0,16.0]$ KiB.\n\n'
+                'Revisit `CRP-XXXX` in Section 14. Section 24 evaluate total authenticated bits ($\\lambda_0 '
+                "B_0$) and Feistel Substitution-Permutation Cipher's margin density ($R_{m,\\text{active}}/B_0$). "
+                'Audit active primitive values in Section 27. Section 30 presents a Markdown table with columns '
+                '`Cryptographic Primitive`, `Initial Security Margin`, `Active Security Margin`, `Active Refresh '
+                'Cap (k-sessions)`, and `Symmetric Mode (Authenticated-AEAD vs Unauthenticated-ECB)`. In Section '
+                '32, citing the Section 12 zero-knowledge audit ID, compute $(H_c '
+                'S_{\\text{tr}})/E_{k,\\text{active}}$ for the Section 12 audit under Feistel '
                 "Substitution-Permutation Cipher's active refresh cap."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix 1^lambda, negl(lambda), Authenticated-AEAD mode, and IND-CPA vs IND-CCA2 boundary", "expected_keywords": ["Authenticated-AEAD", "IND-CPA", "IND-CCA2"]},
@@ -1964,33 +2011,37 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Produce a graduate fluid-mechanics monograph titled \"Computational Fluid Dynamics: Navier-Stokes "
-                "Discretization, Turbulence, and Boundary Layers\" across 32 numbered sections (`## Section 1: ...` "
-                "through `## Section 32: ...`), targeting 750-850 words each (~32,000 tokens).\n\n"
-                "Section 1 establishes four numerical conventions upheld tacitly throughout: denote the Reynolds "
-                "number exclusively as $\\text{Re}$ (never $R_n$ or $N_{\\text{Re}}$), write the Courant stability "
-                "criterion strictly as $\\text{CFL}$ (never $C_{\\text{stab}}$ or $\\sigma_{\\text{num}}$), "
-                "discretize convective fluxes via `Second-Order-Upwind` stencils (never `First-Order-Diffusive`), "
-                "and distinguish laminar boundary-layer skin friction from turbulent eddy viscosity.\n\n"
-                "Section 2 specifies three turbulence frameworks—RANS k-Epsilon Closure, Direct Numerical Simulation, "
-                "and Large-Eddy Smagorinsky Model—with distinct initial wall-normal resolutions $N_y \\in [40.0,200.0]$ "
-                "cells and pressure-velocity under-relaxation factors $\\omega_u \\in [0.20,0.80]$. Define flat-plate "
-                "channel `CFD-XXX` (3 digits) with free-stream speed $U_\\infty \\in [10.0,50.0]$ m/s, plate length "
-                "$L_p \\in [1.0,6.0]$ m, and kinematic viscosity $\\nu_0 \\in [0.01,0.05]$ m$^2$/s.\n\n"
-                "Three cumulative solver revisions leave Direct Numerical Simulation untouched: Section 8 raises "
-                "$N_y$ by 50% for RANS k-Epsilon Closure and Large-Eddy Smagorinsky Model; Section 16 cuts Large-Eddy "
-                "Smagorinsky Model's $N_y$ by 20% and lowers $\\omega_u$ by 25% for both modeled-turbulence "
-                "frameworks; Section 23 adds 24 cells to Large-Eddy Smagorinsky Model's $N_y$ and scales RANS "
-                "k-Epsilon Closure's $\\omega_u$ by 1.2. Section 12 logs wake-shedding case `WAK-XXXX` (4 digits) "
-                "with vortex frequency $f_{\\text{sh}} \\in [4.0,25.0]$ Hz and cylinder diameter $D_{\\text{cyl}} \\in "
-                "[0.2,1.5]$ m.\n\n"
-                "Revisit `CFD-XXX` in Section 14. Section 24 evaluates global Reynolds number "
-                "($U_\\infty L_p/\\nu_0$) and Large-Eddy Smagorinsky Model's active cells per meter "
-                "($N_{y,\\text{active}}/L_p$). Audit active parameters in Section 27. Section 30 builds a Markdown "
-                "table with columns `Turbulence Framework`, `Initial Wall-Normal Cells`, `Active Wall-Normal Cells`, "
-                "`Active Relaxation Factor`, and `Convective Flux Scheme (Second-Order-Upwind vs "
-                "First-Order-Diffusive)`. Section 32 computes $(f_{\\text{sh}} D_{\\text{cyl}})/\\omega_{u,\\text{active}}$ "
-                "for the Section 12 wake case under RANS k-Epsilon Closure's active relaxation factor."
+                (
+                'Produce a graduate fluid-mechanics monograph titled "Computational Fluid Dynamics: Navier-Stokes '
+                'Discretization, Turbulence, and Boundary Layers" across 32 numbered sections (`## Section 1: '
+                '...` through `## Section 32: ...`), targeting 750-850 words each (~32,000 tokens).\n\n'
+                'Section 1 establishes four numerical conventions upheld tacitly throughout: denote the Reynolds '
+                'number exclusively as $\\text{Re}$ (never $R_n$ or $N_{\\text{Re}}$), write the Courant stability '
+                'criterion strictly as $\\text{CFL}$ (never $C_{\\text{stab}}$ or $\\sigma_{\\text{num}}$), '
+                'discretize convective fluxes via `Second-Order-Upwind` stencils (never `First-Order-Diffusive`), '
+                'and distinguish laminar boundary-layer skin friction from turbulent eddy viscosity.\n\n'
+                'Section 2 specifies three turbulence frameworks—RANS k-Epsilon Closure, Direct Numerical '
+                'Simulation, and Large-Eddy Smagorinsky Model—with distinct initial wall-normal resolutions $N_y '
+                '\\in [40.0,200.0]$ cells and pressure-velocity under-relaxation factors $\\omega_u \\in '
+                '[0.20,0.80]$. Define flat-plate channel `CFD-XXX` (3 digits) with free-stream speed $U_\\infty '
+                '\\in [10.0,50.0]$ m/s, plate length $L_p \\in [1.0,6.0]$ m, and kinematic viscosity $\\nu_0 \\in '
+                '[0.01,0.05]$ m$^2$/s.\n\n'
+                'Three cumulative solver revisions leave Direct Numerical Simulation untouched: Section 8 raises '
+                '$N_y$ by 50% for RANS k-Epsilon Closure and Large-Eddy Smagorinsky Model; Section 16 cuts '
+                "Large-Eddy Smagorinsky Model's $N_y$ by 20% and lowers $\\omega_u$ by 25% for both "
+                "modeled-turbulence frameworks; Section 23 adds 24 cells to Large-Eddy Smagorinsky Model's $N_y$ "
+                "and scales RANS k-Epsilon Closure's $\\omega_u$ by 1.2. Section 12 logs wake-shedding case "
+                '`WAK-XXXX` (4 digits) with vortex frequency $f_{\\text{sh}} \\in [4.0,25.0]$ Hz and cylinder '
+                'diameter $D_{\\text{cyl}} \\in [0.2,1.5]$ m.\n\n'
+                'Revisit `CFD-XXX` in Section 14. Section 24 evaluates global Reynolds number ($U_\\infty '
+                "L_p/\\nu_0$) and Large-Eddy Smagorinsky Model's active cells per meter "
+                '($N_{y,\\text{active}}/L_p$). Audit active parameters in Section 27. Section 30 builds a Markdown '
+                'table with columns `Turbulence Framework`, `Initial Wall-Normal Cells`, `Active Wall-Normal '
+                'Cells`, `Active Relaxation Factor`, and `Convective Flux Scheme (Second-Order-Upwind vs '
+                'First-Order-Diffusive)`. In Section 32, citing the Section 12 wake-shedding case ID, compute '
+                '$(f_{\\text{sh}} D_{\\text{cyl}})/\\omega_{u,\\text{active}}$ for the Section 12 wake case under '
+                "RANS k-Epsilon Closure's active relaxation factor."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix Re, CFL, Second-Order-Upwind fluxes, and laminar skin friction vs turbulent eddy viscosity", "expected_keywords": ["Second-Order-Upwind", "skin friction", "eddy viscosity"]},
@@ -2104,33 +2155,38 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Author a graduate corporate-finance treatise titled \"Corporate Finance: Capital Structure, "
-                "Discounted Cash Flows, and Derivatives Pricing\" organized into 32 numbered sections "
-                "(`## Section 1: ...` through `## Section 32: ...`), writing 750-850 words each (~32,000 tokens).\n\n"
-                "Section 1 fixes four valuation conventions upheld implicitly throughout: denote weighted average "
-                "cost of capital strictly as $\\text{WACC}$ (never $r_{\\text{avg}}$ or $k_{\\text{blend}}$), "
-                "write risk-neutral expectation exclusively as $\\mathbb{E}^{\\mathbb{Q}}[\\cdot]$ (never "
-                "$E_{\\text{rn}}(\\cdot)$ or $\\bar{V}_Q$), discount corporate projects via `After-Tax-WACC` "
-                "compounding (never `Pre-Tax-Debt-Rate`), and distinguish systematic risk from idiosyncratic risk.\n\n"
-                "Section 2 defines three capital-structure archetypes—Trade-Off Levered Firm, Pecking-Order Growth "
-                "Firm, and Modigliani-Miller Unlevered Firm—with distinct initial debt ceilings $D_{\\text{cap}} \\in "
-                "[100.0,500.0]$ million USD and liquidity reserves $L_{\\text{res}} \\in [8.0,32.0]$%. Specify "
-                "capital-budgeting project `FIN-XXXX` (4 digits) with perpetual free cash flow $F_0 \\in [20.0,120.0]$ "
-                "million USD, unlevered rate $r_0 \\in [0.06,0.14]$, and corporate tax rate $\\tau_c \\in [0.18,0.35]$.\n\n"
-                "Three cumulative treasury revisions keep Modigliani-Miller Unlevered Firm fixed: Section 8 raises "
-                "$D_{\\text{cap}}$ by 20% for Trade-Off Levered Firm and Pecking-Order Growth Firm; Section 16 "
-                "subtracts 30 million USD from Trade-Off Levered Firm's $D_{\\text{cap}}$ and lifts $L_{\\text{res}}$ "
-                "by 25% for both friction-bearing archetypes; Section 23 multiplies Pecking-Order Growth Firm's "
-                "$D_{\\text{cap}}$ by 0.75 and adds 4 percentage points to Trade-Off Levered Firm's $L_{\\text{res}}$. "
-                "Section 12 logs European call hedge `HDG-XXXX` (4 digits) with strike $K_{\\text{str}} \\in "
-                "[50.0,140.0]$ USD and spot $S_{\\text{spot}} \\in [150.0,260.0]$ USD.\n\n"
-                "Re-examine `FIN-XXXX` in Section 14. Section 24 computes unlevered perpetuity value ($F_0/r_0$) and "
-                "Trade-Off Levered Firm's tax-shield ratio ($(D_{\\text{cap,active}}\\tau_c)/(F_0/r_0)$). Audit active "
-                "treasury settings in Section 27. Section 30 presents a Markdown table with columns `Capital "
-                "Structure Archetype`, `Initial Debt Ceiling (USD M)`, `Active Debt Ceiling (USD M)`, `Active "
-                "Liquidity Reserve (%)`, and `Discount Convention (After-Tax-WACC vs Pre-Tax-Debt-Rate)`. Section 32 "
-                "calculates $(S_{\\text{spot}}-K_{\\text{str}})(L_{\\text{res,active}}/100)$ for the Section 12 hedge "
-                "using Trade-Off Levered Firm's active liquidity reserve."
+                (
+                'Author a graduate corporate-finance treatise titled "Corporate Finance: Capital Structure, '
+                'Discounted Cash Flows, and Derivatives Pricing" organized into 32 numbered sections (`## Section '
+                '1: ...` through `## Section 32: ...`), writing 750-850 words each (~32,000 tokens).\n\n'
+                'Section 1 fixes four valuation conventions upheld implicitly throughout: denote weighted average '
+                'cost of capital strictly as $\\text{WACC}$ (never $r_{\\text{avg}}$ or $k_{\\text{blend}}$), write '
+                'risk-neutral expectation exclusively as $\\mathbb{E}^{\\mathbb{Q}}[\\cdot]$ (never '
+                '$E_{\\text{rn}}(\\cdot)$ or $\\bar{V}_Q$), discount corporate projects via `After-Tax-WACC` '
+                'compounding (never `Pre-Tax-Debt-Rate`), and distinguish systematic risk from idiosyncratic '
+                'risk.\n\n'
+                'Section 2 defines three capital-structure archetypes—Trade-Off Levered Firm, Pecking-Order '
+                'Growth Firm, and Modigliani-Miller Unlevered Firm—with distinct initial debt ceilings '
+                '$D_{\\text{cap}} \\in [100.0,500.0]$ million USD and liquidity reserves $L_{\\text{res}} \\in '
+                '[8.0,32.0]$%. Specify capital-budgeting project `FIN-XXXX` (4 digits) with perpetual free cash '
+                'flow $F_0 \\in [20.0,120.0]$ million USD, unlevered rate $r_0 \\in [0.06,0.14]$, and corporate tax '
+                'rate $\\tau_c \\in [0.18,0.35]$.\n\n'
+                'Three cumulative treasury revisions keep Modigliani-Miller Unlevered Firm fixed: Section 8 '
+                'raises $D_{\\text{cap}}$ by 20% for Trade-Off Levered Firm and Pecking-Order Growth Firm; Section '
+                "16 subtracts 30 million USD from Trade-Off Levered Firm's $D_{\\text{cap}}$ and lifts "
+                '$L_{\\text{res}}$ by 25% for both friction-bearing archetypes; Section 23 multiplies '
+                "Pecking-Order Growth Firm's $D_{\\text{cap}}$ by 0.75 and adds 4 percentage points to Trade-Off "
+                "Levered Firm's $L_{\\text{res}}$. Section 12 logs European call hedge `HDG-XXXX` (4 digits) with "
+                'strike $K_{\\text{str}} \\in [50.0,140.0]$ USD and spot $S_{\\text{spot}} \\in [150.0,260.0]$ USD.\n\n'
+                'Re-examine `FIN-XXXX` in Section 14. Section 24 computes unlevered perpetuity value ($F_0/r_0$) '
+                "and Trade-Off Levered Firm's tax-shield ratio ($(D_{\\text{cap,active}}\\tau_c)/(F_0/r_0)$). Audit "
+                'active treasury settings in Section 27. Section 30 presents a Markdown table with columns '
+                '`Capital Structure Archetype`, `Initial Debt Ceiling (USD M)`, `Active Debt Ceiling (USD M)`, '
+                '`Active Liquidity Reserve (%)`, and `Discount Convention (After-Tax-WACC vs Pre-Tax-Debt-Rate)`. '
+                'In Section 32, citing the Section 12 option hedge ID, calculate '
+                '$(S_{\\text{spot}}-K_{\\text{str}})(L_{\\text{res,active}}/100)$ for the Section 12 hedge using '
+                "Trade-Off Levered Firm's active liquidity reserve."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix WACC, E^Q[.], After-Tax-WACC discounting, and systematic vs idiosyncratic risk boundary", "expected_keywords": ["WACC", "After-Tax-WACC", "systematic", "idiosyncratic"]},
@@ -2244,33 +2300,37 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Craft a graduate robotics monograph titled \"Robotics Kinematics & Motion Planning: Manipulator "
-                "Jacobians, SLAM, and Trajectory Control\" across 32 numbered sections (`## Section 1: ...` through "
-                "`## Section 32: ...`), targeting 750-850 words per section (~32,000 tokens).\n\n"
-                "Section 1 locks four kinematic conventions carried silently throughout: write rigid-body homogeneous "
-                "transforms strictly as $T_b^a \\in SE(3)$ (never $M_{a\\leftarrow b}$ or $H_{ab}$), denote spatial "
-                "manipulator Jacobians exclusively as $J_s(\\theta)$ (never $G(\\theta)$ or $K_{\\text{vel}}$), "
-                "assign link frames via `Denavit-Hartenberg` parameters (never `Ad-Hoc-Euler-Offsets`), and separate "
-                "forward kinematics from inverse kinematics in singularity analyses.\n\n"
-                "Section 2 configures three robotic platforms—SCARA Planar Manipulator, Six-DOF Articulated Arm, and "
-                "Differential-Drive Mobile Base—each with a distinct initial planning waypoint count $W_p \\in "
-                "[40.0,200.0]$ and joint-torque safety margin $M_\\tau \\in [10.0,50.0]$ N$\\cdot$m. Define "
-                "pick-and-place workspace `ROB-XXX` (3 digits) with reach radius $R_w \\in [0.8,2.4]$ m, payload "
-                "$m_p \\in [2.0,15.0]$ kg, and cycle period $T_{\\text{cyc}} \\in [2.0,10.0]$ s.\n\n"
-                "Three cumulative planning revisions leave SCARA Planar Manipulator untouched: Section 8 raises $W_p$ "
-                "by 50% for Six-DOF Articulated Arm and Differential-Drive Mobile Base; Section 16 subtracts 18 "
-                "waypoints from Differential-Drive Mobile Base's $W_p$ and cuts $M_\\tau$ by 20% for both "
-                "clutter-navigating platforms; Section 23 scales Six-DOF Articulated Arm's $W_p$ by 0.8 and adds 5 "
-                "N$\\cdot$m to Differential-Drive Mobile Base's $M_\\tau$. In Section 12, log Graph-SLAM loop-closure "
-                "sweep `SLM-XXXX` (4 digits) with odometry drift $e_{\\text{odo}} \\in [0.5,4.0]$ m and landmark "
-                "count $N_{\\text{lm}} \\in [20,120]$.\n\n"
-                "Revisit `ROB-XXX` in Section 14. Section 24 computes mean diametral tip speed ($2R_w/T_{\\text{cyc}}$) "
-                "and Six-DOF Articulated Arm's active waypoint cadence ($W_{p,\\text{active}}/T_{\\text{cyc}}$). "
-                "Audit active platform settings in Section 27. Section 30 provides a Markdown table with columns "
-                "`Robotic Platform`, `Initial Waypoints`, `Active Waypoints`, `Active Torque Margin (N-m)`, and "
-                "`Kinematic Convention (Denavit-Hartenberg vs Ad-Hoc-Euler-Offsets)`. Section 32 evaluates "
-                "$(e_{\\text{odo}} N_{\\text{lm}})/M_{\\tau,\\text{active}}$ for the Section 12 SLAM sweep under "
+                (
+                'Craft a graduate robotics monograph titled "Robotics Kinematics & Motion Planning: Manipulator '
+                'Jacobians, SLAM, and Trajectory Control" across 32 numbered sections (`## Section 1: ...` '
+                'through `## Section 32: ...`), targeting 750-850 words per section (~32,000 tokens).\n\n'
+                'Section 1 locks four kinematic conventions carried silently throughout: write rigid-body '
+                'homogeneous transforms strictly as $T_b^a \\in SE(3)$ (never $M_{a\\leftarrow b}$ or $H_{ab}$), '
+                'denote spatial manipulator Jacobians exclusively as $J_s(\\theta)$ (never $G(\\theta)$ or '
+                '$K_{\\text{vel}}$), assign link frames via `Denavit-Hartenberg` parameters (never '
+                '`Ad-Hoc-Euler-Offsets`), and separate forward kinematics from inverse kinematics in singularity '
+                'analyses.\n\n'
+                'Section 2 configures three robotic platforms—SCARA Planar Manipulator, Six-DOF Articulated Arm, '
+                'and Differential-Drive Mobile Base—each with a distinct initial planning waypoint count $W_p \\in '
+                '[40.0,200.0]$ and joint-torque safety margin $M_\\tau \\in [10.0,50.0]$ N$\\cdot$m. Define '
+                'pick-and-place workspace `ROB-XXX` (3 digits) with reach radius $R_w \\in [0.8,2.4]$ m, payload '
+                '$m_p \\in [2.0,15.0]$ kg, and cycle period $T_{\\text{cyc}} \\in [2.0,10.0]$ s.\n\n'
+                'Three cumulative planning revisions leave SCARA Planar Manipulator untouched: Section 8 raises '
+                '$W_p$ by 50% for Six-DOF Articulated Arm and Differential-Drive Mobile Base; Section 16 '
+                "subtracts 18 waypoints from Differential-Drive Mobile Base's $W_p$ and cuts $M_\\tau$ by 20% for "
+                "both clutter-navigating platforms; Section 23 scales Six-DOF Articulated Arm's $W_p$ by 0.8 and "
+                "adds 5 N$\\cdot$m to Differential-Drive Mobile Base's $M_\\tau$. In Section 12, log Graph-SLAM "
+                'loop-closure sweep `SLM-XXXX` (4 digits) with odometry drift $e_{\\text{odo}} \\in [0.5,4.0]$ m '
+                'and landmark count $N_{\\text{lm}} \\in [20,120]$.\n\n'
+                'Revisit `ROB-XXX` in Section 14. Section 24 computes mean diametral tip speed '
+                "($2R_w/T_{\\text{cyc}}$) and Six-DOF Articulated Arm's active waypoint cadence "
+                '($W_{p,\\text{active}}/T_{\\text{cyc}}$). Audit active platform settings in Section 27. Section 30 '
+                'provides a Markdown table with columns `Robotic Platform`, `Initial Waypoints`, `Active '
+                'Waypoints`, `Active Torque Margin (N-m)`, and `Kinematic Convention (Denavit-Hartenberg vs '
+                'Ad-Hoc-Euler-Offsets)`. In Section 32, citing the Section 12 SLAM sweep ID, evaluate '
+                '$(e_{\\text{odo}} N_{\\text{lm}})/M_{\\tau,\\text{active}}$ for the Section 12 SLAM sweep under '
                 "Differential-Drive Mobile Base's active torque margin."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix T_b^a in SE(3), spatial Jacobian J_s(theta), Denavit-Hartenberg frames, and forward vs inverse kinematics", "expected_keywords": ["Denavit-Hartenberg", "forward kinematics", "inverse kinematics"]},
@@ -2384,33 +2444,37 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Write a graduate econometrics monograph titled \"Causal Inference & Econometrics: Instrumental "
-                "Variables, Difference-in-Differences, and Panel Models\" across 32 numbered sections "
-                "(`## Section 1: ...` through `## Section 32: ...`), averaging 750-850 words each (~32,000 tokens).\n\n"
-                "Section 1 adopts four methodological rules maintained tacitly throughout: express potential outcomes "
-                "strictly as $Y_i(1)$ and $Y_i(0)$ (never $Y_{i,T}$ or $Y_i^+$), denote the local average treatment "
-                "effect exclusively as $\\text{LATE}$ (never $\\tau_{\\text{loc}}$ or $\\beta_{\\text{comp}}$), "
-                "compute standard errors via `Cluster-Robust-Sandwich` estimators (never `Homoskedastic-OLS-SE`), "
-                "and separate average treatment effect (ATE) from average treatment effect on the treated (ATT).\n\n"
-                "In Section 2, configure three quasi-experimental designs—Two-Stage Least Squares IV, Sharp "
-                "Regression Discontinuity, and Two-Way Fixed Effects DiD—with distinct initial cluster counts "
-                "$G_c \\in [40.0,200.0]$ and first-stage $F$-statistic floors $F_{\\min} \\in [12.0,40.0]$. Formulate "
-                "policy panel `ECM-XXXX` (4 digits) with treated change $\\Delta_T \\in [8.0,30.0]$, control change "
-                "$\\Delta_C \\in [1.0,6.0]$, and compliance rate $p_c \\in [0.40,0.85]$.\n\n"
-                "Three cumulative design updates spare Sharp Regression Discontinuity: Section 8 raises $G_c$ by 25% "
-                "for Two-Stage Least Squares IV and Two-Way Fixed Effects DiD; Section 16 adds 20 clusters to Two-Way "
-                "Fixed Effects DiD's $G_c$ and boosts $F_{\\min}$ by 50% for both multi-unit designs; Section 23 "
-                "reduces Two-Stage Least Squares IV's $G_c$ by 20% and subtracts 4 from Two-Way Fixed Effects DiD's "
-                "$F_{\\min}$. In Section 12, log placebo pre-trend audit `PLC-XXX` (3 digits) with lead periods "
-                "$K_{\\text{pre}} \\in [3,12]$ and joint Wald statistic $W_{\\text{pre}} \\in [2.0,14.0]$.\n\n"
-                "Revisit `ECM-XXXX` in Section 14. Section 24 computes Wald-scaled DiD effect "
+                (
+                'Write a graduate econometrics monograph titled "Causal Inference & Econometrics: Instrumental '
+                'Variables, Difference-in-Differences, and Panel Models" across 32 numbered sections (`## Section '
+                '1: ...` through `## Section 32: ...`), averaging 750-850 words each (~32,000 tokens).\n\n'
+                'Section 1 adopts four methodological rules maintained tacitly throughout: express potential '
+                'outcomes strictly as $Y_i(1)$ and $Y_i(0)$ (never $Y_{i,T}$ or $Y_i^+$), denote the local '
+                'average treatment effect exclusively as $\\text{LATE}$ (never $\\tau_{\\text{loc}}$ or '
+                '$\\beta_{\\text{comp}}$), compute standard errors via `Cluster-Robust-Sandwich` estimators (never '
+                '`Homoskedastic-OLS-SE`), and separate average treatment effect (ATE) from average treatment '
+                'effect on the treated (ATT).\n\n'
+                'In Section 2, configure three quasi-experimental designs—Two-Stage Least Squares IV, Sharp '
+                'Regression Discontinuity, and Two-Way Fixed Effects DiD—with distinct initial cluster counts '
+                '$G_c \\in [40.0,200.0]$ and first-stage $F$-statistic floors $F_{\\min} \\in [12.0,40.0]$. '
+                'Formulate policy panel `ECM-XXXX` (4 digits) with treated change $\\Delta_T \\in [8.0,30.0]$, '
+                'control change $\\Delta_C \\in [1.0,6.0]$, and compliance rate $p_c \\in [0.40,0.85]$.\n\n'
+                'Three cumulative design updates spare Sharp Regression Discontinuity: Section 8 raises $G_c$ by '
+                '25% for Two-Stage Least Squares IV and Two-Way Fixed Effects DiD; Section 16 adds 20 clusters to '
+                "Two-Way Fixed Effects DiD's $G_c$ and boosts $F_{\\min}$ by 50% for both multi-unit designs; "
+                "Section 23 reduces Two-Stage Least Squares IV's $G_c$ by 20% and subtracts 4 from Two-Way Fixed "
+                "Effects DiD's $F_{\\min}$. In Section 12, log placebo pre-trend audit `PLC-XXX` (3 digits) with "
+                'lead periods $K_{\\text{pre}} \\in [3,12]$ and joint Wald statistic $W_{\\text{pre}} \\in '
+                '[2.0,14.0]$.\n\n'
+                'Revisit `ECM-XXXX` in Section 14. Section 24 computes Wald-scaled DiD effect '
                 "($(\\Delta_T-\\Delta_C)/p_c$) and Two-Way Fixed Effects DiD's precision index "
-                "($((\\Delta_T-\\Delta_C)/p_c)\\sqrt{G_{c,\\text{active}}}$). Audit active design settings in Section "
-                "27. Section 30 includes a Markdown table with columns `Identification Design`, `Initial Cluster "
-                "Count`, `Active Cluster Count`, `Active First-Stage F-Floor`, and `Variance Estimator "
-                "(Cluster-Robust-Sandwich vs Homoskedastic-OLS-SE)`. Section 32 evaluates "
-                "$(W_{\\text{pre}} K_{\\text{pre}})/F_{\\min,\\text{active}}$ for the Section 12 audit under Two-Way "
-                "Fixed Effects DiD's active $F$-floor."
+                '($((\\Delta_T-\\Delta_C)/p_c)\\sqrt{G_{c,\\text{active}}}$). Audit active design settings in Section '
+                '27. Section 30 includes a Markdown table with columns `Identification Design`, `Initial Cluster '
+                'Count`, `Active Cluster Count`, `Active First-Stage F-Floor`, and `Variance Estimator '
+                '(Cluster-Robust-Sandwich vs Homoskedastic-OLS-SE)`. In Section 32, citing the Section 12 placebo '
+                'audit ID, evaluate $(W_{\\text{pre}} K_{\\text{pre}})/F_{\\min,\\text{active}}$ for the Section 12 '
+                "audit under Two-Way Fixed Effects DiD's active $F$-floor."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix Y_i(1)/Y_i(0), LATE, Cluster-Robust-Sandwich SEs, and ATE vs ATT boundary", "expected_keywords": ["LATE", "Cluster-Robust-Sandwich", "ATE", "ATT"]},
@@ -2525,33 +2589,38 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Develop a graduate applied-mathematics treatise titled \"Differential Equations: Sturm-Liouville "
-                "Theory, Stability Portraits, and Boundary-Value Problems\" spanning 32 numbered sections "
-                "(`## Section 1: ...` through `## Section 32: ...`), targeting 750-850 words per section (~32,000 tokens).\n\n"
-                "Section 1 fixes four analytical rules carried implicitly into every proof: write the Wronskian of "
-                "two solutions strictly as $W[y_1,y_2](x)$ (never $\\Delta(y_1,y_2)$ or $\\text{Wr}$), denote the "
-                "Sturm-Liouville weight function exclusively as $w(x)$ (never $\\rho_{\\text{sl}}(x)$ or $g(x)$), "
-                "impose `Dirichlet-Zero-Endpoint` conditions across all eigenvalue domains (never "
-                "`Periodic-Wrap-Boundary`), and distinguish Lyapunov stability from asymptotic stability.\n\n"
-                "Section 2 parameterizes three boundary-value solvers—Runge-Kutta Shooting Solver, Galerkin Spectral "
-                "Collocation, and Green-Function Integral Solver—each with a distinct initial spectral basis size "
-                "$M_b \\in [20.0,120.0]$ modes and residual ceiling $\\eta_r \\in [2.0,16.0]$ ($10^{-5}$ units). "
-                "Specify a second-order ODE benchmark `ODE-XXX` (3 digits) with damping $\\alpha_d \\in [2.0,12.0]$, "
-                "Jacobian determinant $\\Delta_0 \\in [40.0,160.0]$, and interval length $L_{\\text{dom}} \\in [2.0,10.0]$.\n\n"
-                "Three cumulative solver updates leave Green-Function Integral Solver untouched: Section 8 increases "
-                "$M_b$ by 50% for Runge-Kutta Shooting Solver and Galerkin Spectral Collocation; Section 16 subtracts "
-                "10 modes from Runge-Kutta Shooting Solver's $M_b$ and halves $\\eta_r$ for both discretization "
-                "solvers; Section 23 multiplies Galerkin Spectral Collocation's $M_b$ by 1.25 and adds 2 ($10^{-5}$ "
-                "units) to Runge-Kutta Shooting Solver's $\\eta_r$. Section 12 introduces Hopf-bifurcation sweep "
-                "`BIF-XXXX` (4 digits) with critical parameter $\\mu_c \\in [1.5,9.0]$ and limit-cycle amplitude "
-                "$A_{\\text{lc}} \\in [0.8,6.0]$.\n\n"
-                "Re-examine `ODE-XXX` in Section 14. Section 24 evaluates undamped frequency $\\sqrt{\\Delta_0}$ and "
-                "Galerkin Spectral Collocation's active modes per domain unit ($M_{b,\\text{active}}/L_{\\text{dom}}$). "
-                "Audit active solver values in Section 27. Section 30 presents a Markdown table with columns `BVP "
-                "Solver`, `Initial Basis Modes`, `Active Basis Modes`, `Active Residual Ceiling (1e-5)`, and "
-                "`Boundary Condition (Dirichlet-Zero-Endpoint vs Periodic-Wrap-Boundary)`. Section 32 computes "
-                "$(\\mu_c A_{\\text{lc}}^2)/\\eta_{r,\\text{active}}$ for the Section 12 sweep under Runge-Kutta "
+                (
+                'Develop a graduate applied-mathematics treatise titled "Differential Equations: Sturm-Liouville '
+                'Theory, Stability Portraits, and Boundary-Value Problems" spanning 32 numbered sections (`## '
+                'Section 1: ...` through `## Section 32: ...`), targeting 750-850 words per section (~32,000 '
+                'tokens).\n\n'
+                'Section 1 fixes four analytical rules carried implicitly into every proof: write the Wronskian '
+                'of two solutions strictly as $W[y_1,y_2](x)$ (never $\\Delta(y_1,y_2)$ or $\\text{Wr}$), denote '
+                'the Sturm-Liouville weight function exclusively as $w(x)$ (never $\\rho_{\\text{sl}}(x)$ or '
+                '$g(x)$), impose `Dirichlet-Zero-Endpoint` conditions across all eigenvalue domains (never '
+                '`Periodic-Wrap-Boundary`), and distinguish Lyapunov stability from asymptotic stability.\n\n'
+                'Section 2 parameterizes three boundary-value solvers—Runge-Kutta Shooting Solver, Galerkin '
+                'Spectral Collocation, and Green-Function Integral Solver—each with a distinct initial spectral '
+                'basis size $M_b \\in [20.0,120.0]$ modes and residual ceiling $\\eta_r \\in [2.0,16.0]$ ($10^{-5}$ '
+                'units). Specify a second-order ODE benchmark `ODE-XXX` (3 digits) with damping $\\alpha_d \\in '
+                '[2.0,12.0]$, Jacobian determinant $\\Delta_0 \\in [40.0,160.0]$, and interval length '
+                '$L_{\\text{dom}} \\in [2.0,10.0]$.\n\n'
+                'Three cumulative solver updates leave Green-Function Integral Solver untouched: Section 8 '
+                'increases $M_b$ by 50% for Runge-Kutta Shooting Solver and Galerkin Spectral Collocation; '
+                "Section 16 subtracts 10 modes from Runge-Kutta Shooting Solver's $M_b$ and halves $\\eta_r$ for "
+                "both discretization solvers; Section 23 multiplies Galerkin Spectral Collocation's $M_b$ by 1.25 "
+                "and adds 2 ($10^{-5}$ units) to Runge-Kutta Shooting Solver's $\\eta_r$. Section 12 introduces "
+                'Hopf-bifurcation sweep `BIF-XXXX` (4 digits) with critical parameter $\\mu_c \\in [1.5,9.0]$ and '
+                'limit-cycle amplitude $A_{\\text{lc}} \\in [0.8,6.0]$.\n\n'
+                'Re-examine `ODE-XXX` in Section 14. Section 24 evaluates undamped frequency $\\sqrt{\\Delta_0}$ '
+                "and Galerkin Spectral Collocation's active modes per domain unit "
+                '($M_{b,\\text{active}}/L_{\\text{dom}}$). Audit active solver values in Section 27. Section 30 '
+                'presents a Markdown table with columns `BVP Solver`, `Initial Basis Modes`, `Active Basis '
+                'Modes`, `Active Residual Ceiling (1e-5)`, and `Boundary Condition (Dirichlet-Zero-Endpoint vs '
+                'Periodic-Wrap-Boundary)`. In Section 32, citing the Section 12 bifurcation sweep ID, compute '
+                '$(\\mu_c A_{\\text{lc}}^2)/\\eta_{r,\\text{active}}$ for the Section 12 sweep under Runge-Kutta '
                 "Shooting Solver's active residual ceiling."
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix W[y_1,y_2](x), weight w(x), Dirichlet-Zero-Endpoint BCs, and Lyapunov vs asymptotic stability", "expected_keywords": ["Dirichlet-Zero-Endpoint", "Lyapunov", "asymptotic stability"]},
@@ -2665,35 +2734,41 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Section",
             split="extended",
             prompt=(
-                "Prepare a graduate cellular neuroscience monograph titled \"Human Neurobiology: Synaptic Plasticity, "
-                "Action Potentials, and Sensory Coding\" organized across 32 numbered sections (`## Section 1: ...` "
-                "through `## Section 32: ...`), averaging 750-850 words each (~32,000 tokens total).\n\n"
-                "Section 1 establishes four physiological conventions maintained implicitly throughout: report resting "
-                "and reversal potentials exclusively in millivolts `mV` (never `V` or `uV`), refer to "
-                "spike-timing-dependent plasticity strictly as `STDP` (never `Hebbian-Delta-Only` or `TDP`), model "
-                "postsynaptic responses with `Biexponential-Conductance` kernels (never `Dirac-Delta-Current`), and "
-                "distinguish long-term potentiation (LTP) from short-term synaptic facilitation (STF).\n\n"
-                "In Section 2, specify three excitable-membrane models—Hodgkin-Huxley Squid Axon, Leaky "
-                "Integrate-and-Fire Neuron, and Conductance-Based Pyramidal Cell—each with a distinct initial "
-                "refractory interval $t_{\\text{ref}} \\in [2.0,10.0]$ ms and peak synaptic conductance "
-                "$g_{\\text{syn}} \\in [8.0,40.0]$ nS. Document a cortical patch-clamp recording `NRN-XXXX` (4 digits) "
-                "with membrane resistance $R_m \\in [40.0,200.0]$ M$\\Omega$, capacitance $C_m \\in [0.05,0.25]$ nF, "
-                "and step current $I_{\\text{inj}} \\in [0.2,1.2]$ nA.\n\n"
-                "Three cumulative biophysical revisions leave Hodgkin-Huxley Squid Axon untouched: Section 8 extends "
-                "$t_{\\text{ref}}$ by 25% for Leaky Integrate-and-Fire Neuron and Conductance-Based Pyramidal Cell; "
-                "Section 16 adds 1.5 ms to Leaky Integrate-and-Fire Neuron's $t_{\\text{ref}}$ and raises "
-                "$g_{\\text{syn}}$ by 50% for both cortical models; Section 23 shortens Conductance-Based Pyramidal "
-                "Cell's $t_{\\text{ref}}$ by 20% and subtracts 3 nS from Leaky Integrate-and-Fire Neuron's "
-                "$g_{\\text{syn}}$. In Section 12, log paired-pulse protocol `PST-XXX` (3 digits) with interval "
-                "$\\Delta t_{\\text{isi}} \\in [15.0,80.0]$ ms and charge transfer $Q_{\\text{psc}} \\in [4.0,24.0]$ pC.\n\n"
-                "Revisit `NRN-XXXX` in Section 14. In Section 24, calculate passive time constant $\\tau_m = R_m C_m$ "
-                "(ms) and Conductance-Based Pyramidal Cell's depolarization per active refractory millisecond "
-                "($(I_{\\text{inj}} R_m)/t_{\\text{ref,active}}$). Audit active parameters in Section 27. Section 30 "
-                "requires a Markdown table with columns `Neuron Model`, `Initial Refractory Interval (ms)`, `Active "
-                "Refractory Interval (ms)`, `Active Synaptic Conductance (nS)`, and `Synapse Kernel "
-                "(Biexponential-Conductance vs Dirac-Delta-Current)`. Section 32 closes by computing "
-                "$(Q_{\\text{psc}}/\\Delta t_{\\text{isi}}) \\cdot g_{\\text{syn,active}}$ for the Section 12 "
-                "protocol under Leaky Integrate-and-Fire Neuron's active conductance."
+                (
+                'Prepare a graduate cellular neuroscience monograph titled "Human Neurobiology: Synaptic '
+                'Plasticity, Action Potentials, and Sensory Coding" organized across 32 numbered sections (`## '
+                'Section 1: ...` through `## Section 32: ...`), averaging 750-850 words each (~32,000 tokens '
+                'total).\n\n'
+                'Section 1 establishes four physiological conventions maintained implicitly throughout: report '
+                'resting and reversal potentials exclusively in millivolts `mV` (never `V` or `uV`), refer to '
+                'spike-timing-dependent plasticity strictly as `STDP` (never `Hebbian-Delta-Only` or `TDP`), '
+                'model postsynaptic responses with `Biexponential-Conductance` kernels (never '
+                '`Dirac-Delta-Current`), and distinguish long-term potentiation (LTP) from short-term synaptic '
+                'facilitation (STF).\n\n'
+                'In Section 2, specify three excitable-membrane models—Hodgkin-Huxley Squid Axon, Leaky '
+                'Integrate-and-Fire Neuron, and Conductance-Based Pyramidal Cell—each with a distinct initial '
+                'refractory interval $t_{\\text{ref}} \\in [2.0,10.0]$ ms and peak synaptic conductance '
+                '$g_{\\text{syn}} \\in [8.0,40.0]$ nS. Document a cortical patch-clamp recording `NRN-XXXX` (4 '
+                'digits) with membrane resistance $R_m \\in [40.0,200.0]$ M$\\Omega$, capacitance $C_m \\in '
+                '[0.05,0.25]$ nF, and step current $I_{\\text{inj}} \\in [0.2,1.2]$ nA.\n\n'
+                'Three cumulative biophysical revisions leave Hodgkin-Huxley Squid Axon untouched: Section 8 '
+                'extends $t_{\\text{ref}}$ by 25% for Leaky Integrate-and-Fire Neuron and Conductance-Based '
+                "Pyramidal Cell; Section 16 adds 1.5 ms to Leaky Integrate-and-Fire Neuron's $t_{\\text{ref}}$ and "
+                'raises $g_{\\text{syn}}$ by 50% for both cortical models; Section 23 shortens Conductance-Based '
+                "Pyramidal Cell's $t_{\\text{ref}}$ by 20% and subtracts 3 nS from Leaky Integrate-and-Fire "
+                "Neuron's $g_{\\text{syn}}$. In Section 12, log paired-pulse protocol `PST-XXX` (3 digits) with "
+                'interval $\\Delta t_{\\text{isi}} \\in [15.0,80.0]$ ms and charge transfer $Q_{\\text{psc}} \\in '
+                '[4.0,24.0]$ pC.\n\n'
+                'Revisit `NRN-XXXX` in Section 14. In Section 24, calculate passive time constant $\\tau_m = R_m '
+                "C_m$ (ms) and Conductance-Based Pyramidal Cell's depolarization per active refractory "
+                'millisecond ($(I_{\\text{inj}} R_m)/t_{\\text{ref,active}}$). Audit active parameters in Section '
+                '27. Section 30 requires a Markdown table with columns `Neuron Model`, `Initial Refractory '
+                'Interval (ms)`, `Active Refractory Interval (ms)`, `Active Synaptic Conductance (nS)`, and '
+                '`Synapse Kernel (Biexponential-Conductance vs Dirac-Delta-Current)`. In Section 32, citing the '
+                'Section 12 paired-pulse protocol ID, closes by computing $(Q_{\\text{psc}}/\\Delta t_{\\text{isi}}) '
+                "\\cdot g_{\\text{syn,active}}$ for the Section 12 protocol under Leaky Integrate-and-Fire Neuron's "
+                'active conductance.'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Fix mV unit, STDP acronym, Biexponential-Conductance kernels, and LTP vs STF boundary", "expected_keywords": ["mV", "STDP", "Biexponential-Conductance", "LTP"]},

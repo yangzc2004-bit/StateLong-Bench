@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import math
 import random
@@ -13,7 +14,7 @@ from pathlib import Path
 from scripts.specs.compiler import sample_valid_anchor_env
 from statelong.emergent import safe_eval_expr
 from statelong.evaluator import load_prompts, load_rubrics
-from statelong.schema import GENRES, SUBDIM_TO_AXIS
+from statelong.schema import GENRES, SUBDIM_TO_AXIS, PromptItem, TaskRubric
 
 _CJK_RE = re.compile(r"[\u4e00-\u9fff]")
 _FAKE_SYMBOL_RE = re.compile(r"[◈△□◇★☆▲▼◆●○■]")
@@ -40,6 +41,162 @@ EXPECTED_SETUPS = {
     "16K": [1, 2, 6, 10],
     "32K": [1, 2, 8, 12, 16, 23],
 }
+
+
+_GENERIC_RECALL_WORDS = frozenset(
+    {
+        "what", "from", "section", "chapter", "recalled", "cited", "stated", "computed",
+        "calculated", "reported", "active", "initial", "baseline", "value", "values",
+        "amount", "number", "derived", "running", "second", "first", "observed",
+        "recorded", "chosen", "authored", "concrete", "total", "remaining", "net",
+        "invoice", "manifest", "incident", "exhibit", "record", "dossier", "case",
+        "slip", "bulletin", "voucher", "receipt", "profile", "benchmark", "audit",
+        "diagnostic", "ratio", "rate", "count", "size", "cap", "limit", "floor",
+    }
+)
+_DERIVED_CONCEPT_STOP = frozenset(
+    {
+        "what", "from", "section", "chapter", "recalled", "cited", "stated", "computed",
+        "calculated", "reported", "active", "initial", "baseline", "value", "running",
+        "second", "first", "link", "system", "kernel", "circuit", "assembly", "field",
+        "trace", "model", "geometry", "single", "global", "mean", "total", "average",
+    }
+)
+_ID_CUE_RE = re.compile(
+    r"\b(?:ids?|codes?|serial(?:\s+number)?|tag|identifiers?|airport\s+code|sku)\b",
+    re.IGNORECASE,
+)
+_CONCEPT_CITE_RE = re.compile(r"\b(?:cit(?:e|ing)|recall(?:ing)?|state|stating|specify)\b", re.IGNORECASE)
+_GREEK_TEX = {
+    "theta": r"\theta",
+    "eta": r"\eta",
+    "omega": r"\omega",
+    "lam": r"\lambda",
+    "sigma": r"\sigma",
+    "tau": r"\tau",
+    "zeta": r"\zeta",
+    "gamma": r"\gamma",
+    "delta": r"\delta",
+    "epsilon": r"\epsilon",
+    "rho": r"\rho",
+    "mu": r"\mu",
+    "nu": r"\nu",
+}
+
+
+def _expr_names(expr: str | None) -> set[str]:
+    if not expr:
+        return set()
+    return {n.id for n in ast.walk(ast.parse(expr, mode="eval")) if isinstance(n, ast.Name)}
+
+
+def _transitive_anchor_vars(rubric: TaskRubric, expr: str | None) -> set[str]:
+    if not expr:
+        return set()
+    dmap = {d.name: d.expression for d in rubric.derived_values}
+    seen: set[str] = set()
+    stack = list(_expr_names(expr))
+    while stack:
+        v = stack.pop()
+        if v in seen:
+            continue
+        seen.add(v)
+        if v in dmap:
+            stack.extend(_expr_names(dmap[v]))
+    anchor_fields = {f.name for a in rubric.emergent_anchors for f in a.fields}
+    return seen & anchor_fields
+
+
+def _extract_target_section_clause(prompt_text: str, section_label: str, section_num: int) -> str:
+    paras = [p.strip() for p in prompt_text.strip().split("\n\n") if p.strip()]
+    last_para = paras[-1] if paras else prompt_text
+    clauses = re.split(r"(?<=[.!?;])\s+", last_para)
+    hits = [s for s in clauses if re.search(rf"\b{re.escape(section_label)}\s+{section_num}\b", s)]
+    return " ".join(hits)
+
+
+def _symbol_in_clause(sym: str, clause: str) -> bool:
+    if not sym:
+        return False
+    if sym in clause:
+        return True
+    if "_" in sym:
+        head, tail = sym.split("_", 1)
+        head_opts = [head]
+        if head in _GREEK_TEX:
+            head_opts.append(_GREEK_TEX[head])
+        for h in head_opts:
+            for t in (tail, rf"\text{{{tail}}}"):
+                if f"{h}_{{{t}}}" in clause or f"{h}_{t}" in clause:
+                    return True
+    elif sym in _GREEK_TEX and _GREEK_TEX[sym] in clause:
+        return True
+    return False
+
+
+def _assert_recall_checks_prompted(prompt_item: PromptItem, rubric: TaskRubric) -> None:
+    """Assert every E1/E2/E5 Recall check is either dependency-linked or explicitly prompted in its target clause."""
+    afields = {f.name: f for a in rubric.emergent_anchors for f in a.fields}
+    dmap = {d.name: d for d in rubric.derived_values}
+
+    for chk in rubric.all_checks:
+        if chk.subdim != "Recall":
+            continue
+        clause = _extract_target_section_clause(prompt_item.prompt, rubric.section_label, chk.section)
+        if not clause:
+            raise AssertionError(
+                f"{rubric.task_id}/{chk.id}: closing paragraph lacks target clause for {rubric.section_label} {chk.section}"
+            )
+        f_expr = chk.expected_formula or ""
+        if chk.check_mode == "exact_string":
+            fspec = afields.get(f_expr)
+            pat = (fspec.pattern or "") if fspec else ""
+            prefix = pat.split("-", 1)[0].strip("^") if "-" in pat else ""
+            has_id_cue = bool(_ID_CUE_RE.search(clause)) or (bool(prefix) and f"{prefix}-" in clause)
+            if not has_id_cue:
+                raise AssertionError(
+                    f"{rubric.task_id}/{chk.id}: exact_string Recall {f_expr!r} is not prompted by ID/code in clause {clause!r}"
+                )
+        elif chk.check_mode == "numeric":
+            evars = _transitive_anchor_vars(rubric, f_expr)
+            comp_vars: set[str] = set()
+            for sibling in rubric.all_checks:
+                if sibling.section == chk.section and sibling.subdim in {"CrossAxis", "Reconciliation"}:
+                    comp_vars |= _transitive_anchor_vars(rubric, sibling.expected_formula)
+            if evars and evars <= comp_vars:
+                continue
+            if any(_symbol_in_clause(v, clause) for v in (evars | {f_expr})):
+                continue
+
+            clause_low = clause.lower()
+            if f_expr in dmap and f_expr not in afields:
+                concept_words = [
+                    w
+                    for w in re.findall(r"[a-z]{4,}", chk.observation.lower())
+                    if w not in _DERIVED_CONCEPT_STOP
+                ]
+                hits = [w for w in set(concept_words) if w in clause_low or w.rstrip("s") in clause_low]
+                if len(hits) >= 2:
+                    continue
+
+            if _CONCEPT_CITE_RE.search(clause):
+                fspec = afields.get(f_expr)
+                src_text = chk.observation + " " + (fspec.description if fspec else "")
+                disc_words = [
+                    w
+                    for w in re.findall(r"[a-z]{4,}", src_text.lower())
+                    if w not in _GENERIC_RECALL_WORDS
+                ]
+                if any(
+                    re.search(rf"\b{re.escape(w.rstrip('s'))}", clause_low)
+                    for w in set(disc_words)
+                ):
+                    continue
+
+            raise AssertionError(
+                f"{rubric.task_id}/{chk.id}: numeric Recall {f_expr!r} is neither in {rubric.section_label} {chk.section} "
+                f"formula chain ({sorted(comp_vars)}) nor explicitly prompted in clause {clause!r}"
+            )
 
 
 def validate_all(
@@ -105,7 +262,7 @@ def validate_all(
 
         wc = len(p.prompt.split())
         word_counts.append(wc)
-        assert 250 <= wc <= 340, f"{tid} prompt word count {wc} outside [250, 340]"
+        assert 250 <= wc <= 365, f"{tid} prompt word count {wc} outside [250, 365]"
         assert not _MACHINE_LABEL_RE.search(p.prompt), f"{tid} prompt leaks machine label"
         for pat in _BANNED_CLICHE_PATTERNS:
             if pat.search(p.prompt) or pat.search(p.title):
@@ -123,6 +280,9 @@ def validate_all(
             f"{tid} target sections {got_targets} != {EXPECTED_TARGETS[rubric.length_tier]}"
         )
         assert [a.id for a in rubric.emergent_anchors] == ["A1", "A2"], f"{tid} must define anchors A1 and A2"
+
+        # Verify Recall (E1/E2/E5) alignment with prompts
+        _assert_recall_checks_prompted(p, rubric)
 
         # Table header disambiguation and verbatim entity/column checks
         assert "Loss Reduction" not in rubric.table_spec.required_columns
@@ -174,6 +334,13 @@ def validate_all(
                 seen_cids.add(chk.id)
                 assert chk.section == tgt.section
                 assert SUBDIM_TO_AXIS[chk.subdim] == chk.axis
+                if chk.check_mode == "numeric":
+                    assert chk.numeric_abs_tol == 1e-5, f"{tid}/{chk.id} expected abs_tol=1e-5, got {chk.numeric_abs_tol}"
+                    assert chk.numeric_rel_tol == 0.01, f"{tid}/{chk.id} expected rel_tol=0.01, got {chk.numeric_rel_tol}"
+                if chk.axis == "I" and chk.route == "judge":
+                    assert chk.scan_scope == "post_setup_doc", (
+                        f"{tid}/{chk.id} judge-routed Axis-I check must use scan_scope='post_setup_doc'"
+                    )
                 if chk.depends_on_anchors:
                     task_emergent += 1
                     emergent_dep_checks += 1

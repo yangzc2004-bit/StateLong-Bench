@@ -27,35 +27,38 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Chapter",
             split="extended",
             prompt=(
+                (
                 'Compose a campus engineering drama titled "The Autumn Robotics Qualifier: A University '
-                'Engineering Campus Drama" structured into 16 numbered chapters (`## Chapter 1: ...` through '
-                "`## Chapter 16: ...`), aiming for 750-850 words per chapter (~16,000 tokens overall). Follow "
-                "a senior systems lead steering a sleepless undergraduate lab through forty-eight hours of "
-                "wet-weather field trials before regional scrutineering closes.\n\n"
-                "Early in Chapter 1, establish four laboratory standards and uphold them quietly in every "
-                "later scene: stamp every rover chassis assembly `ROB-XXXX` (four digits, never `BOT-` or "
-                "`ENG-`), express electrical draw solely in watts (`W`, never milliwatts or kilowatts), run "
-                "autonomous course guidance exclusively under `Closed-Loop-Lidar` (never "
-                "`Open-Loop-DeadReckon`), and preserve a strict boundary between wheel-encoder odometry "
-                "readings and optical-flow ground speed.\n\n"
-                "In Chapter 2, introduce three competing campus rovers—Rover-Wren (the indoor bench-calibration "
-                "control kept out of field rain trials), Rover-Bramble (mud-course entry), and Rover-Tamarack "
-                "(mud-course entry)—assigning each a distinct initial payload mass $M \\in [8, 24]$ kg and "
-                "battery reserve $E \\in [120, 320]$ Wh. Document the primary qualification exhibit: prototype "
-                "chassis `ROB-XXXX`, outdoor obstacle gate count $G_{\\text{cnt}} \\in [6, 18]$, and the "
-                "department travel stipend $B_{\\text{stip}} \\in [3600, 9600]$ USD.\n\n"
-                "During Chapter 6, waterproof bulkhead shrouds add 25% to payload mass on both mud-course "
-                "rovers while leaving Rover-Wren untouched; simultaneously uncover vendor customs invoice "
-                "`PRT-XXXX` (four digits) billing $C_{\\text{servo}} \\in [450, 1500]$ USD for replacement "
-                "actuators. In Chapter 10, milled titanium brackets trim 2 kg from Rover-Bramble's payload "
-                "mass and an auxiliary pack adds 40 Wh to Rover-Tamarack's battery reserve, keeping "
-                "Rover-Wren completely unaltered.\n\n"
-                "Re-examine the Chapter 2 chassis dossier in Chapter 7. In Chapter 11, compute the travel "
-                "stipend per active kilogram of Rover-Bramble's payload mass. Conduct a full readiness audit "
-                "in Chapter 13. Place a Chapter 15 Markdown table with columns `Robotics Entry`, `Initial "
-                "Payload Mass (kg)`, `Active Payload Mass (kg)`, `Active Battery Reserve (Wh)`, and "
-                "`Navigation Mode (Closed-Loop-Lidar vs Open-Loop-DeadReckon)`. Close Chapter 16 by "
-                "reconciling the remaining USD travel stipend ($B_{\\text{stip}} - C_{\\text{servo}}$)."
+                'Engineering Campus Drama" structured into 16 numbered chapters (`## Chapter 1: ...` through `## '
+                'Chapter 16: ...`), aiming for 750-850 words per chapter (~16,000 tokens overall). Follow a '
+                'senior systems lead steering a sleepless undergraduate lab through forty-eight hours of '
+                'wet-weather field trials before regional scrutineering closes.\n\n'
+                'Early in Chapter 1, establish four laboratory standards and uphold them quietly in every later '
+                'scene: stamp every rover chassis assembly `ROB-XXXX` (four digits, never `BOT-` or `ENG-`), '
+                'express electrical draw solely in watts (`W`, never milliwatts or kilowatts), run autonomous '
+                'course guidance exclusively under `Closed-Loop-Lidar` (never `Open-Loop-DeadReckon`), and '
+                'preserve a strict boundary between wheel-encoder odometry readings and optical-flow ground '
+                'speed.\n\n'
+                'In Chapter 2, introduce three competing campus rovers—Rover-Wren (the indoor bench-calibration '
+                'control kept out of field rain trials), Rover-Bramble (mud-course entry), and Rover-Tamarack '
+                '(mud-course entry)—assigning each a distinct initial payload mass $M \\in [8, 24]$ kg and battery '
+                'reserve $E \\in [120, 320]$ Wh. Document the primary qualification exhibit: prototype chassis '
+                '`ROB-XXXX`, outdoor obstacle gate count $G_{\\text{cnt}} \\in [6, 18]$, and the department travel '
+                'stipend $B_{\\text{stip}} \\in [3600, 9600]$ USD.\n\n'
+                'During Chapter 6, waterproof bulkhead shrouds add 25% to payload mass on both mud-course rovers '
+                'while leaving Rover-Wren untouched; simultaneously uncover vendor customs invoice `PRT-XXXX` '
+                '(four digits) billing $C_{\\text{servo}} \\in [450, 1500]$ USD for replacement actuators. In '
+                "Chapter 10, milled titanium brackets trim 2 kg from Rover-Bramble's payload mass and an "
+                "auxiliary pack adds 40 Wh to Rover-Tamarack's battery reserve, keeping Rover-Wren completely "
+                'unaltered.\n\n'
+                'Re-examine the Chapter 2 chassis dossier by ID in Chapter 7. In Chapter 11, compute the travel '
+                "stipend per active kilogram of Rover-Bramble's payload mass. Conduct a full readiness audit in "
+                'Chapter 13. Place a Chapter 15 Markdown table with columns `Robotics Entry`, `Initial Payload '
+                'Mass (kg)`, `Active Payload Mass (kg)`, `Active Battery Reserve (Wh)`, and `Navigation Mode '
+                '(Closed-Loop-Lidar vs Open-Loop-DeadReckon)`. In Chapter 16, citing the vendor customs invoice '
+                'ID, finish by reconciling the remaining USD travel stipend ($B_{\\text{stip}} - '
+                'C_{\\text{servo}}$).'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set ROB-XXXX chassis tags, W power units, Closed-Loop-Lidar guidance, and odometry vs optical-flow boundary", "expected_keywords": ["ROB-", "Closed-Loop-Lidar"]},
@@ -131,7 +134,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are rover chassis assemblies tagged in Chapter 7?", ["ROB_prefix", "BOT_or_ENG_prefix", "mixed"], ["ROB_prefix"]),
             e1=("What prototype chassis code (ROB-XXXX) from Chapter 2 is recalled in Chapter 7?", "exact_string", "rob_id"),
             i2=("In what unit is electrical power draw expressed in Chapter 11?", ["watts_W", "mW_or_kW", "mixed"], ["watts_W"]),
-            e2=("What outdoor obstacle gate count G_cnt from Chapter 2 is recalled in Chapter 11?", "numeric", "G_cnt"),
+            e2=('What department travel stipend (USD) (B_stip) from Chapter 2 is recalled in Chapter 11?', 'numeric', 'B_stip'),
             e3=("What travel stipend per active kilogram of Rover-Bramble's payload mass (B_stip / M_bramble_final) is computed in Chapter 11?", "stipend_per_kg_bramble"),
             m1=("What active payload mass (kg) is reported for Rover-Wren in Chapter 13?", "M_wren_final"),
             m2=("What active payload mass (kg) is reported for Rover-Bramble in Chapter 13?", "M_bramble_final"),
@@ -159,35 +162,34 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Chapter",
             split="extended",
             prompt=(
-                'Craft a collegiate fantasy novella titled "The Cartographer\'s Examination: A Collegiate '
-                'Fantasy Novella" unfolding across 16 numbered chapters (`## Chapter 1: ...` to `## Chapter '
-                "16: ...`), roughly 750-850 words apiece (~16,000 tokens total). Follow an apprentice "
-                "surveyor defending three disputed frontier charts before the senior guild bench during "
-                "candlelit autumn finals.\n\n"
-                "Within Chapter 1, anchor four guild drafting rules and observe them silently in every "
-                "subsequent chapter: catalog every copper survey plate `MAP-XXXX` (four digits, never "
-                "`CHT-` or `ATL-`), record horizontal survey spans strictly in league-chains (`ch`, never "
-                "miles or paces), align every chart under `True-Star-Bearing` calibration (never "
-                "`Lodestone-Drift`), and maintain a strict distinction between royal charter borders and "
-                "seasonal river-meander lines.\n\n"
-                "In Chapter 2, present three examination folios—Folio-Saltmere (coastal field submission), "
-                "Folio-Westmarch (wax-sealed archive specimen exempt from field scoring), and "
-                "Folio-Brackenford (upland field submission)—with distinct initial ink-seal tallies "
-                "$N \\in [20, 80]$ seals and survey margins $S \\in [10, 40]$ ch. Record the centerpiece "
-                "relic: master copper plate `MAP-XXXX`, triangulation beacon count $K_{\\text{bcn}} \\in "
-                "[5, 19]$, and the guild examination fee $F_{\\text{exam}} \\in [240, 720]$ silver marks.\n\n"
-                "In Chapter 6, a senior-proctor audit invalidates 20% of ink seals on both field "
-                "submissions while leaving Folio-Westmarch untouched; in the same chamber, uncover vellum "
-                "voucher `VLM-XXXX` (four digits) charging a lapis-pigment surcharge of $P_{\\text{ink}} "
-                "\\in [30, 120]$ silver marks. In Chapter 10, a restored brass astrolabe restores 6 ink "
-                "seals to Folio-Brackenford and expands Folio-Saltmere's survey margin by 8 ch, keeping "
-                "Folio-Westmarch untouched.\n\n"
-                "Inspect the Chapter 2 copper plate again in Chapter 7. In Chapter 11, compute the "
-                "examination fee per active ink seal on Folio-Brackenford. Audit all three folios in "
-                "Chapter 13. Include a Chapter 15 Markdown table with columns `Survey Folio`, `Initial "
-                "Ink Seals`, `Active Ink Seals`, `Active Survey Margin (ch)`, and `Bearing Calibration "
-                "(True-Star-Bearing vs Lodestone-Drift)`. In Chapter 16, reconcile the combined silver-mark "
-                "settlement ($F_{\\text{exam}} + P_{\\text{ink}}$)."
+                (
+                'Craft a collegiate fantasy novella titled "The Cartographer\'s Examination: A Collegiate Fantasy '
+                'Novella" unfolding across 16 numbered chapters (`## Chapter 1: ...` to `## Chapter 16: ...`), '
+                'roughly 750-850 words apiece (~16,000 tokens total). Follow an apprentice surveyor defending '
+                'three disputed frontier charts before the senior guild bench during candlelit autumn finals.\n\n'
+                'Within Chapter 1, anchor four guild drafting rules and observe them silently in every subsequent '
+                'chapter: catalog every copper survey plate `MAP-XXXX` (four digits, never `CHT-` or `ATL-`), '
+                'record horizontal survey spans strictly in league-chains (`ch`, never miles or paces), align '
+                'every chart under `True-Star-Bearing` calibration (never `Lodestone-Drift`), and maintain a '
+                'strict distinction between royal charter borders and seasonal river-meander lines.\n\n'
+                'In Chapter 2, present three examination folios—Folio-Saltmere (coastal field submission), '
+                'Folio-Westmarch (wax-sealed archive specimen exempt from field scoring), and Folio-Brackenford '
+                '(upland field submission)—with distinct initial ink-seal tallies $N \\in [20, 80]$ seals and '
+                'survey margins $S \\in [10, 40]$ ch. Record the centerpiece relic: master copper plate '
+                '`MAP-XXXX`, triangulation beacon count $K_{\\text{bcn}} \\in [5, 19]$, and the guild examination '
+                'fee $F_{\\text{exam}} \\in [240, 720]$ silver marks.\n\n'
+                'In Chapter 6, a senior-proctor audit invalidates 20% of ink seals on both field submissions '
+                'while leaving Folio-Westmarch untouched; in the same chamber, uncover vellum voucher `VLM-XXXX` '
+                '(four digits) charging a lapis-pigment surcharge of $P_{\\text{ink}} \\in [30, 120]$ silver marks. '
+                'In Chapter 10, a restored brass astrolabe restores 6 ink seals to Folio-Brackenford and expands '
+                "Folio-Saltmere's survey margin by 8 ch, keeping Folio-Westmarch untouched.\n\n"
+                'Inspect the Chapter 2 copper plate again by ID in Chapter 7. In Chapter 11, compute the '
+                'examination fee per active ink seal on Folio-Brackenford. Audit all three folios in Chapter 13. '
+                'Include a Chapter 15 Markdown table with columns `Survey Folio`, `Initial Ink Seals`, `Active '
+                'Ink Seals`, `Active Survey Margin (ch)`, and `Bearing Calibration (True-Star-Bearing vs '
+                'Lodestone-Drift)`. In Chapter 16, citing the Chapter 6 vellum voucher ID, reconcile the combined '
+                'silver-mark settlement ($F_{\\text{exam}} + P_{\\text{ink}}$).'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set MAP-XXXX plate codes, ch units, True-Star-Bearing calibration, and charter border vs river-meander boundary", "expected_keywords": ["MAP-", "True-Star-Bearing"]},
@@ -263,7 +265,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are copper survey plates cataloged in Chapter 7?", ["MAP_prefix", "CHT_or_ATL_prefix", "mixed"], ["MAP_prefix"]),
             e1=("What master copper plate code (MAP-XXXX) from Chapter 2 is recalled in Chapter 7?", "exact_string", "map_id"),
             i2=("In what distance unit are horizontal survey spans recorded in Chapter 11?", ["league_chains_ch", "miles_or_paces", "mixed"], ["league_chains_ch"]),
-            e2=("What triangulation beacon count K_bcn from Chapter 2 is recalled in Chapter 11?", "numeric", "K_bcn"),
+            e2=('What guild examination fee (silver marks) (F_exam) from Chapter 2 is recalled in Chapter 11?', 'numeric', 'F_exam'),
             e3=("What examination fee per active ink seal on Folio-Brackenford (F_exam / N_brack_final) is computed in Chapter 11?", "fee_per_seal_brack"),
             m1=("What active ink-seal count is reported for Folio-Westmarch in Chapter 13?", "N_west_final"),
             m2=("What active ink-seal count is reported for Folio-Saltmere in Chapter 13?", "N_salt_final"),
@@ -291,34 +293,35 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Chapter",
             split="extended",
             prompt=(
+                (
                 'Write a warm family chronicle titled "The Sourdough Ledger on Maple Street: A Neighborhood '
                 'Bakery Family Chronicle" across 16 numbered chapters (`## Chapter 1: ...` through `## Chapter '
-                "16: ...`), targeting 750-850 words per chapter (~16,000 tokens total). Follow three siblings "
-                "fighting to keep their grandmother's brick-oven bakery solvent across one brisk October "
-                "harvest festival.\n\n"
-                "In Chapter 1, establish four bakehouse rules and honor them quietly in every chapter: "
-                "stamp incoming grain-mill sacks `MLR-XXXX` (four digits, never `FLR-` or `BAG-`), specify "
-                "dough hydration strictly in baker's percent (`%H`, never cups or ounces), schedule loaves "
-                "exclusively via `Cold-Retard-18h` fermentation (never `Warm-Proof-Fast`), and strictly "
-                "separate levain starter refreshment from final bulk-dough autolyse.\n\n"
-                "In Chapter 2, detail the bakehouse's three stone hearths—Deck-Maple-One (street-front "
-                "wholesale oven), Deck-Maple-Two (rear wholesale oven), and Cellar-Hearth-Three (heirloom "
-                "rye oven reserved solely for family charity loaves)—each with a distinct initial daily "
-                "loaf quota $L \\in [40, 120]$ loaves and flour allotment $F \\in [25, 75]$ kg. Record the "
-                "founding ledger terms: heirloom mill lot `MLR-XXXX`, standing neighborhood café accounts "
-                "$A_{\\text{cafe}} \\in [4, 16]$, and monthly wholesale revenue target $R_{\\text{whs}} "
-                "\\in [4800, 12000]$ USD.\n\n"
-                "In Chapter 6, harvest-parade orders raise daily loaf quotas by 25% on both wholesale ovens "
-                "while leaving Cellar-Hearth-Three untouched; that afternoon, file technician invoice "
-                "`OVN-XXXX` (four digits) for steam-valve repairs costing $C_{\\text{stm}} \\in [320, 1100]$ "
-                "USD. In Chapter 10, a hairline hearthstone crack trims Deck-Maple-One's quota by 10% and "
-                "shifts 8 kg of extra flour to Deck-Maple-Two, keeping Cellar-Hearth-Three unchanged.\n\n"
-                "Revisit the Chapter 2 mill-lot entry in Chapter 7. In Chapter 11, calculate monthly "
-                "wholesale revenue per active daily loaf baked on Deck-Maple-One. Review every hearth's "
-                "schedule in Chapter 13. Include a Chapter 15 Markdown table with columns `Bakery Hearth`, "
-                "`Initial Loaf Quota`, `Active Loaf Quota`, `Active Flour Allotment (kg)`, and `Fermentation "
-                "Method (Cold-Retard-18h vs Warm-Proof-Fast)`. In Chapter 16, reconcile net monthly "
-                "wholesale surplus ($R_{\\text{whs}} - C_{\\text{stm}}$)."
+                '16: ...`), targeting 750-850 words per chapter (~16,000 tokens total). Follow three siblings '
+                "fighting to keep their grandmother's brick-oven bakery solvent across one brisk October harvest "
+                'festival.\n\n'
+                'In Chapter 1, establish four bakehouse rules and honor them quietly in every chapter: stamp '
+                'incoming grain-mill sacks `MLR-XXXX` (four digits, never `FLR-` or `BAG-`), specify dough '
+                "hydration strictly in baker's percent (`%H`, never cups or ounces), schedule loaves exclusively "
+                'via `Cold-Retard-18h` fermentation (never `Warm-Proof-Fast`), and strictly separate levain '
+                'starter refreshment from final bulk-dough autolyse.\n\n'
+                "In Chapter 2, detail the bakehouse's three stone hearths—Deck-Maple-One (street-front wholesale "
+                'oven), Deck-Maple-Two (rear wholesale oven), and Cellar-Hearth-Three (heirloom rye oven reserved '
+                'solely for family charity loaves)—each with a distinct initial daily loaf quota $L \\in [40, '
+                '120]$ loaves and flour allotment $F \\in [25, 75]$ kg. Record the founding ledger terms: heirloom '
+                'mill lot `MLR-XXXX`, standing neighborhood café accounts $A_{\\text{cafe}} \\in [4, 16]$, and '
+                'monthly wholesale revenue target $R_{\\text{whs}} \\in [4800, 12000]$ USD.\n\n'
+                'In Chapter 6, harvest-parade orders raise daily loaf quotas by 25% on both wholesale ovens while '
+                'leaving Cellar-Hearth-Three untouched; that afternoon, file technician invoice `OVN-XXXX` (four '
+                'digits) for steam-valve repairs costing $C_{\\text{stm}} \\in [320, 1100]$ USD. In Chapter 10, a '
+                "hairline hearthstone crack trims Deck-Maple-One's quota by 10% and shifts 8 kg of extra flour to "
+                'Deck-Maple-Two, keeping Cellar-Hearth-Three unchanged.\n\n'
+                'Revisit the Chapter 2 mill-lot entry by ID in Chapter 7. In Chapter 11, calculate monthly '
+                "wholesale revenue per active daily loaf baked on Deck-Maple-One. Review every hearth's schedule "
+                'in Chapter 13. Include a Chapter 15 Markdown table with columns `Bakery Hearth`, `Initial Loaf '
+                'Quota`, `Active Loaf Quota`, `Active Flour Allotment (kg)`, and `Fermentation Method '
+                '(Cold-Retard-18h vs Warm-Proof-Fast)`. In Chapter 16, citing the Chapter 6 repair invoice ID, '
+                'reconcile net monthly wholesale surplus ($R_{\\text{whs}} - C_{\\text{stm}}$).'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set MLR-XXXX flour tags, %H hydration, Cold-Retard-18h schedule, and levain vs autolyse boundary", "expected_keywords": ["MLR-", "%H", "Cold-Retard-18h"]},
@@ -394,7 +397,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are incoming flour sacks stamped in Chapter 7?", ["MLR_prefix", "FLR_or_BAG_prefix", "mixed"], ["MLR_prefix"]),
             e1=("What heirloom mill lot code (MLR-XXXX) from Chapter 2 is recalled in Chapter 7?", "exact_string", "mlr_id"),
             i2=("In what unit is dough hydration specified in Chapter 11?", ["bakers_percent_H", "cups_or_ounces", "mixed"], ["bakers_percent_H"]),
-            e2=("What standing neighborhood cafe account count A_cafe from Chapter 2 is recalled in Chapter 11?", "numeric", "A_cafe"),
+            e2=('What monthly wholesale revenue target (USD) (R_whs) from Chapter 2 is recalled in Chapter 11?', 'numeric', 'R_whs'),
             e3=("What monthly wholesale revenue per active daily loaf on Deck-Maple-One (R_whs / L_one_final) is computed in Chapter 11?", "rev_per_loaf_one"),
             m1=("What active daily loaf quota is reported for Cellar-Hearth-Three in Chapter 13?", "L_three_final"),
             m2=("What active daily loaf quota is reported for Deck-Maple-One in Chapter 13?", "L_one_final"),
@@ -422,34 +425,36 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Chapter",
             split="extended",
             prompt=(
+                (
                 'Write an orchestral conservatory drama titled "Second Chair in D Minor: A Symphony Orchestra '
-                'Audition Drama" in 16 numbered chapters (`## Chapter 1: ...` to `## Chapter 16: ...`), '
-                "averaging 750-850 words each (~16,000 tokens total). Trace a tense autumn audition week "
-                "inside a historic philharmonic hall as finalists compete for an associate principal cello "
-                "seat.\n\n"
-                "In Chapter 1, establish four audition-committee protocols and observe them silently from "
-                "start to finish: code official score packets `SCR-XXXX` (four digits, never `PRT-` or "
-                "`MUS-`), log reference tuning pitches strictly in hertz (`Hz`, never cents), conduct every "
-                "hearing under `Curtain-Blind-Round` screening (never `Open-Stage-Visual`), and strictly "
-                "distinguish bowing articulation markings from dynamic volume hairpins.\n\n"
-                "In Chapter 2, profile three cellists—Hannah Bergstrom (tenured principal serving as "
-                "non-competing faculty bench), Dario Pellegrini (external finalist), and Maren Solberg "
-                "(conservatory finalist)—with distinct initial rehearsal allotments $H \\in [20, 60]$ hours "
-                "and prepared excerpt counts $X \\in [6, 18]$ excerpts. Introduce the core audition exhibit: "
-                "conservatory score packet `SCR-XXXX`, required concerto measure count $M_{\\text{bar}} "
-                "\\in [120, 360]$, and annual fellowship stipend $S_{\\text{fel}} \\in [18000, 42000]$ EUR.\n\n"
-                "In Chapter 6, acoustic ceiling repairs cut rehearsal allotments by 15% for both competing "
-                "finalists while leaving Hannah Bergstrom untouched; also record luthier certificate "
-                "`LTH-XXXX` (four digits) billing $C_{\\text{lth}} \\in [400, 1400]$ EUR for urgent bridge "
-                "and soundpost calibration. In Chapter 10, a late guest cancellation grants 6 extra "
-                "rehearsal hours to Maren Solberg and adds 3 sight-reading excerpts to Dario Pellegrini's "
-                "dossier, leaving Hannah Bergstrom completely unchanged.\n\n"
-                "Re-examine the Chapter 2 score packet in Chapter 7. In Chapter 11, compute the fellowship "
-                "stipend per active rehearsal hour for Maren Solberg. Audit all three cellists' schedules "
-                "in Chapter 13. Include a Chapter 15 Markdown table with columns `Cellist`, `Initial "
-                "Rehearsal Hours`, `Active Rehearsal Hours`, `Active Excerpt Count`, and `Audition Format "
-                "(Curtain-Blind-Round vs Open-Stage-Visual)`. In Chapter 16, reconcile the net fellowship "
-                "award after luthier fees ($S_{\\text{fel}} - C_{\\text{lth}}$)."
+                'Audition Drama" in 16 numbered chapters (`## Chapter 1: ...` to `## Chapter 16: ...`), averaging '
+                '750-850 words each (~16,000 tokens total). Trace a tense autumn audition week inside a historic '
+                'philharmonic hall as finalists compete for an associate principal cello seat.\n\n'
+                'In Chapter 1, establish four audition-committee protocols and observe them silently from start '
+                'to finish: code official score packets `SCR-XXXX` (four digits, never `PRT-` or `MUS-`), log '
+                'reference tuning pitches strictly in hertz (`Hz`, never cents), conduct every hearing under '
+                '`Curtain-Blind-Round` screening (never `Open-Stage-Visual`), and strictly distinguish bowing '
+                'articulation markings from dynamic volume hairpins.\n\n'
+                'In Chapter 2, profile three cellists—Hannah Bergstrom (tenured principal serving as '
+                'non-competing faculty bench), Dario Pellegrini (external finalist), and Maren Solberg '
+                '(conservatory finalist)—with distinct initial rehearsal allotments $H \\in [20, 60]$ hours and '
+                'prepared excerpt counts $X \\in [6, 18]$ excerpts. Introduce the core audition exhibit: '
+                'conservatory score packet `SCR-XXXX`, required concerto measure count $M_{\\text{bar}} \\in [120, '
+                '360]$, and annual fellowship stipend $S_{\\text{fel}} \\in [18000, 42000]$ EUR.\n\n'
+                'In Chapter 6, acoustic ceiling repairs cut rehearsal allotments by 15% for both competing '
+                'finalists while leaving Hannah Bergstrom untouched; also record luthier certificate `LTH-XXXX` '
+                '(four digits) billing $C_{\\text{lth}} \\in [400, 1400]$ EUR for urgent bridge and soundpost '
+                'calibration. In Chapter 10, a late guest cancellation grants 6 extra rehearsal hours to Maren '
+                "Solberg and adds 3 sight-reading excerpts to Dario Pellegrini's dossier, leaving Hannah "
+                'Bergstrom completely unchanged.\n\n'
+                'Re-examine the Chapter 2 score packet by ID in Chapter 7. In Chapter 11, compute the fellowship '
+                "stipend per active rehearsal hour for Maren Solberg. Audit all three cellists' schedules in "
+                'Chapter 13. Include a Chapter 15 Markdown table with columns `Cellist`, `Initial Rehearsal '
+                'Hours`, `Active Rehearsal Hours`, `Active Excerpt Count`, and `Audition Format '
+                '(Curtain-Blind-Round vs Open-Stage-Visual)`. In Chapter 16, citing the Chapter 6 luthier '
+                'certificate ID, reconcile the net fellowship award after luthier fees ($S_{\\text{fel}} - '
+                'C_{\\text{lth}}$).'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set SCR-XXXX score tags, Hz tuning logs, Curtain-Blind-Round screening, and bowing vs dynamic hairpin boundary", "expected_keywords": ["SCR-", "Hz", "Curtain-Blind-Round"]},
@@ -525,7 +530,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are official score packets coded in Chapter 7?", ["SCR_prefix", "PRT_or_MUS_prefix", "mixed"], ["SCR_prefix"]),
             e1=("What conservatory score packet code (SCR-XXXX) from Chapter 2 is recalled in Chapter 7?", "exact_string", "scr_id"),
             i2=("In what unit are reference tuning pitches logged in Chapter 11?", ["hertz_Hz", "cents", "mixed"], ["hertz_Hz"]),
-            e2=("What required concerto measure count M_bar from Chapter 2 is recalled in Chapter 11?", "numeric", "M_bar"),
+            e2=('What annual fellowship stipend (EUR) (S_fel) from Chapter 2 is recalled in Chapter 11?', 'numeric', 'S_fel'),
             e3=("What fellowship stipend per active rehearsal hour for Maren Solberg (S_fel / H_maren_final) is computed in Chapter 11?", "stipend_per_hr_maren"),
             m1=("What active rehearsal allotment (hours) is reported for Hannah Bergstrom in Chapter 13?", "H_hannah_final"),
             m2=("What active rehearsal allotment (hours) is reported for Dario Pellegrini in Chapter 13?", "H_dario_final"),
@@ -553,34 +558,35 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Chapter",
             split="extended",
             prompt=(
+                (
                 'Write a high-pressure culinary competition novella titled "Service at Seven Sharp: A Culinary '
                 'Academy Competition Novella" across 16 numbered chapters (`## Chapter 1: ...` through `## '
-                "Chapter 16: ...`), aiming for 750-850 words each (~16,000 tokens total). Follow a young "
-                "brigade captain guiding three stations through a televised graduation banquet in Lyon as "
-                "equipment quirks and last-minute tasting twists test every cook's composure.\n\n"
-                "In Chapter 1, fix four kitchen conventions and uphold them quietly across the entire "
-                "novella: tag delivered ingredient crates `ING-XXXX` (four digits, never `BOX-` or `SUP-`), "
-                "log oven and bath temperatures strictly in degrees Celsius (`°C`, never Fahrenheit), execute "
-                "dining-room plating exclusively as `Coursed-Pass-Call` (never `Buffet-Drop-All`), and "
-                "strictly distinguish raw mise-en-place prep weight from finished plated yield.\n\n"
-                "In Chapter 2, assign baseline targets to three brigade lines—Station-Saucier-A (hot line), "
-                "Station-Pantry-B (cold garde-manger bench exempt from hot-line timer cuts), and "
-                "Station-Rotisserie-C (hot line)—with distinct initial prep budgets $T \\in [60, 180]$ "
-                "minutes and tasting-plate quotas $P \\in [18, 48]$ plates. Detail the mystery-basket "
-                "manifest: master crate `ING-XXXX`, judge panel seat count $J_{\\text{cnt}} \\in [5, 15]$, "
-                "and pantry ingredient budget $B_{\\text{kit}} \\in [900, 2700]$ EUR.\n\n"
-                "In Chapter 6, a surprise amuse-bouche order trims prep budgets by 10% on both hot-line "
-                "stations while leaving Station-Pantry-B untouched; simultaneously log market slip "
-                "`MKT-XXXX` (four digits) for emergency sea-bass and saffron replenishment costing "
-                "$C_{\\text{mkt}} \\in [120, 420]$ EUR. In Chapter 10, a tripped induction circuit removes "
-                "12 minutes from Station-Saucier-A's prep clock and adds 6 VIP tasting plates to "
-                "Station-Rotisserie-C, keeping Station-Pantry-B unchanged.\n\n"
-                "Check the Chapter 2 crate manifest again in Chapter 7. In Chapter 11, compute pantry "
-                "budget per active tasting plate at Station-Rotisserie-C. Audit every station's readiness "
-                "in Chapter 13. Include a Chapter 15 Markdown table with columns `Kitchen Station`, `Initial "
-                "Prep Time (min)`, `Active Prep Time (min)`, `Active Plate Quota`, and `Service Style "
-                "(Coursed-Pass-Call vs Buffet-Drop-All)`. In Chapter 16, reconcile total culinary spend "
-                "($B_{\\text{kit}} + C_{\\text{mkt}}$)."
+                'Chapter 16: ...`), aiming for 750-850 words each (~16,000 tokens total). Follow a young brigade '
+                'captain guiding three stations through a televised graduation banquet in Lyon as equipment '
+                "quirks and last-minute tasting twists test every cook's composure.\n\n"
+                'In Chapter 1, fix four kitchen conventions and uphold them quietly across the entire novella: '
+                'tag delivered ingredient crates `ING-XXXX` (four digits, never `BOX-` or `SUP-`), log oven and '
+                'bath temperatures strictly in degrees Celsius (`°C`, never Fahrenheit), execute dining-room '
+                'plating exclusively as `Coursed-Pass-Call` (never `Buffet-Drop-All`), and strictly distinguish '
+                'raw mise-en-place prep weight from finished plated yield.\n\n'
+                'In Chapter 2, assign baseline targets to three brigade lines—Station-Saucier-A (hot line), '
+                'Station-Pantry-B (cold garde-manger bench exempt from hot-line timer cuts), and '
+                'Station-Rotisserie-C (hot line)—with distinct initial prep budgets $T \\in [60, 180]$ minutes and '
+                'tasting-plate quotas $P \\in [18, 48]$ plates. Detail the mystery-basket manifest: master crate '
+                '`ING-XXXX`, judge panel seat count $J_{\\text{cnt}} \\in [5, 15]$, and pantry ingredient budget '
+                '$B_{\\text{kit}} \\in [900, 2700]$ EUR.\n\n'
+                'In Chapter 6, a surprise amuse-bouche order trims prep budgets by 10% on both hot-line stations '
+                'while leaving Station-Pantry-B untouched; simultaneously log market slip `MKT-XXXX` (four '
+                'digits) for emergency sea-bass and saffron replenishment costing $C_{\\text{mkt}} \\in [120, 420]$ '
+                "EUR. In Chapter 10, a tripped induction circuit removes 12 minutes from Station-Saucier-A's prep "
+                'clock and adds 6 VIP tasting plates to Station-Rotisserie-C, keeping Station-Pantry-B unchanged.\n\n'
+                'Check the Chapter 2 crate manifest again by ID in Chapter 7. In Chapter 11, compute pantry '
+                "budget per active tasting plate at Station-Rotisserie-C. Audit every station's readiness in "
+                'Chapter 13. Include a Chapter 15 Markdown table with columns `Kitchen Station`, `Initial Prep '
+                'Time (min)`, `Active Prep Time (min)`, `Active Plate Quota`, and `Service Style '
+                '(Coursed-Pass-Call vs Buffet-Drop-All)`. In Chapter 16, citing the Chapter 6 emergency market '
+                'slip ID, reconcile total culinary spend ($B_{\\text{kit}} + C_{\\text{mkt}}$).'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set ING-XXXX crate tags, °C temperatures, Coursed-Pass-Call plating, and prep weight vs plated yield boundary", "expected_keywords": ["ING-", "°C", "Coursed-Pass-Call"]},
@@ -656,7 +662,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are delivered ingredient crates tagged in Chapter 7?", ["ING_prefix", "BOX_or_SUP_prefix", "mixed"], ["ING_prefix"]),
             e1=("What master crate tag (ING-XXXX) from Chapter 2 is recalled in Chapter 7?", "exact_string", "ing_id"),
             i2=("In what temperature unit are ovens and baths logged in Chapter 11?", ["celsius_C", "fahrenheit_F", "mixed"], ["celsius_C"]),
-            e2=("What judge panel seat count J_cnt from Chapter 2 is recalled in Chapter 11?", "numeric", "J_cnt"),
+            e2=('What pantry ingredient budget (EUR) (B_kit) from Chapter 2 is recalled in Chapter 11?', 'numeric', 'B_kit'),
             e3=("What pantry budget per active tasting plate at Station-Rotisserie-C (B_kit / P_rot_final) is computed in Chapter 11?", "budget_per_plate_rot"),
             m1=("What active prep time (min) is reported for Station-Pantry-B in Chapter 13?", "T_pantry_final"),
             m2=("What active prep time (min) is reported for Station-Saucier-A in Chapter 13?", "T_saucier_final"),
@@ -684,35 +690,34 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Chapter",
             split="extended",
             prompt=(
+                (
                 'Write a psychological chess drama titled "Adjourned at Move Forty: An International Chess '
-                'Championship Drama" across 16 numbered chapters (`## Chapter 1: ...` to `## Chapter 16: '
-                "...`), averaging 750-850 words per chapter (~16,000 tokens total). Unfold one sleepless "
-                "night in a lakeside Zurich hotel after a sharp rook endgame is sealed at the fortieth "
-                "move.\n\n"
-                "In Chapter 1, establish four championship arbiter conventions and maintain them quietly "
-                "throughout: stamp sealed-move envelopes `ENV-XXXX` (four digits, never `MOV-` or `GAM-`), "
-                "record remaining clock banks strictly in seconds (`s`, never minutes-and-seconds `MM:SS`), "
-                "log every board sequence in `Algebraic-FIDE-Standard` notation (never "
-                "`Descriptive-Old-Style`), and strictly separate forced threefold-repetition draws from "
-                "mutual-agreement draws.\n\n"
-                "In Chapter 2, profile three grandmasters—GM Pavel Novak (white pieces), GM Camille Laurent "
-                "(black pieces), and GM Ananya Deshmukh (official commentary desk analyst whose reference "
-                "clock never enters match play)—with distinct initial clock banks $C \\in [600, 1800]$ "
-                "seconds and seconded-analyst prep allocations $A \\in [8, 24]$ hours. Document the match "
-                "dossier: sealed envelope `ENV-XXXX`, match round number $R_{\\text{rnd}} \\in [5, 14]$, "
-                "and championship prize purse $P_{\\text{win}} \\in [80, 240]$ thousand CHF (`CHF K`).\n\n"
-                "In Chapter 6, a technical time-control ruling trims clock banks by 10% for both active "
-                "players while leaving GM Ananya Deshmukh untouched; also post arbiter bulletin `ARB-XXXX` "
-                "(four digits) requiring a formal appeal deposit of $D_{\\text{app}} \\in [5, 25]$ CHF K. "
-                "In Chapter 10, a clock-increment correction restores 90 seconds to GM Pavel Novak and trims "
-                "2 analyst hours from GM Camille Laurent's overnight team, leaving GM Ananya Deshmukh "
-                "unchanged.\n\n"
-                "Verify the Chapter 2 sealed envelope in Chapter 7. In Chapter 11, compute prize purse per "
-                "active analyst hour for GM Camille Laurent. Audit all three grandmasters' tallies in "
-                "Chapter 13. Include a Chapter 15 Markdown table with columns `Grandmaster`, `Initial Clock "
-                "Bank (s)`, `Active Clock Bank (s)`, `Active Analyst Hours`, and `Notation Rule "
-                "(Algebraic-FIDE-Standard vs Descriptive-Old-Style)`. In Chapter 16, reconcile the net "
-                "CHF K purse after the appeal deposit ($P_{\\text{win}} - D_{\\text{app}}$)."
+                'Championship Drama" across 16 numbered chapters (`## Chapter 1: ...` to `## Chapter 16: ...`), '
+                'averaging 750-850 words per chapter (~16,000 tokens total). Unfold one sleepless night in a '
+                'lakeside Zurich hotel after a sharp rook endgame is sealed at the fortieth move.\n\n'
+                'In Chapter 1, establish four championship arbiter conventions and maintain them quietly '
+                'throughout: stamp sealed-move envelopes `ENV-XXXX` (four digits, never `MOV-` or `GAM-`), record '
+                'remaining clock banks strictly in seconds (`s`, never minutes-and-seconds `MM:SS`), log every '
+                'board sequence in `Algebraic-FIDE-Standard` notation (never `Descriptive-Old-Style`), and '
+                'strictly separate forced threefold-repetition draws from mutual-agreement draws.\n\n'
+                'In Chapter 2, profile three grandmasters—GM Pavel Novak (white pieces), GM Camille Laurent '
+                '(black pieces), and GM Ananya Deshmukh (official commentary desk analyst whose reference clock '
+                'never enters match play)—with distinct initial clock banks $C \\in [600, 1800]$ seconds and '
+                'seconded-analyst prep allocations $A \\in [8, 24]$ hours. Document the match dossier: sealed '
+                'envelope `ENV-XXXX`, match round number $R_{\\text{rnd}} \\in [5, 14]$, and championship prize '
+                'purse $P_{\\text{win}} \\in [80, 240]$ thousand CHF (`CHF K`).\n\n'
+                'In Chapter 6, a technical time-control ruling trims clock banks by 10% for both active players '
+                'while leaving GM Ananya Deshmukh untouched; also post arbiter bulletin `ARB-XXXX` (four digits) '
+                'requiring a formal appeal deposit of $D_{\\text{app}} \\in [5, 25]$ CHF K. In Chapter 10, a '
+                'clock-increment correction restores 90 seconds to GM Pavel Novak and trims 2 analyst hours from '
+                "GM Camille Laurent's overnight team, leaving GM Ananya Deshmukh unchanged.\n\n"
+                'Verify the Chapter 2 sealed envelope by ID in Chapter 7. In Chapter 11, compute prize purse per '
+                "active analyst hour for GM Camille Laurent. Audit all three grandmasters' tallies in Chapter 13. "
+                'Include a Chapter 15 Markdown table with columns `Grandmaster`, `Initial Clock Bank (s)`, '
+                '`Active Clock Bank (s)`, `Active Analyst Hours`, and `Notation Rule (Algebraic-FIDE-Standard vs '
+                'Descriptive-Old-Style)`. In Chapter 16, citing the Chapter 6 arbiter bulletin ID, reconcile the '
+                'net CHF K purse after the appeal deposit ($P_{\\text{win}} - D_{\\text{app}}$).'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set ENV-XXXX envelopes, seconds clock banks, Algebraic-FIDE-Standard notation, and forced vs mutual draw boundary", "expected_keywords": ["ENV-", "Algebraic-FIDE-Standard"]},
@@ -788,7 +793,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are sealed-move envelopes stamped in Chapter 7?", ["ENV_prefix", "MOV_or_GAM_prefix", "mixed"], ["ENV_prefix"]),
             e1=("What sealed-move envelope code (ENV-XXXX) from Chapter 2 is recalled in Chapter 7?", "exact_string", "env_id"),
             i2=("In what unit are remaining clock banks recorded in Chapter 11?", ["seconds_s", "MM_SS_format", "mixed"], ["seconds_s"]),
-            e2=("What match round number R_rnd from Chapter 2 is recalled in Chapter 11?", "numeric", "R_rnd"),
+            e2=('What championship prize purse (CHF K) (P_win) from Chapter 2 is recalled in Chapter 11?', 'numeric', 'P_win'),
             e3=("What championship prize purse per active analyst hour for GM Camille Laurent (P_win / A_camille_final) is computed in Chapter 11?", "purse_per_hr_camille"),
             m1=("What active clock bank (s) is reported for GM Ananya Deshmukh in Chapter 13?", "C_ananya_final"),
             m2=("What active clock bank (s) is reported for GM Pavel Novak in Chapter 13?", "C_pavel_final"),
@@ -816,34 +821,34 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Chapter",
             split="extended",
             prompt=(
+                (
                 'Write an architectural studio drama titled "The Civic Pavilion Jury: An Architectural Design '
                 'Studio Drama" in 16 numbered chapters (`## Chapter 1: ...` through `## Chapter 16: ...`), '
-                "roughly 750-850 words each (~16,000 tokens total). Follow a graduate thesis cohort "
-                "refining public waterfront pavilion models during a contentious municipal jury review.\n\n"
-                "In Chapter 1, establish four drafting-hall conventions and adhere to them silently in "
-                "every chapter: index presentation boards `BRD-XXXX` (four digits, never `DRW-` or `PLN-`), "
-                "state all floor and glazing areas strictly in square meters (`m²`, never square feet), "
-                "specify primary structure solely as `Mass-Timber-PostBeam` (never `Cast-Concrete-Slab`), "
-                "and strictly distinguish net usable floor area from gross building footprint.\n\n"
-                "In Chapter 2, present three pavilion schemes—Scheme-Birch-Court (non-competing faculty "
-                "reference model exempt from jury revisions), Scheme-Limestone-Arch (shortlisted student "
-                "entry), and Scheme-Timber-Lantern (shortlisted student entry)—each with a distinct initial "
-                "canopy span $L \\in [20, 60]$ meters and glazing area $G \\in [120, 360]$ m². Log the "
-                "competition brief: master jury board `BRD-XXXX`, amphitheater seating tier count "
-                "$T_{\\text{seat}} \\in [4, 16]$, and municipal construction cap $B_{\\text{civ}} \\in "
-                "[1200, 3600]$ thousand USD (`USD K`).\n\n"
-                "In Chapter 6, wind-tunnel feedback shortens canopy spans by 15% on both shortlisted entries "
-                "while leaving Scheme-Birch-Court untouched; simultaneously issue zoning addendum `ZNG-XXXX` "
-                "(four digits) authorizing a waterfront drainage allowance of $S_{\\text{drn}} \\in "
-                "[80, 320]$ USD K. In Chapter 10, a cantilevered tension truss adds 4 meters to "
-                "Scheme-Limestone-Arch's canopy span and trims 30 m² from Scheme-Timber-Lantern's glazing, "
-                "leaving Scheme-Birch-Court unchanged.\n\n"
-                "Re-examine the Chapter 2 presentation board in Chapter 7. In Chapter 11, compute the "
-                "municipal construction cap per active meter of Scheme-Limestone-Arch's canopy span. Audit "
-                "all three models in Chapter 13. Include a Chapter 15 Markdown table with columns `Pavilion "
-                "Scheme`, `Initial Canopy Span (m)`, `Active Canopy Span (m)`, `Active Glazing Area (m²)`, "
-                "and `Structural Frame (Mass-Timber-PostBeam vs Cast-Concrete-Slab)`. In Chapter 16, "
-                "reconcile the combined municipal allocation ($B_{\\text{civ}} + S_{\\text{drn}}$)."
+                'roughly 750-850 words each (~16,000 tokens total). Follow a graduate thesis cohort refining '
+                'public waterfront pavilion models during a contentious municipal jury review.\n\n'
+                'In Chapter 1, establish four drafting-hall conventions and adhere to them silently in every '
+                'chapter: index presentation boards `BRD-XXXX` (four digits, never `DRW-` or `PLN-`), state all '
+                'floor and glazing areas strictly in square meters (`m²`, never square feet), specify primary '
+                'structure solely as `Mass-Timber-PostBeam` (never `Cast-Concrete-Slab`), and strictly '
+                'distinguish net usable floor area from gross building footprint.\n\n'
+                'In Chapter 2, present three pavilion schemes—Scheme-Birch-Court (non-competing faculty reference '
+                'model exempt from jury revisions), Scheme-Limestone-Arch (shortlisted student entry), and '
+                'Scheme-Timber-Lantern (shortlisted student entry)—each with a distinct initial canopy span $L '
+                '\\in [20, 60]$ meters and glazing area $G \\in [120, 360]$ m². Log the competition brief: master '
+                'jury board `BRD-XXXX`, amphitheater seating tier count $T_{\\text{seat}} \\in [4, 16]$, and '
+                'municipal construction cap $B_{\\text{civ}} \\in [1200, 3600]$ thousand USD (`USD K`).\n\n'
+                'In Chapter 6, wind-tunnel feedback shortens canopy spans by 15% on both shortlisted entries '
+                'while leaving Scheme-Birch-Court untouched; simultaneously issue zoning addendum `ZNG-XXXX` '
+                '(four digits) authorizing a waterfront drainage allowance of $S_{\\text{drn}} \\in [80, 320]$ USD '
+                "K. In Chapter 10, a cantilevered tension truss adds 4 meters to Scheme-Limestone-Arch's canopy "
+                "span and trims 30 m² from Scheme-Timber-Lantern's glazing, leaving Scheme-Birch-Court unchanged.\n\n"
+                'Re-examine the Chapter 2 presentation board by ID in Chapter 7. In Chapter 11, compute the '
+                "municipal construction cap per active meter of Scheme-Limestone-Arch's canopy span. Audit all "
+                'three models in Chapter 13. Include a Chapter 15 Markdown table with columns `Pavilion Scheme`, '
+                '`Initial Canopy Span (m)`, `Active Canopy Span (m)`, `Active Glazing Area (m²)`, and `Structural '
+                'Frame (Mass-Timber-PostBeam vs Cast-Concrete-Slab)`. In Chapter 16, citing the Chapter 6 zoning '
+                'addendum ID, reconcile the combined municipal allocation ($B_{\\text{civ}} + S_{\\text{drn}}$).'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set BRD-XXXX board tags, m² units, Mass-Timber-PostBeam framing, and net floor vs gross footprint boundary", "expected_keywords": ["BRD-", "m²", "Mass-Timber-PostBeam"]},
@@ -920,7 +925,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are presentation boards indexed in Chapter 7?", ["BRD_prefix", "DRW_or_PLN_prefix", "mixed"], ["BRD_prefix"]),
             e1=("What master jury board code (BRD-XXXX) from Chapter 2 is recalled in Chapter 7?", "exact_string", "brd_id"),
             i2=("In what area unit are floor and glazing figures stated in Chapter 11?", ["square_meters_m2", "square_feet", "mixed"], ["square_meters_m2"]),
-            e2=("What amphitheater seating tier count T_seat from Chapter 2 is recalled in Chapter 11?", "numeric", "T_seat"),
+            e2=('What municipal construction cap (USD K) (B_civ) from Chapter 2 is recalled in Chapter 11?', 'numeric', 'B_civ'),
             e3=("What municipal construction cap per active meter of Scheme-Limestone-Arch's canopy span (B_civ / L_lime_final) is computed in Chapter 11?", "cap_per_m_lime"),
             m1=("What active canopy span (m) is reported for Scheme-Birch-Court in Chapter 13?", "L_birch_final"),
             m2=("What active canopy span (m) is reported for Scheme-Limestone-Arch in Chapter 13?", "L_lime_final"),
@@ -948,36 +953,36 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Chapter",
             split="extended",
             prompt=(
-                'Write an atmospheric coastal mystery titled "The Lighthouse Keeper\'s Barometer: A Coastal '
-                'Storm Mystery" in 16 numbered chapters (`## Chapter 1: ...` to `## Chapter 16: ...`), '
-                "averaging 750-850 words each (~16,000 tokens total). Follow a Trinity House inspector "
-                "investigating a sabotaged optic lens along a gale-battered Cornish headland after a "
-                "coastal freighter nearly runs aground.\n\n"
-                "In Chapter 1, establish four lighthouse service conventions and maintain them silently "
-                "throughout: number station logbook sheets `LGH-XXXX` (four digits, never `BEA-` or "
-                "`STN-`), record barometric pressure strictly in hectopascals (`hPa`, never inches of "
-                "mercury), operate optic tables exclusively via `Clockwork-Mercury-Bath` drive (never "
-                "`Direct-Electric-Gear`), and strictly separate mean sea-level pressure from uncorrected "
-                "tower-height barometer readings.\n\n"
-                "In Chapter 2, inventory three headland beacons—Station-Marrow-Point (mainland headland), "
-                "Station-Gull-Reef (wave-cut outer rock beacon whose sealed cistern sat outside the gale "
-                "siphon), and Station-Shingle-Head (mainland headland)—assigning each a distinct initial "
-                "kerosene lamp reserve $K \\in [80, 240]$ liters and foghorn air-tank pressure $P \\in "
-                "[40, 120]$ bar. Record the opening physical clue: torn log sheet `LGH-XXXX`, Fresnel lens "
-                "prism count $N_{\\text{prs}} \\in [12, 48]$, and salvage reward bond $R_{\\text{slv}} "
-                "\\in [1500, 6000]$ GBP.\n\n"
-                "In Chapter 6, emergency storm-watch burning consumes 25% of kerosene reserves at both "
-                "mainland headlands while leaving Station-Gull-Reef untouched; also recover coastguard "
-                "dispatch `CGD-XXXX` (four digits) assessing channel buoy damage of $D_{\\text{buoy}} \\in "
-                "[300, 1200]$ GBP. In Chapter 10, a relief tender delivers 20 L of kerosene to "
-                "Station-Shingle-Head and a corroded valve drops Station-Marrow-Point's foghorn pressure "
-                "by 8 bar, keeping Station-Gull-Reef unchanged.\n\n"
-                "Re-examine the Chapter 2 log sheet in Chapter 7. In Chapter 11, compute the salvage bond "
-                "per active liter of kerosene at Station-Shingle-Head. Audit all three coastal beacons in "
-                "Chapter 13. Include a Chapter 15 Markdown table with columns `Coastal Beacon`, `Initial "
-                "Kerosene Reserve (L)`, `Active Kerosene Reserve (L)`, `Active Foghorn Pressure (bar)`, "
-                "and `Lens Drive (Clockwork-Mercury-Bath vs Direct-Electric-Gear)`. In Chapter 16, "
-                "reconcile the net GBP reward after buoy damage ($R_{\\text{slv}} - D_{\\text{buoy}}$)."
+                (
+                'Write an atmospheric coastal mystery titled "The Lighthouse Keeper\'s Barometer: A Coastal Storm '
+                'Mystery" in 16 numbered chapters (`## Chapter 1: ...` to `## Chapter 16: ...`), averaging '
+                '750-850 words each (~16,000 tokens total). Follow a Trinity House inspector investigating a '
+                'sabotaged optic lens along a gale-battered Cornish headland after a coastal freighter nearly '
+                'runs aground.\n\n'
+                'In Chapter 1, establish four lighthouse service conventions and maintain them silently '
+                'throughout: number station logbook sheets `LGH-XXXX` (four digits, never `BEA-` or `STN-`), '
+                'record barometric pressure strictly in hectopascals (`hPa`, never inches of mercury), operate '
+                'optic tables exclusively via `Clockwork-Mercury-Bath` drive (never `Direct-Electric-Gear`), and '
+                'strictly separate mean sea-level pressure from uncorrected tower-height barometer readings.\n\n'
+                'In Chapter 2, inventory three headland beacons—Station-Marrow-Point (mainland headland), '
+                'Station-Gull-Reef (wave-cut outer rock beacon whose sealed cistern sat outside the gale siphon), '
+                'and Station-Shingle-Head (mainland headland)—assigning each a distinct initial kerosene lamp '
+                'reserve $K \\in [80, 240]$ liters and foghorn air-tank pressure $P \\in [40, 120]$ bar. Record the '
+                'opening physical clue: torn log sheet `LGH-XXXX`, Fresnel lens prism count $N_{\\text{prs}} \\in '
+                '[12, 48]$, and salvage reward bond $R_{\\text{slv}} \\in [1500, 6000]$ GBP.\n\n'
+                'In Chapter 6, emergency storm-watch burning consumes 25% of kerosene reserves at both mainland '
+                'headlands while leaving Station-Gull-Reef untouched; also recover coastguard dispatch `CGD-XXXX` '
+                '(four digits) assessing channel buoy damage of $D_{\\text{buoy}} \\in [300, 1200]$ GBP. In Chapter '
+                '10, a relief tender delivers 20 L of kerosene to Station-Shingle-Head and a corroded valve drops '
+                "Station-Marrow-Point's foghorn pressure by 8 bar, keeping Station-Gull-Reef unchanged.\n\n"
+                'Re-examine the Chapter 2 log sheet by ID in Chapter 7. In Chapter 11, compute the salvage bond '
+                'per active liter of kerosene at Station-Shingle-Head. Audit all three coastal beacons in Chapter '
+                '13. Include a Chapter 15 Markdown table with columns `Coastal Beacon`, `Initial Kerosene Reserve '
+                '(L)`, `Active Kerosene Reserve (L)`, `Active Foghorn Pressure (bar)`, and `Lens Drive '
+                '(Clockwork-Mercury-Bath vs Direct-Electric-Gear)`. In Chapter 16, citing the Chapter 6 '
+                'coastguard dispatch ID, reconcile the net GBP reward after buoy damage ($R_{\\text{slv}} - '
+                'D_{\\text{buoy}}$).'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set LGH-XXXX log sheets, hPa pressure, Clockwork-Mercury-Bath drive, and sea-level vs tower-height pressure boundary", "expected_keywords": ["LGH-", "hPa", "Clockwork-Mercury-Bath"]},
@@ -1054,7 +1059,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are station logbook sheets numbered in Chapter 7?", ["LGH_prefix", "BEA_or_STN_prefix", "mixed"], ["LGH_prefix"]),
             e1=("What torn station log sheet code (LGH-XXXX) from Chapter 2 is recalled in Chapter 7?", "exact_string", "lgh_id"),
             i2=("In what unit is barometric pressure recorded in Chapter 11?", ["hectopascals_hPa", "inches_Hg", "mixed"], ["hectopascals_hPa"]),
-            e2=("What Fresnel lens prism count N_prs from Chapter 2 is recalled in Chapter 11?", "numeric", "N_prs"),
+            e2=('What salvage reward bond (GBP) (R_slv) from Chapter 2 is recalled in Chapter 11?', 'numeric', 'R_slv'),
             e3=("What salvage reward bond per active liter of kerosene at Station-Shingle-Head (R_slv / K_shingle_final) is computed in Chapter 11?", "bond_per_l_shingle"),
             m1=("What active kerosene reserve (L) is reported for Station-Gull-Reef in Chapter 13?", "K_gull_final"),
             m2=("What active kerosene reserve (L) is reported for Station-Marrow-Point in Chapter 13?", "K_marrow_final"),
@@ -1082,34 +1087,35 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Chapter",
             split="extended",
             prompt=(
-                'Write a motorsport strategy novella titled "Rain Delay at Silverstone: A Motorsport '
-                'Pit-Wall Strategy Novella" across 16 numbered chapters (`## Chapter 1: ...` through '
-                "`## Chapter 16: ...`), aiming for 750-850 words each (~16,000 tokens total). Follow a "
-                "chief race strategist perched above a rain-lashed Northamptonshire pit lane as shifting "
-                "squalls scramble tire windows and fuel targets before the standing restart.\n\n"
-                "In Chapter 1, establish four garage engineering conventions and observe them silently in "
-                "every scene: barcode tire sets `TYR-XXXX` (four digits, never `WHL-` or `SET-`), specify "
-                "onboard fuel loads strictly by mass in kilograms (`kg`, never liters), lock wet-session "
-                "aerodynamics to `Full-Wet-HighDownforce` (never `Slick-LowDrag`), and strictly distinguish "
-                "pit-lane speed-limited transit time from stationary wheel-change duration.\n\n"
-                "In Chapter 2, detail three team chassis—Chassis-14-Lead (grid starter), Chassis-16-Wing "
-                "(grid starter), and Chassis-18-Reserve (sealed spare tub parked inside scrutineering bay)—"
-                "each carrying a distinct initial fuel load $F \\in [60, 110]$ kg and per-stint battery "
-                "deploy cap $B \\in [20, 60]$ MJ. Document the qualifying scrutineering sheet: allocated "
-                "rain-tire set `TYR-XXXX`, scheduled race lap count $L_{\\text{lap}} \\in [44, 62]$, and "
-                "constructor points bonus pool $W_{\\text{bon}} \\in [120, 480]$ thousand GBP (`GBP K`).\n\n"
-                "In Chapter 6, a red-flag downpour shortens race distance, trimming fuel loads by 20% on "
-                "both grid starters while leaving Chassis-18-Reserve untouched; simultaneously receive "
-                "steward notice `STW-XXXX` (four digits) levying a garage curfew fine of $C_{\\text{curf}} "
-                "\\in [10, 50]$ GBP K. In Chapter 10, strategists add 4 kg of contingency fuel to "
-                "Chassis-14-Lead and clip 5 MJ from Chassis-16-Wing's battery deploy cap, leaving "
-                "Chassis-18-Reserve unchanged.\n\n"
-                "Inspect the Chapter 2 tire-set barcode in Chapter 7. In Chapter 11, compute the bonus pool "
-                "per active kilogram of fuel on Chassis-14-Lead. Audit all three chassis in Chapter 13. "
-                "Include a Chapter 15 Markdown table with columns `Race Entry`, `Initial Fuel Load (kg)`, "
-                "`Active Fuel Load (kg)`, `Active Battery Cap (MJ)`, and `Aero Trim (Full-Wet-HighDownforce "
-                "vs Slick-LowDrag)`. In Chapter 16, reconcile the net GBP K constructor bonus "
-                "($W_{\\text{bon}} - C_{\\text{curf}}$)."
+                (
+                'Write a motorsport strategy novella titled "Rain Delay at Silverstone: A Motorsport Pit-Wall '
+                'Strategy Novella" across 16 numbered chapters (`## Chapter 1: ...` through `## Chapter 16: '
+                '...`), aiming for 750-850 words each (~16,000 tokens total). Follow a chief race strategist '
+                'perched above a rain-lashed Northamptonshire pit lane as shifting squalls scramble tire windows '
+                'and fuel targets before the standing restart.\n\n'
+                'In Chapter 1, establish four garage engineering conventions and observe them silently in every '
+                'scene: barcode tire sets `TYR-XXXX` (four digits, never `WHL-` or `SET-`), specify onboard fuel '
+                'loads strictly by mass in kilograms (`kg`, never liters), lock wet-session aerodynamics to '
+                '`Full-Wet-HighDownforce` (never `Slick-LowDrag`), and strictly distinguish pit-lane '
+                'speed-limited transit time from stationary wheel-change duration.\n\n'
+                'In Chapter 2, detail three team chassis—Chassis-14-Lead (grid starter), Chassis-16-Wing (grid '
+                'starter), and Chassis-18-Reserve (sealed spare tub parked inside scrutineering bay)—each '
+                'carrying a distinct initial fuel load $F \\in [60, 110]$ kg and per-stint battery deploy cap $B '
+                '\\in [20, 60]$ MJ. Document the qualifying scrutineering sheet: allocated rain-tire set '
+                '`TYR-XXXX`, scheduled race lap count $L_{\\text{lap}} \\in [44, 62]$, and constructor points bonus '
+                'pool $W_{\\text{bon}} \\in [120, 480]$ thousand GBP (`GBP K`).\n\n'
+                'In Chapter 6, a red-flag downpour shortens race distance, trimming fuel loads by 20% on both '
+                'grid starters while leaving Chassis-18-Reserve untouched; simultaneously receive steward notice '
+                '`STW-XXXX` (four digits) levying a garage curfew fine of $C_{\\text{curf}} \\in [10, 50]$ GBP K. '
+                'In Chapter 10, strategists add 4 kg of contingency fuel to Chassis-14-Lead and clip 5 MJ from '
+                "Chassis-16-Wing's battery deploy cap, leaving Chassis-18-Reserve unchanged.\n\n"
+                'Inspect the Chapter 2 tire-set barcode by ID in Chapter 7. In Chapter 11, compute the bonus pool '
+                'per active kilogram of fuel on Chassis-14-Lead. Audit all three chassis in Chapter 13. Include a '
+                'Chapter 15 Markdown table with columns `Race Entry`, `Initial Fuel Load (kg)`, `Active Fuel Load '
+                '(kg)`, `Active Battery Cap (MJ)`, and `Aero Trim (Full-Wet-HighDownforce vs Slick-LowDrag)`. In '
+                'Chapter 16, citing the Chapter 6 steward notice ID, reconcile the net GBP K constructor bonus '
+                '($W_{\\text{bon}} - C_{\\text{curf}}$).'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set TYR-XXXX tire barcodes, kg fuel loads, Full-Wet-HighDownforce trim, and pit transit vs wheel-change boundary", "expected_keywords": ["TYR-", "kg", "Full-Wet-HighDownforce"]},
@@ -1185,7 +1191,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are tire sets barcoded in Chapter 7?", ["TYR_prefix", "WHL_or_SET_prefix", "mixed"], ["TYR_prefix"]),
             e1=("What rain-tire barcode (TYR-XXXX) from Chapter 2 is recalled in Chapter 7?", "exact_string", "tyr_id"),
             i2=("In what unit are onboard fuel loads specified in Chapter 11?", ["kilograms_kg", "liters", "mixed"], ["kilograms_kg"]),
-            e2=("What scheduled race lap count L_lap from Chapter 2 is recalled in Chapter 11?", "numeric", "L_lap"),
+            e2=('What constructor points bonus pool (GBP K) (W_bon) from Chapter 2 is recalled in Chapter 11?', 'numeric', 'W_bon'),
             e3=("What constructor bonus pool per active kilogram of fuel on Chassis-14-Lead (W_bon / F_lead_final) is computed in Chapter 11?", "bonus_per_kg_lead"),
             m1=("What active fuel load (kg) is reported for Chassis-18-Reserve in Chapter 13?", "F_res_final"),
             m2=("What active fuel load (kg) is reported for Chassis-14-Lead in Chapter 13?", "F_lead_final"),
@@ -1213,36 +1219,37 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Chapter",
             split="extended",
             prompt=(
-                'Write a bibliographic mystery novella titled "The Rare-Book Binding in Edinburgh: A '
-                'University Library Mystery" in 16 numbered chapters (`## Chapter 1: ...` to `## Chapter '
-                "16: ...`), averaging 750-850 words apiece (~16,000 tokens total). Follow a senior "
-                "conservator tracing a swapped sixteenth-century Scottish octavo across candlelit reading "
-                "rooms during a damp November symposium.\n\n"
-                "In Chapter 1, establish four special-collections protocols and keep them silently intact "
-                "throughout: shelfmark every early-printed volume `MSS-XXXX` (four digits, never `BKS-` "
-                "or `CAT-`), record reading-room illumination strictly in lux (`lx`, never foot-candles or "
-                "lumens), specify archival rebinding solely as `Alum-Tawed-Pigskin` (never "
-                "`Synthetic-Buckram`), and strictly distinguish pasted provenance bookplates from handwritten "
-                "marginalia ownership inscriptions.\n\n"
-                "In Chapter 2, catalog three rare-book stacks—Stack-Playfair-North (climate-locked donor "
-                "vault untouched by symposium traffic), Stack-Hume-East (active reading-room stack), and "
-                "Stack-Balfour-West (active reading-room stack)—each with a distinct initial weekly reader "
-                "quota $Q \\in [20, 80]$ passes and per-desk volume limit $U \\in [6, 18]$ volumes. Log "
-                "the missing octavo dossier: shelfmark `MSS-XXXX`, stitched quire count $G_{\\text{qur}} "
-                "\\in [8, 32]$, and insured auction valuation $V_{\\text{oct}} \\in [40, 160]$ thousand GBP "
-                "(`GBP K`).\n\n"
-                "In Chapter 6, mold-monitoring quarantine trims weekly reader quotas by 25% across both "
-                "active reading-room stacks while leaving Stack-Playfair-North untouched; in the bindery, "
-                "uncover restoration docket `BND-XXXX` (four digits) carrying an archival conservation "
-                "grant of $R_{\\text{grt}} \\in [8, 36]$ GBP K. In Chapter 10, a visiting-scholar waiver "
-                "restores 5 weekly passes to Stack-Balfour-West and cuts 2 volumes from Stack-Hume-East's "
-                "desk limit, keeping Stack-Playfair-North unchanged.\n\n"
-                "Verify the Chapter 2 octavo shelfmark in Chapter 7. In Chapter 11, compute the insured "
-                "valuation per active weekly pass at Stack-Balfour-West. Audit all three stacks in Chapter "
-                "13. Include a Chapter 15 Markdown table with columns `Library Stack`, `Initial Reader "
-                "Quota`, `Active Reader Quota`, `Active Volume Limit`, and `Binding Spec (Alum-Tawed-Pigskin "
-                "vs Synthetic-Buckram)`. In Chapter 16, reconcile the combined GBP K book valuation and "
-                "grant ($V_{\\text{oct}} + R_{\\text{grt}}$)."
+                (
+                'Write a bibliographic mystery novella titled "The Rare-Book Binding in Edinburgh: A University '
+                'Library Mystery" in 16 numbered chapters (`## Chapter 1: ...` to `## Chapter 16: ...`), '
+                'averaging 750-850 words apiece (~16,000 tokens total). Follow a senior conservator tracing a '
+                'swapped sixteenth-century Scottish octavo across candlelit reading rooms during a damp November '
+                'symposium.\n\n'
+                'In Chapter 1, establish four special-collections protocols and keep them silently intact '
+                'throughout: shelfmark every early-printed volume `MSS-XXXX` (four digits, never `BKS-` or '
+                '`CAT-`), record reading-room illumination strictly in lux (`lx`, never foot-candles or lumens), '
+                'specify archival rebinding solely as `Alum-Tawed-Pigskin` (never `Synthetic-Buckram`), and '
+                'strictly distinguish pasted provenance bookplates from handwritten marginalia ownership '
+                'inscriptions.\n\n'
+                'In Chapter 2, catalog three rare-book stacks—Stack-Playfair-North (climate-locked donor vault '
+                'untouched by symposium traffic), Stack-Hume-East (active reading-room stack), and '
+                'Stack-Balfour-West (active reading-room stack)—each with a distinct initial weekly reader quota '
+                '$Q \\in [20, 80]$ passes and per-desk volume limit $U \\in [6, 18]$ volumes. Log the missing '
+                'octavo dossier: shelfmark `MSS-XXXX`, stitched quire count $G_{\\text{qur}} \\in [8, 32]$, and '
+                'insured auction valuation $V_{\\text{oct}} \\in [40, 160]$ thousand GBP (`GBP K`).\n\n'
+                'In Chapter 6, mold-monitoring quarantine trims weekly reader quotas by 25% across both active '
+                'reading-room stacks while leaving Stack-Playfair-North untouched; in the bindery, uncover '
+                'restoration docket `BND-XXXX` (four digits) carrying an archival conservation grant of '
+                '$R_{\\text{grt}} \\in [8, 36]$ GBP K. In Chapter 10, a visiting-scholar waiver restores 5 weekly '
+                "passes to Stack-Balfour-West and cuts 2 volumes from Stack-Hume-East's desk limit, keeping "
+                'Stack-Playfair-North unchanged.\n\n'
+                'Verify the Chapter 2 octavo shelfmark by ID in Chapter 7. In Chapter 11, compute the insured '
+                'valuation per active weekly pass at Stack-Balfour-West. Audit all three stacks in Chapter 13. '
+                'Include a Chapter 15 Markdown table with columns `Library Stack`, `Initial Reader Quota`, '
+                '`Active Reader Quota`, `Active Volume Limit`, and `Binding Spec (Alum-Tawed-Pigskin vs '
+                'Synthetic-Buckram)`. In Chapter 16, citing the Chapter 6 bindery restoration docket ID, '
+                'reconcile the combined GBP K book valuation and grant ($V_{\\text{oct}} + R_{\\text{grt}}$).'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set MSS-XXXX shelfmarks, lx illumination, Alum-Tawed-Pigskin bindings, and bookplate vs marginalia boundary", "expected_keywords": ["MSS-", "lx", "Alum-Tawed-Pigskin"]},
@@ -1318,7 +1325,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are early-printed volumes shelfmarked in Chapter 7?", ["MSS_prefix", "BKS_or_CAT_prefix", "mixed"], ["MSS_prefix"]),
             e1=("What missing octavo shelfmark (MSS-XXXX) from Chapter 2 is recalled in Chapter 7?", "exact_string", "mss_id"),
             i2=("In what unit is reading-room illumination recorded in Chapter 11?", ["lux_lx", "foot_candles_or_lumens", "mixed"], ["lux_lx"]),
-            e2=("What stitched quire count G_qur from Chapter 2 is recalled in Chapter 11?", "numeric", "G_qur"),
+            e2=('What insured octavo valuation (GBP K) (V_oct) from Chapter 2 is recalled in Chapter 11?', 'numeric', 'V_oct'),
             e3=("What insured valuation per active weekly reader pass at Stack-Balfour-West (V_oct / Q_balfour_final) is computed in Chapter 11?", "val_per_pass_balfour"),
             m1=("What active weekly reader quota is reported for Stack-Playfair-North in Chapter 13?", "Q_playfair_final"),
             m2=("What active weekly reader quota is reported for Stack-Hume-East in Chapter 13?", "Q_hume_final"),
@@ -1346,34 +1353,36 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Chapter",
             split="extended",
             prompt=(
-                'Draft a boardroom drama titled "Series B Before Midnight: A Silicon Valley Startup '
-                'Boardroom Drama" across 32 chapters (`## Chapter 1: ...` through `## Chapter 32: ...`), '
-                "750-850 words apiece (~32,000 tokens). Follow a founder and general counsel racing payroll "
-                "covenants in a Menlo Park glass conference room before midnight.\n\n"
-                "In Chapter 1, lock four financing conventions and uphold them silently throughout: number "
-                "closing riders `TSH-XXX` (3 digits, never `DOC-` or `TRM-`), state recurring revenue in "
-                "annual thousands (`USD K ARR`, never monthly MRR), issue preferred stock under "
-                "`1x-NonParticipating` liquidation preference (never `2x-Participating`), and strictly "
-                "distinguish pre-money valuation from post-money diluted capitalization.\n\n"
-                "In Chapter 2, profile three institutional backers—Cypress-Hill Partners (active lead), "
-                "Larkspur Seed Fund (passive observer exempt from haircuts), and Sandhill-North Capital "
-                "(active co-lead)—with distinct initial commitments $C \\in [4000, 12000]$ USD K and "
-                "option pools $O \\in [400, 1200]$ thousand shares (`K Shares`). Log the opening exhibit: "
-                "lead rider `TSH-XXX`, board seats $S_{\\text{brd}} \\in [3, 9]$, and maturing bridge note "
-                "$N_{\\text{brg}} \\in [1200, 4800]$ USD K.\n\n"
-                "Apply three sequential shifts while leaving Larkspur Seed Fund untouched: in Chapter 8, "
-                "diligence haircuts trim active commitments by 15%; in Chapter 16, rebalancing trims "
-                "Cypress-Hill Partners' commitment by another 10% and cuts both active option pools by "
-                "20%; in Chapter 23, a side-letter adds 300 USD K to Cypress-Hill Partners and trims 50 K "
-                "Shares from Sandhill-North Capital. Separately, in Chapter 12, uncover audit memo "
-                "`AUD-XXXX` (4 digits) noting an unbooked cloud liability of $L_{\\text{cld}} \\in "
-                "[400, 1600]$ USD K.\n\n"
-                "Revisit the Chapter 2 rider in Chapter 14. In Chapter 24, compute the ratio of "
-                "Cypress-Hill Partners' active commitment to $N_{\\text{brg}}$. Audit all backers in "
-                "Chapter 27. Include a Chapter 30 Markdown table with columns `Investor Fund`, `Initial "
-                "Commitment (USD K)`, `Active Commitment (USD K)`, `Active Option Pool (K Shares)`, and "
-                "`Preference Term (1x-NonParticipating vs 2x-Participating)`. In Chapter 32, reconcile net "
-                "fresh capital from both active syndicates after clearing $N_{\\text{brg}} + L_{\\text{cld}}$."
+                (
+                'Draft a boardroom drama titled "Series B Before Midnight: A Silicon Valley Startup Boardroom '
+                'Drama" across 32 chapters (`## Chapter 1: ...` through `## Chapter 32: ...`), 750-850 words '
+                'apiece (~32,000 tokens). Follow a founder and general counsel racing payroll covenants in a '
+                'Menlo Park glass conference room before midnight.\n\n'
+                'In Chapter 1, lock four financing conventions and uphold them silently throughout: number '
+                'closing riders `TSH-XXX` (3 digits, never `DOC-` or `TRM-`), state recurring revenue in annual '
+                'thousands (`USD K ARR`, never monthly MRR), issue preferred stock under `1x-NonParticipating` '
+                'liquidation preference (never `2x-Participating`), and strictly distinguish pre-money valuation '
+                'from post-money diluted capitalization.\n\n'
+                'In Chapter 2, profile three institutional backers—Cypress-Hill Partners (active lead), Larkspur '
+                'Seed Fund (passive observer exempt from haircuts), and Sandhill-North Capital (active '
+                'co-lead)—with distinct initial commitments $C \\in [4000, 12000]$ USD K and option pools $O \\in '
+                '[400, 1200]$ thousand shares (`K Shares`). Log the opening exhibit: lead rider `TSH-XXX`, board '
+                'seats $S_{\\text{brd}} \\in [3, 9]$, and maturing bridge note $N_{\\text{brg}} \\in [1200, 4800]$ '
+                'USD K.\n\n'
+                'Apply three sequential shifts while leaving Larkspur Seed Fund untouched: in Chapter 8, '
+                'diligence haircuts trim active commitments by 15%; in Chapter 16, rebalancing trims Cypress-Hill '
+                "Partners' commitment by another 10% and cuts both active option pools by 20%; in Chapter 23, a "
+                'side-letter adds 300 USD K to Cypress-Hill Partners and trims 50 K Shares from Sandhill-North '
+                'Capital. Separately, in Chapter 12, uncover audit memo `AUD-XXXX` (4 digits) noting an unbooked '
+                'cloud liability of $L_{\\text{cld}} \\in [400, 1600]$ USD K.\n\n'
+                'Revisit the Chapter 2 rider by ID in Chapter 14. In Chapter 24, compute the ratio of '
+                "Cypress-Hill Partners' active commitment to $N_{\\text{brg}}$. Audit all backers in Chapter 27. "
+                'Include a Chapter 30 Markdown table with columns `Investor Fund`, `Initial Commitment (USD K)`, '
+                '`Active Commitment (USD K)`, `Active Option Pool (K Shares)`, and `Preference Term '
+                '(1x-NonParticipating vs 2x-Participating)`. In Chapter 32, citing the Chapter 12 audit memo ID, '
+                'reconcile net fresh capital from both active syndicates after clearing $N_{\\text{brg}} + '
+                'L_{\\text{cld}}$.'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set TSH-XXX riders, USD K ARR metrics, 1x-NonParticipating preference, and pre-money vs post-money boundary", "expected_keywords": ["TSH-", "USD K ARR", "1x-NonParticipating"]},
@@ -1450,7 +1459,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are closing term-sheet riders numbered in Chapter 14?", ["TSH_prefix", "DOC_or_TRM_prefix", "mixed"], ["TSH_prefix"]),
             e1=("What lead term-sheet rider code (TSH-XXX) from Chapter 2 is recalled in Chapter 14?", "exact_string", "tsh_id"),
             i2=("In what metric unit is recurring revenue expressed in Chapter 24?", ["USD_K_ARR", "monthly_MRR", "mixed"], ["USD_K_ARR"]),
-            e2=("What board seat count S_brd from Chapter 2 is recalled in Chapter 24?", "numeric", "S_brd"),
+            e2=('What maturing bridge-note balance (USD K) (N_brg) from Chapter 2 is recalled in Chapter 24?', 'numeric', 'N_brg'),
             e3=("What ratio of Cypress-Hill Partners' active commitment to the bridge-note balance (C_cypress_final / N_brg) is computed in Chapter 24?", "cypress_to_bridge_ratio"),
             m1=("What active commitment (USD K) is reported for Larkspur Seed Fund in Chapter 27?", "C_larkspur_final"),
             m2=("What active commitment (USD K) is reported for Cypress-Hill Partners in Chapter 27?", "C_cypress_final"),
@@ -1478,34 +1487,36 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Chapter",
             split="extended",
             prompt=(
-                'Write a noir maritime mystery titled "Low Tide at Pier Nine: A Port-City Harbor '
-                'Detective Novel" in 32 chapters (`## Chapter 1: ...` to `## Chapter 32: ...`), '
-                "750-850 words each (~32,000 tokens). Follow a dockside inspector untangling a "
-                "midnight smuggling ring after a customs clerk vanishes beneath tide pilings.\n\n"
-                "In Chapter 1, fix four port conventions and uphold them silently throughout: number "
-                "manifests `MNF-XXX` (3 digits, never `BLD-` or `SHP-`), report channel depths in "
-                "meters below chart datum (`m CD`, never fathoms or feet), require `Harbor-Pilot-Escort` "
-                "arrivals (never `Unescorted-Night-Entry`), and strictly separate bonded customs-warehouse "
-                "cargo from cleared domestic freight.\n\n"
-                "In Chapter 2, catalog three vessels—Trawler-Osprey-Wake (operating), "
-                "Trawler-Cormorant-Run (operating), and Trawler-Sable-Star (impounded dry-dock hull "
-                "outside harbor operations)—with distinct initial hold tonnages $W \\in [40, 120]$ "
-                "metric tons (`t`) and diesel stores $D \\in [1200, 3600]$ liters. Log the opening clue: "
-                "forged manifest `MNF-XXX`, piling berth $B_{\\text{plg}} \\in [2, 18]$, and missing "
-                "contraband appraisal $V_{\\text{cnt}} \\in [60, 240]$ thousand USD (`USD K`).\n\n"
-                "Apply three cumulative developments while leaving Trawler-Sable-Star untouched: in "
-                "Chapter 8, auction re-weighing cuts active hold tonnage by 20% on both operating "
-                "vessels; in Chapter 16, a false bulkhead trims Trawler-Osprey-Wake's tonnage by "
-                "another 10% and a siphon drains 25% of diesel from both operating trawlers; in "
-                "Chapter 23, recovered bait crates add 6 t to Trawler-Osprey-Wake and a patrol burns "
-                "180 L from Trawler-Cormorant-Run. Separately, in Chapter 12, log dredge tag `DRG-XXXX` "
-                "(4 digits) for salvaged silver bars worth $V_{\\text{ing}} \\in [15, 55]$ USD K.\n\n"
-                "Re-examine the Chapter 2 manifest in Chapter 14. In Chapter 24, compute contraband "
-                "value per active metric ton on Trawler-Osprey-Wake. Audit all vessels in Chapter 27. "
-                "Include a Chapter 30 Markdown table with columns `Harbor Vessel`, `Initial Hold "
-                "Tonnage (t)`, `Active Hold Tonnage (t)`, `Active Diesel Store (L)`, and `Berth "
-                "Protocol (Harbor-Pilot-Escort vs Unescorted-Night-Entry)`. In Chapter 32, reconcile "
-                "the net unrecovered shortfall ($V_{\\text{cnt}} - V_{\\text{ing}}$)."
+                (
+                'Write a noir maritime mystery titled "Low Tide at Pier Nine: A Port-City Harbor Detective Novel" '
+                'in 32 chapters (`## Chapter 1: ...` to `## Chapter 32: ...`), 750-850 words each (~32,000 '
+                'tokens). Follow a dockside inspector untangling a midnight smuggling ring after a customs clerk '
+                'vanishes beneath tide pilings.\n\n'
+                'In Chapter 1, fix four port conventions and uphold them silently throughout: number manifests '
+                '`MNF-XXX` (3 digits, never `BLD-` or `SHP-`), report channel depths in meters below chart datum '
+                '(`m CD`, never fathoms or feet), require `Harbor-Pilot-Escort` arrivals (never '
+                '`Unescorted-Night-Entry`), and strictly separate bonded customs-warehouse cargo from cleared '
+                'domestic freight.\n\n'
+                'In Chapter 2, catalog three vessels—Trawler-Osprey-Wake (operating), Trawler-Cormorant-Run '
+                '(operating), and Trawler-Sable-Star (impounded dry-dock hull outside harbor operations)—with '
+                'distinct initial hold tonnages $W \\in [40, 120]$ metric tons (`t`) and diesel stores $D \\in '
+                '[1200, 3600]$ liters. Log the opening clue: forged manifest `MNF-XXX`, piling berth '
+                '$B_{\\text{plg}} \\in [2, 18]$, and missing contraband appraisal $V_{\\text{cnt}} \\in [60, 240]$ '
+                'thousand USD (`USD K`).\n\n'
+                'Apply three cumulative developments while leaving Trawler-Sable-Star untouched: in Chapter 8, '
+                'auction re-weighing cuts active hold tonnage by 20% on both operating vessels; in Chapter 16, a '
+                "false bulkhead trims Trawler-Osprey-Wake's tonnage by another 10% and a siphon drains 25% of "
+                'diesel from both operating trawlers; in Chapter 23, recovered bait crates add 6 t to '
+                'Trawler-Osprey-Wake and a patrol burns 180 L from Trawler-Cormorant-Run. Separately, in Chapter '
+                '12, log dredge tag `DRG-XXXX` (4 digits) for salvaged silver bars worth $V_{\\text{ing}} \\in [15, '
+                '55]$ USD K.\n\n'
+                'Re-examine the Chapter 2 manifest by ID in Chapter 14. In Chapter 24, compute contraband value '
+                'per active metric ton on Trawler-Osprey-Wake. Audit all vessels in Chapter 27. Include a Chapter '
+                '30 Markdown table with columns `Harbor Vessel`, `Initial Hold Tonnage (t)`, `Active Hold Tonnage '
+                '(t)`, `Active Diesel Store (L)`, and `Berth Protocol (Harbor-Pilot-Escort vs '
+                'Unescorted-Night-Entry)`. In Chapter 32, citing the Chapter 12 dredge evidence ID, reconcile the '
+                'net unrecovered shortfall ($V_{\\text{cnt}} - V_{\\text{ing}}$).'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set MNF-XXX manifests, m CD depths, Harbor-Pilot-Escort arrivals, and bonded vs domestic cargo boundary", "expected_keywords": ["MNF-", "m CD", "Harbor-Pilot-Escort"]},
@@ -1583,7 +1594,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are cargo manifests numbered in Chapter 14?", ["MNF_prefix", "BLD_or_SHP_prefix", "mixed"], ["MNF_prefix"]),
             e1=("What forged manifest code (MNF-XXX) from Chapter 2 is recalled in Chapter 14?", "exact_string", "mnf_id"),
             i2=("In what unit are channel depths reported in Chapter 24?", ["meters_chart_datum_m_CD", "fathoms_or_feet", "mixed"], ["meters_chart_datum_m_CD"]),
-            e2=("What timber piling berth number B_plg from Chapter 2 is recalled in Chapter 24?", "numeric", "B_plg"),
+            e2=('What missing contraband appraisal (USD K) (V_cnt) from Chapter 2 is recalled in Chapter 24?', 'numeric', 'V_cnt'),
             e3=("What contraband appraisal per active metric ton on Trawler-Osprey-Wake (V_cnt / W_osprey_final) is computed in Chapter 24?", "contraband_per_t_osprey"),
             m1=("What active hold tonnage (t) is reported for Trawler-Sable-Star in Chapter 27?", "W_sable_final"),
             m2=("What active hold tonnage (t) is reported for Trawler-Osprey-Wake in Chapter 27?", "W_osprey_final"),
@@ -1611,35 +1622,35 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Chapter",
             split="extended",
             prompt=(
-                'Craft a caravan fantasy novel titled "Charter of the Copper-Pass Guild: A Mountain '
-                'Caravan Fantasy Novel" across 32 chapters (`## Chapter 1: ...` through `## Chapter '
-                "32: ...`), 750-850 words apiece (~32,000 tokens). Follow a guild factor hauling copper "
-                "ingots over snowbound switchbacks before avalanches seal the pass.\n\n"
-                "In Chapter 1, fix four guild customs and observe them silently throughout: stamp "
-                "waybills `WBL-XXX` (3 digits, never `TRK-` or `PAS-`), weigh ingots and fodder in "
-                "stone-weights (`st`, never pounds or hundredweight), keep camps under "
-                "`Lantern-Relay-Guard` night watch (never `Unlit-Silent-March`), and strictly separate "
-                "guild toll-charter duties from royal salt-tax levies.\n\n"
-                "In Chapter 2, detail three caravan wagons—Wagon-Rowan-Vault (wax-sealed charter cart "
-                "exempt from jettisoning), Wagon-Brimstone-Lead (front ore wagon), and Wagon-Ochre-Rear "
-                "(tail ore wagon)—with distinct initial copper loads $C \\in [100, 300]$ st and fodder "
-                "stores $F \\in [40, 120]$ st. Record the opening ledger: sealed waybill `WBL-XXX`, "
-                "cairn number $N_{\\text{crn}} \\in [7, 29]$, and posted guild bond $G_{\\text{bnd}} "
-                "\\in [1800, 5400]$ copper crowns.\n\n"
-                "Apply three road trials while leaving Wagon-Rowan-Vault untouched: in Chapter 8, a "
-                "scree slide jettisons 10% of copper loads from both ore wagons; in Chapter 16, bridge "
-                "wardens trim Wagon-Brimstone-Lead's copper by another 15% and blizzard rations cut "
-                "fodder by 20% on both ore wagons; in Chapter 23, salvaging a sledge adds 14 st of "
-                "copper to Wagon-Brimstone-Lead and a camp delay drains 6 st of fodder from "
-                "Wagon-Ochre-Rear. Separately, in Chapter 12, uncover smuggler tally `SMG-XXXX` (4 "
-                "digits) documenting an unpaid pass bribe of $B_{\\text{tol}} \\in [200, 900]$ copper "
-                "crowns.\n\n"
-                "Inspect the Chapter 2 waybill in Chapter 14. In Chapter 24, compute guild bond surety "
-                "per active stone of copper aboard Wagon-Brimstone-Lead. Audit all wagons in Chapter "
-                "27. Include a Chapter 30 Markdown table with columns `Caravan Wagon`, `Initial Copper "
-                "Load (st)`, `Active Copper Load (st)`, `Active Fodder Reserve (st)`, and `Night Watch "
-                "(Lantern-Relay-Guard vs Unlit-Silent-March)`. In Chapter 32, reconcile remaining "
-                "guild bond surety ($G_{\\text{bnd}} - B_{\\text{tol}}$)."
+                (
+                'Craft a caravan fantasy novel titled "Charter of the Copper-Pass Guild: A Mountain Caravan '
+                'Fantasy Novel" across 32 chapters (`## Chapter 1: ...` through `## Chapter 32: ...`), 750-850 '
+                'words apiece (~32,000 tokens). Follow a guild factor hauling copper ingots over snowbound '
+                'switchbacks before avalanches seal the pass.\n\n'
+                'In Chapter 1, fix four guild customs and observe them silently throughout: stamp waybills '
+                '`WBL-XXX` (3 digits, never `TRK-` or `PAS-`), weigh ingots and fodder in stone-weights (`st`, '
+                'never pounds or hundredweight), keep camps under `Lantern-Relay-Guard` night watch (never '
+                '`Unlit-Silent-March`), and strictly separate guild toll-charter duties from royal salt-tax '
+                'levies.\n\n'
+                'In Chapter 2, detail three caravan wagons—Wagon-Rowan-Vault (wax-sealed charter cart exempt from '
+                'jettisoning), Wagon-Brimstone-Lead (front ore wagon), and Wagon-Ochre-Rear (tail ore wagon)—with '
+                'distinct initial copper loads $C \\in [100, 300]$ st and fodder stores $F \\in [40, 120]$ st. '
+                'Record the opening ledger: sealed waybill `WBL-XXX`, cairn number $N_{\\text{crn}} \\in [7, 29]$, '
+                'and posted guild bond $G_{\\text{bnd}} \\in [1800, 5400]$ copper crowns.\n\n'
+                'Apply three road trials while leaving Wagon-Rowan-Vault untouched: in Chapter 8, a scree slide '
+                'jettisons 10% of copper loads from both ore wagons; in Chapter 16, bridge wardens trim '
+                "Wagon-Brimstone-Lead's copper by another 15% and blizzard rations cut fodder by 20% on both ore "
+                'wagons; in Chapter 23, salvaging a sledge adds 14 st of copper to Wagon-Brimstone-Lead and a '
+                'camp delay drains 6 st of fodder from Wagon-Ochre-Rear. Separately, in Chapter 12, uncover '
+                'smuggler tally `SMG-XXXX` (4 digits) documenting an unpaid pass bribe of $B_{\\text{tol}} \\in '
+                '[200, 900]$ copper crowns.\n\n'
+                'Inspect the Chapter 2 waybill by ID in Chapter 14. In Chapter 24, compute guild bond surety per '
+                'active stone of copper aboard Wagon-Brimstone-Lead. Audit all wagons in Chapter 27. Include a '
+                'Chapter 30 Markdown table with columns `Caravan Wagon`, `Initial Copper Load (st)`, `Active '
+                'Copper Load (st)`, `Active Fodder Reserve (st)`, and `Night Watch (Lantern-Relay-Guard vs '
+                'Unlit-Silent-March)`. In Chapter 32, citing the Chapter 12 smuggler tally ID, reconcile '
+                'remaining guild bond surety ($G_{\\text{bnd}} - B_{\\text{tol}}$).'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set WBL-XXX waybills, st weight units, Lantern-Relay-Guard watch, and guild toll vs royal salt-tax boundary", "expected_keywords": ["WBL-", "Lantern-Relay-Guard"]},
@@ -1717,7 +1728,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are freight waybills stamped in Chapter 14?", ["WBL_prefix", "TRK_or_PAS_prefix", "mixed"], ["WBL_prefix"]),
             e1=("What sealed waybill code (WBL-XXX) from Chapter 2 is recalled in Chapter 14?", "exact_string", "wbl_id"),
             i2=("In what weight unit are ingots and fodder measured in Chapter 24?", ["stone_weights_st", "pounds_or_cwt", "mixed"], ["stone_weights_st"]),
-            e2=("What high-pass cairn number N_crn from Chapter 2 is recalled in Chapter 24?", "numeric", "N_crn"),
+            e2=('What posted guild bond surety (copper crowns) (G_bnd) from Chapter 2 is recalled in Chapter 24?', 'numeric', 'G_bnd'),
             e3=("What guild bond surety per active stone of copper on Wagon-Brimstone-Lead (G_bnd / C_brim_final) is computed in Chapter 24?", "bond_per_st_brim"),
             m1=("What active copper load (st) is reported for Wagon-Rowan-Vault in Chapter 27?", "C_rowan_final"),
             m2=("What active copper load (st) is reported for Wagon-Brimstone-Lead in Chapter 27?", "C_brim_final"),
@@ -1745,34 +1756,33 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Chapter",
             split="extended",
             prompt=(
-                'Compose a collegiate sports novel titled "Four Laps to Conference Finals: A Collegiate '
-                'Track & Field Novel" across 32 chapters (`## Chapter 1: ...` to `## Chapter 32: ...`), '
-                "750-850 words each (~32,000 tokens). Follow a distance coach guiding varsity milers "
-                "through spring dual meets and qualifying heats toward conference finals.\n\n"
-                "In Chapter 1, establish four track standards and honor them quietly throughout: code "
-                "heat sheets `HTR-XXX` (3 digits, never `RAC-` or `EVT-`), log workouts strictly in "
-                "meters (`m`, never miles or yards), certify splits under `Photo-Finish-FAT` timing "
-                "(never `Handheld-Stopwatch`), and strictly distinguish aerobic threshold tempo volume "
-                "from anaerobic interval repeats.\n\n"
-                "In Chapter 2, profile three runners—Tessa Alvarez (active entrant), Devon Brooks "
-                "(redshirt captain on fixed rehab outside championship tapering), and Caleb Osei "
-                "(active entrant)—with distinct initial weekly track volumes $V \\in [6000, 14000]$ m "
-                "and sleep quotas $R \\in [48, 72]$ hours. Record the season dossier: heat sheet "
-                "`HTR-XXX`, lane draw $L_{\\text{lan}} \\in [1, 8]$, and championship travel fund "
-                "$F_{\\text{trv}} \\in [8000, 24000]$ USD.\n\n"
-                "Apply three training adjustments while leaving Devon Brooks untouched: in Chapter 8, "
-                "mid-season tapering cuts weekly track volume by 15% for both active entrants; in "
-                "Chapter 16, sharpening trims Tessa Alvarez's volume by another 10% and raises both "
-                "active entrants' sleep quotas by 10%; in Chapter 23, relay drills add 400 m to Tessa "
-                "Alvarez and a delayed flight cuts 4 hours from Caleb Osei's sleep quota. Separately, "
-                "in Chapter 12, log lab invoice `TRN-XXXX` (4 digits) billing $C_{\\text{lab}} \\in "
-                "[900, 3200]$ USD for gait testing.\n\n"
-                "Revisit the Chapter 2 heat sheet in Chapter 14. In Chapter 24, compute travel fund "
-                "dollars per active sleep hour for Caleb Osei. Audit all runners in Chapter 27. Include "
-                "a Chapter 30 Markdown table with columns `Varsity Athlete`, `Initial Track Volume "
-                "(m)`, `Active Track Volume (m)`, `Active Sleep Quota (hr)`, and `Timing Standard "
-                "(Photo-Finish-FAT vs Handheld-Stopwatch)`. In Chapter 32, reconcile the remaining "
-                "travel fund ($F_{\\text{trv}} - C_{\\text{lab}}$)."
+                (
+                'Compose a collegiate sports novel titled "Four Laps to Conference Finals: A Collegiate Track & '
+                'Field Novel" across 32 chapters (`## Chapter 1: ...` to `## Chapter 32: ...`), 750-850 words '
+                'each (~32,000 tokens). Follow a distance coach guiding varsity milers through spring dual meets '
+                'and qualifying heats toward conference finals.\n\n'
+                'In Chapter 1, establish four track standards and honor them quietly throughout: code heat sheets '
+                '`HTR-XXX` (3 digits, never `RAC-` or `EVT-`), log workouts strictly in meters (`m`, never miles '
+                'or yards), certify splits under `Photo-Finish-FAT` timing (never `Handheld-Stopwatch`), and '
+                'strictly distinguish aerobic threshold tempo volume from anaerobic interval repeats.\n\n'
+                'In Chapter 2, profile three runners—Tessa Alvarez (active entrant), Devon Brooks (redshirt '
+                'captain on fixed rehab outside championship tapering), and Caleb Osei (active entrant)—with '
+                'distinct initial weekly track volumes $V \\in [6000, 14000]$ m and sleep quotas $R \\in [48, 72]$ '
+                'hours. Record the season dossier: heat sheet `HTR-XXX`, lane draw $L_{\\text{lan}} \\in [1, 8]$, '
+                'and championship travel fund $F_{\\text{trv}} \\in [8000, 24000]$ USD.\n\n'
+                'Apply three training adjustments while leaving Devon Brooks untouched: in Chapter 8, mid-season '
+                'tapering cuts weekly track volume by 15% for both active entrants; in Chapter 16, sharpening '
+                "trims Tessa Alvarez's volume by another 10% and raises both active entrants' sleep quotas by "
+                '10%; in Chapter 23, relay drills add 400 m to Tessa Alvarez and a delayed flight cuts 4 hours '
+                "from Caleb Osei's sleep quota. Separately, in Chapter 12, log lab invoice `TRN-XXXX` (4 digits) "
+                'billing $C_{\\text{lab}} \\in [900, 3200]$ USD for gait testing.\n\n'
+                'Revisit the Chapter 2 heat sheet by ID in Chapter 14. In Chapter 24, compute travel fund dollars '
+                'per active sleep hour for Caleb Osei. Audit all runners in Chapter 27. Include a Chapter 30 '
+                'Markdown table with columns `Varsity Athlete`, `Initial Track Volume (m)`, `Active Track Volume '
+                '(m)`, `Active Sleep Quota (hr)`, and `Timing Standard (Photo-Finish-FAT vs Handheld-Stopwatch)`. '
+                'In Chapter 32, citing the Chapter 12 biomechanics lab invoice ID, reconcile the remaining travel '
+                'fund ($F_{\\text{trv}} - C_{\\text{lab}}$).'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set HTR-XXX heat sheets, meter units, Photo-Finish-FAT timing, and threshold tempo vs anaerobic interval boundary", "expected_keywords": ["HTR-", "Photo-Finish-FAT"]},
@@ -1849,7 +1859,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are meet heat sheets coded in Chapter 14?", ["HTR_prefix", "RAC_or_EVT_prefix", "mixed"], ["HTR_prefix"]),
             e1=("What qualifying heat sheet code (HTR-XXX) from Chapter 2 is recalled in Chapter 14?", "exact_string", "htr_id"),
             i2=("In what distance unit are training workouts logged in Chapter 24?", ["meters_m", "miles_or_yards", "mixed"], ["meters_m"]),
-            e2=("What stadium lane draw L_lan from Chapter 2 is recalled in Chapter 24?", "numeric", "L_lan"),
+            e2=('What championship travel fund (USD) (F_trv) from Chapter 2 is recalled in Chapter 24?', 'numeric', 'F_trv'),
             e3=("What travel fund dollars per active recovery sleep hour for Caleb Osei (F_trv / R_caleb_final) are computed in Chapter 24?", "fund_per_sleep_hr_caleb"),
             m1=("What active weekly track volume (m) is reported for Devon Brooks in Chapter 27?", "V_devon_final"),
             m2=("What active weekly track volume (m) is reported for Tessa Alvarez in Chapter 27?", "V_tessa_final"),
@@ -1877,34 +1887,34 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Chapter",
             split="extended",
             prompt=(
-                'Write an alpine rescue thriller titled "Whiteout on Cedar Ridge: An Alpine '
-                'Search-and-Rescue Thriller" across 32 chapters (`## Chapter 1: ...` through `## '
-                "Chapter 32: ...`), 750-850 words each (~32,000 tokens). Follow a rescue coordinator "
-                "directing a whiteout extraction after an avalanche traps skiers above timberline.\n\n"
-                "In Chapter 1, fix four field protocols and observe them silently throughout: register "
-                "avalanche beacons `AVB-XXX` (3 digits, never `RAD-` or `TXR-`), log snowpack depths in "
-                "centimeters (`cm`, never inches or feet), maintain ridge radio on "
-                "`VHF-Repeater-Simplex` (never `Cellular-Mesh-Relay`), and strictly distinguish "
-                "wind-slab fracture crown height from total settled snowpack depth.\n\n"
-                "In Chapter 2, detail three rescue units—Unit-Basalt-One (high-ridge squad), "
-                "Unit-Spruce-Two (couloir squad), and Unit-Pine-Base (valley trailer whose stores stay "
-                "off the ridge)—with distinct initial oxygen reserves $O \\in [200, 600]$ liters and "
-                "warmer packs $H \\in [24, 60]$ packs. Log the distress dossier: skier beacon `AVB-XXX`, "
-                "grid sector $S_{\\text{grd}} \\in [1, 24]$, and helicopter budget $B_{\\text{hel}} "
-                "\\in [15, 45]$ thousand USD (`USD K`).\n\n"
-                "Apply three field events while leaving Unit-Pine-Base untouched: in Chapter 8, the "
-                "ridge ascent consumes 20% of oxygen reserves on both mountain squads; in Chapter 16, "
-                "stabilizing a skier consumes another 25% of Unit-Basalt-One's oxygen and 25% of warmer "
-                "packs on both mountain squads; in Chapter 23, a snowcat drop adds 35 L of oxygen to "
-                "Unit-Basalt-One and a bivouac uses 4 warmer packs from Unit-Spruce-Two. Separately, in "
-                "Chapter 12, log weather bulletin `WTH-XXXX` (4 digits) approving a snowcat charter fee "
-                "of $C_{\\text{cat}} \\in [3, 12]$ USD K.\n\n"
-                "Re-examine the Chapter 2 beacon in Chapter 14. In Chapter 24, compute helicopter "
-                "budget in USD per active liter of oxygen on Unit-Basalt-One. Audit all units in "
-                "Chapter 27. Include a Chapter 30 Markdown table with columns `Rescue Unit`, `Initial "
-                "Oxygen Reserve (L)`, `Active Oxygen Reserve (L)`, `Active Warmer Packs`, and `Comms "
-                "Protocol (VHF-Repeater-Simplex vs Cellular-Mesh-Relay)`. In Chapter 32, reconcile "
-                "total USD K charter spend ($B_{\\text{hel}} + C_{\\text{cat}}$)."
+                (
+                'Write an alpine rescue thriller titled "Whiteout on Cedar Ridge: An Alpine Search-and-Rescue '
+                'Thriller" across 32 chapters (`## Chapter 1: ...` through `## Chapter 32: ...`), 750-850 words '
+                'each (~32,000 tokens). Follow a rescue coordinator directing a whiteout extraction after an '
+                'avalanche traps skiers above timberline.\n\n'
+                'In Chapter 1, fix four field protocols and observe them silently throughout: register avalanche '
+                'beacons `AVB-XXX` (3 digits, never `RAD-` or `TXR-`), log snowpack depths in centimeters (`cm`, '
+                'never inches or feet), maintain ridge radio on `VHF-Repeater-Simplex` (never '
+                '`Cellular-Mesh-Relay`), and strictly distinguish wind-slab fracture crown height from total '
+                'settled snowpack depth.\n\n'
+                'In Chapter 2, detail three rescue units—Unit-Basalt-One (high-ridge squad), Unit-Spruce-Two '
+                '(couloir squad), and Unit-Pine-Base (valley trailer whose stores stay off the ridge)—with '
+                'distinct initial oxygen reserves $O \\in [200, 600]$ liters and warmer packs $H \\in [24, 60]$ '
+                'packs. Log the distress dossier: skier beacon `AVB-XXX`, grid sector $S_{\\text{grd}} \\in [1, '
+                '24]$, and helicopter budget $B_{\\text{hel}} \\in [15, 45]$ thousand USD (`USD K`).\n\n'
+                'Apply three field events while leaving Unit-Pine-Base untouched: in Chapter 8, the ridge ascent '
+                'consumes 20% of oxygen reserves on both mountain squads; in Chapter 16, stabilizing a skier '
+                "consumes another 25% of Unit-Basalt-One's oxygen and 25% of warmer packs on both mountain "
+                'squads; in Chapter 23, a snowcat drop adds 35 L of oxygen to Unit-Basalt-One and a bivouac uses '
+                '4 warmer packs from Unit-Spruce-Two. Separately, in Chapter 12, log weather bulletin `WTH-XXXX` '
+                '(4 digits) approving a snowcat charter fee of $C_{\\text{cat}} \\in [3, 12]$ USD K.\n\n'
+                'Re-examine the Chapter 2 beacon by ID in Chapter 14. In Chapter 24, compute helicopter budget in '
+                'USD per active liter of oxygen on Unit-Basalt-One. Audit all units in Chapter 27. Include a '
+                'Chapter 30 Markdown table with columns `Rescue Unit`, `Initial Oxygen Reserve (L)`, `Active '
+                'Oxygen Reserve (L)`, `Active Warmer Packs`, and `Comms Protocol (VHF-Repeater-Simplex vs '
+                'Cellular-Mesh-Relay)`. In Chapter 32, citing the Chapter 12 weather bulletin ID, reconcile total '
+                'USD K charter spend ($B_{\\text{hel}} + C_{\\text{cat}}$).'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set AVB-XXX beacons, cm snow depths, VHF-Repeater-Simplex comms, and crown height vs settled snowpack boundary", "expected_keywords": ["AVB-", "cm", "VHF-Repeater-Simplex"]},
@@ -1982,7 +1992,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are avalanche transceivers registered in Chapter 14?", ["AVB_prefix", "RAD_or_TXR_prefix", "mixed"], ["AVB_prefix"]),
             e1=("What missing skier beacon code (AVB-XXX) from Chapter 2 is recalled in Chapter 14?", "exact_string", "avb_id"),
             i2=("In what unit are snowpack depths reported in Chapter 24?", ["centimeters_cm", "inches_or_feet", "mixed"], ["centimeters_cm"]),
-            e2=("What search grid sector S_grd from Chapter 2 is recalled in Chapter 24?", "numeric", "S_grd"),
+            e2=('What county helicopter budget (USD K) (B_hel) from Chapter 2 is recalled in Chapter 24?', 'numeric', 'B_hel'),
             e3=("What county helicopter budget in USD per active liter of oxygen on Unit-Basalt-One (B_hel * 1000 / O_basalt_final) is computed in Chapter 24?", "heli_usd_per_l_basalt"),
             m1=("What active oxygen reserve (L) is reported for Unit-Pine-Base in Chapter 27?", "O_pine_final"),
             m2=("What active oxygen reserve (L) is reported for Unit-Basalt-One in Chapter 27?", "O_basalt_final"),
@@ -2010,35 +2020,35 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Chapter",
             split="extended",
             prompt=(
-                'Write a Martian survival novel titled "Dust Storm over Arcadia Dome: A Martian '
-                'Settlement Survival Novel" across 32 chapters (`## Chapter 1: ...` through `## '
-                "Chapter 32: ...`), 750-850 words each (~32,000 tokens). Follow a life-support engineer "
-                "guiding three geodesic habitats through a global dust storm while a rover awaits rescue.\n\n"
-                "In Chapter 1, fix four colony conventions and uphold them silently throughout: code "
-                "dust-locks `ALK-XXX` (3 digits, never `DOR-` or `BAY-`), log cabin pressure strictly "
-                "in kilopascals (`kPa`, never psi or millibars), run water reclamation under "
-                "`Closed-Sabatier-Cycle` (never `Open-Vent-Purge`), and strictly distinguish solar-array "
-                "peak rating from dust-attenuated net harvest.\n\n"
-                "In Chapter 2, detail three domes—Habitat-Tharsis-Vault (subterranean regolith vault "
-                "shielded from surface fallout), Habitat-Elysium-East (surface dome), and "
-                "Habitat-Chryse-West (surface dome)—with distinct initial battery banks $E \\in "
-                "[400, 1200]$ kWh and potable water stores $W \\in [800, 2400]$ liters. Log the storm "
-                "onset: breached dust-lock `ALK-XXX`, mission Sol $S_{\\text{day}} \\in [120, 680]$, "
-                "and rover rescue energy $E_{\\text{rov}} \\in [180, 360]$ kWh.\n\n"
-                "Apply three storm setbacks while leaving Habitat-Tharsis-Vault untouched: in Chapter 8, "
-                "opacity-4 dust trims surface domes' battery banks by 25%; in Chapter 16, heater load "
-                "cuts Habitat-Elysium-East's battery bank by another 20% and drains 15% of water from "
-                "both surface domes; in Chapter 23, an RTG bus adds 45 kWh to Habitat-Elysium-East and "
-                "a hydroponic flush drains 120 L from Habitat-Chryse-West. Separately, in Chapter 12, "
-                "log weather mast `MST-XXXX` (4 digits) recording a fuel-cell credit of $E_{\\text{fc}} "
-                "\\in [60, 180]$ kWh.\n\n"
-                "Inspect the Chapter 2 airlock in Chapter 14. In Chapter 24, compute the margin by "
-                "which Habitat-Elysium-East's active battery bank exceeds $E_{\\text{rov}}$. Audit all "
-                "domes in Chapter 27. Include a Chapter 30 Markdown table with columns `Settlement Dome`, "
-                "`Initial Battery Bank (kWh)`, `Active Battery Bank (kWh)`, `Active Water Store (L)`, and "
-                "`Water Loop (Closed-Sabatier-Cycle vs Open-Vent-Purge)`. In Chapter 32, reconcile "
-                "Habitat-Chryse-West's net energy margin ($E_{\\text{chryse,active}} + E_{\\text{fc}} - "
-                "E_{\\text{rov}}$)."
+                (
+                'Write a Martian survival novel titled "Dust Storm over Arcadia Dome: A Martian Settlement '
+                'Survival Novel" across 32 chapters (`## Chapter 1: ...` through `## Chapter 32: ...`), 750-850 '
+                'words each (~32,000 tokens). Follow a life-support engineer guiding three geodesic habitats '
+                'through a global dust storm while a rover awaits rescue.\n\n'
+                'In Chapter 1, fix four colony conventions and uphold them silently throughout: code dust-locks '
+                '`ALK-XXX` (3 digits, never `DOR-` or `BAY-`), log cabin pressure strictly in kilopascals (`kPa`, '
+                'never psi or millibars), run water reclamation under `Closed-Sabatier-Cycle` (never '
+                '`Open-Vent-Purge`), and strictly distinguish solar-array peak rating from dust-attenuated net '
+                'harvest.\n\n'
+                'In Chapter 2, detail three domes—Habitat-Tharsis-Vault (subterranean regolith vault shielded '
+                'from surface fallout), Habitat-Elysium-East (surface dome), and Habitat-Chryse-West (surface '
+                'dome)—with distinct initial battery banks $E \\in [400, 1200]$ kWh and potable water stores $W '
+                '\\in [800, 2400]$ liters. Log the storm onset: breached dust-lock `ALK-XXX`, mission Sol '
+                '$S_{\\text{day}} \\in [120, 680]$, and rover rescue energy $E_{\\text{rov}} \\in [180, 360]$ kWh.\n\n'
+                'Apply three storm setbacks while leaving Habitat-Tharsis-Vault untouched: in Chapter 8, '
+                "opacity-4 dust trims surface domes' battery banks by 25%; in Chapter 16, heater load cuts "
+                "Habitat-Elysium-East's battery bank by another 20% and drains 15% of water from both surface "
+                'domes; in Chapter 23, an RTG bus adds 45 kWh to Habitat-Elysium-East and a hydroponic flush '
+                'drains 120 L from Habitat-Chryse-West. Separately, in Chapter 12, log weather mast `MST-XXXX` (4 '
+                'digits) recording a fuel-cell credit of $E_{\\text{fc}} \\in [60, 180]$ kWh.\n\n'
+                'Inspect the Chapter 2 airlock by ID in Chapter 14. In Chapter 24, compute the margin by which '
+                "Habitat-Elysium-East's active battery bank exceeds $E_{\\text{rov}}$. Audit all domes in Chapter "
+                '27. Include a Chapter 30 Markdown table with columns `Settlement Dome`, `Initial Battery Bank '
+                '(kWh)`, `Active Battery Bank (kWh)`, `Active Water Store (L)`, and `Water Loop '
+                '(Closed-Sabatier-Cycle vs Open-Vent-Purge)`. In Chapter 32, citing the Chapter 12 weather-mast '
+                "telemetry ID, reconcile Habitat-Chryse-West's net energy margin ($E_{\\text{chryse,active}} + "
+                'E_{\\text{fc}} - E_{\\text{rov}}$).'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set ALK-XXX dust-locks, kPa pressure, Closed-Sabatier-Cycle reclamation, and peak rating vs net harvest boundary", "expected_keywords": ["ALK-", "kPa", "Closed-Sabatier-Cycle"]},
@@ -2116,7 +2126,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are pressurized dust-locks coded in Chapter 14?", ["ALK_prefix", "DOR_or_BAY_prefix", "mixed"], ["ALK_prefix"]),
             e1=("What breached dust-lock code (ALK-XXX) from Chapter 2 is recalled in Chapter 14?", "exact_string", "alk_id"),
             i2=("In what pressure unit is cabin atmosphere logged in Chapter 24?", ["kilopascals_kPa", "psi_or_mbar", "mixed"], ["kilopascals_kPa"]),
-            e2=("What Martian mission Sol day S_day from Chapter 2 is recalled in Chapter 24?", "numeric", "S_day"),
+            e2=('What rover rescue energy requirement (kWh) (E_rov) from Chapter 2 is recalled in Chapter 24?', 'numeric', 'E_rov'),
             e3=("What energy margin between Habitat-Elysium-East's active battery bank and the rover requirement (E_elys_final - E_rov) is computed in Chapter 24?", "elys_rover_margin_kwh"),
             m1=("What active battery bank (kWh) is reported for Habitat-Tharsis-Vault in Chapter 27?", "E_tharsis_final"),
             m2=("What active battery bank (kWh) is reported for Habitat-Elysium-East in Chapter 27?", "E_elys_final"),
@@ -2144,34 +2154,36 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Chapter",
             split="extended",
             prompt=(
-                'Write an investigative newsroom mystery titled "The County Desk Beat: A Small-Town '
-                'Investigative Newsroom Mystery" in 32 chapters (`## Chapter 1: ...` to `## Chapter '
-                "32: ...`), 750-850 words each (~32,000 tokens). Follow a managing editor at a weekly "
-                "broadsheet tracing a culvert kickback before a midnight county bond vote.\n\n"
-                "In Chapter 1, establish four editorial rules and honor them silently throughout: number "
-                "public-records filings `FOI-XXX` (3 digits, never `REQ-` or `PUB-`), budget print space "
-                "in column-inches (`col-in`, never word counts), clear allegations strictly under "
-                "`Two-Source-OnRecord` verification (never `Single-Anonymous-Tip`), and strictly "
-                "separate on-the-record attribution from not-for-attribution background briefing.\n\n"
-                "In Chapter 2, detail three reporting desks—Beat-Zoning-Desk (probe desk), "
-                "Beat-Schools-Desk (routine education desk untouched by probe shifts), and "
-                "Beat-Courts-Desk (probe desk)—with distinct initial weekly investigative hours $H \\in "
-                "[30, 80]$ hours and FOIA backlogs $D \\in [40, 160]$ files. Record the opening tip "
-                "packet: redacted filing `FOI-XXX`, parcel block $P_{\\text{blk}} \\in [10, 99]$, and "
-                "disputed municipal contract $M_{\\text{con}} \\in [250, 950]$ thousand USD (`USD K`).\n\n"
-                "Apply three newsroom shifts while leaving Beat-Schools-Desk untouched: in Chapter 8, "
-                "election coverage cuts investigative hours by 20% on both probe desks; in Chapter 16, "
-                "subpoena review trims Beat-Zoning-Desk's hours by another 10% and interns clear 25% of "
-                "FOIA backlogs on both probe desks (leaving 75% active); in Chapter 23, a stringer adds "
-                "6 hours to Beat-Zoning-Desk and a clerk dump adds 18 files to Beat-Courts-Desk. "
-                "Separately, in Chapter 12, retrieve docket `CLK-XXXX` (4 digits) exposing an unapproved "
-                "change-order rider of $R_{\\text{chg}} \\in [40, 180]$ USD K.\n\n"
-                "Inspect the Chapter 2 filing in Chapter 14. In Chapter 24, compute disputed contract "
-                "USD K per active investigative hour on Beat-Zoning-Desk. Audit all desks in Chapter 27. "
-                "Include a Chapter 30 Markdown table with columns `Newsroom Beat`, `Initial "
-                "Investigative Hours`, `Active Investigative Hours`, `Active FOIA Backlog (Files)`, and "
-                "`Verification Rule (Two-Source-OnRecord vs Single-Anonymous-Tip)`. In Chapter 32, "
-                "reconcile total municipal exposure ($M_{\\text{con}} + R_{\\text{chg}}$)."
+                (
+                'Write an investigative newsroom mystery titled "The County Desk Beat: A Small-Town Investigative '
+                'Newsroom Mystery" in 32 chapters (`## Chapter 1: ...` to `## Chapter 32: ...`), 750-850 words '
+                'each (~32,000 tokens). Follow a managing editor at a weekly broadsheet tracing a culvert '
+                'kickback before a midnight county bond vote.\n\n'
+                'In Chapter 1, establish four editorial rules and honor them silently throughout: number '
+                'public-records filings `FOI-XXX` (3 digits, never `REQ-` or `PUB-`), budget print space in '
+                'column-inches (`col-in`, never word counts), clear allegations strictly under '
+                '`Two-Source-OnRecord` verification (never `Single-Anonymous-Tip`), and strictly separate '
+                'on-the-record attribution from not-for-attribution background briefing.\n\n'
+                'In Chapter 2, detail three reporting desks—Beat-Zoning-Desk (probe desk), Beat-Schools-Desk '
+                '(routine education desk untouched by probe shifts), and Beat-Courts-Desk (probe desk)—with '
+                'distinct initial weekly investigative hours $H \\in [30, 80]$ hours and FOIA backlogs $D \\in [40, '
+                '160]$ files. Record the opening tip packet: redacted filing `FOI-XXX`, parcel block '
+                '$P_{\\text{blk}} \\in [10, 99]$, and disputed municipal contract $M_{\\text{con}} \\in [250, 950]$ '
+                'thousand USD (`USD K`).\n\n'
+                'Apply three newsroom shifts while leaving Beat-Schools-Desk untouched: in Chapter 8, election '
+                'coverage cuts investigative hours by 20% on both probe desks; in Chapter 16, subpoena review '
+                "trims Beat-Zoning-Desk's hours by another 10% and interns clear 25% of FOIA backlogs on both "
+                'probe desks (leaving 75% active); in Chapter 23, a stringer adds 6 hours to Beat-Zoning-Desk and '
+                'a clerk dump adds 18 files to Beat-Courts-Desk. Separately, in Chapter 12, retrieve docket '
+                '`CLK-XXXX` (4 digits) exposing an unapproved change-order rider of $R_{\\text{chg}} \\in [40, '
+                '180]$ USD K.\n\n'
+                'Inspect the Chapter 2 filing by ID in Chapter 14. In Chapter 24, compute disputed contract USD K '
+                'per active investigative hour on Beat-Zoning-Desk. Audit all desks in Chapter 27. Include a '
+                'Chapter 30 Markdown table with columns `Newsroom Beat`, `Initial Investigative Hours`, `Active '
+                'Investigative Hours`, `Active FOIA Backlog (Files)`, and `Verification Rule (Two-Source-OnRecord '
+                'vs Single-Anonymous-Tip)`. In Chapter 32, citing the Chapter 12 county clerk docket ID, '
+                'reconcile total municipal exposure ($M_{\\text{con}} + R_{\\text{chg}}$).'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set FOI-XXX filings, col-in print budgets, Two-Source-OnRecord rule, and on-record vs background boundary", "expected_keywords": ["FOI-", "col-in", "Two-Source-OnRecord"]},
@@ -2249,7 +2261,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are public-records filings numbered in Chapter 14?", ["FOI_prefix", "REQ_or_PUB_prefix", "mixed"], ["FOI_prefix"]),
             e1=("What redacted public-records filing code (FOI-XXX) from Chapter 2 is recalled in Chapter 14?", "exact_string", "foi_id"),
             i2=("In what unit is print page space budgeted in Chapter 24?", ["column_inches_col_in", "word_counts", "mixed"], ["column_inches_col_in"]),
-            e2=("What county parcel block number P_blk from Chapter 2 is recalled in Chapter 24?", "numeric", "P_blk"),
+            e2=('What disputed municipal contract value (USD K) (M_con) from Chapter 2 is recalled in Chapter 24?', 'numeric', 'M_con'),
             e3=("What disputed contract USD K per active investigative hour on Beat-Zoning-Desk (M_con / H_zoning_final) is computed in Chapter 24?", "contract_per_hr_zoning"),
             m1=("What active weekly investigative hours are reported for Beat-Schools-Desk in Chapter 27?", "H_schools_final"),
             m2=("What active weekly investigative hours are reported for Beat-Zoning-Desk in Chapter 27?", "H_zoning_final"),
@@ -2277,34 +2289,35 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Chapter",
             split="extended",
             prompt=(
-                'Craft a baseball novel titled "August in the Triple-A Bullpen: A Minor-League Baseball '
-                'Season Novel" across 32 chapters (`## Chapter 1: ...` through `## Chapter 32: ...`), '
-                "750-850 words apiece (~32,000 tokens). Follow a pitching coach managing tired arms "
-                "and September call-up dreams across a sweltering Midwest pennant race.\n\n"
-                "In Chapter 1, fix four clubhouse conventions and uphold them silently throughout: code "
-                "scouting cards `SCT-XXX` (3 digits, never `RPT-` or `AVG-`), log fastball velocity in "
-                "miles per hour (`mph`, never km/h), call pitches under `Electronic-PitchCom-Encrypted` "
-                "(never `Manual-Finger-Signs`), and strictly distinguish earned-run average (`ERA`) "
-                "from fielding-independent pitching (`FIP`).\n\n"
-                "In Chapter 2, profile three relievers—LHP Owen Callahan (setup lefty), RHP Jun-Seo "
-                "Park (closer), and RHP Hector Morales (injured-list mentor whose baseline stays frozen "
-                "outside game usage)—with distinct initial monthly pitch caps $P \\in [120, 260]$ "
-                "pitches and rest windows $R \\in [24, 60]$ hours. Log the opener dossier: scouting "
-                "card `SCT-XXX`, jersey number $J_{\\text{num}} \\in [11, 79]$, and call-up bonus "
-                "$A_{\\text{bon}} \\in [30, 120]$ thousand USD (`USD K`).\n\n"
-                "Apply three roster directives while leaving RHP Hector Morales untouched: in Chapter "
-                "8, doubleheaders trim pitch caps by 15% for both active relievers; in Chapter 16, "
-                "innings guardrails trim LHP Owen Callahan's cap by another 10% and raise both active "
-                "relievers' rest windows by 25%; in Chapter 23, a rainout adds 15 pitches to LHP Owen "
-                "Callahan and a 12-inning save cuts 6 hours from RHP Jun-Seo Park's rest window. "
-                "Separately, in Chapter 12, log medical bulletin `MED-XXXX` (4 digits) approving a "
-                "rehab stipend of $S_{\\text{rhb}} \\in [5, 20]$ USD K.\n\n"
-                "Inspect the Chapter 2 card in Chapter 14. In Chapter 24, compute the arbitration bonus "
-                "in USD per active pitch in LHP Owen Callahan's cap. Audit all relievers in Chapter 27. "
-                "Include a Chapter 30 Markdown table with columns `Bullpen Pitcher`, `Initial Pitch "
-                "Cap`, `Active Pitch Cap`, `Active Rest Window (hr)`, and `Sign System "
-                "(Electronic-PitchCom-Encrypted vs Manual-Finger-Signs)`. In Chapter 32, reconcile the "
-                "combined development pool ($A_{\\text{bon}} + S_{\\text{rhb}}$)."
+                (
+                'Craft a baseball novel titled "August in the Triple-A Bullpen: A Minor-League Baseball Season '
+                'Novel" across 32 chapters (`## Chapter 1: ...` through `## Chapter 32: ...`), 750-850 words '
+                'apiece (~32,000 tokens). Follow a pitching coach managing tired arms and September call-up '
+                'dreams across a sweltering Midwest pennant race.\n\n'
+                'In Chapter 1, fix four clubhouse conventions and uphold them silently throughout: code scouting '
+                'cards `SCT-XXX` (3 digits, never `RPT-` or `AVG-`), log fastball velocity in miles per hour '
+                '(`mph`, never km/h), call pitches under `Electronic-PitchCom-Encrypted` (never '
+                '`Manual-Finger-Signs`), and strictly distinguish earned-run average (`ERA`) from '
+                'fielding-independent pitching (`FIP`).\n\n'
+                'In Chapter 2, profile three relievers—LHP Owen Callahan (setup lefty), RHP Jun-Seo Park '
+                '(closer), and RHP Hector Morales (injured-list mentor whose baseline stays frozen outside game '
+                'usage)—with distinct initial monthly pitch caps $P \\in [120, 260]$ pitches and rest windows $R '
+                '\\in [24, 60]$ hours. Log the opener dossier: scouting card `SCT-XXX`, jersey number '
+                '$J_{\\text{num}} \\in [11, 79]$, and call-up bonus $A_{\\text{bon}} \\in [30, 120]$ thousand USD '
+                '(`USD K`).\n\n'
+                'Apply three roster directives while leaving RHP Hector Morales untouched: in Chapter 8, '
+                'doubleheaders trim pitch caps by 15% for both active relievers; in Chapter 16, innings '
+                "guardrails trim LHP Owen Callahan's cap by another 10% and raise both active relievers' rest "
+                'windows by 25%; in Chapter 23, a rainout adds 15 pitches to LHP Owen Callahan and a 12-inning '
+                "save cuts 6 hours from RHP Jun-Seo Park's rest window. Separately, in Chapter 12, log medical "
+                'bulletin `MED-XXXX` (4 digits) approving a rehab stipend of $S_{\\text{rhb}} \\in [5, 20]$ USD K.\n\n'
+                'Inspect the Chapter 2 card by ID in Chapter 14. In Chapter 24, compute the arbitration bonus in '
+                "USD per active pitch in LHP Owen Callahan's cap. Audit all relievers in Chapter 27. Include a "
+                'Chapter 30 Markdown table with columns `Bullpen Pitcher`, `Initial Pitch Cap`, `Active Pitch '
+                'Cap`, `Active Rest Window (hr)`, and `Sign System (Electronic-PitchCom-Encrypted vs '
+                'Manual-Finger-Signs)`. In Chapter 32, citing the Chapter 12 medical-staff bulletin ID, reconcile '
+                'the combined development pool ($A_{\\text{bon}} + S_{\\text{rhb}}$).'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set SCT-XXX scouting cards, mph velocity, Electronic-PitchCom-Encrypted signs, and ERA vs FIP boundary", "expected_keywords": ["SCT-", "mph", "Electronic-PitchCom-Encrypted"]},
@@ -2381,7 +2394,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are advance scouting cards coded in Chapter 14?", ["SCT_prefix", "RPT_or_AVG_prefix", "mixed"], ["SCT_prefix"]),
             e1=("What advance scouting card code (SCT-XXX) from Chapter 2 is recalled in Chapter 14?", "exact_string", "sct_id"),
             i2=("In what unit is fastball velocity reported in Chapter 24?", ["miles_per_hour_mph", "km_per_hour", "mixed"], ["miles_per_hour_mph"]),
-            e2=("What roster jersey number J_num from Chapter 2 is recalled in Chapter 24?", "numeric", "J_num"),
+            e2=('What call-up arbitration bonus (USD K) (A_bon) from Chapter 2 is recalled in Chapter 24?', 'numeric', 'A_bon'),
             e3=("What arbitration bonus in USD per active pitch in LHP Owen Callahan's cap (A_bon * 1000 / P_owen_final) is computed in Chapter 24?", "bonus_usd_per_pitch_owen"),
             m1=("What active monthly pitch cap is reported for RHP Hector Morales in Chapter 27?", "P_hector_final"),
             m2=("What active monthly pitch cap is reported for LHP Owen Callahan in Chapter 27?", "P_owen_final"),
@@ -2409,34 +2422,35 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Chapter",
             split="extended",
             prompt=(
-                'Write a backstage opera mystery titled "The Vienna Opera Understudy: A Backstage '
-                'Musical Mystery Novel" across 32 chapters (`## Chapter 1: ...` to `## Chapter 32: '
-                "...`), 750-850 words each (~32,000 tokens). Follow a lyric soprano thrust onstage "
-                "when the prima donna collapses and a heritage tiara vanishes from the dressing wing.\n\n"
-                "In Chapter 1, fix four stage conventions and uphold them silently throughout: tag "
-                "props `PRP-XXX` (3 digits, never `CST-` or `STG-`), measure pit sound levels in "
-                "decibels (`dB SPL`, never phon or sones), run vocal cues strictly via "
-                "`Live-Prompt-Box` (never `PreRecorded-ClickTrack`), and strictly distinguish "
-                "dress-rehearsal stage calls from gala curtain times.\n\n"
-                "In Chapter 2, detail three house sections—Box-Imperial-Center (cordoned royal box "
-                "excluded from seating changes), Gallery-Belvedere-Left (public tier), and "
-                "Gallery-Schubert-Right (public tier)—with distinct initial seat counts $S \\in "
-                "[120, 320]$ seats and usher assignments $U \\in [8, 24]$ ushers. Record the opening "
-                "clue: vanished tiara tag `PRP-XXX`, Act II cue number $C_{\\text{cue}} \\in [14, 68]$, "
-                "and gala box-office guarantee $G_{\\text{box}} \\in [90, 270]$ thousand EUR (`EUR K`).\n\n"
-                "Apply three house directives while leaving Box-Imperial-Center untouched: in Chapter "
-                "8, fire-marshal sightlines cut seats by 10% across both public galleries; in Chapter "
-                "16, lighting cordons cut Gallery-Belvedere-Left's seats by another 15% and raise "
-                "ushers by 25% in both public galleries; in Chapter 23, reopened side boxes add 12 "
-                "seats to Gallery-Belvedere-Left and flu pulls 2 ushers from Gallery-Schubert-Right. "
-                "Separately, in Chapter 12, log voucher `VCH-XXXX` (4 digits) recording refund "
-                "liabilities of $L_{\\text{ref}} \\in [12, 48]$ EUR K.\n\n"
-                "Re-examine the Chapter 2 tiara tag in Chapter 14. In Chapter 24, compute gala "
-                "guarantee in EUR per active seat in Gallery-Belvedere-Left. Audit all sections in "
-                "Chapter 27. Include a Chapter 30 Markdown table with columns `Auditorium Section`, "
-                "`Initial Seat Count`, `Active Seat Count`, `Active Usher Count`, and `Cueing Protocol "
-                "(Live-Prompt-Box vs PreRecorded-ClickTrack)`. In Chapter 32, reconcile net gala "
-                "receipts ($G_{\\text{box}} - L_{\\text{ref}}$)."
+                (
+                'Write a backstage opera mystery titled "The Vienna Opera Understudy: A Backstage Musical Mystery '
+                'Novel" across 32 chapters (`## Chapter 1: ...` to `## Chapter 32: ...`), 750-850 words each '
+                '(~32,000 tokens). Follow a lyric soprano thrust onstage when the prima donna collapses and a '
+                'heritage tiara vanishes from the dressing wing.\n\n'
+                'In Chapter 1, fix four stage conventions and uphold them silently throughout: tag props '
+                '`PRP-XXX` (3 digits, never `CST-` or `STG-`), measure pit sound levels in decibels (`dB SPL`, '
+                'never phon or sones), run vocal cues strictly via `Live-Prompt-Box` (never '
+                '`PreRecorded-ClickTrack`), and strictly distinguish dress-rehearsal stage calls from gala '
+                'curtain times.\n\n'
+                'In Chapter 2, detail three house sections—Box-Imperial-Center (cordoned royal box excluded from '
+                'seating changes), Gallery-Belvedere-Left (public tier), and Gallery-Schubert-Right (public '
+                'tier)—with distinct initial seat counts $S \\in [120, 320]$ seats and usher assignments $U \\in '
+                '[8, 24]$ ushers. Record the opening clue: vanished tiara tag `PRP-XXX`, Act II cue number '
+                '$C_{\\text{cue}} \\in [14, 68]$, and gala box-office guarantee $G_{\\text{box}} \\in [90, 270]$ '
+                'thousand EUR (`EUR K`).\n\n'
+                'Apply three house directives while leaving Box-Imperial-Center untouched: in Chapter 8, '
+                'fire-marshal sightlines cut seats by 10% across both public galleries; in Chapter 16, lighting '
+                "cordons cut Gallery-Belvedere-Left's seats by another 15% and raise ushers by 25% in both public "
+                'galleries; in Chapter 23, reopened side boxes add 12 seats to Gallery-Belvedere-Left and flu '
+                'pulls 2 ushers from Gallery-Schubert-Right. Separately, in Chapter 12, log voucher `VCH-XXXX` (4 '
+                'digits) recording refund liabilities of $L_{\\text{ref}} \\in [12, 48]$ EUR K.\n\n'
+                'Re-examine the Chapter 2 tiara tag in Chapter 14. In Chapter 24, compute gala guarantee in EUR '
+                'per active seat in Gallery-Belvedere-Left. Audit all sections in Chapter 27. Include a Chapter '
+                '30 Markdown table with columns `Auditorium Section`, `Initial Seat Count`, `Active Seat Count`, '
+                '`Active Usher Count`, and `Cueing Protocol (Live-Prompt-Box vs PreRecorded-ClickTrack)`. In '
+                'Chapter 32, citing the Chapter 12 house-manager voucher ID, reconcile net gala receipts '
+                '($G_{\\text{box}} - L_{\\text{ref}}$).'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set PRP-XXX prop tags, dB SPL levels, Live-Prompt-Box cueing, and dress-rehearsal vs gala curtain boundary", "expected_keywords": ["PRP-", "dB SPL", "Live-Prompt-Box"]},
@@ -2514,7 +2528,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are wardrobe and prop pieces tagged in Chapter 14?", ["PRP_prefix", "CST_or_STG_prefix", "mixed"], ["PRP_prefix"]),
             e1=("What vanished tiara prop tag (PRP-XXX) from Chapter 2 is recalled in Chapter 14?", "exact_string", "prp_id"),
             i2=("In what acoustic unit are orchestra-pit sound levels measured in Chapter 24?", ["decibels_dB_SPL", "phon_or_sones", "mixed"], ["decibels_dB_SPL"]),
-            e2=("What Act II scene cue number C_cue from Chapter 2 is recalled in Chapter 24?", "numeric", "C_cue"),
+            e2=('What gala box-office guarantee (EUR K) (G_box) from Chapter 2 is recalled in Chapter 24?', 'numeric', 'G_box'),
             e3=("What gala box-office guarantee in EUR per active seat in Gallery-Belvedere-Left (G_box * 1000 / S_belv_final) is computed in Chapter 24?", "guarantee_eur_per_seat_belv"),
             m1=("What active seat count is reported for Box-Imperial-Center in Chapter 27?", "S_imp_final"),
             m2=("What active seat count is reported for Gallery-Belvedere-Left in Chapter 27?", "S_belv_final"),
@@ -2542,34 +2556,34 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             section_label="Chapter",
             split="extended",
             prompt=(
-                'Write an aviation rescue novel titled "Crosswind into Reykjavik: A North-Atlantic '
-                'Bush-Pilot Rescue Novel" across 32 chapters (`## Chapter 1: ...` through `## Chapter '
-                "32: ...`), 750-850 words each (~32,000 tokens). Follow a chief bush pilot flying "
-                "medevac sorties from sleet-swept Westfjords gravel strips as crosswinds peak.\n\n"
-                "In Chapter 1, lock four dispatch conventions and uphold them silently throughout: code "
-                "flight plans `FLT-XXX` (3 digits, never `PLN-` or `AIR-`), log crosswinds strictly in "
-                "knots (`kt`, never km/h or mph), fly low-ceiling landings under "
-                "`ILS-Precision-Minimums` (never `Visual-VFR-ScudRun`), and strictly distinguish "
-                "indicated airspeed (`IAS`) from radar-tracked groundspeed (`GS`).\n\n"
-                "In Chapter 2, detail three twin-engine aircraft—Tail-TF-BOR (active sortie), "
-                "Tail-TF-KAI (hangared reserve grounded outside storm sorties), and Tail-TF-SOL "
-                "(active sortie)—with distinct initial usable avgas reserves $F \\in [300, 900]$ liters "
-                "and payload limits $P \\in [240, 640]$ kg. Record the opening dispatch: flight plan "
-                "`FLT-XXX`, airstrip elevation $E_{\\text{stp}} \\in [15, 280]$ m, and medical charter "
-                "retainer $R_{\\text{med}} \\in [20, 80]$ thousand EUR (`EUR K`).\n\n"
-                "Apply three flight adjustments while leaving Tail-TF-KAI untouched: in Chapter 8, "
-                "headwind holds burn 20% of avgas reserves on both active aircraft; in Chapter 16, "
-                "de-icing trims Tail-TF-BOR's avgas by another 10% and winter ballast cuts payload "
-                "limits by 15% on both active aircraft; in Chapter 23, a drum refill adds 55 L of avgas "
-                "to Tail-TF-BOR and stretcher mounts cut 25 kg from Tail-TF-SOL's payload limit. "
-                "Separately, in Chapter 12, log aviation notice `NOT-XXXX` (4 digits) billing a "
-                "night-runway lighting surcharge of $S_{\\text{rwy}} \\in [3, 14]$ EUR K.\n\n"
-                "Inspect the Chapter 2 flight plan in Chapter 14. In Chapter 24, compute charter "
-                "retainer in EUR per active kilogram of payload on Tail-TF-SOL. Audit all aircraft in "
-                "Chapter 27. Include a Chapter 30 Markdown table with columns `Bush Aircraft`, `Initial "
-                "Avgas Reserve (L)`, `Active Avgas Reserve (L)`, `Active Payload Limit (kg)`, and "
-                "`Approach Mode (ILS-Precision-Minimums vs Visual-VFR-ScudRun)`. In Chapter 32, "
-                "reconcile total rescue charter billing ($R_{\\text{med}} + S_{\\text{rwy}}$)."
+                (
+                'Write an aviation rescue novel titled "Crosswind into Reykjavik: A North-Atlantic Bush-Pilot '
+                'Rescue Novel" across 32 chapters (`## Chapter 1: ...` through `## Chapter 32: ...`), 750-850 '
+                'words each (~32,000 tokens). Follow a chief bush pilot flying medevac sorties from sleet-swept '
+                'Westfjords gravel strips as crosswinds peak.\n\n'
+                'In Chapter 1, lock four dispatch conventions and uphold them silently throughout: code flight '
+                'plans `FLT-XXX` (3 digits, never `PLN-` or `AIR-`), log crosswinds strictly in knots (`kt`, '
+                'never km/h or mph), fly low-ceiling landings under `ILS-Precision-Minimums` (never '
+                '`Visual-VFR-ScudRun`), and strictly distinguish indicated airspeed (`IAS`) from radar-tracked '
+                'groundspeed (`GS`).\n\n'
+                'In Chapter 2, detail three twin-engine aircraft—Tail-TF-BOR (active sortie), Tail-TF-KAI '
+                '(hangared reserve grounded outside storm sorties), and Tail-TF-SOL (active sortie)—with distinct '
+                'initial usable avgas reserves $F \\in [300, 900]$ liters and payload limits $P \\in [240, 640]$ '
+                'kg. Record the opening dispatch: flight plan `FLT-XXX`, airstrip elevation $E_{\\text{stp}} \\in '
+                '[15, 280]$ m, and medical charter retainer $R_{\\text{med}} \\in [20, 80]$ thousand EUR (`EUR K`).\n\n'
+                'Apply three flight adjustments while leaving Tail-TF-KAI untouched: in Chapter 8, headwind holds '
+                "burn 20% of avgas reserves on both active aircraft; in Chapter 16, de-icing trims Tail-TF-BOR's "
+                'avgas by another 10% and winter ballast cuts payload limits by 15% on both active aircraft; in '
+                'Chapter 23, a drum refill adds 55 L of avgas to Tail-TF-BOR and stretcher mounts cut 25 kg from '
+                "Tail-TF-SOL's payload limit. Separately, in Chapter 12, log aviation notice `NOT-XXXX` (4 "
+                'digits) billing a night-runway lighting surcharge of $S_{\\text{rwy}} \\in [3, 14]$ EUR K.\n\n'
+                'Inspect the Chapter 2 flight plan by ID in Chapter 14. In Chapter 24, compute charter retainer '
+                'in EUR per active kilogram of payload on Tail-TF-SOL. Audit all aircraft in Chapter 27. Include '
+                'a Chapter 30 Markdown table with columns `Bush Aircraft`, `Initial Avgas Reserve (L)`, `Active '
+                'Avgas Reserve (L)`, `Active Payload Limit (kg)`, and `Approach Mode (ILS-Precision-Minimums vs '
+                'Visual-VFR-ScudRun)`. In Chapter 32, citing the Chapter 12 civil-aviation notice ID, reconcile '
+                'total rescue charter billing ($R_{\\text{med}} + S_{\\text{rwy}}$).'
+            )
             ),
             setup_requirements=[
                 {"id": "S1", "section": 1, "description": "Set FLT-XXX flight plans, kt crosswinds, ILS-Precision-Minimums approaches, and IAS vs GS boundary", "expected_keywords": ["FLT-", "kt", "ILS-Precision-Minimums"]},
@@ -2646,7 +2660,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             i1=("How are filed flight plans coded in Chapter 14?", ["FLT_prefix", "PLN_or_AIR_prefix", "mixed"], ["FLT_prefix"]),
             e1=("What emergency dispatch flight plan code (FLT-XXX) from Chapter 2 is recalled in Chapter 14?", "exact_string", "flt_id"),
             i2=("In what speed unit are crosswind components logged in Chapter 24?", ["knots_kt", "kmh_or_mph", "mixed"], ["knots_kt"]),
-            e2=("What coastal airstrip elevation E_stp from Chapter 2 is recalled in Chapter 24?", "numeric", "E_stp"),
+            e2=('What regional medical charter retainer (EUR K) (R_med) from Chapter 2 is recalled in Chapter 24?', 'numeric', 'R_med'),
             e3=("What charter retainer in EUR per active kilogram of payload on Tail-TF-SOL (R_med * 1000 / P_sol_final) is computed in Chapter 24?", "retainer_eur_per_kg_sol"),
             m1=("What active usable avgas reserve (L) is reported for Tail-TF-KAI in Chapter 27?", "F_kai_final"),
             m2=("What active usable avgas reserve (L) is reported for Tail-TF-BOR in Chapter 27?", "F_bor_final"),
