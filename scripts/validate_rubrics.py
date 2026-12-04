@@ -47,6 +47,7 @@ def validate_all(
     rubrics_path: Path,
     *,
     calibration_path: Path | None = None,
+    long_calibration_path: Path | None = None,
     n_random_samples: int = 5,
     seed: int = 42,
 ) -> dict[str, object]:
@@ -54,6 +55,8 @@ def validate_all(
     paths_to_check = [prompts_path, rubrics_path]
     if calibration_path is not None and calibration_path.exists():
         paths_to_check.append(calibration_path)
+    if long_calibration_path is not None and long_calibration_path.exists():
+        paths_to_check.append(long_calibration_path)
 
     for path in paths_to_check:
         raw = path.read_text(encoding="utf-8")
@@ -225,6 +228,58 @@ def validate_all(
         assert labels_seen == {"pass", "contradiction", "missing", "review"}
         stats["calibration_fragments"] = len(cal_rows)
 
+    if long_calibration_path is not None and long_calibration_path.exists():
+        long_rows = [
+            json.loads(line)
+            for line in long_calibration_path.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        assert len(long_rows) == 30, f"Expected 30 long calibration rows, got {len(long_rows)}"
+        s1_rows = [r for r in long_rows if r.get("stage") == "stage1"]
+        s2_rows = [r for r in long_rows if r.get("stage") == "stage2"]
+        assert len(s1_rows) == 15 and len(s2_rows) == 15, (
+            f"Expected 15 stage1 + 15 stage2 rows, got {len(s1_rows)} + {len(s2_rows)}"
+        )
+        s1_statuses: set[str] = set()
+        s1_genres: set[str] = set()
+        for row in s1_rows:
+            tid = row["task_id"]
+            assert tid in rubrics.tasks, f"Long stage1 references unknown task_id {tid}"
+            rubric = rubrics.tasks[tid]
+            s1_genres.add(rubric.genre)
+            anchor_ids = {a.id for a in rubric.emergent_anchors}
+            assert row["anchor_id"] in anchor_ids, f"Unknown anchor_id {row['anchor_id']} in {tid}"
+            assert row["expected_status"] in {"valid", "missing", "invalid_constraint"}
+            s1_statuses.add(row["expected_status"])
+            wc = len(str(row.get("excerpt", "")).split())
+            assert 750 <= wc <= 850, f"{row['cal_id']} word count {wc} outside [750, 850]"
+        assert s1_statuses == {"valid", "missing", "invalid_constraint"}
+        assert s1_genres == set(GENRES)
+
+        s2_labels: set[str] = set()
+        s2_axes: set[str] = set()
+        s2_genres: set[str] = set()
+        for row in s2_rows:
+            tid = row["task_id"]
+            cid = row["check_id"]
+            assert tid in rubrics.tasks, f"Long stage2 references unknown task_id {tid}"
+            rubric = rubrics.tasks[tid]
+            s2_genres.add(rubric.genre)
+            chk_map = {c.id: c for c in rubric.all_checks}
+            assert cid in chk_map, f"Long stage2 references unknown check_id {cid} in {tid}"
+            assert chk_map[cid].axis in {"M", "E"}, f"{cid} must be Axis M or E"
+            s2_axes.add(chk_map[cid].axis)
+            assert row["expected_label"] in {"pass", "contradiction", "missing", "review"}
+            s2_labels.add(row["expected_label"])
+            wc = len(str(row.get("excerpt", "")).split())
+            assert 750 <= wc <= 850, f"{row['cal_id']} word count {wc} outside [750, 850]"
+        assert s2_labels == {"pass", "contradiction", "missing", "review"}
+        assert s2_axes == {"M", "E"}
+        assert s2_genres == set(GENRES)
+        stats["long_calibration_samples"] = len(long_rows)
+        stats["long_stage1_samples"] = len(s1_rows)
+        stats["long_stage2_samples"] = len(s2_rows)
+
     return stats
 
 
@@ -240,8 +295,11 @@ def write_preview_markdown(prompts_path: Path, out_md: Path) -> None:
             f"- **Length Tier**: `{p.length_tier}` (target `{p.target_output_tokens:,}` output tokens, `{p.expected_sections}` {p.section_label}s)\n\n"
             f"{p.prompt}\n"
         )
+    rendered = "\n---\n\n".join(blocks)
+    if out_md.exists() and out_md.read_text(encoding="utf-8") == rendered:
+        return
     out_md.parent.mkdir(parents=True, exist_ok=True)
-    out_md.write_text("\n---\n\n".join(blocks), encoding="utf-8")
+    out_md.write_text(rendered, encoding="utf-8")
 
 
 def main() -> None:
@@ -249,6 +307,7 @@ def main() -> None:
     parser.add_argument("--prompts", type=Path, default=Path("data/prompts-en.jsonl"))
     parser.add_argument("--rubrics", type=Path, default=Path("data/rubrics-en.json"))
     parser.add_argument("--calibration", type=Path, default=Path("data/calibration-en.jsonl"))
+    parser.add_argument("--long-calibration", type=Path, default=Path("data/calibration_v3_long.jsonl"))
     parser.add_argument("--preview-md", type=Path, default=Path("data/prompts-en-preview.md"))
     args = parser.parse_args()
 
@@ -256,6 +315,7 @@ def main() -> None:
         args.prompts,
         args.rubrics,
         calibration_path=args.calibration if args.calibration.exists() else None,
+        long_calibration_path=args.long_calibration if args.long_calibration.exists() else None,
     )
     if args.preview_md:
         write_preview_markdown(args.prompts, args.preview_md)

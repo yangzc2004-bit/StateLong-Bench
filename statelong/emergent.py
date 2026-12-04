@@ -119,13 +119,27 @@ def safe_eval_expr(expr: str, env: dict[str, Any]) -> Any:
     return _eval(tree)
 
 
+_SCI_TEX_RE = re.compile(
+    r"([-+]?\d[\d,]*(?:\.\d+)?)\s*(?:\\times|\u00d7|\*|x)\s*10\s*(?:\^|\*\*)\s*\{?\s*\(?\s*([-+]?\d+)\s*\)?\s*\}?",
+    re.IGNORECASE,
+)
+
+
 def parse_number(value: Any) -> float | None:
-    """Extract a float from numeric values or formatted strings (handling commas, $, %, units)."""
+    """Extract a float from numeric values or formatted strings (handling commas, $, %, units, and LaTeX sci-not)."""
     if isinstance(value, bool) or value is None:
         return None
     if isinstance(value, (int, float)):
         return float(value)
     s = str(value).strip().replace("\u2212", "-").replace("\u2013", "-")
+    m_sci = _SCI_TEX_RE.search(s)
+    if m_sci:
+        try:
+            mantissa = float(m_sci.group(1).replace(",", ""))
+            exp = int(m_sci.group(2))
+            return mantissa * (10.0 ** exp)
+        except ValueError:
+            pass
     m = _NUM_RE.search(s)
     if not m:
         return None
@@ -151,13 +165,61 @@ def numeric_matches(
     return abs(obs_f - exp_f) <= tol
 
 
+_CODE_TOKEN_RE = re.compile(r"\b[A-Za-z]{2,6}[-_ ]?\d{2,6}\b|\b\d{5,}\b")
+_UPPER_3_CODE_RE = re.compile(r"\b[A-Z]{3}\b")
+_MULTI_DELIM_RE = re.compile(r"[,;/]|\b(?:or|and|vs\.?|versus|either)\b", re.IGNORECASE)
+
+
 def string_matches(observed: Any, expected: Any) -> bool:
-    """Case/whitespace/punctuation-tolerant comparison for authored IDs and short strings."""
+    """Exact or strict boundary-matched comparison for authored IDs and short codes.
+
+    Rejects arbitrary substring matches (e.g. `482913` inside `14829130`, `SIN` inside `SINGAPORE`),
+    hyphen/underscore extensions (`INC-4091` inside `INC-4091-B`), full-sentence dumps (>4 tokens),
+    and ambiguous multi-ID responses (e.g. `INC-4091 or INC-9999`, `SIN/HKG`).
+    """
     if observed is None or expected is None:
         return False
-    o = re.sub(r"[^a-z0-9]+", "", str(observed).strip().lower())
-    e = re.sub(r"[^a-z0-9]+", "", str(expected).strip().lower())
-    return bool(o and e) and (o == e or e in o)
+    obs_clean = str(observed).strip().strip("`\"'.,;:()[]{}")
+    exp_clean = str(expected).strip().strip("`\"'.,;:()[]{}")
+    if not obs_clean or not exp_clean:
+        return False
+
+    o_compact = re.sub(r"[^a-z0-9]+", "", obs_clean.lower())
+    e_compact = re.sub(r"[^a-z0-9]+", "", exp_clean.lower())
+    if not o_compact or not e_compact:
+        return False
+    if o_compact == e_compact:
+        return True
+
+    # Reject full-sentence dumps or multi-candidate lists stuffed into value
+    if len(obs_clean.split()) > 4:
+        return False
+    if not _MULTI_DELIM_RE.search(exp_clean) and _MULTI_DELIM_RE.search(obs_clean):
+        return False
+
+    # Reject values containing multiple distinct ID-like codes
+    distinct_codes = {
+        re.sub(r"[^a-z0-9]+", "", m.group(0).lower())
+        for m in _CODE_TOKEN_RE.finditer(obs_clean)
+    }
+    if len(distinct_codes) > 1:
+        return False
+    if re.fullmatch(r"[A-Z]{3}", exp_clean):
+        upper3 = set(_UPPER_3_CODE_RE.findall(obs_clean))
+        if len(upper3) > 1:
+            return False
+
+    # Strict identifier-boundary match (allows short labels like "ID: INC-4091" or "Port SIN",
+    # while rejecting attached suffixes/prefixes like "INC-4091-B" or "14829130")
+    chunks = re.findall(r"[A-Za-z0-9]+", exp_clean)
+    if not chunks:
+        return False
+    pattern = (
+        r"(?<![A-Za-z0-9\-_])"
+        + r"[\s\-_]*".join(re.escape(c) for c in chunks)
+        + r"(?![A-Za-z0-9\-_])"
+    )
+    return bool(re.search(pattern, obs_clean, flags=re.IGNORECASE))
 
 
 def validate_anchor_extraction(

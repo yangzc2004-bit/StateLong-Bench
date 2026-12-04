@@ -3,10 +3,24 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from statelong.emergent import numeric_matches, validate_anchor_extraction
+from scripts.calibrate_judge import (
+    _resolve_check,
+    _resolve_rubric,
+    format_calibration_table,
+    load_calibration,
+    run_calibration,
+)
+from statelong.emergent import (
+    compute_derived_values,
+    numeric_matches,
+    safe_eval_expr,
+    string_matches,
+    validate_anchor_extraction,
+)
 from statelong.evaluator import evaluate_document, evaluate_predictions, load_prompts, load_rubrics
 from statelong.indexing import parse_document_sections, validate_evidence_quotes
 from statelong.schema import (
+    AnchorExtractionResult,
     CheckObservation,
     CheckSpec,
     DocUnit,
@@ -444,3 +458,191 @@ def test_invalid_anchor_blocks_dependent_checks_only() -> None:
     assert v_map["SL-001-16K-M1"].label == "contradiction"
     assert v_map["SL-001-16K-E3"].label == "contradiction"
     assert v_map["SL-001-16K-E6"].label == "contradiction"
+
+
+def test_tightened_string_matches_and_scinot_parsing() -> None:
+    # Benign exact, case/separator, and short-label matches
+    assert string_matches("INC-4091", "INC-4091") is True
+    assert string_matches("`inc_4091`", "INC-4091") is True
+    assert string_matches("ID: INC-4091", "INC-4091") is True
+    assert string_matches("Port SIN", "SIN") is True
+    assert string_matches("Serial 482913", "482913") is True
+
+    # Reject arbitrary embedded substrings and hyphenated suffix/prefix extensions
+    assert string_matches("14829130", "482913") is False
+    assert string_matches("SINGAPORE", "SIN") is False
+    assert string_matches("INC-4091-B", "INC-4091") is False
+    assert string_matches("SUB-INC-4091", "INC-4091") is False
+
+    # Reject multi-ID responses and full-sentence dumps stuffed into value
+    assert string_matches("INC-4091 or INC-7732", "INC-4091") is False
+    assert string_matches("INC-4091, INC-7732", "INC-4091") is False
+    assert string_matches("SIN/HKG", "SIN") is False
+    assert string_matches("sin or hkg", "SIN") is False
+    assert string_matches("482913 vs 991204", "482913") is False
+    assert (
+        string_matches(
+            "The baseline incident recorded in Section 2 was INC-4091 rather than INC-7732.",
+            "INC-4091",
+        )
+        is False
+    )
+
+    # LaTeX and Unicode scientific notation parsing
+    assert numeric_matches(r"2.5 \times 10^{-2}", 0.025) is True
+    assert numeric_matches("2.5 \u00d7 10^-2", 0.025) is True
+    assert numeric_matches(r"3.0 \times 10^{-4}", 0.025) is False
+
+
+def test_calibrate_judge_full_short_and_long_pipeline() -> None:
+    rubrics_path = Path("data/rubrics-en.json")
+    bundle = load_rubrics(rubrics_path)
+    short_rows = load_calibration(Path("data/calibration-en.jsonl"))
+    long_rows = load_calibration(Path("data/calibration_v3_long.jsonl"))
+    assert len(short_rows) == 40
+    assert len(long_rows) == 30
+
+    # Verify SL- <-> SLV3- alias resolution works seamlessly
+    aliased_rubric = _resolve_rubric(bundle, "SLV3-001-16K")
+    assert aliased_rubric.task_id == "SL-001-16K"
+    _, aliased_chk = _resolve_check(aliased_rubric, "SLV3-001-16K-M2")
+    assert aliased_chk.id == "SL-001-16K-M2"
+
+    s1_rows = [r for r in long_rows if r["stage"] == "stage1"]
+    s2_rows = [r for r in long_rows if r["stage"] == "stage2"]
+
+    class GoldCalibrationReplayJudge:
+        model = "mock-gold-calibrator"
+
+        def __init__(self, *, inject_error_cal_id: str | None = None) -> None:
+            self.inject_error_cal_id = inject_error_cal_id
+
+        def extract_emergent_anchor(
+            self,
+            anchor_spec: EmergentAnchorSpec,
+            section_units: list[DocUnit],
+        ) -> tuple[dict[str, Any], list[EvidenceItem]]:
+            joined = "\n".join(u.text for u in section_units)
+            para_units = [u for u in section_units if u.kind == "paragraph"] or section_units
+            quote_unit = para_units[0]
+            matched = next(
+                r
+                for r in s1_rows
+                if r["anchor_id"] == anchor_spec.id and quote_unit.text in r["excerpt"]
+            )
+            vals = dict(matched["expected_values"])
+            if matched["cal_id"] == self.inject_error_cal_id:
+                first_key = anchor_spec.fields[0].name
+                vals[first_key] = None
+            assert quote_unit.text[:60] in joined
+            return vals, [EvidenceItem(unit_id=quote_unit.unit_id, quote=quote_unit.text[:60])]
+
+        def observe_target(
+            self,
+            target: TargetSiteSpec,
+            checks: list[CheckSpec],
+            target_units: list[DocUnit],
+            template: str,
+        ) -> dict[str, CheckObservation]:
+            chk = checks[0]
+            inspected = [u.unit_id for u in target_units]
+            para_units = [u for u in target_units if u.kind == "paragraph"] or target_units
+            q_unit = para_units[0]
+            snippet = q_unit.text[:55]
+
+            # Match either short_rows or s2_rows by check_id and full paragraph text
+            candidates = [
+                r
+                for r in (short_rows + s2_rows)
+                if r["check_id"] == chk.id and q_unit.text in r["excerpt"]
+            ]
+            row = candidates[0]
+            exp_label = row["expected_label"]
+
+            if exp_label == "missing":
+                return {
+                    chk.id: CheckObservation(
+                        check_id=chk.id,
+                        state="absent",
+                        value=None,
+                        evidence=[],
+                        route_used="judge",
+                        inspected_unit_ids=inspected,
+                    )
+                }
+            if exp_label == "review":
+                return {
+                    chk.id: CheckObservation(
+                        check_id=chk.id,
+                        state="uncertain",
+                        value=None,
+                        evidence=[EvidenceItem(unit_id=q_unit.unit_id, quote=snippet)],
+                        route_used="judge",
+                        inspected_unit_ids=inspected,
+                    )
+                }
+
+            if row.get("stage") == "stage2":
+                rubric = bundle.tasks[row["task_id"]]
+                anchor_vals = dict(row.get("anchor_values", {}))
+                synth: dict[str, AnchorExtractionResult] = {}
+                for aspec in rubric.emergent_anchors:
+                    sub = {f.name: anchor_vals[f.name] for f in aspec.fields if f.name in anchor_vals}
+                    if len(sub) == len(aspec.fields):
+                        synth[aspec.id] = AnchorExtractionResult(
+                            anchor_id=aspec.id,
+                            source_section=aspec.source_section,
+                            status="valid",
+                            values=sub,
+                            evidence=[],
+                            constraint_errors=[],
+                        )
+                env = compute_derived_values(rubric, synth)
+                gold_v = safe_eval_expr(chk.expected_formula, env) if chk.expected_formula else None
+                if exp_label == "pass":
+                    val_str = r"2.5 \times 10^{-2}" if row["cal_id"] == "CAL-S2-02" else str(gold_v)
+                else:
+                    val_str = "INC-7732 and INC-8814" if chk.check_mode == "exact_string" else "999999"
+            else:
+                non_gold = [v for v in chk.allowed_observations if v not in chk.gold_values]
+                val_str = chk.gold_values[0] if exp_label == "pass" else (non_gold[0] if non_gold else "OTHER")
+
+            return {
+                chk.id: CheckObservation(
+                    check_id=chk.id,
+                    state="explicit",
+                    value=val_str,
+                    evidence=[EvidenceItem(unit_id=q_unit.unit_id, quote=snippet)],
+                    route_used="judge",
+                    inspected_unit_ids=inspected,
+                )
+            }
+
+    perfect_report = run_calibration(
+        short_rows,
+        rubrics_path,
+        GoldCalibrationReplayJudge(),
+        long_rows=long_rows,
+        suite="all",
+    )
+    assert perfect_report["summary"]["total_errors"] == 0
+    assert perfect_report["suites"]["short_axis_I"]["summary"]["accuracy"] == 1.0
+    assert perfect_report["suites"]["long_stage1"]["summary"]["total_samples"] == 15
+    assert perfect_report["suites"]["long_stage1"]["summary"]["total_fields"] == 118
+    assert perfect_report["suites"]["long_stage1"]["summary"]["field_extraction_accuracy"] == 1.0
+    assert perfect_report["suites"]["long_stage1"]["summary"]["anchor_status_accuracy"] == 1.0
+    assert perfect_report["suites"]["long_stage2"]["summary"]["total_samples"] == 15
+    assert perfect_report["suites"]["long_stage2"]["summary"]["accuracy"] == 1.0
+
+    err_report = run_calibration(
+        short_rows,
+        rubrics_path,
+        GoldCalibrationReplayJudge(inject_error_cal_id="CAL-S1-01"),
+        long_rows=long_rows,
+        suite="all",
+    )
+    assert err_report["summary"]["total_errors"] == 1
+    assert err_report["errors"][0]["cal_id"] == "CAL-S1-01"
+    md = format_calibration_table(err_report)
+    assert "Short Axis-I" in md and "Long Stage-1 Anchors" in md and "Long Stage-2 Axis M/E" in md
+

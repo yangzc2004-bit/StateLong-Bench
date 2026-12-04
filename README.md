@@ -20,7 +20,9 @@ Rather than packing fixed starting numbers and answers into long prompts—which
   3. **Mainstream Fiction & Novellas** (`SL-041`–`SL-060` core, `SL-141`–`SL-160` extended — uses `## Chapter N: ...`)
   4. **Operations & Compliance Manuals** (`SL-061`–`SL-080` core, `SL-161`–`SL-180` extended)
   5. **Investigative Journalism Dossiers** (`SL-081`–`SL-100` core, `SL-181`–`SL-200` extended)
-- **Judge Calibration Set (`data/calibration-en.jsonl`)**: **40 labeled excerpts** across all 5 genres covering all four verdict labels (`pass`, `contradiction`, `missing`, `review`).
+- **Judge Calibration Suites (`data/calibration-en.jsonl`, `data/calibration_v3_long.jsonl`)**:
+  - **Short Axis-I Suite (`data/calibration-en.jsonl`)**: **40 labeled excerpts** (`20–35` words) across all 5 genres covering all four verdict labels (`pass`, `contradiction`, `missing`, `review`) on static conventions.
+  - **Long Stage-1 & Stage-2 Suite (`data/calibration_v3_long.jsonl`)**: **30 realistic full-section excerpts (`~750–850` words)** evenly spanning all 5 genres (`15` Stage-1 baseline/case extraction samples across `118` fields covering `valid`, `missing`, and `invalid_constraint`; plus `15` Stage-2 `Axis M` and `Axis E` samples covering `pass`, `contradiction`, `missing`, and `review` across LaTeX derivations, scientific notation, Markdown tables, and multi-ID distractors).
 
 ## Document Structure & 15 Checks per Task
 
@@ -65,27 +67,28 @@ Across all 200 tasks, the **3,000 checks** break down into **800 Axis I** (stati
 
 ```text
 data/
-  prompts-en.jsonl         200 benchmark prompts (100 core + 100 extended; 100 @ 16K + 100 @ 32K)
-  prompts-en-preview.md    Human-readable Markdown preview of all 200 prompts
-  rubrics-en.json          200 task rubrics (3,000 checks = 800 I + 1,000 M + 1,200 E)
-  calibration-en.jsonl     40 labeled judge calibration excerpts across all 4 verdict labels
+  prompts-en.jsonl          200 benchmark prompts (100 core + 100 extended; 100 @ 16K + 100 @ 32K)
+  prompts-en-preview.md     Human-readable Markdown preview of all 200 prompts
+  rubrics-en.json           200 task rubrics (3,000 checks = 800 I + 1,000 M + 1,200 E)
+  calibration-en.jsonl      40 short Axis-I judge calibration excerpts across all 4 verdict labels
+  calibration_v3_long.jsonl 30 ~800-word Stage-1 & Stage-2 (Axis M/E) calibration excerpts
 statelong/
-  schema.py                Dataclasses for prompts, rubrics, baselines/cases, splits, and results
-  emergent.py              Stage-1 constraint checks, safe Python formula evaluation, and dynamic tables
-  tokenizer.py             o200k_base token counter and length factor calculation
-  indexing.py              Section splitter, unit indexer, and format-tolerant quote verifier
-  locator.py               Section slicer, completion rate, and intermediate-section scan chunker
-  table_extractors.py      Deterministic Markdown summary-table parser
-  judge.py                 OpenAI-compatible Stage-1 extractor, blind judge, and full-doc scanner
-  verdict.py               4-label verdict resolver (categorical, numeric tolerance, exact string)
-  scoring.py               Stratified I/M/E leaderboard by tier, split (core/extended), and genre
-  evaluator.py             End-to-end two-stage evaluator with split filtering
+  schema.py                 Dataclasses for prompts, rubrics, baselines/cases, splits, and results
+  emergent.py               Stage-1 constraint checks, safe Python formula evaluation, and dynamic tables
+  tokenizer.py              o200k_base token counter and length factor calculation
+  indexing.py               Section splitter, unit indexer, and format-tolerant quote verifier
+  locator.py                Section slicer, completion rate, and intermediate-section scan chunker
+  table_extractors.py       Deterministic Markdown summary-table parser
+  judge.py                  OpenAI-compatible Stage-1 extractor, blind judge, and full-doc scanner
+  verdict.py                4-label verdict resolver (categorical, numeric tolerance, exact string)
+  scoring.py                Stratified I/M/E leaderboard by tier, split (core/extended), and genre
+  evaluator.py              End-to-end two-stage evaluator with split filtering
 scripts/
-  specs/                   Modular Python specifications for all 200 tasks (5 genres x core/extended)
-  build_benchmark.py       Reproducible builder generating all files under data/
-  validate_rubrics.py      Full 200-task validator (unique entities, word counts, 1,000 random formula checks)
-  evaluate.py              CLI evaluator (--split all|core|extended, --table-only, --full-doc-scan)
-  calibrate_judge.py       Judge accuracy and quote-verification calibration script
+  specs/                    Modular Python specifications for all 200 tasks (5 genres x core/extended)
+  build_benchmark.py        Reproducible builder generating all files under data/
+  validate_rubrics.py       Full 200-task validator (unique entities, word counts, 1,000 random formula checks)
+  evaluate.py               CLI evaluator (--split all|core|extended, --table-only, --full-doc-scan)
+  calibrate_judge.py        Short + ~800-word Stage-1 & Stage-2 judge calibration script
 tests/
   test_dataset_integrity.py
   test_emergent_pipeline.py
@@ -96,17 +99,19 @@ tests/
 ## Quick Start
 
 ```bash
-# 1. Validate all 200 tasks, 3,000 checks, 600 unique entities, and 1,000 randomized formula checks
+# 1. Validate all 200 tasks, 3,000 checks, 600 unique entities, and calibration suites
 PYTHONPATH=. python3 scripts/validate_rubrics.py
 
 # 2. Run the full unit and integrity test suite
 PYTHONPATH=. pytest -v
 
-# 3. Calibrate an OpenAI-compatible judge model
+# 3. Calibrate an OpenAI-compatible judge on both short Axis-I (40) and ~800-word Stage-1/Stage-2 (30) suites
 export JUDGE_API_KEY="your-key"
-export JUDGE_BASE_URL="https://api.openai.com/v1"
-export JUDGE_MODEL="gpt-6-luna"
-PYTHONPATH=. python3 scripts/calibrate_judge.py --out results/calibration_report.json
+PYTHONPATH=. python3 scripts/calibrate_judge.py \
+  --base-url "https://api.openai.com/v1" \
+  --model "gpt-6-luna" \
+  --temperature 0.0 \
+  --output-dir results/judge_calibration
 
 # 4. Evaluate predictions on the 100-task core split (or --split all for full 200 tasks)
 # Prediction JSONL format: {"id": "SL-001-16K", "response": "..."}

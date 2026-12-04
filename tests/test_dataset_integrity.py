@@ -16,6 +16,7 @@ def test_unified_200_task_benchmark_integrity() -> None:
         prompts_path=root / "data" / "prompts-en.jsonl",
         rubrics_path=root / "data" / "rubrics-en.json",
         calibration_path=root / "data" / "calibration-en.jsonl",
+        long_calibration_path=root / "data" / "calibration_v3_long.jsonl",
     )
     assert stats["tasks"] == 200
     assert stats["core_tasks"] == 100
@@ -30,6 +31,9 @@ def test_unified_200_task_benchmark_integrity() -> None:
     assert int(stats["max_prompt_words"]) <= 340
     assert int(stats["random_ast_runs"]) == 1000
     assert int(stats["calibration_fragments"]) == 40
+    assert int(stats["long_calibration_samples"]) == 30
+    assert int(stats["long_stage1_samples"]) == 15
+    assert int(stats["long_stage2_samples"]) == 15
 
 
 def test_blind_judge_prompt_never_leaks_gold_or_formulas() -> None:
