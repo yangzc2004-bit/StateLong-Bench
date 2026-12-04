@@ -2444,7 +2444,7 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
                 'galleries; in Chapter 23, reopened side boxes add 12 seats to Gallery-Belvedere-Left and flu '
                 'pulls 2 ushers from Gallery-Schubert-Right. Separately, in Chapter 12, log voucher `VCH-XXXX` (4 '
                 'digits) recording refund liabilities of $L_{\\text{ref}} \\in [12, 48]$ EUR K.\n\n'
-                'Re-examine the Chapter 2 tiara tag in Chapter 14. In Chapter 24, compute gala guarantee in EUR '
+                'Re-examine the Chapter 2 tiara tag by ID in Chapter 14. In Chapter 24, compute gala guarantee in EUR '
                 'per active seat in Gallery-Belvedere-Left. Audit all sections in Chapter 27. Include a Chapter '
                 '30 Markdown table with columns `Auditorium Section`, `Initial Seat Count`, `Active Seat Count`, '
                 '`Active Usher Count`, and `Cueing Protocol (Live-Prompt-Box vs PreRecorded-ClickTrack)`. In '

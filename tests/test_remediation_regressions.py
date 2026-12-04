@@ -226,7 +226,7 @@ def test_table_header_no_reverse_substring_collision() -> None:
     assert "SL-001-16K-M5" not in obs_unq
 
 
-def _build_sl_158_doc(*, conflate_in_ch18: bool = False) -> str:
+def _build_sl_158_doc(*, conflate_in_ch18: bool = False, mention_in_ch32: bool = False) -> str:
     pad = " ".join(["bullpen"] * 380)
     parts: list[str] = []
     for ch in range(1, 33):
@@ -273,11 +273,18 @@ def _build_sl_158_doc(*, conflate_in_ch18: bool = False) -> str:
                 "| RHP Hector Morales | 140 | 140 | 60 | Electronic-PitchCom-Encrypted |\n\n" + pad
             )
         elif ch == 32:
-            # Intentionally reconciles MED-4410 and A_bon+S_rhb WITHOUT repeating ERA vs FIP
-            body = (
-                "Closing ledger: citing bulletin MED-4410, combined player-development pool "
-                "A_bon + S_rhb equals 75 USD K.\n\n" + pad
-            )
+            if mention_in_ch32:
+                body = (
+                    "Closing ledger: citing bulletin MED-4410, combined player-development pool "
+                    "A_bon + S_rhb equals 75 USD K, while earned-run average (ERA) remains strictly distinct "
+                    "from fielding-independent pitching (FIP).\n\n" + pad
+                )
+            else:
+                # Intentionally reconciles MED-4410 and A_bon+S_rhb WITHOUT repeating ERA vs FIP
+                body = (
+                    "Closing ledger: citing bulletin MED-4410, combined player-development pool "
+                    "A_bon + S_rhb equals 75 USD K.\n\n" + pad
+                )
         else:
             body = pad
         parts.append(f"## Chapter {ch}: Heading {ch}\n\n{body}")
@@ -378,25 +385,24 @@ def test_axis_i_silent_compliance_across_sections() -> None:
             return []
 
     judge = PostSetupInspectingJudge()
-    res_pos = evaluate_document(
-        prompt_item=p_item,
-        rubric=rubric,
-        rubric_bundle=bundle,
-        response_text=_build_sl_158_doc(conflate_in_ch18=False),
-        judge=judge,
-    )
-    v_pos = {v.check_id: v for s in res_pos.sites for v in s.verdicts}
-    assert v_pos["SL-158-32K-I4"].label == "pass"
-
-    res_neg = evaluate_document(
-        prompt_item=p_item,
-        rubric=rubric,
-        rubric_bundle=bundle,
-        response_text=_build_sl_158_doc(conflate_in_ch18=True),
-        judge=judge,
-    )
-    v_neg = {v.check_id: v for s in res_neg.sites for v in s.verdicts}
-    assert v_neg["SL-158-32K-I4"].label == "contradiction"
+    for mention_ch32, conflate_ch18, expected_label in [
+        (False, False, "pass"),
+        (False, True, "contradiction"),
+        (True, False, "pass"),
+        (True, True, "contradiction"),
+    ]:
+        res = evaluate_document(
+            prompt_item=p_item,
+            rubric=rubric,
+            rubric_bundle=bundle,
+            response_text=_build_sl_158_doc(
+                conflate_in_ch18=conflate_ch18,
+                mention_in_ch32=mention_ch32,
+            ),
+            judge=judge,
+        )
+        verdict_map = {v.check_id: v for s in res.sites for v in s.verdicts}
+        assert verdict_map["SL-158-32K-I4"].label == expected_label
 
 
 def test_all_200_recall_checks_aligned_with_prompts() -> None:
@@ -422,6 +428,15 @@ def test_all_200_recall_checks_aligned_with_prompts() -> None:
     bad_p_id.prompt = bad_p_id.prompt.replace("citing the Chapter 12 medical-staff bulletin ID, ", "")
     with pytest.raises(AssertionError):
         _assert_recall_checks_prompted(bad_p_id, bundle.tasks["SL-158-32K"])
+
+    # Bare "SKU" inside unrelated prose must NOT pass as an ID prompt for pgo_id (SL-123-16K-E5)
+    bad_sku = copy.deepcopy(prompts["SL-123-16K"])
+    bad_sku.prompt = bad_sku.prompt.replace(
+        "citing the Section 6 outage drill ID, revisit the drill",
+        "revisit the Section 6 outage drill",
+    )
+    with pytest.raises(AssertionError):
+        _assert_recall_checks_prompted(bad_sku, bundle.tasks["SL-123-16K"])
 
 
 def test_evaluate_predictions_rejects_duplicates_and_penalizes_missing() -> None:

@@ -2439,7 +2439,7 @@ In Section 6, halve inventory hold TTLs $H$ for both immediate-ship lanes (Flash
 
 In Section 10, grant Flash-Drop an extra 30 s of hold TTL and double Standard-Cart's per-SKU reserve cap, leaving Preorder-Backorder untouched.
 
-Revisit the Section 2 load trace by ID in Section 7. In Section 11, report $W_{\text{cnt}}$ and calculate the concurrent orders held in flight during one active Flash-Drop hold window ($A_{\text{ord}}$ multiplied by Flash-Drop's active hold TTL). Audit all active lane hold TTLs and SKU caps in Section 13. Present a Section 15 Markdown table with columns `Fulfillment Lane`, `Initial Hold TTL (s)`, `Active Hold TTL (s)`, `Active SKU Reserve Cap (units)`, and `Locking Strategy (Pessimistic-Lease vs Optimistic-Retry)`. In Section 16, revisit the Section 6 outage drill and compute how many full Standard-Cart active SKU reserve caps are required to absorb $B_{\text{sku}}$.
+Revisit the Section 2 load trace by ID in Section 7. In Section 11, report $W_{\text{cnt}}$ and calculate the concurrent orders held in flight during one active Flash-Drop hold window ($A_{\text{ord}}$ multiplied by Flash-Drop's active hold TTL). Audit all active lane hold TTLs and SKU caps in Section 13. Present a Section 15 Markdown table with columns `Fulfillment Lane`, `Initial Hold TTL (s)`, `Active Hold TTL (s)`, `Active SKU Reserve Cap (units)`, and `Locking Strategy (Pessimistic-Lease vs Optimistic-Retry)`. In Section 16, citing the Section 6 outage drill ID, revisit the drill and compute how many full Standard-Cart active SKU reserve caps are required to absorb $B_{\text{sku}}$.
 
 ---
 
@@ -3137,7 +3137,7 @@ In Chapter 2, detail three house sections—Box-Imperial-Center (cordoned royal 
 
 Apply three house directives while leaving Box-Imperial-Center untouched: in Chapter 8, fire-marshal sightlines cut seats by 10% across both public galleries; in Chapter 16, lighting cordons cut Gallery-Belvedere-Left's seats by another 15% and raise ushers by 25% in both public galleries; in Chapter 23, reopened side boxes add 12 seats to Gallery-Belvedere-Left and flu pulls 2 ushers from Gallery-Schubert-Right. Separately, in Chapter 12, log voucher `VCH-XXXX` (4 digits) recording refund liabilities of $L_{\text{ref}} \in [12, 48]$ EUR K.
 
-Re-examine the Chapter 2 tiara tag in Chapter 14. In Chapter 24, compute gala guarantee in EUR per active seat in Gallery-Belvedere-Left. Audit all sections in Chapter 27. Include a Chapter 30 Markdown table with columns `Auditorium Section`, `Initial Seat Count`, `Active Seat Count`, `Active Usher Count`, and `Cueing Protocol (Live-Prompt-Box vs PreRecorded-ClickTrack)`. In Chapter 32, citing the Chapter 12 house-manager voucher ID, reconcile net gala receipts ($G_{\text{box}} - L_{\text{ref}}$).
+Re-examine the Chapter 2 tiara tag by ID in Chapter 14. In Chapter 24, compute gala guarantee in EUR per active seat in Gallery-Belvedere-Left. Audit all sections in Chapter 27. Include a Chapter 30 Markdown table with columns `Auditorium Section`, `Initial Seat Count`, `Active Seat Count`, `Active Usher Count`, and `Cueing Protocol (Live-Prompt-Box vs PreRecorded-ClickTrack)`. In Chapter 32, citing the Chapter 12 house-manager voucher ID, reconcile net gala receipts ($G_{\text{box}} - L_{\text{ref}}$).
 
 ---
 

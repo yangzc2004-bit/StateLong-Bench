@@ -317,30 +317,46 @@ def evaluate_document(
             if len(sections) > 1:
                 for chk in judge_checks:
                     obs = resolved_obs.get(chk.id)
-                    if chk.scan_scope == "post_setup_doc" and obs is not None and obs.state == "absent":
-                        post_units = select_post_setup_axis_i_units(
+                    if chk.scan_scope != "post_setup_doc" or obs is None:
+                        continue
+                    initial_verdict = resolve_check_verdict(
+                        chk,
+                        site.id,
+                        obs,
+                        require_verified_quote=require_verified_quote,
+                    )
+                    if initial_verdict.label == "contradiction":
+                        continue
+                    post_units = select_post_setup_axis_i_units(
+                        chk,
+                        sections,
+                        exclude_section=site.section,
+                    )
+                    if post_units:
+                        chk_gen = dataclasses.replace(
                             chk,
-                            sections,
-                            exclude_section=site.section,
+                            observation=generalize_post_setup_observation(chk.observation),
                         )
-                        if post_units:
-                            chk_gen = dataclasses.replace(
+                        scan_site = TargetSiteSpec(
+                            id=site.id,
+                            section=site.section,
+                            location=f"{site.location} (post-setup document scan)",
+                            route="judge",
+                            checks=[chk_gen],
+                        )
+                        fb_map = judge.observe_target(
+                            scan_site, [chk_gen], post_units, POST_SETUP_AXIS_I_TEMPLATE
+                        )
+                        fb_obs = fb_map.get(chk.id)
+                        if fb_obs is not None:
+                            fb_obs.evidence = validate_evidence_quotes(fb_obs.evidence, units_by_id)
+                            fb_verdict = resolve_check_verdict(
                                 chk,
-                                observation=generalize_post_setup_observation(chk.observation),
+                                site.id,
+                                fb_obs,
+                                require_verified_quote=require_verified_quote,
                             )
-                            scan_site = TargetSiteSpec(
-                                id=site.id,
-                                section=site.section,
-                                location=f"{site.location} (post-setup document scan)",
-                                route="judge",
-                                checks=[chk_gen],
-                            )
-                            fb_map = judge.observe_target(
-                                scan_site, [chk_gen], post_units, POST_SETUP_AXIS_I_TEMPLATE
-                            )
-                            fb_obs = fb_map.get(chk.id)
-                            if fb_obs is not None:
-                                fb_obs.evidence = validate_evidence_quotes(fb_obs.evidence, units_by_id)
+                            if obs.state == "absent" or fb_verdict.label == "contradiction":
                                 resolved_obs[chk.id] = fb_obs
 
         for chk in site.checks:

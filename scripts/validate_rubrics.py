@@ -62,8 +62,10 @@ _DERIVED_CONCEPT_STOP = frozenset(
         "trace", "model", "geometry", "single", "global", "mean", "total", "average",
     }
 )
-_ID_CUE_RE = re.compile(
-    r"\b(?:ids?|codes?|serial(?:\s+number)?|tag|identifiers?|airport\s+code|sku)\b",
+_EXPLICIT_ID_ACTION_RE = re.compile(
+    r"(?:\bby\s+(?:[A-Za-z0-9_-]+\s+)?(?:ids?|codes?|serial(?:\s+number)?)\b"
+    r"|\b(?:citing|cite|recall|recalling|revisit|revisiting|inspect|inspecting|review|reviewing|re-examine|re-examining)\s+"
+    r"(?:its\s+(?:[A-Za-z0-9_-]+\s+)?|the\s+(?:(?!\band\b)[^,.;])*?\s+)?(?:ids?|codes?|serial(?:\s+number)?|identifiers?|airport\s+code)\b)",
     re.IGNORECASE,
 )
 _CONCEPT_CITE_RE = re.compile(r"\b(?:cit(?:e|ing)|recall(?:ing)?|state|stating|specify)\b", re.IGNORECASE)
@@ -152,7 +154,10 @@ def _assert_recall_checks_prompted(prompt_item: PromptItem, rubric: TaskRubric) 
             fspec = afields.get(f_expr)
             pat = (fspec.pattern or "") if fspec else ""
             prefix = pat.split("-", 1)[0].strip("^") if "-" in pat else ""
-            has_id_cue = bool(_ID_CUE_RE.search(clause)) or (bool(prefix) and f"{prefix}-" in clause)
+            has_prefix = bool(prefix) and bool(
+                re.search(rf"(?<![A-Za-z0-9]){re.escape(prefix)}-[A-Za-z0-9<]", clause)
+            )
+            has_id_cue = has_prefix or bool(_EXPLICIT_ID_ACTION_RE.search(clause))
             if not has_id_cue:
                 raise AssertionError(
                     f"{rubric.task_id}/{chk.id}: exact_string Recall {f_expr!r} is not prompted by ID/code in clause {clause!r}"

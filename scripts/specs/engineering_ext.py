@@ -316,9 +316,9 @@ def build_tasks() -> list[tuple[dict[str, Any], dict[str, Any]]]:
                 "($A_{\\text{ord}}$ multiplied by Flash-Drop's active hold TTL). Audit all active lane hold TTLs "
                 'and SKU caps in Section 13. Present a Section 15 Markdown table with columns `Fulfillment Lane`, '
                 '`Initial Hold TTL (s)`, `Active Hold TTL (s)`, `Active SKU Reserve Cap (units)`, and `Locking '
-                'Strategy (Pessimistic-Lease vs Optimistic-Retry)`. In Section 16, revisit the Section 6 outage '
-                'drill and compute how many full Standard-Cart active SKU reserve caps are required to absorb '
-                '$B_{\\text{sku}}$.'
+                'Strategy (Pessimistic-Lease vs Optimistic-Retry)`. In Section 16, citing the Section 6 outage '
+                'drill ID, revisit the drill and compute how many full Standard-Cart active SKU reserve caps '
+                'are required to absorb $B_{\\text{sku}}$.'
             )
             ),
             setup_requirements=[
