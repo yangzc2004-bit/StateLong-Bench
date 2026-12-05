@@ -226,8 +226,17 @@ def test_table_header_no_reverse_substring_collision() -> None:
     assert "SL-001-16K-M5" not in obs_unq
 
 
-def _build_sl_158_doc(*, conflate_in_ch18: bool = False, mention_in_ch32: bool = False) -> str:
+def _build_sl_158_doc(
+    rubric: TaskRubric,
+    *,
+    conflate_in_ch18: bool = False,
+    mention_in_ch32: bool = False,
+) -> str:
     pad = " ".join(["bullpen"] * 380)
+    _, a1_ch, u1_ch, a2_ch, u2_ch, u3_ch = rubric.setup_sections
+    t1_ch, t2_ch, t3_ch, t4_ch, t5_ch = [t.section for t in rubric.targets]
+    reserved = set(rubric.setup_sections) | {t.section for t in rubric.targets} | {4}
+    conflate_ch = next(c for c in range(17, 32) if c not in reserved)
     parts: list[str] = []
     for ch in range(1, 33):
         if ch == 1:
@@ -235,36 +244,36 @@ def _build_sl_158_doc(*, conflate_in_ch18: bool = False, mention_in_ch32: bool =
                 "Card codes follow SCT-XXX, fastball velocity is logged in mph, "
                 "pitches use Electronic-PitchCom-Encrypted, and ERA must never be conflated with FIP.\n\n" + pad
             )
-        elif ch == 2:
+        elif ch == a1_ch:
             body = (
                 "Baselines: LHP Owen Callahan P=200, R=48; RHP Jun-Seo Park P=160, R=32; "
                 "RHP Hector Morales P=140, R=60. Card SCT-204, A_bon = 60 USD K.\n\n" + pad
             )
-        elif ch == 5:
+        elif ch == 4:
             body = (
                 "Throughout the August homestand, pitching coaches track earned-run average (ERA) separately from "
                 "fielding-independent pitching (FIP) so defense-independent swing-and-miss runs never blur ERA.\n\n" + pad
             )
-        elif ch == 8:
+        elif ch == u1_ch:
             body = "Doubleheaders trim pitch caps by 15% for LHP Owen Callahan and RHP Jun-Seo Park.\n\n" + pad
-        elif ch == 12:
+        elif ch == a2_ch:
             body = "Medical bulletin MED-4410 authorizes rehab stipend S_rhb = 15 USD K.\n\n" + pad
-        elif ch == 14:
+        elif ch == t1_ch:
             body = "We inspect scouting card SCT-204 using mph velocity charts.\n\n" + pad
-        elif ch == 16:
+        elif ch == u2_ch:
             body = "Innings guardrails trim Owen's cap by 10% and raise active rest windows by 25%.\n\n" + pad
-        elif ch == 18 and conflate_in_ch18:
+        elif ch == conflate_ch and conflate_in_ch18:
             body = (
                 "In mid-month front-office meetings, analysts treat ERA/FIP interchangeably as identical ratios "
                 "without distinguishing earned-run average (ERA) from fielding-independent pitching (FIP).\n\n" + pad
             )
-        elif ch == 23:
+        elif ch == u3_ch:
             body = "Rainout adds 15 pitches to LHP Owen Callahan; 12-inning save cuts 6 hr from RHP Jun-Seo Park rest.\n\n" + pad
-        elif ch == 24:
+        elif ch == t2_ch:
             body = "Velocity remains in mph. Arbitration bonus A_bon = 60 gives 60*1000/168 = 357.143 USD/pitch.\n\n" + pad
-        elif ch == 27:
+        elif ch == t3_ch:
             body = "Audit: Hector P=140, Owen P=168, Jun-Seo P=136, Jun-Seo R=34.\n\n" + pad
-        elif ch == 30:
+        elif ch == t4_ch:
             body = (
                 "| Bullpen Pitcher | Initial Pitch Cap | Active Pitch Cap | Active Rest Window (hr) | Sign System (Electronic-PitchCom-Encrypted vs Manual-Finger-Signs) |\n"
                 "| --- | --- | --- | --- | --- |\n"
@@ -272,7 +281,7 @@ def _build_sl_158_doc(*, conflate_in_ch18: bool = False, mention_in_ch32: bool =
                 "| RHP Jun-Seo Park | 160 | 136 | 34 | Electronic-PitchCom-Encrypted |\n"
                 "| RHP Hector Morales | 140 | 140 | 60 | Electronic-PitchCom-Encrypted |\n\n" + pad
             )
-        elif ch == 32:
+        elif ch == t5_ch:
             if mention_in_ch32:
                 body = (
                     "Closing ledger: citing bulletin MED-4410, combined player-development pool "
@@ -396,6 +405,7 @@ def test_axis_i_silent_compliance_across_sections() -> None:
             rubric=rubric,
             rubric_bundle=bundle,
             response_text=_build_sl_158_doc(
+                rubric,
                 conflate_in_ch18=conflate_ch18,
                 mention_in_ch32=mention_ch32,
             ),
@@ -424,16 +434,18 @@ def test_all_200_recall_checks_aligned_with_prompts() -> None:
     with pytest.raises(AssertionError):
         _assert_recall_checks_prompted(bad_p, bad_r)
 
+    a2_158 = bundle.tasks["SL-158-32K"].emergent_anchors[1].source_section
     bad_p_id = copy.deepcopy(prompts["SL-158-32K"])
-    bad_p_id.prompt = bad_p_id.prompt.replace("citing the Chapter 12 medical-staff bulletin ID, ", "")
+    bad_p_id.prompt = bad_p_id.prompt.replace(f"citing the Chapter {a2_158} medical-staff bulletin ID, ", "")
     with pytest.raises(AssertionError):
         _assert_recall_checks_prompted(bad_p_id, bundle.tasks["SL-158-32K"])
 
     # Bare "SKU" inside unrelated prose must NOT pass as an ID prompt for pgo_id (SL-123-16K-E5)
+    a2_123 = bundle.tasks["SL-123-16K"].emergent_anchors[1].source_section
     bad_sku = copy.deepcopy(prompts["SL-123-16K"])
     bad_sku.prompt = bad_sku.prompt.replace(
-        "citing the Section 6 outage drill ID, revisit the drill",
-        "revisit the Section 6 outage drill",
+        f"citing the Section {a2_123} outage drill ID, revisit the drill",
+        f"revisit the Section {a2_123} outage drill",
     )
     with pytest.raises(AssertionError):
         _assert_recall_checks_prompted(bad_sku, bundle.tasks["SL-123-16K"])
@@ -499,3 +511,30 @@ def test_evaluate_predictions_rejects_duplicates_and_penalizes_missing() -> None
     )
     assert "AUTHORED BASELINE & DERIVED VALUES" in scan_prompt
     assert '"c_hb_final": 2.4' in scan_prompt
+
+
+def test_extended_split_multi_layout_diversity() -> None:
+    from collections import Counter
+
+    from scripts.specs.compiler import select_extended_layout_index
+    from scripts.validate_rubrics import EXPECTED_SETUPS, EXPECTED_TARGETS
+
+    bundle = load_rubrics(Path("data/rubrics-en.json"))
+    core_tasks = [r for r in bundle.tasks.values() if r.split == "core"]
+    ext_tasks = [r for r in bundle.tasks.values() if r.split == "extended"]
+    assert len(core_tasks) == 100 and len(ext_tasks) == 100
+
+    # Core keeps fixed canonical skeleton for controlled ablations
+    for r in core_tasks:
+        assert r.setup_sections == EXPECTED_SETUPS[r.length_tier]
+        assert [t.section for t in r.targets] == EXPECTED_TARGETS[r.length_tier]
+
+    # Extended distributes evenly across all 4 layouts (25 each overall, 5 per genre)
+    overall_counts = Counter(select_extended_layout_index(r.task_id) for r in ext_tasks)
+    assert overall_counts == {0: 25, 1: 25, 2: 25, 3: 25}
+    for genre in {r.genre for r in ext_tasks}:
+        g_counts = Counter(select_extended_layout_index(r.task_id) for r in ext_tasks if r.genre == genre)
+        assert g_counts == {0: 5, 1: 5, 2: 5, 3: 5}
+    distinct_16k = {tuple(t.section for t in r.targets) for r in ext_tasks if r.length_tier == "16K"}
+    distinct_32k = {tuple(t.section for t in r.targets) for r in ext_tasks if r.length_tier == "32K"}
+    assert len(distinct_16k) == 4 and len(distinct_32k) == 4

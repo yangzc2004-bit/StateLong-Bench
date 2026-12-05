@@ -11,7 +11,12 @@ import re
 from collections import Counter
 from pathlib import Path
 
-from scripts.specs.compiler import sample_valid_anchor_env
+from scripts.specs.compiler import (
+    EXTENDED_16K_SEC_MAPS,
+    EXTENDED_32K_SEC_MAPS,
+    sample_valid_anchor_env,
+    select_extended_layout_index,
+)
 from statelong.emergent import safe_eval_expr
 from statelong.evaluator import load_prompts, load_rubrics
 from statelong.schema import GENRES, SUBDIM_TO_AXIS, PromptItem, TaskRubric
@@ -277,13 +282,46 @@ def validate_all(
         split_counts[rubric.split] += 1
         tier_counts[rubric.length_tier] += 1
 
-        assert rubric.setup_sections == EXPECTED_SETUPS[rubric.length_tier], (
-            f"{tid} setup_sections {rubric.setup_sections} != {EXPECTED_SETUPS[rubric.length_tier]}"
-        )
         got_targets = [t.section for t in rubric.targets]
-        assert got_targets == EXPECTED_TARGETS[rubric.length_tier], (
-            f"{tid} target sections {got_targets} != {EXPECTED_TARGETS[rubric.length_tier]}"
-        )
+        if rubric.split == "core":
+            assert rubric.setup_sections == EXPECTED_SETUPS[rubric.length_tier], (
+                f"{tid} core setup_sections {rubric.setup_sections} != {EXPECTED_SETUPS[rubric.length_tier]}"
+            )
+            assert got_targets == EXPECTED_TARGETS[rubric.length_tier], (
+                f"{tid} core target sections {got_targets} != {EXPECTED_TARGETS[rubric.length_tier]}"
+            )
+        else:
+            l_idx = select_extended_layout_index(tid)
+            s_map = (EXTENDED_16K_SEC_MAPS if rubric.length_tier == "16K" else EXTENDED_32K_SEC_MAPS)[l_idx]
+            exp_setups = [s_map[s] for s in EXPECTED_SETUPS[rubric.length_tier]]
+            exp_targets = [s_map[s] for s in EXPECTED_TARGETS[rubric.length_tier]]
+            assert rubric.setup_sections == exp_setups, (
+                f"{tid} extended setup_sections {rubric.setup_sections} != {exp_setups}"
+            )
+            assert got_targets == exp_targets, (
+                f"{tid} extended target sections {got_targets} != {exp_targets}"
+            )
+            # Enforce strict causal ordering across setup hops, anchors, and target checkpoints
+            assert rubric.setup_sections == sorted(rubric.setup_sections)
+            assert len(set(rubric.setup_sections)) == len(rubric.setup_sections)
+            assert got_targets == sorted(got_targets) and len(set(got_targets)) == 5
+            assert rubric.setup_sections[:2] == [1, 2]
+            assert got_targets[-1] == rubric.expected_sections
+            assert rubric.table_spec.section == got_targets[3]
+            a1_s, a2_s = rubric.emergent_anchors[0].source_section, rubric.emergent_anchors[1].source_section
+            assert a1_s == 2 and a2_s in rubric.setup_sections
+            assert rubric.setup_sections[2] < got_targets[0] < rubric.setup_sections[-1] < got_targets[1]
+            # Ensure all section references inside body paragraphs and rule_summary match mapped sections
+            valid_secs = set(exp_setups) | set(exp_targets)
+            body_blob = "\n".join(p.prompt.split("\n\n")[1:]) + "\n" + rubric.rule_summary
+            for sm in re.finditer(
+                r"\b(?:Sections?|Chapters?|Secs?|Chs?)\s+(\d{1,2}(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+|\s*/\s*)\d{1,2})*)\b",
+                body_blob,
+            ):
+                for nm in re.findall(r"\b\d{1,2}\b", sm.group(1)):
+                    assert int(nm) in valid_secs, (
+                        f"{tid} contains unmapped section {nm} in {sm.group(0)!r} (valid={sorted(valid_secs)})"
+                    )
         assert [a.id for a in rubric.emergent_anchors] == ["A1", "A2"], f"{tid} must define anchors A1 and A2"
 
         # Verify Recall (E1/E2/E5) alignment with prompts

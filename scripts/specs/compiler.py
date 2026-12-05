@@ -69,6 +69,101 @@ _BANNED_CLICHE_PATTERNS = [
 ]
 
 
+EXTENDED_LAYOUT_NAMES: tuple[str, ...] = ("layout_A", "layout_B", "layout_C", "layout_D")
+
+EXTENDED_16K_SEC_MAPS: tuple[dict[int, int], ...] = (
+    # Layout A: canonical control (2, 6, 7, 10, 11, 13, 15, 16)
+    {1: 1, 2: 2, 6: 6, 7: 7, 10: 10, 11: 11, 13: 13, 15: 15, 16: 16},
+    # Layout B: early-update long-retention (2, 4, 6, 8, 10, 12, 14, 16)
+    {1: 1, 2: 2, 6: 4, 7: 6, 10: 8, 11: 10, 13: 12, 15: 14, 16: 16},
+    # Layout C: mid-shifted wide-gap (2, 5, 8, 9, 12, 13, 14, 16)
+    {1: 1, 2: 2, 6: 5, 7: 8, 10: 9, 11: 12, 13: 13, 15: 14, 16: 16},
+    # Layout D: late-update dense-closing (2, 5, 7, 11, 12, 14, 15, 16)
+    {1: 1, 2: 2, 6: 5, 7: 7, 10: 11, 11: 12, 13: 14, 15: 15, 16: 16},
+)
+
+EXTENDED_32K_SEC_MAPS: tuple[dict[int, int], ...] = (
+    # Layout A: canonical control (2, 8, 12, 14, 16, 23, 24, 27, 30, 32)
+    {1: 1, 2: 2, 8: 8, 12: 12, 14: 14, 16: 16, 23: 23, 24: 24, 27: 27, 30: 30, 32: 32},
+    # Layout B: early-update long-retention (2, 6, 10, 13, 17, 21, 23, 26, 29, 32)
+    {1: 1, 2: 2, 8: 6, 12: 10, 14: 13, 16: 17, 23: 21, 24: 23, 27: 26, 30: 29, 32: 32},
+    # Layout C: mid-shifted wide-gap (2, 7, 11, 15, 18, 22, 25, 28, 31, 32)
+    {1: 1, 2: 2, 8: 7, 12: 11, 14: 15, 16: 18, 23: 22, 24: 25, 27: 28, 30: 31, 32: 32},
+    # Layout D: late-update dense-closing (2, 9, 13, 16, 19, 24, 26, 29, 31, 32)
+    {1: 1, 2: 2, 8: 9, 12: 13, 14: 16, 16: 19, 23: 24, 24: 26, 27: 29, 30: 31, 32: 32},
+)
+
+_SEC_LIST_RE = re.compile(
+    r"\b(Sections?|Chapters?|Secs?|Chs?)\s+(\d{1,2}(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+|\s*/\s*)\d{1,2})*)\b"
+)
+_TWO_DIGIT_INT_RE = re.compile(r"\b\d{1,2}\b")
+
+
+def select_extended_layout_index(task_id: str) -> int:
+    """Deterministically assign SL-101..SL-200 across 4 layouts (balanced across genres and tiers)."""
+    m = re.search(r"SL-(\d{3})-", task_id)
+    if not m:
+        return 0
+    num = int(m.group(1))
+    if num <= 100:
+        return 0
+    offset = num - 101
+    genre_idx = offset // 20
+    within_genre = offset % 20
+    return (genre_idx * 2 + within_genre) % 4
+
+
+def apply_section_layout_remap(
+    prompt_obj: dict[str, Any],
+    rubric_obj: dict[str, Any],
+    sec_map: dict[int, int],
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Single-pass section-number remapper preserving paragraph-1 span headers and 3-digit statutes."""
+    p = copy.deepcopy(prompt_obj)
+    r = copy.deepcopy(rubric_obj)
+
+    def _remap_span(match: re.Match[str]) -> str:
+        prefix, nums_blob = match.group(1), match.group(2)
+        remapped_nums = _TWO_DIGIT_INT_RE.sub(
+            lambda nm: str(sec_map.get(int(nm.group(0)), int(nm.group(0)))),
+            nums_blob,
+        )
+        return f"{prefix} {remapped_nums}"
+
+    def _remap_text(text: str) -> str:
+        return _SEC_LIST_RE.sub(_remap_span, text)
+
+    paras = p["prompt"].split("\n\n")
+    if len(paras) > 1:
+        p["prompt"] = paras[0] + "\n\n" + "\n\n".join(_remap_text(seg) for seg in paras[1:])
+
+    r["setup_sections"] = [sec_map[int(s)] for s in r["setup_sections"]]
+    for req in r["setup_requirements"]:
+        new_sec = sec_map[int(req["section"])]
+        req["section"] = new_sec
+        req["id"] = f"S{new_sec}"
+        req["description"] = _remap_text(str(req["description"]))
+
+    r["rule_summary"] = _remap_text(str(r["rule_summary"]))
+    for anc in r["emergent_anchors"]:
+        anc["source_section"] = sec_map[int(anc["source_section"])]
+        anc["description"] = _remap_text(str(anc["description"]))
+        for f in anc.get("fields", []):
+            if "description" in f:
+                f["description"] = _remap_text(str(f["description"]))
+
+    r["table_spec"]["section"] = sec_map[int(r["table_spec"]["section"])]
+    for tgt in r["targets"]:
+        new_tsec = sec_map[int(tgt["section"])]
+        tgt["section"] = new_tsec
+        tgt["location"] = _remap_text(str(tgt["location"]))
+        for c in tgt["checks"]:
+            c["section"] = sec_map[int(c["section"])]
+            c["observation"] = _remap_text(str(c["observation"]))
+
+    return p, r
+
+
 _SEED10_CACHE: tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]] | None = None
 
 
@@ -480,6 +575,12 @@ def build_task_pair(
             },
         ],
     }
+
+    if split == "extended":
+        layout_idx = select_extended_layout_index(task_id)
+        sec_map = (EXTENDED_16K_SEC_MAPS if is_16k else EXTENDED_32K_SEC_MAPS)[layout_idx]
+        if any(k != v for k, v in sec_map.items()):
+            prompt_obj, rubric_obj = apply_section_layout_remap(prompt_obj, rubric_obj, sec_map)
 
     return prompt_obj, rubric_obj
 

@@ -6,14 +6,14 @@
 
 StateLong-Bench tests whether a language model or long-form generation system can stay internally consistent across standalone **16K-token (16-section)** and **32K-token (32-section)** English documents.
 
-Rather than packing fixed starting numbers and answers into long prompts—which allows stateless chunked generation to score high simply by re-reading the prompt—StateLong-Bench uses concise, natural task briefs (`266–330` words). Each prompt gives domain bounds and relative update rules, while the model itself chooses concrete baseline values and running cases early in the document (`Section 2`, plus a second case in `Section 6` at 16K or `Section 12` at 32K). Mid-document sections introduce **2 sequential updates** (16K) or **3 cumulative updates** (32K) that modify selected entities while leaving one entity unchanged. Later sections—written with no hints or reminders—test whether the model remembers its own earlier values, computes the updated numbers accurately, combines them with its earlier cases, and reconciles everything in a final summary table and closing section.
+Rather than packing fixed starting numbers and answers into long prompts—which allows stateless chunked generation to score high simply by re-reading the prompt—StateLong-Bench uses concise, natural task briefs (`274–338` words). Each prompt gives domain bounds and relative update rules, while the model itself chooses concrete baseline values and running cases early in the document (`Section 2`, plus a second case in `Section 6` at 16K or `Section 12` at 32K in the canonical `core` layout, and jittered across 4 balanced layouts in `extended`). Mid-document sections introduce **2 sequential updates** (16K) or **3 cumulative updates** (32K) that modify selected entities while leaving one entity unchanged. Later sections—written with no hints or reminders—test whether the model remembers its own earlier values, computes the updated numbers accurately, combines them with its earlier cases, and reconciles everything in a final summary table and closing section.
 
 ## Benchmark Composition
 
 - **Full Dataset (`data/prompts-en.jsonl`, `data/rubrics-en.json`)**: **200 standalone English tasks** (`100 × 16K` + `100 × 32K`), with **3,000 structured checks** (`15` checks per task: `4 Axis I` + `5 Axis M` + `6 Axis E`). **2,200 / 3,000 (73.3%)** checks depend directly on concrete values and cases chosen by the model earlier in the document, so they cannot be solved from the prompt alone.
 - **Built-in Splits (`split` field)**:
-  - **`core` (`SL-001-16K` – `SL-100-32K`)**: **100 tasks** (`50 × 16K` + `50 × 32K`, 20 per genre, 1,500 checks) for fast ablations and development.
-  - **`extended` (`SL-101-16K` – `SL-200-32K`)**: **100 non-overlapping tasks** (`50 × 16K` + `50 × 32K`, 20 per genre, 1,500 checks) combined with `core` for the full 200-task benchmark.
+  - **`core` (`SL-001-16K` – `SL-100-32K`)**: **100 tasks** (`50 × 16K` + `50 × 32K`, 20 per genre, 1,500 checks) on the canonical section layout for fast, controlled ablations and development.
+  - **`extended` (`SL-101-16K` – `SL-200-32K`)**: **100 non-overlapping tasks** (`50 × 16K` + `50 × 32K`, 20 per genre, 1,500 checks) balanced evenly across **4 section-position layouts** (`25` tasks each, `5` per genre) so models cannot overfit fixed checkpoint indices.
 - **Five Mainstream Genres** (`40` tasks per genre = `20 × 16K` + `20 × 32K`, **600 unique entities**):
   1. **Textbooks & Course Monographs** (`SL-001`–`SL-020` core, `SL-101`–`SL-120` extended)
   2. **Engineering & System Specs** (`SL-021`–`SL-040` core, `SL-121`–`SL-140` extended)
@@ -26,7 +26,7 @@ Rather than packing fixed starting numbers and answers into long prompts—which
 
 ## Document Structure & 15 Checks per Task
 
-Each task requires numbered Markdown headings (`## Section 1: ...` through `## Section 16` / `32`, or `## Chapter 1`–`16` / `32` for fiction), averaging `750–850` words per section:
+Each task requires numbered Markdown headings (`## Section 1: ...` through `## Section 16` / `32`, or `## Chapter 1`–`16` / `32` for fiction), averaging `750–850` words per section. The table below shows the canonical layout used by all `core` tasks (and `extended` Layout A):
 
 | Document Stage | 16K Section | 32K Section | Role & Evaluation Checks |
 | :--- | :---: | :---: | :--- |
@@ -42,6 +42,10 @@ Each task requires numbered Markdown headings (`## Section 1: ...` through `## S
 | **Checkpoint 4 — Summary Table** | **Sec 15** | **Sec 30** | **3 checks** (`table`): `M5` (active primary parameter column for all 3 entities) + `E4` (active secondary parameter column) + `I3` (explicit `Option A vs Option B` convention column) |
 | **Checkpoint 5 — Final Closing** | **Sec 16** | **Sec 32** | **3 checks** (`judge`): `I4` (terminology boundary) + `E5` (recall of Case 2's ID or parameter) + `E6` (final closing calculation combining Case 1, Case 2, and active rules) |
 
+In the `extended` split, tasks are distributed evenly across 4 causally ordered layouts (`25` tasks each) that jitter intermediate update, Case-2, and checkpoint positions while keeping `Sec 1`/`Sec 2` setup and the final closing section (`Sec 16`/`Sec 32`) anchored:
+- **16K Checkpoints**: Layout A `(7, 11, 13, 15, 16)`, Layout B `(6, 10, 12, 14, 16)`, Layout C `(8, 12, 13, 14, 16)`, Layout D `(7, 12, 14, 15, 16)`.
+- **32K Checkpoints**: Layout A `(14, 24, 27, 30, 32)`, Layout B `(13, 23, 26, 29, 32)`, Layout C `(15, 25, 28, 31, 32)`, Layout D `(16, 26, 29, 31, 32)`.
+
 Across all 200 tasks, the **3,000 checks** break down into **800 Axis I** (static conventions), **1,000 Axis M** (multi-step state updates & isolation), and **1,200 Axis E** (case recall, cross-axis calculation & reconciliation).
 
 ## Two-Stage Evaluation Protocol
@@ -53,12 +57,12 @@ Across all 200 tasks, the **3,000 checks** break down into **800 Axis I** (stati
      - `32K`: `[27,200, 41,600]` tokens
    - `length_factor = 1.0` inside the range, `tokens / range_min` below it, and `range_max / tokens` above it.
 2. **Stage 1 — Baseline & Case Extraction (`statelong/emergent.py`, `statelong/judge.py`)**:
-   - Extracts the model's chosen baseline parameters and concrete cases strictly from their source sections (`Sec 2` and `Sec 6` / `12`) with verified verbatim quotes.
+   - Extracts the model's chosen baseline parameters and concrete cases strictly from each anchor's rubric-specified `source_section` (e.g., `Sec 2` and `Sec 4–6` at 16K or `Sec 10–13` at 32K) with verified verbatim quotes.
    - Checks field types, numeric ranges, ID patterns, and cross-field constraints (such as distinct values, ordering, or divisibility).
    - If a baseline or case is missing or breaks its domain constraints, only checks that depend on it are marked `missing` or `contradiction`; independent `Axis I` checks and unaffected cases are still graded normally.
 3. **Stage 2 — Deterministic Ground Truth & Blind Grading (`statelong/evaluator.py`, `statelong/table_extractors.py`, `statelong/verdict.py`)**:
-   - Computes every expected post-update and cross-axis number deterministically in Python from the extracted Stage-1 values, and fills in the expected cells for the Sec 15 / Sec 30 summary table.
-   - **Summary Tables (Sec 15 / Sec 30)**: Parsed directly in Python with qualifier-guarded header allocation and tolerance (`±1% / ±1e-5`); ambiguous multi-number cells or non-standard table formats fall back automatically to the blind judge.
+   - Computes every expected post-update and cross-axis number deterministically in Python from the extracted Stage-1 values, and fills in the expected cells for the task's summary-table section.
+   - **Summary Tables (`table_spec.section`)**: Parsed directly in Python with qualifier-guarded header allocation and tolerance (`±1% / ±1e-5`); ambiguous multi-number cells or non-standard table formats fall back automatically to the blind judge.
    - **Text Checkpoints**: Graded section-by-section by an OpenAI-compatible blind judge that never sees expected answers or formulas. Judge-routed `Axis I` convention/boundary checks (`I1`, `I2`, `I4`) also inspect high-signal post-setup excerpts (`Sec 3+`) whenever the target section does not already show a contradiction—verifying silent compliance when unrepeated at the target section and catching mid-document violations even when the target section itself is compliant. Quote verification tolerates harmless formatting differences—such as JSON-escaped LaTeX backslashes (`\theta`, `\beta`, `\frac`, `\rho`, `\text`), LaTeX formatting wrappers (`\text{}`, `\mathrm{}`, `\mathbf{}`, `\left`/`\right`), curly quotes, Markdown bold/backticks, and ellipsis-joined quotes within the same paragraph—while still rejecting fabricated or reordered quotes.
 4. **Metrics & Leaderboard (`statelong/scoring.py`)**:
    - Reports **`StateLong Score = length_factor × mean(Axis I, Axis M, Axis E)`**, per-axis scores (**`Axis I`**, **`Axis M`**, **`Axis E`**), **`Anchor Valid`** (share of valid Stage-1 baselines/cases), error breakdown (**`Contradiction`**, **`Missing`**, **`Review`**), and optional **`Doc-Clean Pass`** (`--full-doc-scan`, which injects valid Stage-1 baseline/derived numbers to catch mid-document drift), stratified by **16K / 32K**, **core / extended split**, **Overall**, and all **5 genres**. Missing tasks in the selected split are scored `0.0` by default unless `--allow-subset` is explicitly set.
