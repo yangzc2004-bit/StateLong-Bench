@@ -430,14 +430,21 @@ def _build_judge(args: argparse.Namespace) -> OpenAICompatibleJudge:
         or os.environ.get("JUDGE_BASE_URL")
         or os.environ.get("OPENAI_BASE_URL")
         or "https://api.openai.com/v1"
-    )
-    model = args.model or os.environ.get("JUDGE_MODEL") or os.environ.get("OPENAI_MODEL") or "gpt-6-luna"
-    api_key = args.api_key or os.environ.get("JUDGE_API_KEY") or os.environ.get("OPENAI_API_KEY") or ""
-    if not api_key and args.base_url:
+    ).strip()
+    model = (args.model or os.environ.get("JUDGE_MODEL") or os.environ.get("OPENAI_MODEL") or "").strip()
+    if not model:
+        raise RuntimeError(
+            "Set JUDGE_MODEL (or pass --model) to specify the OpenAI-compatible judge model "
+            "(e.g., meta-llama/Llama-3.3-70B-Instruct)."
+        )
+    api_key = (args.api_key or os.environ.get("JUDGE_API_KEY") or os.environ.get("OPENAI_API_KEY") or "").strip()
+    if not api_key and (args.base_url or os.environ.get("JUDGE_BASE_URL")):
         # Allow local OpenAI-compatible vLLM/SGLang servers that do not enforce API keys
         api_key = "EMPTY"
     if not api_key:
-        raise RuntimeError("Set JUDGE_API_KEY (or pass --api-key / --base-url) to run judge calibration.")
+        raise RuntimeError(
+            "Set JUDGE_API_KEY (or pass --api-key / --base-url) to run judge calibration."
+        )
     return OpenAICompatibleJudge(
         model=model,
         api_key=api_key,

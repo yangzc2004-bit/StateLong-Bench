@@ -57,6 +57,10 @@ def compute_task_metrics(
         axis_i = _pass_rate([v for v in verdicts if v.axis == "I"])
         axis_m = _pass_rate([v for v in verdicts if v.axis == "M"])
         axis_e = _pass_rate([v for v in verdicts if v.axis == "E"])
+        dyn_verdicts = [v for v in verdicts if v.axis in {"M", "E"}]
+        dynamic_total = len(dyn_verdicts)
+        dynamic_passed = sum(1 for v in dyn_verdicts if v.label == "pass")
+        dynamic_accuracy = round(dynamic_passed / dynamic_total, 4) if dynamic_total else None
         axis_vals = [x for x in (axis_i, axis_m, axis_e) if x is not None]
         axis_mean = sum(axis_vals) / len(axis_vals) if axis_vals else 0.0
         statelong_score = round(length_factor * axis_mean, 4)
@@ -70,6 +74,9 @@ def compute_task_metrics(
             "axis_I_score": axis_i,
             "axis_M_score": axis_m,
             "axis_E_score": axis_e,
+            "dynamic_accuracy": dynamic_accuracy,
+            "dynamic_passed": dynamic_passed,
+            "dynamic_total": dynamic_total,
             "anchor_validity_rate": round(anchor_validity_rate, 4) if anchor_validity_rate is not None else None,
             "contradiction_rate": contradiction_rate,
             "missing_rate": missing_rate,
@@ -157,11 +164,28 @@ def _aggregate_subset(results: list[TaskEvalResult]) -> dict[str, Any]:
     }
 
     if is_ime:
+        dyn_verdicts = [
+            v
+            for r in results
+            for s in r.sites
+            for v in s.verdicts
+            if v.axis in {"M", "E"}
+        ]
+        if dyn_verdicts:
+            dynamic_total = len(dyn_verdicts)
+            dynamic_passed = sum(1 for v in dyn_verdicts if v.label == "pass")
+        else:
+            dynamic_total = sum(int(r.metrics.get("dynamic_total") or 0) for r in results)
+            dynamic_passed = sum(int(r.metrics.get("dynamic_passed") or 0) for r in results)
+        dynamic_accuracy = round(dynamic_passed / dynamic_total, 4) if dynamic_total else None
         base.update(
             {
                 "axis_I_score": _m("axis_I_score"),
                 "axis_M_score": _m("axis_M_score"),
                 "axis_E_score": _m("axis_E_score"),
+                "dynamic_accuracy": dynamic_accuracy,
+                "dynamic_passed": dynamic_passed,
+                "dynamic_total": dynamic_total,
                 "anchor_validity_rate": _m("anchor_validity_rate"),
             }
         )
@@ -226,19 +250,23 @@ def format_leaderboard_table(summary: dict[str, Any]) -> str:
 
     if is_ime:
         header = (
-            "| Split | N | StateLong | Axis I | Axis M | Axis E | Anchor Valid "
+            "| Split | N | StateLong | Axis I | Axis M | Axis E | Dyn. Acc. | Anchor Valid "
             "| Contr. | Miss. | Rev. | Doc-Clean |"
         )
-        sep = "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"
+        sep = "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"
         rows = prefix_lines + [header, sep]
 
         def _row_ime(name: str, agg: dict[str, Any]) -> str:
             if not agg or agg.get("count", 0) == 0:
-                return f"| {name} | 0 | — | — | — | — | — | — | — | — | — |"
+                return f"| {name} | 0 | — | — | — | — | — | — | — | — | — | — |"
+            dyn_acc = agg.get("dynamic_accuracy")
+            dyn_tot = agg.get("dynamic_total") or 0
+            dyn_pass = agg.get("dynamic_passed") or 0
+            dyn_str = f"{dyn_acc * 100:.2f}% ({dyn_pass}/{dyn_tot})" if dyn_acc is not None and dyn_tot > 0 else "—"
             return (
                 f"| {name} | {agg['count']} | **{_pct(agg.get('statelong_score'))}** "
                 f"| {_pct(agg.get('axis_I_score'))} | {_pct(agg.get('axis_M_score'))} | {_pct(agg.get('axis_E_score'))} "
-                f"| {_pct(agg.get('anchor_validity_rate'))}% "
+                f"| {dyn_str} | {_pct(agg.get('anchor_validity_rate'))}% "
                 f"| {_pct(agg.get('contradiction_rate'))}% | {_pct(agg.get('missing_rate'))}% "
                 f"| {_pct(agg.get('review_rate'))}% | {_pct(agg.get('doc_clean_pass_rate'))} |"
             )

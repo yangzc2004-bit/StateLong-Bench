@@ -218,7 +218,7 @@ def build_extra_contradiction_scan_prompt(
 
 
 class OpenAICompatibleJudge:
-    """OpenAI-compatible blind judge supporting Llama-3.3-70B-Instruct, DeepSeek, GPT-4/5/6, and o-series."""
+    """OpenAI-compatible blind judge supporting Llama-3.3-70B-Instruct, DeepSeek, GPT-4/5, and o-series."""
 
     def __init__(
         self,
@@ -241,11 +241,23 @@ class OpenAICompatibleJudge:
 
     @classmethod
     def from_env(cls) -> OpenAICompatibleJudge:
-        model = os.environ.get("JUDGE_MODEL") or os.environ.get("OPENAI_MODEL") or "gpt-6-luna"
-        api_key = os.environ.get("JUDGE_API_KEY") or os.environ.get("OPENAI_API_KEY") or ""
-        base_url = os.environ.get("JUDGE_BASE_URL") or os.environ.get("OPENAI_BASE_URL") or "https://api.openai.com/v1"
+        model = (os.environ.get("JUDGE_MODEL") or os.environ.get("OPENAI_MODEL") or "").strip()
+        if not model:
+            raise RuntimeError(
+                "Set JUDGE_MODEL (or OPENAI_MODEL) to the OpenAI-compatible judge model name "
+                "(e.g., meta-llama/Llama-3.3-70B-Instruct)."
+            )
+        base_url = (
+            os.environ.get("JUDGE_BASE_URL")
+            or os.environ.get("OPENAI_BASE_URL")
+            or "https://api.openai.com/v1"
+        ).strip()
+        api_key = (os.environ.get("JUDGE_API_KEY") or os.environ.get("OPENAI_API_KEY") or "").strip()
         if not api_key:
-            raise RuntimeError("Set JUDGE_API_KEY (or OPENAI_API_KEY) to run LLM judge evaluation.")
+            raise RuntimeError(
+                "Set JUDGE_API_KEY (or OPENAI_API_KEY) to run LLM judge evaluation "
+                "(use 'EMPTY' for local vLLM/SGLang endpoints without authentication)."
+            )
         thinking = os.environ.get("JUDGE_THINKING")
         return cls(model=model, api_key=api_key, base_url=base_url, thinking=thinking)
 
