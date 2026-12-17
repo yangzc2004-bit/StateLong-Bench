@@ -4,6 +4,9 @@
 
 *200 standalone 16K and 32K English long-form generation tasks with executable, writer-grounded evaluation of evolving decisions.*
 
+[![Code License: Apache 2.0](https://img.shields.io/badge/Code_License-Apache_2.0-2B5B84.svg)](LICENSE)
+[![Data License: CC BY 4.0](https://img.shields.io/badge/Data_License-CC_BY_4.0-257A74.svg)](LICENSE-DATA)
+
 [Overview](#overview) &middot;
 [Motivating Example](#motivating-example) &middot;
 [Benchmark Design](#benchmark-design) &middot;
@@ -128,7 +131,7 @@ All reference scores below cover the full **200-task benchmark** (`--split all`,
 
 ### Controlled Cross-Window Memory Comparison (`Qwen3.5-9B`, 200 Identical Contracts)
 
-Holding prompts, windowing, review/repair, and all 200 compiled contracts fixed isolates the effect of cross-window memory mechanisms:
+We compare three cross-window memory strategies using identical prompts, window configurations, and compiled contracts across all 200 tasks:
 
 | Memory Mechanism | 16K | 32K | Overall | Axis I | Axis M | Axis E | Dyn. Acc. (Passed / 2,200) | Anchor | Contr. ↓ | In-Band | Total Tokens |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -334,6 +337,8 @@ StateLong-Bench/
 │   ├── evaluate.py                       # CLI evaluation entrypoint
 │   └── calibrate_judge.py                # Short + ~800-word judge calibration runner
 ├── tests/                                # Unit, integrity, and regression tests
+├── LICENSE                               # Apache License 2.0 (code)
+├── LICENSE-DATA                          # CC BY 4.0 (dataset, prompts, rubrics, calibration data)
 └── pyproject.toml
 ```
 
@@ -385,9 +390,18 @@ PYTHONPATH=. python3 scripts/evaluate.py \
 
 ## License & Citation
 
-**License:** Licensing terms for code and benchmark data are being finalized and will be published in a `LICENSE` file in this repository.
+### License
 
-**Citation:** The accompanying paper is currently under review. If you use StateLong-Bench in your research, please cite the repository using the placeholder entry below (which will be updated with full bibliographic details upon publication):
+StateLong-Bench is released under separate open licenses for code and data:
+
+- **Code ([Apache License 2.0](LICENSE)):** The evaluation framework (`statelong/`), utility scripts (`scripts/`, excluding embedded task content and rubric definitions in `scripts/specs/`), diagram script (`assets/make_overview_diagram.py`), and test suite (`tests/`).
+- **Benchmark Data & Task Content ([CC BY 4.0](LICENSE-DATA)):** All benchmark prompts, executable rubrics, and calibration suites (`data/`), the example fixture (`examples/`), diagram figures (`assets/statelong_overview.png`, `assets/statelong_overview.svg`), and all embedded task specifications, prompts, entity definitions, and rubric rules in `scripts/specs/`.
+
+Both licenses permit academic and commercial use. The companion [ContractFlow](https://github.com/yangzc2004-bit/ContractFlow) repository is governed separately by its own license.
+
+### Citation
+
+The accompanying paper is currently under review. If you use StateLong-Bench in your research, you may cite the repository using the placeholder entry below (which will be updated with full bibliographic details upon publication):
 
 ```bibtex
 @misc{statelongbench2026,

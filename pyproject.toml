@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,6 +7,8 @@ name = "statelong"
 version = "0.2.0"
 description = "StateLong: Long-horizon state consistency and commitment-closure benchmark (16K/32K tokens)."
 readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "LICENSE-DATA"]
 requires-python = ">=3.10"
 dependencies = ["tiktoken>=0.7"]
 
