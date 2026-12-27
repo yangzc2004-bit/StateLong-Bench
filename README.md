@@ -43,7 +43,7 @@ Consider real benchmark task **`SL-011-32K`** (*Transformer Architecture & Atten
 - **Sections 8, 16, and 23 (Cumulative Updates):** Leave *Encoder-Only* untouched; for *Decoder-Only*, halve $p$ in Section 8 ($\times 0.50$), cut $p$ by 20% in Section 16 ($\times 0.80$), and cut $p$ by another 25% in Section 23 ($\times 0.75$).
 - **Section 30 (Summary Table):** Reconcile initial and active parameters in a Markdown table alongside static LayerNorm placement (`Pre-LN`).
 
-Because the prompt leaves $p_0$ to the writer, **two models can produce completely different final numbers yet both be 100% consistent** ($p^* = 0.50 \times 0.80 \times 0.75 \times p_0 = 0.30\,p_0$):
+Because the prompt leaves $p_0$ to the writer, **two models can produce completely different final numbers yet both be 100% consistent** ($p^* = 0.50 \times 0.80 \times 0.75 \times p_0 = 0.30 p_0$):
 
 | Writer Trajectory | Sec 2 ($p_0$) | Sec 8 ($\times 0.50$) | Sec 16 ($\times 0.80$) | Sec 23 ($\times 0.75$) | Sec 30 Report | Derived Target ($p^*$) | Verdict |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -294,7 +294,10 @@ Every system is graded solely from its final generated document in three steps:
 | **Doc-Clean Pass** | `doc_clean_pass_rate` | Requires all 15 checks passed, $\ell(n) = 1.0$, and zero extra contradictions in `--full-doc-scan` |
 
 **Length Multiplier $\ell(n)$:** Given full-credit band $[a, b]$ (`[13,600, 20,800]` for 16K; `[27,200, 41,600]` for 32K),
-$$\ell(n) = \min\!\left\{1,\;\frac{n}{a},\;\frac{b}{n}\right\} \quad (n > 0;\; \ell(0) = 0).$$
+
+$$
+\ell(n) = \min\left\lbrace 1,\medspace \frac{n}{a},\medspace \frac{b}{n} \right\rbrace \quad (n \gt 0;\medspace \ell(0) = 0).
+$$
 
 **Distinguishing the Three Aggregate Rates:**
 - **`Overall Score`** (`statelong_score`) is **length-scaled** and **equal-weighted across the three axes** $(I + M + E)/3$.
