@@ -124,12 +124,12 @@ All reference scores below cover the full **200-task benchmark** (`--split all`,
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | *Qwen3.5-9B* — Direct | 36.72 | 20.99 | 28.85 | 88.25 | 38.60 | 47.83 | 43.64% | 67.75 | 447 | 0/200 | 0/200 |
 | *Qwen3.5-9B* — Direct (Thinking) | 36.17 | 18.32 | 27.25 | 83.87 | 52.60 | 65.42 | 59.59% | 79.75 | 215 | 0/200 | 0/200 |
-| *Qwen3.5-9B* — CF w/o State | 37.84 | 37.41 | 37.62 | 93.37 | 8.00 | 11.67 | 10.00% | 86.25 | 1,561 | 195/200 | 0/200 |
-| *Qwen3.5-9B* — ContractFlow (Full) | 73.54 | 65.43 | **69.48** | 92.50 | 53.00 | 63.42 | 58.68% | 85.50 | 604 | 190/200 | **7/200** |
+| *Qwen3.5-9B* — ContractFirst w/o State | 37.84 | 37.41 | 37.62 | 93.37 | 8.00 | 11.67 | 10.00% | 86.25 | 1,561 | 195/200 | 0/200 |
+| *Qwen3.5-9B* — ContractFirst (Full) | 73.54 | 65.43 | **69.48** | 92.50 | 53.00 | 63.42 | 58.68% | 85.50 | 604 | 190/200 | **7/200** |
 | *Gemma-4-E4B-it* — Direct | 25.76 | 12.98 | 19.37 | 88.62 | 33.60 | 47.00 | 40.91% | 72.25 | 421 | 0/200 | 0/200 |
-| *Gemma-4-E4B-it* — ContractFlow (Full) | 62.79 | 53.74 | **58.26** | 92.63 | 40.40 | 57.58 | 49.77% | 89.50 | 597 | 30/200 | 0/200 |
+| *Gemma-4-E4B-it* — ContractFirst (Full) | 62.79 | 53.74 | **58.26** | 92.63 | 40.40 | 57.58 | 49.77% | 89.50 | 597 | 30/200 | 0/200 |
 | *Llama-3.1-8B-Instruct* — Direct | 6.04 | 2.82 | 4.43 | 61.50 | 13.60 | 23.00 | 18.73% | 57.00 | 515 | 2/200 | 0/200 |
-| *Llama-3.1-8B-Instruct* — ContractFlow (Full) | 38.19 | 31.36 | **34.78** | 76.62 | 14.20 | 27.92 | 21.68% | 70.50 | 1,115 | 78/200 | 0/200 |
+| *Llama-3.1-8B-Instruct* — ContractFirst (Full) | 38.19 | 31.36 | **34.78** | 76.62 | 14.20 | 27.92 | 21.68% | 70.50 | 1,115 | 78/200 | 0/200 |
 
 ### Controlled Cross-Window Memory Comparison (`Qwen3.5-9B`, 200 Identical Contracts)
 
@@ -137,13 +137,13 @@ We compare three cross-window memory strategies using identical prompts, window 
 
 | Memory Mechanism | 16K | 32K | Overall | Axis I | Axis M | Axis E | Dyn. Acc. (Passed / 2,200) | Anchor | Contr. ↓ | In-Band | Total Tokens |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| CF w/o State (rolling suffix only) | 37.84 | 37.41 | 37.62 | 93.37 | 8.00 | 11.67 | 10.00% (220) | 86.25 | 1,561 | 195/200 | 18.02M |
-| CF Frozen State (ContractFlow Full) | 73.54 | 65.43 | 69.48 | 92.50 | 53.00 | 63.42 | 58.68% (1,291) | 85.50 | 604 | 190/200 | 22.19M |
-| CF Rolling Summary (per-window) | 76.49 | 67.13 | 71.81 | 93.37 | 58.20 | 64.00 | 61.36% (1,350) | 85.00 | 493 | 196/200 | 31.74M |
+| ContractFirst w/o State (rolling suffix only) | 37.84 | 37.41 | 37.62 | 93.37 | 8.00 | 11.67 | 10.00% (220) | 86.25 | 1,561 | 195/200 | 18.02M |
+| ContractFirst (Frozen State) | 73.54 | 65.43 | 69.48 | 92.50 | 53.00 | 63.42 | 58.68% (1,291) | 85.50 | 604 | 190/200 | 22.19M |
+| ContractFirst w/ Rolling Summary (per-window) | 76.49 | 67.13 | 71.81 | 93.37 | 58.20 | 64.00 | 61.36% (1,350) | 85.00 | 493 | 196/200 | 31.74M |
 
 **Key Benchmark Observations:**
 - **Length collapse vs. state tracking.** Single-pass `Direct` and `Direct (Thinking)` outputs stop far short of the 16K/32K targets (`0/200` in-band on `Qwen3.5-9B`, averaging 7.3K–9.5K tokens), resulting in low length-scaled Overall scores (`27.25–28.85`) even when shorter drafts retain higher raw check pass rates.
-- **Establishing anchors does not guarantee cross-section maintenance.** At full length without cross-window state (`CF w/o State`), `Qwen3.5-9B` achieves 86.25% Anchor Validity and 93.37% static Axis I yet drops to **10.00% Dynamic Accuracy** (`1,561` contradictions).
+- **Establishing anchors does not guarantee cross-section maintenance.** At full length without cross-window state (`ContractFirst w/o State`), `Qwen3.5-9B` achieves 86.25% Anchor Validity and 93.37% static Axis I yet drops to **10.00% Dynamic Accuracy** (`1,561` contradictions).
 - **Substantial headroom remains.** Explicit cross-window memory raises Dynamic Accuracy to `58.68%–61.36%` and Overall to `69.48–71.81`, yet ~39–41% of dynamic checks still fail and at most **7/200** documents pass whole-document Clean verification—leaving ample room for future long-horizon memory and reasoning methods.
 
 ---
@@ -402,26 +402,26 @@ PYTHONPATH=. python3 scripts/build_benchmark.py
 
 ## Related Project
 
-StateLong-Bench was developed alongside **[ContractFlow](https://github.com/yangzc2004-bit/ContractFlow)**, a contract-guided generation harness for long-form constrained writing:
+StateLong-Bench was developed alongside **[ContractFirst](https://github.com/yangzc2004-bit/ContractFirst)**, a contract-guided generation harness for long-form constrained writing:
 
 - **StateLong-Bench** (this repository) provides the standalone 200-task benchmark, executable rubrics, two-stage writer-grounded evaluator, judge calibration suites, and integrity validators for evaluating *any* LLM or generation system.
-- **[ContractFlow](https://github.com/yangzc2004-bit/ContractFlow)** provides the generation harness, StateLong-Bench generation adapter (`benchmarks/statelong/run.py`), shared-contract reuse tooling, and prediction exporters used to reproduce the reference runs above.
+- **[ContractFirst](https://github.com/yangzc2004-bit/ContractFirst)** provides the generation harness, StateLong-Bench generation adapter (`benchmarks/statelong/run.py`), shared-contract reuse tooling, and prediction exporters used to reproduce the reference runs above.
 
 ```bash
-# Cross-repository workflow: generate with ContractFlow, grade with StateLong-Bench
-python3 ../ContractFlow/benchmarks/statelong/run.py \
+# Cross-repository workflow: generate with ContractFirst, grade with StateLong-Bench
+python3 ../ContractFirst/benchmarks/statelong/run.py \
   --prompts data/prompts-en.jsonl \
-  --run-dir ../ContractFlow/runs/statelong_full \
-  --systems contractflow \
+  --run-dir ../ContractFirst/runs/statelong_full \
+  --systems contractfirst \
   --split all --workers 4 --batch-size 2
 
 PYTHONPATH=. python3 scripts/evaluate.py \
   --prompts data/prompts-en.jsonl \
   --rubrics data/rubrics-en.json \
   --split all \
-  --predictions ../ContractFlow/runs/statelong_full/predictions/contractflow.jsonl \
+  --predictions ../ContractFirst/runs/statelong_full/predictions/contractfirst.jsonl \
   --full-doc-scan \
-  --out results/eval_contractflow.json
+  --out results/eval_contractfirst.json
 ```
 
 ---
@@ -435,7 +435,7 @@ StateLong-Bench is released under separate open licenses for code and data:
 - **Code ([Apache License 2.0](LICENSE)):** The evaluation framework (`statelong/`), utility scripts (`scripts/`, excluding embedded task content and rubric definitions in `scripts/specs/`), diagram script (`assets/make_overview_diagram.py`), and test suite (`tests/`).
 - **Benchmark Data & Task Content ([CC BY 4.0](LICENSE-DATA)):** All benchmark prompts, executable rubrics, and calibration suites (`data/`), the example fixture (`examples/`), diagram figures (`assets/statelong_overview.png`, `assets/statelong_overview.svg`), and all embedded task specifications, prompts, entity definitions, and rubric rules in `scripts/specs/`.
 
-Both licenses permit academic and commercial use. The companion [ContractFlow](https://github.com/yangzc2004-bit/ContractFlow) repository is governed separately by its own license.
+Both licenses permit academic and commercial use. The companion [ContractFirst](https://github.com/yangzc2004-bit/ContractFirst) repository is governed separately by its own license.
 
 ### Citation
 

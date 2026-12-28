@@ -19,7 +19,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 
 # ---------------------------------------------------------------------------
-# Typography & Academic Palette (harmonized with ContractFlow Fig. 2)
+# Typography & Academic Palette (harmonized with ContractFirst Fig. 2)
 # ---------------------------------------------------------------------------
 plt.rcParams.update(
     {
