@@ -293,6 +293,9 @@ _LATEX_WRAPPER_RE = re.compile(
     r"\\(?:text|textrm|textbf|textit|texttt|mathrm|mathbf|mathit|operatorname)\s*\{([^{}]*)\}"
 )
 _ELLIPSIS_SPLIT_RE = re.compile(r"(?:\.\.\.|\u2026)+")
+# Line-initial ASCII list bullet before a word (optionally wrapped in Markdown/LaTeX delimiters).
+# Never matches signed numbers like `- 4` or `-4`, nor mid-line subtraction `x - y`.
+_ASCII_LIST_BULLET_RE = re.compile(r"(?m)^[ \t]*-[ \t]+(?=[*`_$]*[A-Za-z])")
 
 
 def _normalize_benign(s: str) -> str:
@@ -357,6 +360,116 @@ def _match_ordered_ellipsis_quote(raw_quote: str, norm_unit: str) -> bool:
     return True
 
 
+def _has_safe_grounding_boundaries(norm_unit: str, start: int, end: int) -> bool:
+    """Verify that `norm_unit[start:end]` does not clip a larger word, numeral, signed value, or ID."""
+    seg = norm_unit[start:end]
+    if not seg:
+        return False
+    first = seg[0]
+    last = seg[-1]
+
+    if first.isalnum():
+        if start > 0:
+            prev = norm_unit[start - 1]
+            if prev.isalnum() or prev in {"-", "_"}:
+                return False
+            if first.isdigit() and prev in {".", ","} and start >= 2 and norm_unit[start - 2].isdigit():
+                return False
+
+    if last.isalnum():
+        if end < len(norm_unit):
+            nxt = norm_unit[end]
+            if nxt.isalnum() or nxt == "_":
+                return False
+            if nxt == "-" and end + 1 < len(norm_unit) and norm_unit[end + 1].isalnum():
+                return False
+            if last.isdigit() and nxt in {".", ","} and end + 1 < len(norm_unit) and norm_unit[end + 1].isdigit():
+                return False
+
+    return True
+
+
+def _find_bounded_occurrences(norm_quote: str, norm_unit: str) -> list[str]:
+    if not norm_quote or len(norm_quote) < 1:
+        return []
+    hits: list[str] = []
+    pos = 0
+    while True:
+        idx = norm_unit.find(norm_quote, pos)
+        if idx < 0:
+            break
+        end = idx + len(norm_quote)
+        if _has_safe_grounding_boundaries(norm_unit, idx, end):
+            hits.append(norm_unit[idx:end])
+        pos = idx + 1
+    return hits
+
+
+def _find_ellipsis_bounded_fragments(raw_quote: str, norm_unit: str) -> list[str]:
+    if not _ELLIPSIS_SPLIT_RE.search(raw_quote):
+        return []
+    raw_parts = [part.strip() for part in _ELLIPSIS_SPLIT_RE.split(raw_quote) if part.strip()]
+    if len(raw_parts) < 2:
+        return []
+    norm_parts = [_normalize_benign(part) for part in raw_parts]
+    if any(len(seg) < 8 for seg in norm_parts):
+        return []
+    pos = 0
+    matched: list[str] = []
+    for seg in norm_parts:
+        found_at = -1
+        search_from = pos
+        while True:
+            idx = norm_unit.find(seg, search_from)
+            if idx < 0:
+                break
+            if _has_safe_grounding_boundaries(norm_unit, idx, idx + len(seg)):
+                found_at = idx
+                break
+            search_from = idx + 1
+        if found_at < 0:
+            return []
+        matched.append(seg)
+        pos = found_at + len(seg)
+    return [" ... ".join(matched)]
+
+
+def grounding_fragments(
+    item: EvidenceItem,
+    unit: DocUnit,
+    *,
+    list_aware: bool = True,
+) -> list[str]:
+    """Return boundary-safe grounded fragments for a verified EvidenceItem inside `unit`.
+
+    Rejects clipped numerals (`4` inside `40`, `4.25`, `4,200`), stripped minus signs (`4` inside
+    `-4` or `- 4`), clipped IDs (`A-77` inside `A-7710`, `42` inside `FEE-42`), and mid-line
+    subtraction (`x - field = 4`). When `list_aware=True` (default), recognizes line-initial
+    Markdown ASCII list bullets (`- **field** = 4`) before alphabetic tokens so valid list
+    declarations are not falsely rejected as unary negation.
+    """
+    if not item.verified or not item.quote.strip():
+        return []
+
+    candidate_texts = [unit.text]
+    if list_aware and _ASCII_LIST_BULLET_RE.search(unit.text):
+        candidate_texts.append(_ASCII_LIST_BULLET_RE.sub("\u2022 ", unit.text))
+
+    norm_quote = _normalize_benign(item.quote)
+    out: list[str] = []
+    seen: set[str] = set()
+    for text in candidate_texts:
+        norm_unit = _normalize_benign(text)
+        hits = _find_bounded_occurrences(norm_quote, norm_unit)
+        if not hits:
+            hits = _find_ellipsis_bounded_fragments(item.quote, norm_unit)
+        for h in hits:
+            if h not in seen:
+                seen.add(h)
+                out.append(h)
+    return out
+
+
 def validate_evidence_quotes(
     evidence: list[EvidenceItem],
     units_by_id: dict[str, DocUnit],
@@ -366,7 +479,9 @@ def validate_evidence_quotes(
     for item in evidence:
         unit = units_by_id.get(item.unit_id)
         if unit is None or not item.quote.strip():
-            validated.append(EvidenceItem(unit_id=item.unit_id, quote=item.quote, verified=False))
+            validated.append(
+                EvidenceItem(unit_id=item.unit_id, quote=item.quote, verified=False, field=item.field)
+            )
             continue
 
         raw_pos = unit.text.find(item.quote)
@@ -378,6 +493,7 @@ def validate_evidence_quotes(
                     verified=True,
                     char_offset=unit.char_start + raw_pos,
                     token_offset=unit.token_start,
+                    field=item.field,
                 )
             )
             continue
@@ -392,6 +508,7 @@ def validate_evidence_quotes(
                     verified=True,
                     char_offset=unit.char_start,
                     token_offset=unit.token_start,
+                    field=item.field,
                 )
             )
             continue
@@ -404,9 +521,12 @@ def validate_evidence_quotes(
                     verified=True,
                     char_offset=unit.char_start,
                     token_offset=unit.token_start,
+                    field=item.field,
                 )
             )
             continue
 
-        validated.append(EvidenceItem(unit_id=item.unit_id, quote=item.quote, verified=False))
+        validated.append(
+            EvidenceItem(unit_id=item.unit_id, quote=item.quote, verified=False, field=item.field)
+        )
     return validated

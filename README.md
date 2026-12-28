@@ -267,7 +267,7 @@ Use `--allow-subset` only when intentionally inspecting partial runs; by default
 }
 ```
 
-Additional fields included in each summary block: `mean_length_factor`, `mean_output_tokens`, `completion_rate`, `setup_rate`, `missing_rate`, `review_rate`, `all_checks_pass_rate`, `in_band_all_pass_rate`, `full_doc_scanned_count`, `truncation_count`, and `label_counts`.
+Additional fields included in each summary block: `mean_length_factor`, `mean_output_tokens`, `completion_rate`, `setup_rate`, `missing_rate`, `review_rate`, `blocked_upstream_rate`, `unreached_unblocked_rate`, `eligible_rate`, `conditional_pass_rate`, `eligibility_funnel`, `in_band_eligibility_funnel`, `all_checks_pass_rate`, `in_band_all_pass_rate`, `full_doc_scanned_count`, `truncation_count`, and `label_counts`.
 
 </details>
 
@@ -278,8 +278,9 @@ Additional fields included in each summary block: `mean_length_factor`, `mean_ou
 Every system is graded solely from its final generated document in three steps:
 
 1. **Section Parsing & Token Counting (`statelong/indexing.py`, `statelong/tokenizer.py`).** Parses numbered `## Section N` / `## Chapter N` headings into indexed heading, paragraph, and Markdown table units (`P0001..`, `T0001..`), ignoring short table-of-contents blocks. Visible output tokens $n$ are counted with `tiktoken`'s `o200k_base` encoding.
-2. **Stage 1 — Anchor Extraction & Constraint Validation (`statelong/emergent.py`, `statelong/judge.py`).** Extracts `Anchor A1` (Section 2 baselines and Case 1) and `Anchor A2` (Case 2 at its layout-assigned section) strictly from their source sections with verbatim quotes, validating types, numeric bounds, ID patterns, and cross-field constraints. Failed anchors block *only* checks that depend on them; independent `Axis I` checks and unaffected cases are still graded normally.
-3. **Stage 2 — Deterministic Derivation & Blind Grading (`statelong/evaluator.py`, `statelong/table_extractors.py`, `statelong/verdict.py`).** Evaluates every post-update and cross-axis formula safely in Python from valid Stage-1 anchors. Summary-table checks (`M5`, `E4`, `I3`) are parsed deterministically in Python (`±1% / ±1e-5` numeric tolerance) with blind-judge fallback for non-standard layouts. Prose checkpoints are observed by a blind judge that **never sees expected answers or formulas**; verbatim quotes are verified with format-tolerant normalization (handling LaTeX escapes/wrappers, curly quotes, Markdown styling, and intra-paragraph ellipses while rejecting fabricated or reordered quotes). Judge-routed `Axis I` checks also scan post-setup excerpts (`Sec 3+`) to verify silent compliance and catch mid-document violations.
+2. **Stage 1 — Field-Level Anchor Extraction & Evidence Grounding (`statelong/emergent.py`, `statelong/indexing.py`, `statelong/judge.py`).** Extracts `Anchor A1` (Section 2 baselines and Case 1) and `Anchor A2` (Case 2 at its layout-assigned section) strictly from their source sections with per-field verbatim quotes (`EvidenceItem.field`). Each field is validated individually (`field_statuses`: `valid`, `missing`, `invalid_constraint`, or `uncertain`) against types, numeric bounds, ID patterns, field-scoped cross-field constraints, and boundary-safe value grounding (`grounding_fragments` with Markdown list-marker awareness and prompt-interval copy-paste rejection). Downstream formulas are traced transitively to their exact required fields (`transitive_anchor_fields`), so a missing or invalid sibling field never blocks an unrelated check.
+3. **Stage 2 — Deterministic Derivation, Blind Grading & Eligibility Tracking (`statelong/evaluator.py`, `statelong/table_extractors.py`, `statelong/verdict.py`).** Evaluates every post-update and cross-axis formula safely in Python from valid Stage-1 fields. Each verdict carries both its 4-label outcome (`pass`, `contradiction`, `missing`, `review`) and an explicit `blocked_upstream` flag, partitioning every prescribed check into three disjoint states: upstream-blocked, unreached-unblocked, or eligible ($N = B + A + U$). Summary-table checks (`M5`, `E4`, `I3`) are parsed deterministically in Python (`±1% / ±1e-5` numeric tolerance) with blind-judge fallback for non-standard layouts. Prose checkpoints are observed by a blind judge that **never sees expected answers or formulas**; verbatim quotes are verified with format-tolerant normalization (handling LaTeX escapes/wrappers, curly quotes, Markdown styling, and intra-paragraph ellipses while rejecting fabricated or reordered quotes). Judge-routed `Axis I` checks also scan post-setup excerpts (`Sec 3+`) to verify silent compliance and catch mid-document violations.
+4. **Executable Rubric Sensitivity & Common-Support Auditing (`statelong/audit.py`, `scripts/audit_rubrics.py`, `scripts/compare_runs.py`).** An offline executable sensitivity audit verifies claimed input dependencies, net update coupling, and update-step omissions across legal domains—identifying **1,350 strict-active checks** (**785 Strict M** + **565 Strict E**) out of 2,200 formula-backed checks. Every evaluation summary reports the pooled eligibility funnel $P/N = (U/N) \cdot (P/U)$ across both all documents and in-band-length documents, and `scripts/compare_runs.py` decomposes pairwise differences into shared-eligible vs. exclusive-eligible passes with task-level paired bootstrap 95% confidence intervals.
 
 ### Core Metrics
 
@@ -289,7 +290,8 @@ Every system is graded solely from its final generated document in three steps:
 | **Axis I / M / E** | `axis_I_score`, `axis_M_score`, `axis_E_score` | Per-axis check pass rates: 4 static (`I`), 5 state-update/isolation (`M`), 6 recall/cross-axis (`E`) per task |
 | **Dynamic Accuracy** | `dynamic_accuracy` (`dynamic_passed` / `dynamic_total`) | Raw micro-averaged pass rate pooled directly over all `Axis M + Axis E` check verdicts (`11/task`; `2,200` across 200 tasks) |
 | **Anchor Validity** | `anchor_validity_rate` | Fraction of Stage-1 anchors passing quote verification, bounds, and cross-field constraints |
-| **Error Breakdown** | `contradiction_rate`, `missing_rate`, `review_rate` | Verdict rates across the 4 labels (`pass`, `contradiction`, `missing`, `review`); only `pass` earns credit |
+| **Eligibility Funnel** | `eligibility_funnel`, `in_band_eligibility_funnel` | Exact decomposition $P/N = (U/N) \cdot (P/U)$ (`prescribed`, `blocked_upstream`, `unreached_unblocked`, `eligible`, `passed`, `coverage`, `conditional_pass_rate`, `credited_pass_rate`) across `all`, `axis_I/M/E`, `dynamic_ME`, and executable `strict_M` / `strict_E` / `strict_ME` (`785` M + `565` E = `1,350` checks) |
+| **Error Breakdown** | `contradiction_rate`, `missing_rate`, `review_rate`, `blocked_upstream_rate` | Verdict rates across the 4 labels (`pass`, `contradiction`, `missing`, `review`) plus separate upstream blocking rate; only `pass` earns credit |
 | **In-Band Length** | `length_compliance_rate` | Share of documents inside the full-credit token band (`[13,600, 20,800]` at 16K; `[27,200, 41,600]` at 32K) |
 | **Doc-Clean Pass** | `doc_clean_pass_rate` | Requires all 15 checks passed, $\ell(n) = 1.0$, and zero extra contradictions in `--full-doc-scan` |
 
@@ -331,13 +333,16 @@ StateLong-Bench/
 │   ├── table_extractors.py               # Qualifier-guarded deterministic Markdown table parser
 │   ├── judge.py                          # OpenAI-compatible Stage-1 extractor, blind judge, full-doc scanner
 │   ├── verdict.py                        # 4-label verdict resolver (categorical, numeric, exact string)
-│   ├── scoring.py                        # Stratified I/M/E + Dynamic Accuracy aggregation & leaderboard
-│   └── evaluator.py                      # End-to-end two-stage evaluator with split & completeness checks
+│   ├── scoring.py                        # Stratified I/M/E, Dynamic Accuracy, and eligibility funnel summaries
+│   ├── audit.py                          # Executable rubric sensitivity audit & pairwise common-support comparison
+│   └── evaluator.py                      # End-to-end two-stage evaluator with field-level blocking & split checks
 ├── scripts/
 │   ├── specs/                            # Modular Python task specifications (5 genres x core/extended)
 │   ├── build_benchmark.py                # Deterministic generator rebuilding all files under data/
 │   ├── validate_rubrics.py               # Full 200-task integrity, entity, alignment, and AST validator
+│   ├── audit_rubrics.py                  # Executable sensitivity audit identifying 1,350 strict-active M/E checks
 │   ├── evaluate.py                       # CLI evaluation entrypoint
+│   ├── compare_runs.py                   # Pairwise common-support, in-band, and bootstrap CI comparison CLI
 │   └── calibrate_judge.py                # Short + ~800-word judge calibration runner
 ├── tests/                                # Unit, integrity, and regression tests
 ├── LICENSE                               # Apache License 2.0 (code)
@@ -356,10 +361,18 @@ Run the full integrity validator and unit test suite offline (no GPU or judge AP
 #    prompt-rubric alignment, 1,000 sampled AST formula checks, and calibration suites
 PYTHONPATH=. python3 scripts/validate_rubrics.py
 
-# 2. Run the unit and regression test suite
+# 2. Run the executable sensitivity audit across all 200 rubrics (785 Strict M + 565 Strict E = 1,350)
+PYTHONPATH=. python3 scripts/audit_rubrics.py
+
+# 3. Compare two evaluation runs on shared eligible checks (all-doc & in-band) with paired bootstrap CIs
+PYTHONPATH=. python3 scripts/compare_runs.py \
+  --report-a results/eval_sys_a.json \
+  --report-b results/eval_sys_b.json
+
+# 4. Run the unit and regression test suite
 PYTHONPATH=. pytest -v
 
-# 3. (Optional) Verify deterministic benchmark build from scripts/specs/
+# 5. (Optional) Verify deterministic benchmark build from scripts/specs/
 PYTHONPATH=. python3 scripts/build_benchmark.py
 ```
 

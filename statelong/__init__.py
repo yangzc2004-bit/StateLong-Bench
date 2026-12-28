@@ -1,9 +1,20 @@
+from .audit import (
+    audit_rubric_sensitivity,
+    audit_task_sensitivity,
+    compare_evaluation_reports,
+    compute_eligibility_funnel,
+    format_comparison_table,
+    standardize_conditional_rate,
+)
 from .emergent import (
+    check_expressions,
     compute_derived_values,
     numeric_matches,
     resolve_dynamic_table_spec,
+    resolve_formulas,
     safe_eval_expr,
     string_matches,
+    transitive_anchor_fields,
     validate_anchor_extraction,
 )
 from .evaluator import (
@@ -15,24 +26,42 @@ from .evaluator import (
     load_prompts,
     load_rubrics,
 )
-from .indexing import index_document, parse_document_sections, validate_evidence_quotes
+from .indexing import (
+    grounding_fragments,
+    index_document,
+    parse_document_sections,
+    validate_evidence_quotes,
+)
 from .judge import OpenAICompatibleJudge
-from .scoring import compute_paired_flip_metrics, format_leaderboard_table, summarize_evaluation
+from .scoring import (
+    compute_paired_flip_metrics,
+    format_eligibility_table,
+    format_leaderboard_table,
+    summarize_evaluation,
+)
 from .tokenizer import TOKENIZER_MODE, check_length_band, compute_length_factor, count_tokens
 
 __all__ = [
     "TOKENIZER_MODE",
     "OpenAICompatibleJudge",
     "apply_paired_overrides",
+    "audit_rubric_sensitivity",
+    "audit_task_sensitivity",
+    "check_expressions",
     "check_length_band",
+    "compare_evaluation_reports",
     "compute_derived_values",
+    "compute_eligibility_funnel",
     "compute_length_factor",
     "compute_paired_flip_metrics",
     "count_tokens",
     "evaluate_document",
     "evaluate_paired_predictions",
     "evaluate_predictions",
+    "format_comparison_table",
+    "format_eligibility_table",
     "format_leaderboard_table",
+    "grounding_fragments",
     "index_document",
     "load_paired_variants",
     "load_prompts",
@@ -40,9 +69,12 @@ __all__ = [
     "numeric_matches",
     "parse_document_sections",
     "resolve_dynamic_table_spec",
+    "resolve_formulas",
     "safe_eval_expr",
+    "standardize_conditional_rate",
     "string_matches",
     "summarize_evaluation",
+    "transitive_anchor_fields",
     "validate_anchor_extraction",
     "validate_evidence_quotes",
 ]

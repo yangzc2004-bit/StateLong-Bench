@@ -443,7 +443,9 @@ def test_invalid_anchor_blocks_dependent_checks_only() -> None:
             "SL-001-16K-I1": ("explicit", "theta", "parameter vector theta"),
             "SL-001-16K-I2": ("explicit", "superscript_parenthesized", "superscript theta^(t)"),
             "SL-001-16K-I4": ("explicit", "distinguished", "Learning rate eta is kept distinct"),
+            "SL-001-16K-M1": ("explicit", "4.0", "Vanilla SGD c=4.0"),
             "SL-001-16K-E5": ("explicit", "64", "Recalling B_diag = 64"),
+            "SL-001-16K-E6": ("explicit", "0.025", "clipped step magnitude is 0.025"),
         },
     )
     res = evaluate_document(
@@ -456,10 +458,20 @@ def test_invalid_anchor_blocks_dependent_checks_only() -> None:
     v_map = {v.check_id: v for s in res.sites for v in s.verdicts}
     assert res.metrics["anchor_validity_rate"] == 0.5
     assert res.metrics["axis_I_score"] == 1.0
-    assert v_map["SL-001-16K-E5"].label == "pass"
-    assert v_map["SL-001-16K-M1"].label == "contradiction"
+    # Checks depending on the invalid `(a, b)` pair (`b >= 10 * a`) are blocked upstream
+    assert v_map["SL-001-16K-E1"].label == "contradiction"
+    assert v_map["SL-001-16K-E1"].blocked_upstream is True
+    assert v_map["SL-001-16K-E2"].label == "contradiction"
+    assert v_map["SL-001-16K-E2"].blocked_upstream is True
     assert v_map["SL-001-16K-E3"].label == "contradiction"
-    assert v_map["SL-001-16K-E6"].label == "contradiction"
+    assert v_map["SL-001-16K-E3"].blocked_upstream is True
+    # Unrelated sibling fields (`c_sgd`, `c_adam`, `A2`) remain eligible and pass
+    assert v_map["SL-001-16K-M1"].label == "pass"
+    assert v_map["SL-001-16K-M1"].blocked_upstream is False
+    assert v_map["SL-001-16K-E5"].label == "pass"
+    assert v_map["SL-001-16K-E5"].blocked_upstream is False
+    assert v_map["SL-001-16K-E6"].label == "pass"
+    assert v_map["SL-001-16K-E6"].blocked_upstream is False
 
 
 def test_tightened_string_matches_and_scinot_parsing() -> None:

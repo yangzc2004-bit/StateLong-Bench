@@ -418,9 +418,13 @@ class EvidenceItem:
     verified: bool = False
     char_offset: int | None = None
     token_offset: int | None = None
+    field: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
+        payload = asdict(self)
+        if self.field is None:
+            payload.pop("field", None)
+        return payload
 
 
 @dataclass
@@ -450,6 +454,7 @@ class CheckVerdict:
     route_used: str
     evidence: list[EvidenceItem]
     detail: str = ""
+    blocked_upstream: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         payload = asdict(self)
@@ -483,14 +488,28 @@ class SetupEvalResult:
         return asdict(self)
 
 
+AnchorStatus = Literal["valid", "missing", "invalid_constraint", "uncertain"]
+
+
 @dataclass
 class AnchorExtractionResult:
     anchor_id: str
     source_section: int
-    status: Literal["valid", "missing", "invalid_constraint", "uncertain"]
+    status: AnchorStatus
     values: dict[str, Any] = field(default_factory=dict)
     evidence: list[EvidenceItem] = field(default_factory=list)
     constraint_errors: list[str] = field(default_factory=list)
+    field_statuses: dict[str, AnchorStatus] = field(default_factory=dict)
+
+    def valid_values(self) -> dict[str, Any]:
+        """Return only fields whose per-field status is `'valid'` (falls back to anchor status if unset)."""
+        if self.field_statuses:
+            return {
+                k: v
+                for k, v in self.values.items()
+                if self.field_statuses.get(k) == "valid"
+            }
+        return dict(self.values) if self.status == "valid" else {}
 
     def to_dict(self) -> dict[str, Any]:
         payload = asdict(self)

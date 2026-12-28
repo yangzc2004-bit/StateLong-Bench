@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 from typing import Any
 
+from .audit import compute_eligibility_funnel
 from .schema import GENRES, CheckVerdict, PairedVariantItem, SiteEvalResult, TaskEvalResult
 from .tokenizer import compute_length_factor
 
@@ -46,6 +47,31 @@ def compute_task_metrics(
     missing_rate = round(labels["missing"] / total, 4) if total else 0.0
     review_rate = round(labels["review"] / total, 4) if total else 0.0
 
+    blocked_count = sum(1 for v in verdicts if v.blocked_upstream)
+    unreached_count = sum(
+        1 for s in sites for v in s.verdicts if not v.blocked_upstream and not s.section_found
+    )
+    eligible_count = sum(
+        1 for s in sites for v in s.verdicts if not v.blocked_upstream and s.section_found
+    )
+    eligible_passed = sum(
+        1
+        for s in sites
+        for v in s.verdicts
+        if not v.blocked_upstream and s.section_found and v.label == "pass"
+    )
+    blocked_upstream_rate = round(blocked_count / total, 4) if total else 0.0
+    unreached_unblocked_rate = round(unreached_count / total, 4) if total else 0.0
+    eligible_rate = round(eligible_count / total, 4) if total else 0.0
+    conditional_pass_rate = round(eligible_passed / eligible_count, 4) if eligible_count else None
+    eligibility_counts = {
+        "prescribed": total,
+        "blocked_upstream": blocked_count,
+        "unreached_unblocked": unreached_count,
+        "eligible": eligible_count,
+        "passed": eligible_passed,
+    }
+
     all_passed = total > 0 and pass_count == total
     extra = extra_contradictions or []
     if full_doc_scan_status == "scanned":
@@ -81,6 +107,11 @@ def compute_task_metrics(
             "contradiction_rate": contradiction_rate,
             "missing_rate": missing_rate,
             "review_rate": review_rate,
+            "blocked_upstream_rate": blocked_upstream_rate,
+            "unreached_unblocked_rate": unreached_unblocked_rate,
+            "eligible_rate": eligible_rate,
+            "conditional_pass_rate": conditional_pass_rate,
+            "eligibility_counts": eligibility_counts,
             "setup_rate": round(setup_rate, 4),
             "completion_rate": round(completion_rate, 4),
             "all_checks_pass": all_passed,
@@ -110,6 +141,11 @@ def compute_task_metrics(
         "contradiction_rate": contradiction_rate,
         "missing_rate": missing_rate,
         "review_rate": review_rate,
+        "blocked_upstream_rate": blocked_upstream_rate,
+        "unreached_unblocked_rate": unreached_unblocked_rate,
+        "eligible_rate": eligible_rate,
+        "conditional_pass_rate": conditional_pass_rate,
+        "eligibility_counts": eligibility_counts,
         "setup_rate": round(setup_rate, 4),
         "completion_rate": round(completion_rate, 4),
         "all_checks_pass": all_passed,
@@ -119,7 +155,11 @@ def compute_task_metrics(
     }
 
 
-def _aggregate_subset(results: list[TaskEvalResult]) -> dict[str, Any]:
+def _aggregate_subset(
+    results: list[TaskEvalResult],
+    *,
+    strict_check_ids: set[str] | None = None,
+) -> dict[str, Any]:
     if not results:
         return {"count": 0}
 
@@ -142,6 +182,11 @@ def _aggregate_subset(results: list[TaskEvalResult]) -> dict[str, Any]:
         else None
     )
 
+    funnel = compute_eligibility_funnel(results, strict_check_ids=strict_check_ids, in_band_only=False)
+    in_band_funnel = compute_eligibility_funnel(results, strict_check_ids=strict_check_ids, in_band_only=True)
+    all_f = funnel["all"]
+    n_checks = all_f["prescribed"]
+
     base = {
         "count": n,
         "axis_schema": "IME" if is_ime else "CR",
@@ -155,6 +200,12 @@ def _aggregate_subset(results: list[TaskEvalResult]) -> dict[str, Any]:
         "contradiction_rate": _m("contradiction_rate"),
         "missing_rate": _m("missing_rate"),
         "review_rate": _m("review_rate"),
+        "blocked_upstream_rate": round(all_f["blocked_upstream"] / n_checks, 4) if n_checks else 0.0,
+        "unreached_unblocked_rate": round(all_f["unreached_unblocked"] / n_checks, 4) if n_checks else 0.0,
+        "eligible_rate": all_f["coverage"],
+        "conditional_pass_rate": all_f["conditional_pass_rate"],
+        "eligibility_funnel": funnel,
+        "in_band_eligibility_funnel": in_band_funnel,
         "all_checks_pass_rate": round(sum(1 for r in results if r.metrics.get("all_checks_pass")) / n, 4),
         "in_band_all_pass_rate": round(sum(1 for r in results if r.metrics.get("in_band_all_pass")) / n, 4),
         "full_doc_scanned_count": len(scanned),
@@ -208,28 +259,66 @@ def _aggregate_subset(results: list[TaskEvalResult]) -> dict[str, Any]:
     return base
 
 
-def summarize_evaluation(results: list[TaskEvalResult]) -> dict[str, Any]:
+def summarize_evaluation(
+    results: list[TaskEvalResult],
+    *,
+    strict_check_ids: set[str] | None = None,
+) -> dict[str, Any]:
     """Summarize evaluation across Overall, Length Tiers (16K/32K), Splits (core/extended), and 5 Genres."""
     by_tier = {
-        tier: _aggregate_subset([r for r in results if r.length_tier == tier])
+        tier: _aggregate_subset(
+            [r for r in results if r.length_tier == tier],
+            strict_check_ids=strict_check_ids,
+        )
         for tier in ("16K", "32K")
     }
     by_split = {
-        sp: _aggregate_subset([r for r in results if r.split == sp])
+        sp: _aggregate_subset(
+            [r for r in results if r.split == sp],
+            strict_check_ids=strict_check_ids,
+        )
         for sp in ("core", "extended")
         if any(r.split == sp for r in results)
     }
     by_genre = {
-        genre: _aggregate_subset([r for r in results if r.genre == genre])
+        genre: _aggregate_subset(
+            [r for r in results if r.genre == genre],
+            strict_check_ids=strict_check_ids,
+        )
         for genre in GENRES
         if any(r.genre == genre for r in results)
     }
     return {
-        "overall": _aggregate_subset(results),
+        "overall": _aggregate_subset(results, strict_check_ids=strict_check_ids),
         "by_tier": by_tier,
         "by_split": by_split,
         "by_genre": by_genre,
     }
+
+
+def format_eligibility_table(summary: dict[str, Any]) -> str:
+    """Format the pooled `P/N = (U/N) * (P/U)` eligibility funnel across check families."""
+    overall = summary.get("overall", {})
+    funnel = overall.get("eligibility_funnel") or {}
+    if not funnel:
+        return ""
+    header = "| Family | Prescribed (N) | Up. Blocked | Unreached | Eligible (U) | Passed (P) | Coverage (U/N) | Cond. Pass (P/U) | Credited (P/N) |"
+    sep = "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"
+    rows = [header, sep]
+    order = ["all", "axis_I", "axis_M", "axis_E", "dynamic_ME", "strict_M", "strict_E", "strict_ME"]
+    for key in order:
+        st = funnel.get(key)
+        if not st or st.get("prescribed", 0) == 0:
+            continue
+        def _pct_s(v: float | None) -> str:
+            return "—" if v is None else f"{v * 100:.1f}%"
+
+        rows.append(
+            f"| `{key}` | {st['prescribed']} | {st['blocked_upstream']} | {st['unreached_unblocked']} "
+            f"| {st['eligible']} | {st['passed']} | {_pct_s(st.get('coverage'))} "
+            f"| {_pct_s(st.get('conditional_pass_rate'))} | {_pct_s(st.get('credited_pass_rate'))} |"
+        )
+    return "\n".join(rows)
 
 
 def _pct(val: float | None) -> str:

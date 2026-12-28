@@ -9,9 +9,11 @@ from pathlib import Path
 from typing import Any
 
 from .emergent import (
+    check_expressions,
     compute_derived_values,
     resolve_dynamic_table_spec,
     safe_eval_expr,
+    transitive_anchor_fields,
     validate_anchor_extraction,
 )
 from .indexing import parse_document_sections, validate_evidence_quotes
@@ -144,20 +146,58 @@ def evaluate_setup_completeness(
 def _blocked_anchor_verdict(
     chk: CheckSpec,
     site_id: str,
-    failed_anchors: list[AnchorExtractionResult],
-) -> CheckVerdict:
-    """Resolve a check whose required upstream emergent anchor(s) failed Stage-1 validation."""
-    statuses = {a.status for a in failed_anchors}
+    rubric: TaskRubric,
+    anchor_results_by_id: dict[str, AnchorExtractionResult],
+) -> CheckVerdict | None:
+    """Return an upstream-blocked CheckVerdict iff any field required by `chk` failed Stage-1 validation.
+
+    Traces `chk`'s formula expressions transitively through `rubric.derived_values` so a missing,
+    uncertain, or invalid sibling field never blocks an unrelated check.
+    """
+    exprs = check_expressions(rubric, chk)
+    req_fields: set[str] = set()
+    for expr in exprs.values():
+        req_fields |= transitive_anchor_fields(rubric, expr)
+
+    failed_items: list[tuple[AnchorExtractionResult, str | None, str]] = []
+    if req_fields:
+        field_to_anchor = {
+            f.name: aspec.id
+            for aspec in rubric.emergent_anchors
+            for f in aspec.fields
+        }
+        for fname in sorted(req_fields):
+            aid = field_to_anchor.get(fname)
+            if aid is None or aid not in anchor_results_by_id:
+                continue
+            ares = anchor_results_by_id[aid]
+            fstat = ares.field_statuses.get(fname, ares.status)
+            if fstat != "valid":
+                failed_items.append((ares, fname, fstat))
+    elif chk.depends_on_anchors:
+        for aid in chk.depends_on_anchors:
+            ares = anchor_results_by_id.get(aid)
+            if ares is not None and ares.status != "valid":
+                failed_items.append((ares, None, ares.status))
+
+    if not failed_items:
+        return None
+
+    statuses = {st for _, _, st in failed_items}
     if "invalid_constraint" in statuses:
         label = "contradiction"
     elif "missing" in statuses:
         label = "missing"
     else:
         label = "review"
-    reasons = [
-        f"{a.anchor_id} (Sec {a.source_section}, {a.status}): {'; '.join(a.constraint_errors) or a.status}"
-        for a in failed_anchors
-    ]
+
+    reasons: list[str] = []
+    seen_anchors: dict[str, AnchorExtractionResult] = {}
+    for ares, fname, fstat in failed_items:
+        seen_anchors[ares.anchor_id] = ares
+        tag = f"{ares.anchor_id}.{fname}" if fname else ares.anchor_id
+        reasons.append(f"{tag} (Sec {ares.source_section}, {fstat})")
+
     return CheckVerdict(
         check_id=chk.id,
         site_id=site_id,
@@ -168,8 +208,9 @@ def _blocked_anchor_verdict(
         observed_value=None,
         gold_values=list(chk.gold_values),
         route_used="table_code" if chk.route == "table" else "judge",
-        evidence=[ev for a in failed_anchors for ev in a.evidence],
-        detail="Upstream emergent anchor failed: " + " | ".join(reasons),
+        evidence=[ev for a in seen_anchors.values() for ev in a.evidence],
+        detail="Upstream emergent field failed: " + " | ".join(reasons),
+        blocked_upstream=True,
     )
 
 
@@ -182,6 +223,7 @@ def evaluate_document(
     judge: JudgeClient | None = None,
     truncated: bool = False,
     require_verified_quote: bool = True,
+    list_aware_grounding: bool = True,
     run_full_doc_scan: bool = False,
     doc_id: str | None = None,
 ) -> TaskEvalResult:
@@ -199,7 +241,7 @@ def evaluate_document(
     setup_result = evaluate_setup_completeness(rubric, sections)
     target_tpl = str(rubric_bundle.evaluation.get("judge_templates", {}).get("target", ""))
 
-    # Stage 1 (v3 emergent rubrics only): extract and validate author-chosen anchors
+    # Stage 1 (v3 emergent rubrics only): extract and validate author-chosen anchors at field granularity
     anchor_results: list[AnchorExtractionResult] = []
     anchor_results_by_id: dict[str, AnchorExtractionResult] = {}
     anchor_validity_rate: float | None = None
@@ -218,6 +260,7 @@ def evaluate_document(
                     values={},
                     evidence=[],
                     constraint_errors=[f"Source {rubric.section_label} {aspec.source_section} absent"],
+                    field_statuses={f.name: "missing" for f in aspec.fields},
                 )
             elif judge is not None and hasattr(judge, "extract_emergent_anchor"):
                 raw_vals, raw_ev = judge.extract_emergent_anchor(aspec, src_units)  # type: ignore[attr-defined]
@@ -227,6 +270,7 @@ def evaluate_document(
                     raw_ev,
                     src_map,
                     require_verified_quote=require_verified_quote,
+                    list_aware_grounding=list_aware_grounding,
                 )
             else:
                 ares = AnchorExtractionResult(
@@ -236,6 +280,7 @@ def evaluate_document(
                     values={},
                     evidence=[],
                     constraint_errors=["No judge client with extract_emergent_anchor configured"],
+                    field_statuses={f.name: "uncertain" for f in aspec.fields},
                 )
             anchor_results.append(ares)
             anchor_results_by_id[aspec.id] = ares
@@ -254,13 +299,9 @@ def evaluate_document(
 
         if not sec_found:
             for chk in site.checks:
-                failed_anchors = [
-                    anchor_results_by_id[aid]
-                    for aid in chk.depends_on_anchors
-                    if aid in anchor_results_by_id and anchor_results_by_id[aid].status != "valid"
-                ]
-                if any(a.status == "invalid_constraint" for a in failed_anchors):
-                    verdicts.append(_blocked_anchor_verdict(chk, site.id, failed_anchors))
+                blk = _blocked_anchor_verdict(chk, site.id, rubric, anchor_results_by_id)
+                if blk is not None and blk.label == "contradiction":
+                    verdicts.append(blk)
                     continue
                 obs = CheckObservation(
                     check_id=chk.id,
@@ -286,17 +327,13 @@ def evaluate_document(
             )
             continue
 
-        # Partition checks blocked by invalid/missing upstream emergent anchors
+        # Partition checks blocked by invalid/missing/uncertain required upstream fields
         blocked_verdicts: dict[str, CheckVerdict] = {}
         active_checks: list[CheckSpec] = []
         for chk in site.checks:
-            failed_anchors = [
-                anchor_results_by_id[aid]
-                for aid in chk.depends_on_anchors
-                if aid in anchor_results_by_id and anchor_results_by_id[aid].status != "valid"
-            ]
-            if failed_anchors:
-                blocked_verdicts[chk.id] = _blocked_anchor_verdict(chk, site.id, failed_anchors)
+            blk = _blocked_anchor_verdict(chk, site.id, rubric, anchor_results_by_id)
+            if blk is not None:
+                blocked_verdicts[chk.id] = blk
             else:
                 active_checks.append(chk)
 
@@ -517,9 +554,11 @@ def evaluate_predictions(
     predictions: list[dict[str, Any]],
     judge: JudgeClient | None = None,
     require_verified_quote: bool = True,
+    list_aware_grounding: bool = True,
     run_full_doc_scan: bool = False,
     split: str | None = None,
     allow_subset: bool = False,
+    strict_check_ids: set[str] | None = None,
 ) -> dict[str, Any]:
     all_prompts = list(prompts)
     all_by_id = {p.id: p for p in all_prompts}
@@ -575,6 +614,7 @@ def evaluate_predictions(
                 judge=None,
                 truncated=False,
                 require_verified_quote=require_verified_quote,
+                list_aware_grounding=list_aware_grounding,
                 run_full_doc_scan=False,
             )
             results.append(res)
@@ -589,11 +629,12 @@ def evaluate_predictions(
             judge=judge,
             truncated=bool(pred.get("truncated", False)),
             require_verified_quote=require_verified_quote,
+            list_aware_grounding=list_aware_grounding,
             run_full_doc_scan=run_full_doc_scan,
         )
         results.append(res)
 
-    summary = summarize_evaluation(results)
+    summary = summarize_evaluation(results, strict_check_ids=strict_check_ids)
     summary.setdefault("overall", {})["missing_predictions"] = missing_count
     summary["expected_count"] = len(active_prompts)
     summary["partial_subset"] = bool(allow_subset and missing_count > 0)

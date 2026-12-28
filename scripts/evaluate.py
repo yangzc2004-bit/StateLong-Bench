@@ -5,13 +5,14 @@ import argparse
 import json
 from pathlib import Path
 
+from statelong.audit import audit_rubric_sensitivity
 from statelong.evaluator import (
     evaluate_predictions,
     load_prompts,
     load_rubrics,
 )
 from statelong.judge import OpenAICompatibleJudge
-from statelong.scoring import format_leaderboard_table
+from statelong.scoring import format_eligibility_table, format_leaderboard_table
 from statelong.tokenizer import TOKENIZER_MODE
 
 
@@ -35,6 +36,8 @@ def main() -> None:
     parser.add_argument("--table-only", action="store_true", help="Run deterministic table checks only without an LLM judge.")
     parser.add_argument("--full-doc-scan", action="store_true", help="Scan non-target sections for extra contradictions (Doc-Clean Pass).")
     parser.add_argument("--no-quote-verify", action="store_true", help="Disable verbatim quote verification gating.")
+    parser.add_argument("--no-list-aware-grounding", action="store_true", help="Disable Markdown ASCII list-marker boundary awareness during Stage-1 quote grounding.")
+    parser.add_argument("--no-strict-audit", action="store_true", help="Skip executable strict-active sensitivity tagging (Strict M / Strict E funnel).")
     parser.add_argument("--allow-subset", action="store_true", help="Evaluate only submitted predictions instead of zero-scoring missing tasks.")
     parser.add_argument("--allow-approx-tokenizer", action="store_true", help="Allow heuristic token counting when tiktoken o200k_base is not installed.")
     args = parser.parse_args()
@@ -49,6 +52,10 @@ def main() -> None:
     predictions = _load_jsonl(args.predictions)
     judge = None if args.table_only else OpenAICompatibleJudge.from_env()
 
+    strict_ids: set[str] | None = None
+    if not args.no_strict_audit and any(t.is_emergent for t in rubrics.tasks.values()):
+        strict_ids = set(audit_rubric_sensitivity(rubrics)["strict_check_ids"])
+
     prompts = load_prompts(args.prompts)
     report = evaluate_predictions(
         prompts=prompts,
@@ -56,14 +63,19 @@ def main() -> None:
         predictions=predictions,
         judge=judge,
         require_verified_quote=not args.no_quote_verify,
+        list_aware_grounding=not args.no_list_aware_grounding,
         run_full_doc_scan=args.full_doc_scan,
         split=args.split,
         allow_subset=args.allow_subset,
+        strict_check_ids=strict_ids,
     )
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(format_leaderboard_table(report["summary"]))
+    funnel_md = format_eligibility_table(report["summary"])
+    if funnel_md:
+        print("\n" + funnel_md)
 
 
 if __name__ == "__main__":

@@ -103,8 +103,10 @@ def _to_evidence(raw_list: Any) -> list[EvidenceItem]:
         if isinstance(entry, dict):
             uid = str(entry.get("unit_id", "")).strip()
             quote = str(entry.get("quote", "")).strip()
+            field_raw = entry.get("field")
+            field_name = str(field_raw).strip() if field_raw is not None and str(field_raw).strip() else None
             if uid and quote:
-                items.append(EvidenceItem(unit_id=uid, quote=quote, verified=False))
+                items.append(EvidenceItem(unit_id=uid, quote=quote, verified=False, field=field_name))
     return items
 
 
@@ -121,13 +123,15 @@ def build_anchor_extraction_prompt(
         "You are a precise document annotator.\n"
         f"Extract the author's explicitly chosen concrete values from Section/Chapter {anchor_spec.source_section} ONLY.\n"
         "NEVER invent or guess values that are not explicitly written in the excerpt; return null for any missing field.\n"
-        "For numeric fields, return pure numbers (no units or symbols). Provide exact verbatim quotes from the excerpt.\n\n"
+        "Do NOT pick an endpoint from a prompt-restated legal range (e.g., '[1200, 3600]') unless the author explicitly commits to a concrete point value.\n"
+        "For numeric fields, return pure numbers (no units or symbols). For EVERY non-null field, provide an exact verbatim quote "
+        "tagged with its `field` name that explicitly binds the stated value to that field.\n\n"
         f"ANCHOR CONTEXT: {anchor_spec.description}\n"
         f"FIELDS TO EXTRACT:\n{json.dumps(fields_payload, indent=2, ensure_ascii=False)}\n\n"
         "RETURN STRICT JSON ONLY:\n"
         "{\n"
         '  "values": {"<field_name>": <number_or_string_or_null>},\n'
-        '  "evidence": [{"unit_id": "P0010", "quote": "<exact verbatim substring>"}],\n'
+        '  "evidence": [{"field": "<field_name>", "unit_id": "P0010", "quote": "<exact verbatim substring binding field and value>"}],\n'
         '  "notes": "short note"\n'
         "}\n\n"
         f"SECTION EXCERPT:\n{_format_units(section_units)}\n"
@@ -185,11 +189,11 @@ def build_extra_contradiction_scan_prompt(
         ctx_block = f"ENCLOSING SECTION HEADING:\n{_format_units(context_headings)}\n\n"
     anchor_block = ""
     if anchor_results:
-        valid_anchors = {
-            a.anchor_id: {"source_section": a.source_section, "values": dict(a.values)}
-            for a in anchor_results
-            if a.status == "valid" and a.values
-        }
+        valid_anchors = {}
+        for a in anchor_results:
+            vvals = a.valid_values()
+            if vvals:
+                valid_anchors[a.anchor_id] = {"source_section": a.source_section, "values": vvals}
         if valid_anchors or derived_env:
             payload = {
                 "valid_anchors": valid_anchors,
