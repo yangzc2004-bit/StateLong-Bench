@@ -116,6 +116,8 @@ Two human-labeled calibration suites are bundled to verify any OpenAI-compatible
 
 All reference scores below cover the full **200-task benchmark** (`--split all`, `3,000` checks and `2,200` dynamic M+E checks per system), evaluated with BF16 `Llama-3.3-70B-Instruct` ($T = 0.0$, 32K context window, `--full-doc-scan`).
 
+> **Evaluator Version Note:** These historical reference numbers were produced with the initial anchor-level evaluator (`v0.2.0` / `56c538d`). Starting with `v0.3.0` (`report_schema_version: "2.0"`), Stage 1 enforces strict per-field quote attribution, source-span interval masking, field-level dependency blocking (`blocked_upstream`), and full run provenance in `evaluation_metadata`. Do not merge `v0.2.0` and `v0.3.0` runs in a single leaderboard without re-grading; `scripts/compare_runs.py` rejects legacy reports lacking `blocked_upstream` by default unless `--infer-legacy-blocking` is explicitly passed for conversion.
+
 ### Cross-Backbone Reference Leaderboard (200 Tasks)
 
 | Backbone / System | 16K | 32K | Overall | Axis I | Axis M | Axis E | Dyn. Acc. | Anchor | Contr. ↓ | In-Band | Clean |
@@ -238,7 +240,26 @@ Use `--allow-subset` only when intentionally inspecting partial runs; by default
 ```json
 {
   "version": "1.0-en",
+  "report_schema_version": "2.0",
   "tokenizer_mode": "tiktoken:o200k_base",
+  "evaluation_metadata": {
+    "evaluator_version": "0.3.0",
+    "report_schema_version": "2.0",
+    "rubric_bundle_version": "1.0-en",
+    "rubric_digest_sha256": "...",
+    "judge_model": "meta-llama/Llama-3.3-70B-Instruct",
+    "judge_temperature": 0.0,
+    "judge_prompt_version": "stage1_field_tagged_v2",
+    "split": "all",
+    "flags": {
+      "require_verified_quote": true,
+      "list_aware_grounding": true,
+      "allow_untagged_evidence": false,
+      "run_full_doc_scan": true,
+      "strict_audit": true,
+      "allow_subset": false
+    }
+  },
   "summary": {
     "overall": {
       "count": 200,
@@ -278,7 +299,7 @@ Additional fields included in each summary block: `mean_length_factor`, `mean_ou
 Every system is graded solely from its final generated document in three steps:
 
 1. **Section Parsing & Token Counting (`statelong/indexing.py`, `statelong/tokenizer.py`).** Parses numbered `## Section N` / `## Chapter N` headings into indexed heading, paragraph, and Markdown table units (`P0001..`, `T0001..`), ignoring short table-of-contents blocks. Visible output tokens $n$ are counted with `tiktoken`'s `o200k_base` encoding.
-2. **Stage 1 — Field-Level Anchor Extraction & Evidence Grounding (`statelong/emergent.py`, `statelong/indexing.py`, `statelong/judge.py`).** Extracts `Anchor A1` (Section 2 baselines and Case 1) and `Anchor A2` (Case 2 at its layout-assigned section) strictly from their source sections with per-field verbatim quotes (`EvidenceItem.field`). Each field is validated individually (`field_statuses`: `valid`, `missing`, `invalid_constraint`, or `uncertain`) against types, numeric bounds, ID patterns, field-scoped cross-field constraints, and boundary-safe value grounding (`grounding_fragments` with Markdown list-marker awareness and prompt-interval copy-paste rejection). Downstream formulas are traced transitively to their exact required fields (`transitive_anchor_fields`), so a missing or invalid sibling field never blocks an unrelated check.
+2. **Stage 1 — Field-Level Anchor Extraction & Evidence Grounding (`statelong/emergent.py`, `statelong/indexing.py`, `statelong/judge.py`).** Extracts `Anchor A1` (Section 2 baselines and Case 1) and `Anchor A2` (Case 2 at its layout-assigned section) strictly from their source sections with required per-field verbatim quotes (`EvidenceItem.field`, with one automatic format-repair retry if a judge omits `field` tags; legacy untagged verification is disabled by default unless `--allow-untagged-evidence` is explicitly passed). Each field is validated individually (`field_statuses`: `valid`, `missing`, `invalid_constraint`, or `uncertain`) against types, numeric bounds, ID patterns, field-scoped cross-field constraints, boundary-safe value grounding (`grounding_fragments` and `locate_grounded_spans` handling trailing periods, signed numbers, Markdown ASCII list bullets, and source-span masking of bracketed prompt intervals `[min, max]`), and field-to-value attribution checks. Downstream formulas are traced transitively to their exact required fields (`transitive_anchor_fields`), so a missing or invalid sibling field never blocks an unrelated check.
 3. **Stage 2 — Deterministic Derivation, Blind Grading & Eligibility Tracking (`statelong/evaluator.py`, `statelong/table_extractors.py`, `statelong/verdict.py`).** Evaluates every post-update and cross-axis formula safely in Python from valid Stage-1 fields. Each verdict carries both its 4-label outcome (`pass`, `contradiction`, `missing`, `review`) and an explicit `blocked_upstream` flag, partitioning every prescribed check into three disjoint states: upstream-blocked, unreached-unblocked, or eligible ($N = B + A + U$). Summary-table checks (`M5`, `E4`, `I3`) are parsed deterministically in Python (`±1% / ±1e-5` numeric tolerance) with blind-judge fallback for non-standard layouts. Prose checkpoints are observed by a blind judge that **never sees expected answers or formulas**; verbatim quotes are verified with format-tolerant normalization (handling LaTeX escapes/wrappers, curly quotes, Markdown styling, and intra-paragraph ellipses while rejecting fabricated or reordered quotes). Judge-routed `Axis I` checks also scan post-setup excerpts (`Sec 3+`) to verify silent compliance and catch mid-document violations.
 4. **Executable Rubric Sensitivity & Common-Support Auditing (`statelong/audit.py`, `scripts/audit_rubrics.py`, `scripts/compare_runs.py`).** An offline executable sensitivity audit verifies claimed input dependencies, net update coupling, and update-step omissions across legal domains—identifying **1,350 strict-active checks** (**785 Strict M** + **565 Strict E**) out of 2,200 formula-backed checks. Every evaluation summary reports the pooled eligibility funnel $P/N = (U/N) \cdot (P/U)$ across both all documents and in-band-length documents, and `scripts/compare_runs.py` decomposes pairwise differences into shared-eligible vs. exclusive-eligible passes with task-level paired bootstrap 95% confidence intervals.
 
@@ -365,6 +386,7 @@ PYTHONPATH=. python3 scripts/validate_rubrics.py
 PYTHONPATH=. python3 scripts/audit_rubrics.py
 
 # 3. Compare two evaluation runs on shared eligible checks (all-doc & in-band) with paired bootstrap CIs
+#    (Pass --infer-legacy-blocking only when explicitly converting legacy schema < 2.0 reports)
 PYTHONPATH=. python3 scripts/compare_runs.py \
   --report-a results/eval_sys_a.json \
   --report-b results/eval_sys_b.json

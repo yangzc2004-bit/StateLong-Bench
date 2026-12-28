@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -37,6 +38,7 @@ def main() -> None:
     parser.add_argument("--full-doc-scan", action="store_true", help="Scan non-target sections for extra contradictions (Doc-Clean Pass).")
     parser.add_argument("--no-quote-verify", action="store_true", help="Disable verbatim quote verification gating.")
     parser.add_argument("--no-list-aware-grounding", action="store_true", help="Disable Markdown ASCII list-marker boundary awareness during Stage-1 quote grounding.")
+    parser.add_argument("--allow-untagged-evidence", action="store_true", help="Allow legacy anchor-level Stage-1 evidence without per-field `field` tags.")
     parser.add_argument("--no-strict-audit", action="store_true", help="Skip executable strict-active sensitivity tagging (Strict M / Strict E funnel).")
     parser.add_argument("--allow-subset", action="store_true", help="Evaluate only submitted predictions instead of zero-scoring missing tasks.")
     parser.add_argument("--allow-approx-tokenizer", action="store_true", help="Allow heuristic token counting when tiktoken o200k_base is not installed.")
@@ -49,6 +51,7 @@ def main() -> None:
         )
 
     rubrics = load_rubrics(args.rubrics)
+    rubric_file_sha256 = hashlib.sha256(args.rubrics.read_bytes()).hexdigest()
     predictions = _load_jsonl(args.predictions)
     judge = None if args.table_only else OpenAICompatibleJudge.from_env()
 
@@ -64,10 +67,12 @@ def main() -> None:
         judge=judge,
         require_verified_quote=not args.no_quote_verify,
         list_aware_grounding=not args.no_list_aware_grounding,
+        allow_untagged_evidence=args.allow_untagged_evidence,
         run_full_doc_scan=args.full_doc_scan,
         split=args.split,
         allow_subset=args.allow_subset,
         strict_check_ids=strict_ids,
+        rubric_file_sha256=rubric_file_sha256,
     )
 
     args.out.parent.mkdir(parents=True, exist_ok=True)

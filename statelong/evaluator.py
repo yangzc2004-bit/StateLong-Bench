@@ -2,11 +2,16 @@ from __future__ import annotations
 
 import copy
 import dataclasses
+import hashlib
 import inspect
 import json
 import re
 from pathlib import Path
 from typing import Any
+
+EVALUATOR_VERSION = "0.3.0"
+REPORT_SCHEMA_VERSION = "2.0"
+JUDGE_PROMPT_VERSION = "stage1_field_tagged_v2"
 
 from .emergent import (
     check_expressions,
@@ -224,6 +229,7 @@ def evaluate_document(
     truncated: bool = False,
     require_verified_quote: bool = True,
     list_aware_grounding: bool = True,
+    allow_untagged_evidence: bool = False,
     run_full_doc_scan: bool = False,
     doc_id: str | None = None,
 ) -> TaskEvalResult:
@@ -271,6 +277,7 @@ def evaluate_document(
                     src_map,
                     require_verified_quote=require_verified_quote,
                     list_aware_grounding=list_aware_grounding,
+                    allow_untagged_evidence=allow_untagged_evidence,
                 )
             else:
                 ares = AnchorExtractionResult(
@@ -547,6 +554,20 @@ def evaluate_document(
     )
 
 
+def _rubric_bundle_digest(rubric_bundle: RubricBundle) -> str:
+    payload = {
+        "version": rubric_bundle.version,
+        "task_ids": sorted(rubric_bundle.tasks),
+        "checks": [
+            (tid, c.id, c.section, c.axis, c.expected_formula)
+            for tid in sorted(rubric_bundle.tasks)
+            for c in rubric_bundle.tasks[tid].all_checks
+        ],
+    }
+    raw = json.dumps(payload, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
 def evaluate_predictions(
     *,
     prompts: list[PromptItem],
@@ -555,10 +576,12 @@ def evaluate_predictions(
     judge: JudgeClient | None = None,
     require_verified_quote: bool = True,
     list_aware_grounding: bool = True,
+    allow_untagged_evidence: bool = False,
     run_full_doc_scan: bool = False,
     split: str | None = None,
     allow_subset: bool = False,
     strict_check_ids: set[str] | None = None,
+    rubric_file_sha256: str | None = None,
 ) -> dict[str, Any]:
     all_prompts = list(prompts)
     all_by_id = {p.id: p for p in all_prompts}
@@ -615,6 +638,7 @@ def evaluate_predictions(
                 truncated=False,
                 require_verified_quote=require_verified_quote,
                 list_aware_grounding=list_aware_grounding,
+                allow_untagged_evidence=allow_untagged_evidence,
                 run_full_doc_scan=False,
             )
             results.append(res)
@@ -630,6 +654,7 @@ def evaluate_predictions(
             truncated=bool(pred.get("truncated", False)),
             require_verified_quote=require_verified_quote,
             list_aware_grounding=list_aware_grounding,
+            allow_untagged_evidence=allow_untagged_evidence,
             run_full_doc_scan=run_full_doc_scan,
         )
         results.append(res)
@@ -640,7 +665,26 @@ def evaluate_predictions(
     summary["partial_subset"] = bool(allow_subset and missing_count > 0)
     return {
         "version": rubric_bundle.version,
+        "report_schema_version": REPORT_SCHEMA_VERSION,
         "tokenizer_mode": TOKENIZER_MODE,
+        "evaluation_metadata": {
+            "evaluator_version": EVALUATOR_VERSION,
+            "report_schema_version": REPORT_SCHEMA_VERSION,
+            "rubric_bundle_version": rubric_bundle.version,
+            "rubric_digest_sha256": rubric_file_sha256 or _rubric_bundle_digest(rubric_bundle),
+            "judge_model": getattr(judge, "model", None),
+            "judge_temperature": getattr(judge, "temperature", None),
+            "judge_prompt_version": JUDGE_PROMPT_VERSION,
+            "split": split or "all",
+            "flags": {
+                "require_verified_quote": require_verified_quote,
+                "list_aware_grounding": list_aware_grounding,
+                "allow_untagged_evidence": allow_untagged_evidence,
+                "run_full_doc_scan": run_full_doc_scan,
+                "strict_audit": strict_check_ids is not None,
+                "allow_subset": allow_subset,
+            },
+        },
         "summary": summary,
         "results": [r.to_dict() for r in results],
     }

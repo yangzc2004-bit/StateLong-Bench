@@ -571,11 +571,26 @@ def audit_rubric_sensitivity(
     }
 
 
+_LEGACY_BLOCKED_DETAIL_PREFIXES = (
+    "Upstream emergent anchor failed:",
+    "Upstream emergent field failed:",
+)
+
+
 def _iter_verdict_records(
     results: list[TaskEvalResult] | list[dict[str, Any]],
-) -> list[dict[str, Any]]:
-    """Normalize either `TaskEvalResult` objects or serialized report dicts into flat check records."""
+    *,
+    allow_legacy_infer_blocking: bool = False,
+) -> tuple[list[dict[str, Any]], int]:
+    """Normalize `TaskEvalResult` objects or serialized report dicts into flat check records.
+
+    Returns `(records, legacy_inferred_count)`. Serialized verdict dicts MUST contain an explicit
+    boolean `'blocked_upstream'` key unless `allow_legacy_infer_blocking=True` is explicitly passed
+    (in which case legacy reports from schema < 2.0 are converted via their upstream-failure detail
+    prefix rather than silently treating blocked checks as eligible).
+    """
     rows: list[dict[str, Any]] = []
+    legacy_inferred = 0
     for r in results:
         if isinstance(r, TaskEvalResult):
             task_id = r.task_id
@@ -607,7 +622,19 @@ def _iter_verdict_records(
             for s in r.get("sites", []):
                 sec_found = bool(s.get("section_found", False))
                 for v in s.get("verdicts", []):
-                    blocked = bool(v.get("blocked_upstream", False))
+                    if "blocked_upstream" in v:
+                        blocked = bool(v["blocked_upstream"])
+                    elif allow_legacy_infer_blocking:
+                        detail = str(v.get("detail", ""))
+                        blocked = detail.startswith(_LEGACY_BLOCKED_DETAIL_PREFIXES)
+                        legacy_inferred += 1
+                    else:
+                        raise ValueError(
+                            f"Serialized verdict {v.get('check_id')!r} in task {task_id!r} is missing "
+                            "explicit 'blocked_upstream' (legacy report schema < 2.0). "
+                            "Re-evaluate with the current evaluator or pass allow_legacy_infer_blocking=True "
+                            "(--infer-legacy-blocking) for explicit legacy conversion."
+                        )
                     rows.append(
                         {
                             "task_id": task_id,
@@ -623,7 +650,7 @@ def _iter_verdict_records(
                             "split": split,
                         }
                     )
-    return rows
+    return rows, legacy_inferred
 
 
 def _funnel_for_records(records: list[dict[str, Any]]) -> dict[str, Any]:
@@ -660,9 +687,12 @@ def compute_eligibility_funnel(
     *,
     strict_check_ids: set[str] | None = None,
     in_band_only: bool = False,
+    allow_legacy_infer_blocking: bool = False,
 ) -> dict[str, dict[str, Any]]:
     """Compute exact `P/N = (U/N) * (P/U)` eligibility decomposition across check families."""
-    records = _iter_verdict_records(results)
+    records, _ = _iter_verdict_records(
+        results, allow_legacy_infer_blocking=allow_legacy_infer_blocking
+    )
     if in_band_only:
         records = [r for r in records if r["in_length_band"]]
 
@@ -775,6 +805,7 @@ def compare_evaluation_reports(
     name_a: str = "System A",
     name_b: str = "System B",
     strict_check_ids: set[str] | None = None,
+    allow_legacy_infer_blocking: bool = False,
     n_boot: int = 2000,
     seed: int = 42,
 ) -> dict[str, Any]:
@@ -782,8 +813,12 @@ def compare_evaluation_reports(
     res_a = report_a["results"] if isinstance(report_a, dict) else report_a
     res_b = report_b["results"] if isinstance(report_b, dict) else report_b
 
-    flat_a = _iter_verdict_records(res_a)
-    flat_b = _iter_verdict_records(res_b)
+    flat_a, legacy_a = _iter_verdict_records(
+        res_a, allow_legacy_infer_blocking=allow_legacy_infer_blocking
+    )
+    flat_b, legacy_b = _iter_verdict_records(
+        res_b, allow_legacy_infer_blocking=allow_legacy_infer_blocking
+    )
     map_a = {(r["task_id"], r["check_id"]): r for r in flat_a}
     map_b = {(r["task_id"], r["check_id"]): r for r in flat_b}
     common_keys = set(map_a) & set(map_b)
@@ -811,6 +846,7 @@ def compare_evaluation_reports(
     return {
         "name_a": name_a,
         "name_b": name_b,
+        "legacy_blocking_inferred": {"a": legacy_a, "b": legacy_b},
         "common_tasks": len({k[0] for k in common_keys}),
         "common_in_band_tasks": len({k[0] for k in common_in_band}),
         "all_docs": _subset(common_keys),

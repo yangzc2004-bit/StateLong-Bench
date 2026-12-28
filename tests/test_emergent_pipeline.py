@@ -50,7 +50,14 @@ class MockEmergentJudge:
     ) -> tuple[dict[str, Any], list[EvidenceItem]]:
         vals, quotes = self.anchor_payloads.get(anchor_spec.id, ({}, []))
         first_uid = section_units[1].unit_id if len(section_units) > 1 else section_units[0].unit_id
-        ev = [EvidenceItem(unit_id=first_uid, quote=q, verified=False) for _, q in quotes]
+        ev: list[EvidenceItem] = []
+        for entry in quotes:
+            if len(entry) == 3:
+                _, q, fname = entry
+                ev.append(EvidenceItem(unit_id=first_uid, quote=q, verified=False, field=fname))
+            else:
+                _, q = entry
+                ev.append(EvidenceItem(unit_id=first_uid, quote=q, verified=False))
         return vals, ev
 
     def observe_target(
@@ -161,13 +168,25 @@ def test_stage1_anchor_validation_missing_and_invalid_constraints() -> None:
 
     sec2_text = (
         "## Section 2: Baselines\n\n"
-        "Set c_sgd = 4.0, c_hb = 6.0, c_adam = 5.0, lambda = 0.01, "
-        "a = 2, b = 40, theta^(0) = (3, -2), eta_0 = 0.02.\n"
+        "Set c_sgd = 4.0, c_hb = 6.0, c_adam = 5.0, lam_sgd = 0.01, lam_hb = 0.02, lam_adam = 0.01, "
+        "a = 2, b = 40, theta1_0 = 3, theta2_0 = -2, eta_0 = 0.02.\n"
     )
     sections, _ = parse_document_sections(sec2_text, expected_sections=16)
     sec_map = {u.unit_id: u for u in sections[2].units}
     body_uid = [u.unit_id for u in sections[2].units if u.kind == "paragraph"][0]
-    ev = [EvidenceItem(unit_id=body_uid, quote="Set c_sgd = 4.0, c_hb = 6.0, c_adam = 5.0")]
+    ev = [
+        EvidenceItem(unit_id=body_uid, quote="c_sgd = 4.0", field="c_sgd"),
+        EvidenceItem(unit_id=body_uid, quote="c_hb = 6.0", field="c_hb"),
+        EvidenceItem(unit_id=body_uid, quote="c_adam = 5.0", field="c_adam"),
+        EvidenceItem(unit_id=body_uid, quote="lam_sgd = 0.01", field="lam_sgd"),
+        EvidenceItem(unit_id=body_uid, quote="lam_hb = 0.02", field="lam_hb"),
+        EvidenceItem(unit_id=body_uid, quote="lam_adam = 0.01", field="lam_adam"),
+        EvidenceItem(unit_id=body_uid, quote="a = 2", field="a"),
+        EvidenceItem(unit_id=body_uid, quote="b = 40", field="b"),
+        EvidenceItem(unit_id=body_uid, quote="theta1_0 = 3", field="theta1_0"),
+        EvidenceItem(unit_id=body_uid, quote="theta2_0 = -2", field="theta2_0"),
+        EvidenceItem(unit_id=body_uid, quote="eta_0 = 0.02", field="eta_0"),
+    ]
 
     valid_vals = {
         "c_sgd": 4.0,
@@ -206,7 +225,7 @@ def _build_sl_001_document() -> str:
         if sec == 2:
             body = (
                 "Initial thresholds: Vanilla SGD c=4.0, lambda=0.01; Heavy-Ball Momentum c=6.0, lambda=0.02; "
-                "Adam c=5.0, lambda=0.01. Quadratic: a=2, b=40, theta^(0)=(3, -2), eta_0=0.02.\n\n" + filler
+                "Adam c=5.0, lambda=0.01. Quadratic: a=2, b=40, theta1_0=3, theta2_0=-2, eta_0=0.02.\n\n" + filler
             )
         elif sec == 6:
             body = "Momentum optimizers halve c. Diagnostic case: B_diag=64, g_diag=20.0, eta_diag=0.01.\n\n" + filler
@@ -256,11 +275,27 @@ def test_end_to_end_16k_two_hop_dynamic_table_and_split_filtering() -> None:
                     "theta2_0": -2.0,
                     "eta_0": 0.02,
                 },
-                [(2, "Vanilla SGD c=4.0, lambda=0.01")],
+                [
+                    (2, "Vanilla SGD c=4.0, lambda=0.01", "c_sgd"),
+                    (2, "Vanilla SGD c=4.0, lambda=0.01", "lam_sgd"),
+                    (2, "Heavy-Ball Momentum c=6.0, lambda=0.02", "c_hb"),
+                    (2, "Heavy-Ball Momentum c=6.0, lambda=0.02", "lam_hb"),
+                    (2, "Adam c=5.0, lambda=0.01", "c_adam"),
+                    (2, "Adam c=5.0, lambda=0.01", "lam_adam"),
+                    (2, "a=2", "a"),
+                    (2, "b=40", "b"),
+                    (2, "theta1_0=3", "theta1_0"),
+                    (2, "theta2_0=-2", "theta2_0"),
+                    (2, "eta_0=0.02", "eta_0"),
+                ],
             ),
             "A2": (
                 {"B_diag": 64, "g_diag": 20.0, "eta_diag": 0.01},
-                [(6, "B_diag=64, g_diag=20.0, eta_diag=0.01")],
+                [
+                    (6, "B_diag=64", "B_diag"),
+                    (6, "g_diag=20.0", "g_diag"),
+                    (6, "eta_diag=0.01", "eta_diag"),
+                ],
             ),
         },
         check_payloads={
@@ -370,11 +405,25 @@ def test_end_to_end_32k_three_hop_and_isolation() -> None:
                     "n_heads": 8,
                     "L_ref": 200,
                 },
-                [(2, "Baselines: p_enc=0.10, p_dec=0.20")],
+                [
+                    (2, "p_enc=0.10", "p_enc"),
+                    (2, "p_dec=0.20", "p_dec"),
+                    (2, "p_ed=0.15", "p_ed"),
+                    (2, "g_enc=1.0", "g_enc"),
+                    (2, "g_dec=2.0", "g_dec"),
+                    (2, "g_ed=3.0", "g_ed"),
+                    (2, "d_model=512", "d_model"),
+                    (2, "n_heads=8", "n_heads"),
+                    (2, "L_ref=200", "L_ref"),
+                ],
             ),
             "A2": (
                 {"prf_id": "PRF-107", "L_ext": 8192, "G_ext": 9.0},
-                [(12, "Stress profile PRF-107")],
+                [
+                    (12, "Stress profile PRF-107", "prf_id"),
+                    (12, "L_ext=8192", "L_ext"),
+                    (12, "G_ext=9.0", "G_ext"),
+                ],
             ),
         },
         check_payloads={
@@ -432,11 +481,27 @@ def test_invalid_anchor_blocks_dependent_checks_only() -> None:
                     "theta2_0": -2.0,
                     "eta_0": 0.02,
                 },
-                [(2, "Vanilla SGD c=4.0, lambda=0.01")],
+                [
+                    (2, "Vanilla SGD c=4.0, lambda=0.01", "c_sgd"),
+                    (2, "Vanilla SGD c=4.0, lambda=0.01", "lam_sgd"),
+                    (2, "Heavy-Ball Momentum c=6.0, lambda=0.02", "c_hb"),
+                    (2, "Heavy-Ball Momentum c=6.0, lambda=0.02", "lam_hb"),
+                    (2, "Adam c=5.0, lambda=0.01", "c_adam"),
+                    (2, "Adam c=5.0, lambda=0.01", "lam_adam"),
+                    (2, "a=2", "a"),
+                    (2, "b=40", "b"),
+                    (2, "theta1_0=3", "theta1_0"),
+                    (2, "theta2_0=-2", "theta2_0"),
+                    (2, "eta_0=0.02", "eta_0"),
+                ],
             ),
             "A2": (
                 {"B_diag": 64, "g_diag": 20.0, "eta_diag": 0.01},
-                [(6, "B_diag=64, g_diag=20.0, eta_diag=0.01")],
+                [
+                    (6, "B_diag=64", "B_diag"),
+                    (6, "g_diag=20.0", "g_diag"),
+                    (6, "eta_diag=0.01", "eta_diag"),
+                ],
             ),
         },
         check_payloads={
@@ -548,8 +613,23 @@ def test_calibrate_judge_full_short_and_long_pipeline() -> None:
             if matched["cal_id"] == self.inject_error_cal_id:
                 first_key = anchor_spec.fields[0].name
                 vals[first_key] = None
-            assert quote_unit.text[:60] in joined
-            return vals, [EvidenceItem(unit_id=quote_unit.unit_id, quote=quote_unit.text[:60])]
+            from statelong.emergent import _quote_supports_field_value
+            from statelong.indexing import grounding_fragments
+
+            ev_items: list[EvidenceItem] = []
+            for fspec in anchor_spec.fields:
+                v = vals.get(fspec.name)
+                if v is None:
+                    continue
+                target_u = quote_unit
+                for u in para_units:
+                    cand = EvidenceItem(unit_id=u.unit_id, quote=u.text, verified=True, field=fspec.name)
+                    frags = grounding_fragments(cand, u, list_aware=True)
+                    if frags and _quote_supports_field_value(fspec, v, cand, u, frags, anchor_spec, list_aware=True):
+                        target_u = u
+                        break
+                ev_items.append(EvidenceItem(unit_id=target_u.unit_id, quote=target_u.text, field=fspec.name))
+            return vals, ev_items
 
         def observe_target(
             self,

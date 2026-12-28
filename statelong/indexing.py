@@ -434,6 +434,64 @@ def _find_ellipsis_bounded_fragments(raw_quote: str, norm_unit: str) -> list[str
     return [" ... ".join(matched)]
 
 
+def locate_grounded_spans(
+    item: EvidenceItem,
+    unit: DocUnit,
+    *,
+    list_aware: bool = True,
+) -> list[tuple[int, int, str]]:
+    """Locate boundary-safe raw character spans `(start, end, matched_text)` in `unit.text` for `item`."""
+    if not item.verified or not item.quote.strip():
+        return []
+    raw_quote = item.quote
+    spans: list[tuple[int, int, str]] = []
+    seen_spans: set[tuple[int, int]] = set()
+
+    # Exact substring spans in unit.text checked against safe boundaries
+    pos = 0
+    while True:
+        idx = unit.text.find(raw_quote, pos)
+        if idx < 0:
+            break
+        end = idx + len(raw_quote)
+        # Check boundary on list-aware copy if applicable
+        check_text = (
+            _ASCII_LIST_BULLET_RE.sub("\u2022 ", unit.text)
+            if list_aware and _ASCII_LIST_BULLET_RE.search(unit.text)
+            else unit.text
+        )
+        # Ensure we didn't clip a numeral, word, signed value, or ID in raw text
+        ok = True
+        first = raw_quote[0]
+        last = raw_quote[-1]
+        if first.isalnum() and idx > 0:
+            prev = check_text[idx - 1]
+            if prev.isalnum() or prev in {"-", "_"}:
+                ok = False
+            elif first.isdigit() and prev in {".", ","} and idx >= 2 and check_text[idx - 2].isdigit():
+                ok = False
+            elif first.isdigit():
+                # Reject spaced unary minus right before a bare numeric quote (e.g. `= - 4` with quote `4`)
+                j = idx - 1
+                while j >= 0 and check_text[j] in {" ", "\t"}:
+                    j -= 1
+                if j >= 0 and check_text[j] in {"-", "\u2212", "\u2013"}:
+                    ok = False
+        if ok and last.isalnum() and end < len(check_text):
+            nxt = check_text[end]
+            if nxt.isalnum() or nxt == "_":
+                ok = False
+            elif nxt == "-" and end + 1 < len(check_text) and check_text[end + 1].isalnum():
+                ok = False
+            elif last.isdigit() and nxt in {".", ","} and end + 1 < len(check_text) and check_text[end + 1].isdigit():
+                ok = False
+        if ok and (idx, end) not in seen_spans:
+            seen_spans.add((idx, end))
+            spans.append((idx, end, unit.text[idx:end]))
+        pos = idx + 1
+    return spans
+
+
 def grounding_fragments(
     item: EvidenceItem,
     unit: DocUnit,

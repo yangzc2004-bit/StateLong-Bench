@@ -332,6 +332,32 @@ class OpenAICompatibleJudge:
         obj = self._complete_json(prompt)
         raw_vals = obj.get("values") if isinstance(obj.get("values"), dict) else {}
         evidence = _to_evidence(obj.get("evidence"))
+
+        # Retry once if non-null extracted values lack matching per-field `field` tags in evidence
+        non_null_fields = [
+            f.name
+            for f in anchor_spec.fields
+            if raw_vals.get(f.name) is not None and str(raw_vals.get(f.name)).strip() != ""
+        ]
+        tagged_fields = {ev.field for ev in evidence if ev.field}
+        missing_tags = [fn for fn in non_null_fields if fn not in tagged_fields]
+        if missing_tags:
+            repair_prompt = (
+                f"{prompt}\n\n"
+                "FORMAT REPAIR REQUIRED: Your previous response omitted `field` tags on evidence items for: "
+                f"{json.dumps(missing_tags)}. Every non-null field MUST have an evidence entry with "
+                '"field": "<exact_field_name>", "unit_id": "<unit_id>", and "quote": "<exact verbatim substring>". '
+                "Return strict JSON only."
+            )
+            try:
+                retry_obj = self._complete_json(repair_prompt)
+                retry_vals = retry_obj.get("values") if isinstance(retry_obj.get("values"), dict) else {}
+                retry_ev = _to_evidence(retry_obj.get("evidence"))
+                if retry_vals or retry_ev:
+                    raw_vals = retry_vals or raw_vals
+                    evidence = retry_ev or evidence
+            except Exception:
+                pass
         return dict(raw_vals), evidence
 
     def observe_target(

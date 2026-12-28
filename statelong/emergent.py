@@ -9,7 +9,12 @@ import operator
 import re
 from typing import Any
 
-from .indexing import _normalize_benign, grounding_fragments, validate_evidence_quotes
+from .indexing import (
+    _normalize_benign,
+    grounding_fragments,
+    locate_grounded_spans,
+    validate_evidence_quotes,
+)
 from .schema import (
     AnchorExtractionResult,
     AnchorFieldSpec,
@@ -124,11 +129,59 @@ def safe_eval_expr(expr: str, env: dict[str, Any]) -> Any:
 
 
 _SCI_TEX_RE = re.compile(
-    r"([-+]?\d[\d,]*(?:\.\d+)?)\s*(?:\\times|\u00d7|\*|x)\s*10\s*(?:\^|\*\*)\s*\{?\s*\(?\s*([-+]?\d+)\s*\)?\s*\}?",
+    r"([-+]?[ \t]*)?(\d[\d,]*(?:\.\d+)?)\s*(?:\\times|\u00d7|\*|x)\s*10\s*(?:\^|\*\*)\s*\{?\s*\(?\s*([-+]?\d+)\s*\)?\s*\}?",
     re.IGNORECASE,
 )
-_SCI_E_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9._])[-+]?\d[\d,]*(?:\.\d+)?[eE][-+]?\d+(?![A-Za-z0-9._])")
-_PLAIN_NUM_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9._])[-+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?![A-Za-z0-9._])")
+_SCI_E_TOKEN_RE = re.compile(
+    r"(?<![A-Za-z0-9_])(\d[\d,]*(?:\.\d+)?[eE][-+]?\d+)(?![A-Za-z0-9_]|\.\d|,\d)"
+)
+_PLAIN_NUM_CORE_RE = re.compile(
+    r"(?<![A-Za-z0-9_])(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?![A-Za-z0-9_]|\.\d|,\d)"
+)
+
+_GREEK_TO_ASCII = {
+    "lambda": "lambda",
+    "theta": "theta",
+    "eta": "eta",
+    "sigma": "sigma",
+    "beta": "beta",
+    "gamma": "gamma",
+    "rho": "rho",
+    "alpha": "alpha",
+    "mu": "mu",
+    "nu": "nu",
+    "tau": "tau",
+    "delta": "delta",
+    "epsilon": "epsilon",
+    "varepsilon": "epsilon",
+    "omega": "omega",
+    "phi": "phi",
+    "varphi": "phi",
+    "zeta": "zeta",
+    "kappa": "kappa",
+}
+_FIELD_ALIAS_PREFIX = {
+    "lam": "lambda",
+    "eps": "epsilon",
+    "gam": "gamma",
+    "sig": "sigma",
+    "del": "delta",
+    "kap": "kappa",
+    "ome": "omega",
+    "alp": "alpha",
+    "bet": "beta",
+    "the": "theta",
+}
+_DESC_STOPWORDS = frozenset(
+    {
+        "the", "and", "for", "with", "from", "that", "this", "initial", "baseline",
+        "starting", "original", "value", "values", "number", "count", "rate",
+        "cap", "limit", "floor", "size", "factor", "ratio", "level", "index",
+        "code", "tag", "per", "under", "into", "over", "each", "section", "chapter",
+        "min", "max", "usd", "eur", "gbp", "chf", "jpy", "pct",
+    }
+)
+_ASSIGN_LHS_RE = re.compile(r"(?<![A-Za-z0-9_])([A-Za-z][A-Za-z0-9_]*)\s*(?:=|:=)")
 
 
 def expr_names(expr: str | None) -> set[str]:
@@ -214,16 +267,46 @@ def extracted_number(val: Any) -> Decimal | None:
         return None
 
 
+def _preceding_sign_kind(text: str, start: int) -> tuple[str, int]:
+    """Classify any sign/hyphen immediately preceding `text[start:]` (allowing horizontal whitespace).
+
+    Returns `(kind, token_start)` where `kind` is:
+    - `'id_suffix'`: attached to an identifier prefix like `FEE-4` or `ARC-4021` (NOT a number)
+    - `'neg'`: unary negative sign like `-4`, `- 4`, `= - 4`
+    - `'pos'`: explicit `+4` / `+ 4` or unsigned positive number
+    """
+    j = start - 1
+    while j >= 0 and text[j] in {" ", "\t"}:
+        j -= 1
+    if j < 0:
+        return "pos", start
+    ch = text[j]
+    if ch in {"-", "\u2212", "\u2013"}:
+        # Attached directly to an identifier on the left (`FEE-4`, `INC-4091`, `A-77`) -> ID code, not a number
+        if j == start - 1 and j > 0 and (text[j - 1].isalpha() or text[j - 1] == "_"):
+            return "id_suffix", j
+        # Hyphenated numeric range like `40-160` where a digit directly precedes `-` -> unsigned upper bound
+        if j > 0 and text[j - 1].isdigit() and j == start - 1:
+            return "pos", start
+        return "neg", j
+    if ch == "+":
+        return "pos", j
+    return "pos", start
+
+
 def number_tokens(text: str) -> list[tuple[str, Decimal]]:
-    """Extract standalone numeric tokens `(raw_token, Decimal_value)` respecting signs and scientific notation."""
-    working = text.replace("\u2212", "-").replace("\u2013", "-")
+    """Extract standalone numeric tokens `(raw_token, Decimal_value)` respecting signs, trailing periods, IDs, and sci-not."""
+    working = text.replace("\u2212", "-")
     found: list[tuple[str, Decimal]] = []
 
     def _consume_sci_tex(m: re.Match[str]) -> str:
         try:
-            mant = Decimal(m.group(1).replace(",", ""))
-            exp = int(m.group(2))
-            found.append((m.group(0), mant * (Decimal(10) ** exp)))
+            sign_prefix = (m.group(1) or "").strip()
+            mant = Decimal(m.group(2).replace(",", ""))
+            if sign_prefix == "-":
+                mant = -mant
+            exp = int(m.group(3))
+            found.append((m.group(0).strip(), mant * (Decimal(10) ** exp)))
         except (InvalidOperation, ValueError):
             pass
         return " " * (m.end() - m.start())
@@ -231,22 +314,34 @@ def number_tokens(text: str) -> list[tuple[str, Decimal]]:
     working = _SCI_TEX_RE.sub(_consume_sci_tex, working)
 
     def _consume_sci_e(m: re.Match[str]) -> str:
+        start = m.start(1)
+        kind, tok_start = _preceding_sign_kind(working, start)
+        if kind == "id_suffix":
+            return " " * (m.end() - m.start())
         try:
-            found.append((m.group(0), Decimal(m.group(0).replace(",", ""))))
+            val = Decimal(m.group(1).replace(",", ""))
+            if kind == "neg":
+                val = -val
+            found.append((working[tok_start : m.end(1)], val))
         except InvalidOperation:
             pass
         return " " * (m.end() - m.start())
 
     working = _SCI_E_TOKEN_RE.sub(_consume_sci_e, working)
 
-    for m in _PLAIN_NUM_TOKEN_RE.finditer(working):
-        raw = m.group(0)
-        start = m.start()
-        # Reject ID suffixes like `FEE-42` where `-` connects a letter prefix to digits
-        if raw.startswith("-") and start > 0 and working[start - 1].isalpha():
+    for m in _PLAIN_NUM_CORE_RE.finditer(working):
+        start, end = m.start(), m.end()
+        # Reject fractional/thousands fragments preceded by `digit.` or `digit,`
+        if start >= 2 and working[start - 1] in {".", ","} and working[start - 2].isdigit():
+            continue
+        kind, tok_start = _preceding_sign_kind(working, start)
+        if kind == "id_suffix":
             continue
         try:
-            found.append((raw, Decimal(raw.replace(",", ""))))
+            val = Decimal(m.group(0).replace(",", ""))
+            if kind == "neg":
+                val = -val
+            found.append((working[tok_start:end], val))
         except InvalidOperation:
             continue
     return found
@@ -282,55 +377,264 @@ def interval_pattern(lo: float, hi: float) -> re.Pattern[str]:
     )
 
 
-def _quote_supports_field_value(
-    fspec: AnchorFieldSpec,
-    val: Any,
-    raw_quote: str,
-    grounded_frags: list[str],
-) -> bool:
-    """Return True iff the grounded quote explicitly binds `val` with safe token boundaries."""
-    if not grounded_frags:
-        return False
+def _clean_for_attribution(text: str) -> str:
+    """Lightly normalize Markdown/LaTeX formatting while keeping identifiers, `=`, punctuation, and signs intact."""
+    t = text.replace("\u2212", "-")
+    for _ in range(3):
+        unwrapped = re.sub(
+            r"\\(?:text|textrm|textbf|textit|texttt|mathrm|mathbf|mathit|operatorname)\s*\{([^{}]*)\}",
+            r"\1",
+            t,
+        )
+        if unwrapped == t:
+            break
+        t = unwrapped
+    for macro, ascii_name in _GREEK_TO_ASCII.items():
+        t = re.sub(rf"\\{macro}(?![A-Za-z])", ascii_name, t)
+    # Normalize LaTeX subscripts like `c_{SGD}` -> `c_SGD`, `theta_{1,0}` -> `theta1_0`
+    t = re.sub(r"([A-Za-z]+)_\{(\d+),(\d+)\}", r"\1\2_\3", t)
+    t = re.sub(r"([A-Za-z]+)_\{([A-Za-z0-9_]+)\}", r"\1_\2", t)
+    t = t.replace("**", "").replace("__", "").replace("`", "").replace("$", "")
+    t = re.sub(r"(?<!\w)\*([^*\n]+)\*(?!\w)", r"\1", t)
+    return t
 
+
+def _canon_ident(name: str) -> str:
+    s = re.sub(r"[^a-z0-9_]+", "", name.strip().lower())
+    parts = [p for p in s.split("_") if p]
+    if parts and parts[0] in _FIELD_ALIAS_PREFIX:
+        parts[0] = _FIELD_ALIAS_PREFIX[parts[0]]
+    return "_".join(parts)
+
+
+def _field_desc_tokens(fspec: AnchorFieldSpec) -> set[str]:
+    toks = {
+        tok.lower()
+        for tok in re.findall(r"[A-Za-z]{3,}", fspec.description)
+        if tok.lower() not in _DESC_STOPWORDS
+    }
+    for part in fspec.name.split("_"):
+        if len(part) >= 3 and part.lower() not in _DESC_STOPWORDS:
+            toks.add(part.lower())
+    return toks
+
+
+def _sibling_distinguishing_tokens(
+    fspec: AnchorFieldSpec,
+    anchor_spec: EmergentAnchorSpec,
+) -> tuple[set[str], list[set[str]]]:
+    """Return `(own_unique_tokens, sibling_unique_token_sets)` for disambiguating same-anchor fields."""
+    own_all = _field_desc_tokens(fspec)
+    sib_all_list = [_field_desc_tokens(sf) for sf in anchor_spec.fields if sf.name != fspec.name]
+    sib_union = set().union(*sib_all_list) if sib_all_list else set()
+    own_unique = own_all - sib_union
+    sib_uniques = [s - own_all for s in sib_all_list if (s - own_all)]
+    return own_unique, sib_uniques
+
+
+def _extract_assignments(clean_text: str) -> list[tuple[str, str, str]]:
+    """Extract `(lhs_ident, rhs_text, left_context)` triples from explicit `ident = value` clauses.
+
+    Each clause's RHS ends at the earliest of: the next `ident =` assignment, a semicolon,
+    a newline, or a sentence-ending period (`.` followed by whitespace or end-of-string),
+    so a math assignment in one sentence never swallows unrelated prose in later sentences.
+    """
+    matches = list(_ASSIGN_LHS_RE.finditer(clean_text))
+    if not matches:
+        return []
+    out: list[tuple[str, str, str]] = []
+    for i, m in enumerate(matches):
+        lhs = m.group(1)
+        rhs_start = m.end()
+        rhs_limit = matches[i + 1].start() if i + 1 < len(matches) else len(clean_text)
+        raw_rhs = clean_text[rhs_start:rhs_limit]
+        stop_m = re.search(r"[;\n]|\.(?=\s|$)", raw_rhs)
+        if stop_m:
+            raw_rhs = raw_rhs[: stop_m.start()]
+        rhs = raw_rhs.strip().rstrip(",;)")
+        ctx_start = matches[i - 1].end() if i > 0 else 0
+        left_ctx = clean_text[ctx_start : m.start()]
+        out.append((lhs, rhs, left_ctx))
+    return out
+
+
+def _rhs_matches_value(fspec: AnchorFieldSpec, val: Any, text: str) -> bool:
     if fspec.type in {"int", "float"}:
         target = extracted_number(val)
         if target is None:
             return False
-        search_text = raw_quote
-        # Reject prompt-restated domain intervals (e.g., `[1200, 3600]`) unless `val` also appears outside
-        if (
-            fspec.min_val is not None
-            and fspec.max_val is not None
-            and fspec.min_val < fspec.max_val
-        ):
-            lo_d = extracted_number(fspec.min_val)
-            hi_d = extracted_number(fspec.max_val)
-            if target in {lo_d, hi_d}:
-                iv_re = interval_pattern(fspec.min_val, fspec.max_val)
-                if iv_re.search(search_text):
-                    search_text = iv_re.sub(" ", search_text)
-
         tol = max(Decimal("1e-6"), abs(target) * Decimal("1e-5"))
-        for _, tok_val in number_tokens(search_text):
-            if abs(tok_val - target) <= tol:
-                return True
-        return False
+        return any(abs(tok_val - target) <= tol for _, tok_val in number_tokens(text))
 
-    # String / identifier field: strict identifier-boundary match inside quote or normalized fragment
     val_str = str(val).strip()
     if not val_str:
         return False
     chunks = re.findall(r"[A-Za-z0-9]+", val_str)
     if not chunks:
-        return _normalize_benign(val_str) in _normalize_benign(raw_quote)
+        return _normalize_benign(val_str) in _normalize_benign(text)
     pat = (
         r"(?<![A-Za-z0-9\-_])"
         + r"[\s\-_]*".join(re.escape(c) for c in chunks)
         + r"(?![A-Za-z0-9\-_])"
     )
-    if re.search(pat, raw_quote, flags=re.IGNORECASE):
+    return bool(re.search(pat, text, flags=re.IGNORECASE))
+
+
+def _lhs_matches_field(
+    lhs: str,
+    fspec: AnchorFieldSpec,
+    anchor_spec: EmergentAnchorSpec,
+    full_quote_clean: str,
+    left_ctx: str,
+) -> bool:
+    lhs_c = _canon_ident(lhs)
+    target_c = _canon_ident(fspec.name)
+    if lhs_c == target_c:
         return True
-    return any(re.search(pat, frag, flags=re.IGNORECASE) for frag in grounded_frags)
+    # Reject if lhs explicitly matches a different sibling field in the same anchor
+    sibling_canons = {_canon_ident(sf.name) for sf in anchor_spec.fields if sf.name != fspec.name}
+    if lhs_c in sibling_canons:
+        return False
+
+    # Allow bare base-symbol notation (e.g. `c = 4.5` for `c_sgd` or `lambda = 0.01` for `lam_sgd`)
+    # ONLY when quote context identifies this field's entity rather than a sibling entity.
+    if "_" in fspec.name:
+        base_c = _canon_ident(fspec.name.split("_", 1)[0])
+        if lhs_c == base_c:
+            own_unique, sib_uniques = _sibling_distinguishing_tokens(fspec, anchor_spec)
+            ctx_tokens = set(re.findall(r"[a-z]{2,}", (left_ctx + " " + full_quote_clean).lower()))
+            left_tokens = set(re.findall(r"[a-z]{2,}", left_ctx.lower()))
+            if own_unique:
+                if own_unique & ctx_tokens:
+                    # Ensure immediate left context isn't naming a different sibling entity
+                    if any((su & left_tokens) and not (own_unique & left_tokens) for su in sib_uniques):
+                        return False
+                    return True
+                return False
+            # No sibling disambiguation needed (unique base symbol in this anchor)
+            return True
+    return False
+
+
+def _mask_unit_domain_intervals(
+    fspec: AnchorFieldSpec,
+    val: Any,
+    item: EvidenceItem,
+    unit: DocUnit,
+    *,
+    list_aware: bool = True,
+) -> list[str]:
+    """Return raw quote text(s) with any overlapping bracketed prompt domain interval `[min, max]` masked out."""
+    raw_quote = item.quote
+    if not (
+        fspec.type in {"int", "float"}
+        and fspec.min_val is not None
+        and fspec.max_val is not None
+        and fspec.min_val < fspec.max_val
+    ):
+        return [raw_quote]
+
+    target = extracted_number(val)
+    lo_d = extracted_number(fspec.min_val)
+    hi_d = extracted_number(fspec.max_val)
+    if target not in {lo_d, hi_d}:
+        return [raw_quote]
+
+    iv_re = interval_pattern(fspec.min_val, fspec.max_val)
+    unit_intervals = [(m.start(), m.end()) for m in iv_re.finditer(unit.text)]
+    if not unit_intervals:
+        return [iv_re.sub(" ", raw_quote)]
+
+    spans = locate_grounded_spans(item, unit, list_aware=list_aware)
+    if not spans:
+        return [iv_re.sub(" ", raw_quote)]
+
+    masked_variants: list[str] = []
+    for s, e, seg in spans:
+        chars = list(seg)
+        for iv_s, iv_e in unit_intervals:
+            ov_s = max(s, iv_s)
+            ov_e = min(e, iv_e)
+            if ov_s < ov_e:
+                for pos in range(ov_s - s, ov_e - s):
+                    chars[pos] = " "
+        masked_variants.append("".join(chars))
+    return masked_variants
+
+
+def _quote_supports_field_value(
+    fspec: AnchorFieldSpec,
+    val: Any,
+    item: EvidenceItem,
+    unit: DocUnit,
+    grounded_frags: list[str],
+    anchor_spec: EmergentAnchorSpec,
+    *,
+    list_aware: bool = True,
+) -> bool:
+    """Return True iff the grounded quote explicitly binds `val` to `fspec` with safe boundaries.
+
+    Enforces:
+    1. Boundary-safe quote grounding (`grounded_frags` non-empty);
+    2. Source-span masking of bracketed legal domain intervals `[min_val, max_val]`;
+    3. Exact signed numeric token / identifier-boundary matching (rejecting `-4`, `- 4`, `FEE-4`, `40`);
+    4. Field attribution checking (rejecting `c_hb = 4`, `c_hb = 4, c_sgd = 6`, `case_count = 4`,
+       and unattributed bare numbers while supporting natural prose and LaTeX notation).
+    """
+    if not grounded_frags:
+        return False
+
+    masked_quotes = _mask_unit_domain_intervals(fspec, val, item, unit, list_aware=list_aware)
+    for masked_raw in masked_quotes:
+        clean = _clean_for_attribution(masked_raw)
+        if not _rhs_matches_value(fspec, val, clean):
+            # Also check raw un-cleaned masked text in case LaTeX sci-not needs original backslashes
+            if not _rhs_matches_value(fspec, val, masked_raw):
+                continue
+
+        assignments = _extract_assignments(clean)
+        if assignments:
+            # Explicit assignment syntax present: require a matching LHS whose own RHS binds `val`
+            if any(
+                _lhs_matches_field(lhs, fspec, anchor_spec, clean, left_ctx)
+                and _rhs_matches_value(fspec, val, rhs)
+                for lhs, rhs, left_ctx in assignments
+            ):
+                return True
+            # If the value appears ONLY inside non-matching explicit assignments, reject!
+            if any(_rhs_matches_value(fspec, val, rhs) for _, rhs, _ in assignments):
+                continue
+
+        # Natural prose path (no explicit `other_ident = val` assignment claiming `val`):
+        # Verify the quote contains an identifying signal for `fspec` rather than an unattributed bare value.
+        quote_low = clean.lower()
+        quote_words = set(re.findall(r"[a-z0-9_]{2,}", quote_low))
+        target_c = _canon_ident(fspec.name)
+        own_unique, sib_uniques = _sibling_distinguishing_tokens(fspec, anchor_spec)
+        desc_tokens = _field_desc_tokens(fspec)
+
+        # Check explicit field identifier occurrence
+        has_name = bool(re.search(rf"(?<![A-Za-z0-9_]){re.escape(target_c)}(?![A-Za-z0-9_])", quote_low))
+        # Check patterned ID prefix (e.g., `WGN-\d{4}` -> `WGN-` itself identifies the field)
+        has_id_prefix = False
+        if fspec.type == "str" and fspec.pattern and "-" in fspec.pattern:
+            pref = fspec.pattern.split("-", 1)[0].strip("^").lower()
+            if pref and f"{pref}-" in quote_low:
+                has_id_prefix = True
+        has_own_unique = bool(own_unique and (own_unique & quote_words))
+        has_desc_hit = bool(desc_tokens & quote_words)
+
+        if not (has_name or has_id_prefix or has_own_unique or has_desc_hit):
+            continue
+
+        # If sibling entities exist with distinguishing tokens, reject quotes that exclusively name a sibling
+        if own_unique and not (has_name or has_own_unique):
+            if any(su & quote_words for su in sib_uniques):
+                continue
+
+        return True
+
+    return False
 
 
 def parse_number(value: Any) -> float | None:
@@ -343,8 +647,11 @@ def parse_number(value: Any) -> float | None:
     m_sci = _SCI_TEX_RE.search(s)
     if m_sci:
         try:
-            mantissa = float(m_sci.group(1).replace(",", ""))
-            exp = int(m_sci.group(2))
+            sign_prefix = (m_sci.group(1) or "").strip()
+            mantissa = float(m_sci.group(2).replace(",", ""))
+            if sign_prefix == "-":
+                mantissa = -mantissa
+            exp = int(m_sci.group(3))
             return mantissa * (10.0 ** exp)
         except ValueError:
             pass
@@ -438,12 +745,17 @@ def validate_anchor_extraction(
     *,
     require_verified_quote: bool = True,
     list_aware_grounding: bool = True,
+    allow_untagged_evidence: bool = False,
 ) -> AnchorExtractionResult:
     """Validate an extracted emergent anchor at field granularity (types, bounds, quotes, and constraints).
 
     Each field receives its own status in `field_statuses` (`valid | missing | invalid_constraint | uncertain`).
     A missing, uncertain, or constraint-violating sibling field does NOT invalidate unrelated fields,
     so downstream checks whose required formulas do not depend on the failed field remain eligible.
+
+    By default (`allow_untagged_evidence=False`), every non-null field must have a verified `EvidenceItem`
+    explicitly tagged with `field == fspec.name` that grounds and attributes that field's value.
+    Legacy untagged anchor-level quote verification is only used when `allow_untagged_evidence=True`.
     """
     verified_ev = validate_evidence_quotes(evidence, section_units_by_id)
     if not section_units_by_id:
@@ -462,9 +774,6 @@ def validate_anchor_extraction(
     constraint_errors: list[str] = []
     field_specs_by_name = {f.name: f for f in spec.fields}
 
-    # Determine whether Stage-1 evidence carries per-field tags
-    has_field_tags = any(e.field is not None for e in verified_ev)
-
     # Pre-compute boundary-safe grounded fragments for verified items
     grounded_by_idx: dict[int, list[str]] = {}
     for idx, ev in enumerate(verified_ev):
@@ -474,6 +783,7 @@ def validate_anchor_extraction(
         else:
             grounded_by_idx[idx] = []
 
+    use_legacy_untagged = bool(allow_untagged_evidence and not any(e.field is not None for e in verified_ev))
     any_verified_quote = any(ev.verified for ev in verified_ev)
 
     for fspec in spec.fields:
@@ -518,13 +828,26 @@ def validate_anchor_extraction(
             continue
 
         if require_verified_quote:
-            if has_field_tags:
+            if not use_legacy_untagged:
                 bound = False
                 for idx, ev in enumerate(verified_ev):
                     if ev.field != fspec.name:
                         continue
+                    unit = section_units_by_id.get(ev.unit_id)
                     frags = grounded_by_idx.get(idx, [])
-                    if frags and _quote_supports_field_value(fspec, val, ev.quote, frags):
+                    if (
+                        unit is not None
+                        and frags
+                        and _quote_supports_field_value(
+                            fspec,
+                            val,
+                            ev,
+                            unit,
+                            frags,
+                            spec,
+                            list_aware=list_aware_grounding,
+                        )
+                    ):
                         bound = True
                         break
                 if not bound:
@@ -540,7 +863,7 @@ def validate_anchor_extraction(
 
         field_statuses[fspec.name] = "valid"
 
-    if require_verified_quote and not has_field_tags and not any_verified_quote and parsed:
+    if require_verified_quote and use_legacy_untagged and not any_verified_quote and parsed:
         constraint_errors.append("No verbatim verified quote for extracted anchor")
 
     # Field-scoped cross-field constraints: only invalidate the fields participating in a violated rule.

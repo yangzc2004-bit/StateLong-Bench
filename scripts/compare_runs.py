@@ -24,6 +24,7 @@ def main() -> None:
     parser.add_argument("--name-b", type=str, default=None)
     parser.add_argument("--rubrics", type=Path, default=Path("data/rubrics-en.json"))
     parser.add_argument("--no-strict-audit", action="store_true", help="Skip strict M/E family breakdown.")
+    parser.add_argument("--infer-legacy-blocking", action="store_true", help="Explicitly convert legacy reports (schema < 2.0 lacking `blocked_upstream`) via upstream failure details.")
     parser.add_argument("--n-boot", type=int, default=2000)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--out", type=Path, default=None, help="Optional JSON output path.")
@@ -45,6 +46,7 @@ def main() -> None:
         name_a=name_a,
         name_b=name_b,
         strict_check_ids=strict_ids,
+        allow_legacy_infer_blocking=args.infer_legacy_blocking,
         n_boot=args.n_boot,
         seed=args.seed,
     )

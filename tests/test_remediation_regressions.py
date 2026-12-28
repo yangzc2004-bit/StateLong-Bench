@@ -322,12 +322,24 @@ def test_axis_i_silent_compliance_across_sections() -> None:
                         "J_num": 27,
                         "A_bon": 60.0,
                     },
-                    [EvidenceItem(unit_id=u.unit_id, quote="Baselines: LHP Owen Callahan P=200")],
+                    [
+                        EvidenceItem(unit_id=u.unit_id, quote="LHP Owen Callahan P=200", field="P_owen"),
+                        EvidenceItem(unit_id=u.unit_id, quote="RHP Jun-Seo Park P=160", field="P_jun"),
+                        EvidenceItem(unit_id=u.unit_id, quote="RHP Hector Morales P=140", field="P_hector"),
+                        EvidenceItem(unit_id=u.unit_id, quote="LHP Owen Callahan P=200, R=48", field="R_owen"),
+                        EvidenceItem(unit_id=u.unit_id, quote="RHP Jun-Seo Park P=160, R=32", field="R_jun"),
+                        EvidenceItem(unit_id=u.unit_id, quote="RHP Hector Morales P=140, R=60", field="R_hector"),
+                        EvidenceItem(unit_id=u.unit_id, quote="Card SCT-204", field="sct_id"),
+                        EvidenceItem(unit_id=u.unit_id, quote="A_bon = 60 USD K", field="A_bon"),
+                    ],
                 )
             u = next(x for x in section_units if x.kind == "paragraph")
             return (
                 {"med_id": "MED-4410", "S_rhb": 15.0},
-                [EvidenceItem(unit_id=u.unit_id, quote="Medical bulletin MED-4410")],
+                [
+                    EvidenceItem(unit_id=u.unit_id, quote="Medical bulletin MED-4410", field="med_id"),
+                    EvidenceItem(unit_id=u.unit_id, quote="rehab stipend S_rhb = 15 USD K", field="S_rhb"),
+                ],
             )
 
         def observe_target(

@@ -330,3 +330,112 @@ def test_eligibility_funnel_identity_and_pairwise_common_support() -> None:
     assert std["standardized_alt_rate"] == 0.7329
     assert std["observed_diff"] == round(78 / 93 - 128 / 168, 4)
     assert std["within_type_diff"] < 0 and std["composition_shift"] > 0
+
+
+def test_p1_regressions_untagged_attribution_punctuation_and_legacy_compare() -> None:
+    import pytest
+
+    from statelong.evaluator import REPORT_SCHEMA_VERSION, evaluate_predictions
+    from statelong.judge import _to_evidence
+
+    bundle = load_rubrics(Path("data/rubrics-en.json"))
+    prompts = load_prompts(Path("data/prompts-en.jsonl"))
+    task = bundle.tasks["SL-001-16K"]
+    p_item = next(p for p in prompts if p.task_id == "SL-001-16K")
+    a1 = task.emergent_anchors[0]
+
+    # 1. Untagged evidence must NOT silently validate all 11 fields by default
+    vals = dict(
+        c_sgd=4, c_hb=6, c_adam=8, lam_sgd=0.01, lam_hb=0.02, lam_adam=0.03,
+        a=1, b=20, theta1_0=2, theta2_0=2, eta_0=0.01,
+    )
+    src = "c_sgd = 4"
+    units = {"P1": DocUnit("P1", 2, "paragraph", src, 0, len(src), 0, 0)}
+    untagged_ev = _to_evidence([{"unit_id": "P1", "quote": src}])
+    res_strict = validate_anchor_extraction(a1, vals, untagged_ev, units)
+    assert res_strict.valid_values() == {}
+    res_legacy = validate_anchor_extraction(a1, vals, untagged_ev, units, allow_untagged_evidence=True)
+    assert len(res_legacy.valid_values()) == 11
+
+    # 2. Field attribution, trailing period, spaced minus, ID suffix, and cropped interval
+    def _probe(spec, fname, val, text, quote=None, list_aware=True):
+        u = DocUnit("P1", spec.source_section, "paragraph", text, 0, len(text), 0, 0)
+        ev = [EvidenceItem("P1", quote or text, field=fname)]
+        return validate_anchor_extraction(
+            spec, {fname: val}, ev, {"P1": u}, list_aware_grounding=list_aware
+        ).field_statuses[fname]
+
+    assert _probe(a1, "c_sgd", 4, "c_sgd = 4") == "valid"
+    assert _probe(a1, "c_sgd", 4, "c_sgd = 4.") == "valid"
+    assert _probe(a1, "c_sgd", 4, "c_sgd = 4.0.") == "valid"
+    assert _probe(a1, "c_sgd", 4, "c_sgd = 4.", "c_sgd = 4") == "valid"
+    assert _probe(a1, "c_sgd", 4, "- **c_sgd** = 4", "c_sgd = 4", list_aware=True) == "valid"
+    assert _probe(a1, "c_sgd", 4, "- **c_sgd** = 4", "c_sgd = 4", list_aware=False) == "uncertain"
+    assert _probe(a1, "c_sgd", 4, "c_sgd = -4") == "uncertain"
+    assert _probe(a1, "c_sgd", 4, "c_sgd = - 4") == "uncertain"
+    assert _probe(a1, "c_sgd", 4, "c_sgd = - 4", "4") == "uncertain"
+    assert _probe(a1, "c_sgd", 4, "c_hb = 4") == "uncertain"
+    assert _probe(a1, "c_sgd", 4, "c_hb = 4, c_sgd = 6") == "uncertain"
+    assert _probe(a1, "c_sgd", 4, "ref = FEE-4") == "uncertain"
+    assert _probe(a1, "c_sgd", 4, "c_sgd = 40") == "uncertain"
+
+    cap = bundle.tasks["SL-147-16K"].emergent_anchors[0]
+    iv_src = "B_civ belongs to [1200, 3600]"
+    assert _probe(cap, "B_civ", 1200, iv_src, iv_src) == "uncertain"
+    assert _probe(cap, "B_civ", 1200, iv_src, "1200, 3600") == "uncertain"
+
+    # 3. End-to-end punctuation invariance on identical document
+    doc = "## Section 2: Setup\n\nc_sgd = 4.\n\n## Section 13: Audit\n\nVanilla SGD c = 4."
+
+    class _PunctStub:
+        def __init__(self, quote: str) -> None:
+            self.quote = quote
+
+        def extract_emergent_anchor(self, spec, sec_units):
+            u = next(u for u in sec_units if self.quote in u.text)
+            return {"c_sgd": 4}, [EvidenceItem(u.unit_id, self.quote, field="c_sgd")]
+
+        def observe_target(self, site, checks, sec_units, template):
+            out = {}
+            for c in checks:
+                if c.id.endswith("-M1"):
+                    u = next(u for u in sec_units if "Vanilla SGD c = 4" in u.text)
+                    out[c.id] = CheckObservation(
+                        c.id, "explicit", "4", [EvidenceItem(u.unit_id, "Vanilla SGD c = 4")], "judge"
+                    )
+            return out
+
+    scores = []
+    for q in ("c_sgd = 4", "c_sgd = 4."):
+        r = evaluate_document(prompt_item=p_item, rubric=task, rubric_bundle=bundle, response_text=doc, judge=_PunctStub(q))
+        m1 = next(v for s in r.sites for v in s.verdicts if v.check_id.endswith("-M1"))
+        assert m1.label == "pass" and m1.blocked_upstream is False
+        scores.append(r.metrics["axis_M_score"])
+    assert scores[0] == scores[1] == 0.2
+
+    # 4. Legacy report missing `blocked_upstream` must raise by default and convert explicitly when requested
+    new_rep = evaluate_predictions(
+        prompts=prompts,
+        rubric_bundle=bundle,
+        predictions=[{"id": "SL-001-16K", "response": doc}],
+        judge=None,
+        split="core",
+        allow_subset=True,
+    )
+    assert new_rep["report_schema_version"] == REPORT_SCHEMA_VERSION
+    assert "evaluation_metadata" in new_rep and "rubric_digest_sha256" in new_rep["evaluation_metadata"]
+
+    import copy
+    legacy_rep = copy.deepcopy(new_rep)
+    for r_item in legacy_rep["results"]:
+        for s in r_item["sites"]:
+            for v in s["verdicts"]:
+                v.pop("blocked_upstream", None)
+
+    with pytest.raises(ValueError, match="blocked_upstream"):
+        compare_evaluation_reports(legacy_rep, new_rep)
+
+    conv = compare_evaluation_reports(legacy_rep, new_rep, allow_legacy_infer_blocking=True)
+    assert conv["legacy_blocking_inferred"]["a"] > 0
+    assert conv["all_docs"]["dynamic_ME"]["eligible_a"] == conv["all_docs"]["dynamic_ME"]["eligible_b"]
+
